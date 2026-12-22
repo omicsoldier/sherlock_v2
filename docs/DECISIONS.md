@@ -200,3 +200,45 @@ grupo en Calderón et al. 2024 (doi:10.3390/microorganisms12020283).
 
 **Pendiente.** Confirmar con el equipo cuál se usará, ya que afecta a todos los
 oligos a sintetizar.
+
+---
+
+## D09 — Los genes hallados por alias de producto se validan por identidad
+
+**Estado:** confirmada
+
+**Contexto.** Para localizar un gen en un GFF se puede usar el atributo `gene`,
+que es anotación curada, o buscar términos en el campo `product`. Lo segundo hace
+falta cuando el gen no lleva nombre, pero los términos son genéricos.
+
+**Evidencia.** Al medir la contención de k-meros (k=21) de cada candidato contra
+las referencias ancla, la separación resultó total:
+
+| Gen | Hallados por `gene` | Contención mínima | Hallados por alias | Contención máxima |
+|---|---|---|---|---|
+| tcdA | 257 | 0,771 | 0 | — |
+| tcdB | 277 | 0,411 | 6 | 0,000 |
+| tcdC | 269 | 0,659 | 0 | — |
+| tcdR | 276 | 0,542 | 53 | 0,000 |
+| tcdE | 273 | 0,840 | 53 | 0,237 |
+| cdtA | 115 | 0,638 | 99 | 0,385 |
+| cdtB | 114 | 0,697 | 0 | — |
+| cdtR | 263 | 0,589 | 65 | 0,000 |
+
+Ningún candidato capturado por alias alcanzó el rango de los verdaderos: los
+alias no aportaron un solo gen legítimo y sí 276 falsos positivos. Los casos
+concretos lo explican: "ADP-ribosyltransferase family protein" no es *cdtA*,
+"DNA-binding response regulator" no es *cdtR* y "anti-sigma factor antagonist"
+no es *tcdR*. Sin este filtro, *cdtA* entraba al conjunto de diseño con 99
+secuencias ajenas sobre 210.
+
+**Decisión.** Los alias se siguen consultando, porque un gen real sin nombre
+debe poder encontrarse, pero lo que hallan se acepta solo si su contención
+contra las referencias llega a 0,40. Los candidatos hallados por el atributo
+`gene` no se filtran: esa anotación es curada y un alelo divergente pero
+legítimo no debe perderse. El umbral queda holgado entre ambos grupos: 0,385 es
+el máximo de los falsos y 0,411 el mínimo de los verdaderos.
+
+**Comprobación.** Entre los rechazados figura la propia referencia CD630Derm
+para *cdtA*, con contención 0,39. Es el resultado correcto: su locus CdtLoc está
+degradado y lo que el GFF anota no es *cdtA*.

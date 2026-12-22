@@ -1,0 +1,80 @@
+# Configuración del pipeline. Todas las rutas son relativas a la raíz del
+# repositorio, salvo que se indique una absoluta.
+
+organism:
+  name: "Clostridioides difficile"
+  taxon_id: "1496"
+
+paths:
+  data: "data"          # descargas y resultados intermedios (no versionado)
+  results: "results"    # salidas finales (no versionado)
+
+threads: 8
+
+download:
+  assembly_levels: ["Complete Genome", "Chromosome"]
+  require_refseq: true          # solo GCF para el conjunto global
+  retries: 3
+  # Caché externa opcional: si existe, se reutiliza en lugar de volver a
+  # descargar. Se verifica igual que una descarga nueva.
+  cache_dir: null
+
+  # Referencias ancla. Se descargan siempre, sin filtro de nivel.
+  anchors:
+    R20291_RT027:    "GCF_015732555.1"
+    CD196_RT027:     "GCF_021378415.1"
+    CD630Derm_RT012: "GCF_000953275.1"
+    DSM27639_RT012:  "GCF_003313565.1"
+    L_NTCD03_nontox: "GCF_951803555.1"
+
+  # Cepas chilenas. Se descargan sin filtro de nivel ni de RefSeq.
+  chilean_strains:
+    PUC47:   "GCF_900744365.1"
+    PUC51:   "GCF_900744445.1"
+    PUC99:   "GCF_900744455.1"
+    PUC347:  "GCF_900744495.1"
+    PUC577:  "GCF_900744565.1"
+    P12:     "GCA_049907315.1"
+    PUC_256: "GCA_049907355.1"
+    ICC5:    "GCA_049907385.1"
+    PUC_606: "GCA_049907415.1"
+    P8:      "GCA_049907465.1"
+    PUC_90:  "GCA_049907515.1"
+    PUC_75:  "GCA_049907605.1"
+
+# Tipificación por clado (D07). El clado se asigna por identidad de tcdB
+# contra las referencias ancla; la toxina binaria es un atributo aparte.
+# Validación de identidad de los genes hallados por alias de producto (D09).
+# Umbral elegido a partir de la separación medida: los genes hallados por su
+# nombre tienen contención >= 0.41 contra las referencias, y ninguno de los
+# capturados por alias supera 0.385.
+identity:
+  kmer_size: 21
+  min_containment: 0.40
+
+typing:
+  kmer_size: 21
+  min_jaccard: 0.80
+  clade_refs:
+    clade1_RT012: "GCF_000953275.1"
+    clade2_RT027: "GCF_015732555.1"
+
+# Genes de interés.
+#   role        target = se diseñan crRNA sobre él; context = solo referencia.
+#   require_orf si es true, las copias con el marco de lectura interrumpido se
+#               excluyen del conjunto de diseño. En tcdC es false a propósito:
+#               en RT027 el pseudogén es la señal que se busca, no un defecto
+#               (ver D05).
+#   product_aliases solo se consultan cuando el gen no aparece por su nombre, y
+#               lo que encuentran se valida por identidad contra las referencias
+#               ancla antes de aceptarse (ver D09). Son términos genéricos:
+#               "ADP-ribosyltransferase family protein" no es cdtA.
+genes:
+  tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"]}
+  tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"]}
+  tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"]}
+  tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"]}
+  tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"]}
+  cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"]}
+  cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"]}
+  cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"]}
