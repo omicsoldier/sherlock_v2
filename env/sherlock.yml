@@ -1,0 +1,18 @@
+# Entorno principal: alineamiento, estructura de RNA, BLAST, utilidades.
+# Versiones fijadas segun la instalacion verificada en diciembre de 2026.
+name: sherlock
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - biopython=1.88
+  - numpy=2.4
+  - pandas=3.1
+  - scipy=1.17
+  - mafft=7.526
+  - viennarna=2.8.0
+  - blast=2.17.0
+  - bowtie2=2.5.5
+  - seqkit=2.14.0
+  - primer3=2.6.1
+  - ncbi-datasets-cli
+  - pyyaml

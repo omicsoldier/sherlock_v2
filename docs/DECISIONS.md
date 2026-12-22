@@ -1,0 +1,202 @@
+# Decisiones de diseño
+
+Cada decisión registra el contexto, la evidencia que la sustenta y la referencia
+bibliográfica correspondiente. El estado indica si está confirmada por el equipo
+o si es una propuesta a la espera de revisión.
+
+Las referencias completas están en [REFERENCES.md](REFERENCES.md).
+La auditoría de la versión anterior está en [V1_AUDIT.md](V1_AUDIT.md).
+
+---
+
+## D01 — El spacer es el complemento reverso del transcrito
+
+**Estado:** confirmada (corrección de un error del v1)
+
+**Contexto.** El crRNA se compone de un *direct repeat* en 5' seguido de un spacer
+de 28 nt. Para que la Cas13a corte, el spacer debe hibridar con el RNA blanco, es
+decir debe ser su complemento reverso.
+
+**Evidencia.** ADAPT entrega las guías en el mismo sentido que las secuencias de
+entrada. Su documentación lo advierte de forma explícita: *"Synthesized guide
+sequences should be reverse complements of the output sequences"*. El v1 tomaba
+la columna `target-sequences` y la usaba tal cual: los 32 diseños quedaron
+invertidos y ninguno habría hibridado con el mRNA.
+
+**Referencia.** Metsky et al. 2022, *Nat Biotechnol* 40:1123-1131,
+doi:10.1038/s41587-022-01213-5. Protocolo de síntesis del crRNA: Kellner et al.
+2019, *Nat Protoc*, doi:10.1038/s41596-019-0210-2.
+
+**Decisión.** El pipeline aplica el complemento reverso al salir de ADAPT, y una
+prueba automática verifica que cada spacer hibrida en antisentido contra el CDS
+de referencia. Un spacer en sentido es un error que detiene la ejecución.
+
+---
+
+## D02 — Las coordenadas que entrega ADAPT son absolutas
+
+**Estado:** confirmada (corrección de un error del v1)
+
+**Contexto.** En modo `sliding-window`, ADAPT informa la posición del blanco en
+la columna `target-sequence-positions`. Hay que saber si es relativa a la ventana
+o al alineamiento completo para ubicar el spacer dentro del amplicón RT-RPA.
+
+**Evidencia.** La posición es absoluta respecto del alineamiento de entrada. El
+v1 le sumaba el inicio de la ventana, desplazando cada coordenada. Verificado de
+forma empírica: para el candidato de *tcdA* mejor rankeado, el spacer está en la
+posición 752 del CDS, pero sus partidores amplifican desde la 1243; la diferencia
+coincide exactamente con el inicio de la ventana. Con las coordenadas corregidas,
+29 de los 32 diseños del v1 caen fuera de su propio amplicón.
+
+**Decisión.** Las coordenadas se usan sin corrección. Una prueba comprueba que
+cada spacer queda contenido entre sus partidores y sin solaparlos.
+
+---
+
+## D03 — Un solo crRNA pan-*tcdB*
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Contexto.** El v1 dividía *tcdB* en dos crRNA, uno por clado, argumentando que
+un crRNA único bajaría la sensibilidad a ≤86 %.
+
+**Evidencia.** Sobre las 277 secuencias de *tcdB* recuperadas, existen 244
+ventanas de 28 nt presentes en el 100 % de las cepas sin ninguna diferencia, de
+las cuales 119 cumplen además GC 25-65 %, sin homopolímeros de T y sin G inicial.
+La cobertura incluye las 11 cepas chilenas con *tcdB*. El bloque conservado más
+largo abarca 56 nt. La cifra del ≤86 % provenía de grupos mal clasificados
+(ver D07), de modo que la justificación para dividir no se sostiene.
+
+**Decisión propuesta.** Un crRNA pan-*tcdB*, elegido dentro del bloque más
+conservado. La diferenciación de RT027 no recae en *tcdB* sino en *cdtAB* y
+*tcdC*. Se sintetiza un segundo candidato de respaldo sin incluirlo en el
+multiplex.
+
+---
+
+## D04 — El control interno es 16S
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Contexto.** El proyecto financiado define el control interno como rRNA 16S de
+*C. difficile*, con el fin de distinguir un negativo verdadero de un falso
+negativo por inhibidores de la matriz fecal. El v1 lo sustituyó por *rpoB*
+aduciendo reactividad cruzada con la microbiota.
+
+**Evidencia.** Se midieron ambos genes con el mismo criterio, buscando ventanas
+de 28 nt presentes en todas las cepas de *C. difficile* y ausentes en 24 especies
+intestinales, incluidas las Peptostreptococcaceae más emparentadas
+(*Romboutsia*, *Paraclostridium*, *Terrisporobacter*, *Intestinibacter*):
+
+| | 16S | rpoB |
+|---|---|---|
+| Genomas con el gen anotado | 316/329 | 289/329 |
+| Ventanas en el 100 % de las cepas | 1 191 | 710 |
+| Ausentes en las otras 24 especies | 309 | 623 |
+| Tras filtros de GC, poli-T y G inicial | 190 | 411 |
+
+*rpoB* ofrece más ventanas específicas, pero basta una y el 16S ofrece 190. El
+argumento que motivó el cambio es evitable eligiendo bien la región, no una
+propiedad inevitable del gen.
+
+El criterio decisivo es la abundancia del molde. El rRNA 16S constituye del orden
+del 80 % del RNA total bacteriano, mientras que un mRNA como el de *rpoB* está en
+pocas copias por célula. Ante inhibición parcial —el escenario que el control debe
+detectar— el 16S conserva señal y *rpoB* puede perderla.
+
+**Decisión propuesta.** Volver al 16S, con una condición: la ventana elegida debe
+validarse contra el catálogo UHGG antes de sintetizar, ya que aquí solo se
+probaron 24 especies.
+
+---
+
+## D05 — *tcdC*: la deleción de la posición 117, con la diferencia en la semilla
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Contexto.** RT027 presenta dos lesiones en *tcdC*: una deleción puntual en la
+posición 117 y una deleción de 18 nt. Hay que elegir cuál sirve para discriminar.
+
+**Evidencia.** La deleción de 18 nt cae dentro de una repetición
+(`GCTGAAGAAGCTAAAAAAGCTGAAGAAGCT`): ninguna ventana de 28 nt sobre ella difiere en
+más de 2 bases respecto del alelo silvestre, por lo que no discrimina. La deleción
+de la posición 117 genera un corrimiento del marco de lectura que produce hasta 8
+diferencias en una ventana de 28 nt.
+
+**Referencias.** Wolff et al. 2009 muestran que la deleción en la posición 117
+*"is well conserved in all PCR ribotype 027 isolates"* y la usan como blanco
+discriminante (doi:10.1007/s10096-009-0731-7). Wessels et al. 2020 establecen que
+en Cas13 *"spacer nucleotides 15-21 are largely intolerant of target site
+mismatches"*, es decir, la región semilla
+(doi:10.1038/s41587-020-0456-9).
+
+**Decisión propuesta.** Un crRNA dirigido al alelo RT027 en la posición 117,
+ubicando las diferencias respecto del alelo silvestre en las posiciones 15-21 del
+spacer. Señal positiva significa RT027. Las ventanas que sitúen la diferencia en
+los extremos se descartan, porque Cas13 tolera esos desajustes y el ensayo
+perdería especificidad.
+
+---
+
+## D06 — Panel de cuatro crRNA más control interno
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Contexto.** El v1 llegó a 9 blancos repartidos en dos reacciones, incluyendo
+*tpiA*, que el proyecto no contempla.
+
+**Evidencia.** El proyecto financiado compromete *"multiplexación con 4 crRNAs"*
+dirigidos a los transcritos de *tcdA*, *tcdB* y *cdtAB* y al regulador *tcdC*, más
+*"un crRNA como control interno de especie (rRNA 16s C. difficile)"*.
+
+**Decisión propuesta.**
+
+| crRNA | Blanco | Función |
+|---|---|---|
+| 1 | *tcdA* | Toxina A |
+| 2 | *tcdB* pan | Toxina B, todas las cepas |
+| 3 | *cdtA*/*cdtB* | Toxina binaria |
+| 4 | *tcdC* pos. 117 | Identifica RT027 |
+| CI | 16S | Inhibición y especie |
+
+---
+
+## D07 — El clado se asigna por identidad de *tcdB*, no por presencia de toxina binaria
+
+**Estado:** confirmada (corrección de un error del v1)
+
+**Contexto.** El v1 agrupaba las cepas según tuvieran o no toxina binaria y
+trataba ese grupo como si fuera el linaje RT027.
+
+**Evidencia.** La toxina binaria no es exclusiva de RT027: RT078, de otro clado,
+también la porta. Al medir la similitud de *tcdB* (Jaccard de k-meros, k=21) contra
+R20291 (RT027) y CD630Derm (RT012), el grupo con toxina binaria resultó mezclado:
+
+| Grupo del v1 | *tcdB* tipo RT027 | *tcdB* tipo 630 | *tcdB* divergente |
+|---|---|---|---|
+| A (binaria +) | 66 | 0 | 43 |
+| B | 0 | 147 | 18 |
+| C | 1 | 2 | 0 |
+
+43 de 109 cepas del grupo "RT027" no lo eran. Todo diseño derivado de esa
+partición heredaba la contaminación.
+
+**Decisión.** La asignación de clado se hace por identidad de *tcdB* contra
+referencias ancla, y la presencia de toxina binaria se registra como un atributo
+aparte, no como criterio de agrupación.
+
+---
+
+## D08 — Secuencia del *direct repeat*
+
+**Estado:** abierta, requiere confirmación del equipo
+
+**Contexto.** El v1 emplea
+`GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, con dos G adicionales respecto de la
+secuencia del protocolo de referencia
+(`gauuuagacuaccccaaaaacgaagggg acuaaaac`, Kellner et al. 2019,
+doi:10.1038/s41596-019-0210-2). La variante del v1 coincide con la publicada por el
+grupo en Calderón et al. 2024 (doi:10.3390/microorganisms12020283).
+
+**Pendiente.** Confirmar con el equipo cuál se usará, ya que afecta a todos los
+oligos a sintetizar.

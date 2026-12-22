@@ -1,0 +1,22 @@
+# Datos y resultados: NO se versionan (este repositorio es publico)
+data/
+results/
+work/
+*.fasta
+*.fna
+*.gff
+*.gb
+*.zip
+*.tsv
+*.pdf
+!docs/**/*.pdf
+!tests/fixtures/*.fasta
+!tests/fixtures/*.tsv
+
+# Entornos y cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.snakemake/
+*.log
+.DS_Store
