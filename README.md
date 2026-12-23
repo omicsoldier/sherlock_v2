@@ -153,15 +153,24 @@ confirm species identity — that role is served by *tpiA* (D33).
 
 - **Nothing has been tested in the laboratory.** All activity values are
   predictions.
-- Predicted accessibility and predicted activity are nearly independent in this
-  dataset (r = 0.137), so accessibility is used only as a final tie-breaker
-  (D24).
+- **Target RNA accessibility is unvalidated.** No published study relates
+  RNAplfold, or any accessibility measure, to Cas13a cleavage rate or to assay
+  limit of detection; ADAPT's own best-performing model used raw sequence with
+  no structural input. Here accessibility is the last tie-breaker only, and
+  predicted accessibility and predicted activity are nearly independent in this
+  dataset (r = 0.137) (D24).
 - crRNA folding is predicted for the free RNA. In the reaction the crRNA is
   bound to the protein, which imposes its own conformation, so folding warnings
   are advisory (D26, D08).
 - The *cdtA* holdout figure is low (0.360) because the locus is frequently
   present as a pseudogene; module 03 distinguishes pseudogene fragments from
   unrelated genes carrying the same annotated product (D29).
+- Four of the twelve panel primers fall below the 30% GC that vendors
+  recommend, and three carry a homopolymer of five bases or more. This is
+  expected in a 28.9% GC genome and is reported rather than filtered: raising
+  the floor would leave much of the genome without primers. The affected
+  primers are named in the output so the first suspect is known if one
+  underperforms (D36).
 - The exclusion database covers 29 species. For the protein-coding targets this
   is adequate; the 16S control required the far larger type-strain comparison
   described above.

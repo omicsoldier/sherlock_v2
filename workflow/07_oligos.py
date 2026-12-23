@@ -39,6 +39,28 @@ def to_dna(rna: str) -> str:
     return rna.replace("U", "T")
 
 
+def gc_frac(seq: str) -> float:
+    """Fracción de G+C de la parte que hibrida, sin contar el promotor T7."""
+    seq = seq.upper()
+    return (seq.count("G") + seq.count("C")) / len(seq) if seq else 0.0
+
+
+def homopolimero(seq: str) -> int:
+    """Longitud del tramo de una sola base más largo.
+
+    En un genoma al 28,9 % de GC los tramos poli-A y poli-T son frecuentes.
+    Ninguna de las herramientas de diseño de partidores RPA al uso los filtra
+    por defecto, de modo que la comprobación se hace aquí. Un tramo largo
+    favorece el deslizamiento de la polimerasa y el apareamiento fuera de
+    registro; se avisa a partir de cinco bases iguales (D36).
+    """
+    mejor = act = 1
+    for a, b in zip(seq.upper(), seq.upper()[1:]):
+        act = act + 1 if a == b else 1
+        mejor = max(mejor, act)
+    return mejor if seq else 0
+
+
 def coverage(spacer: str, seqs: List[str], max_mm: int = 1) -> Dict[str, int]:
     """Cuántas secuencias detectaría el spacer, por número de desajustes.
 
@@ -211,6 +233,10 @@ def main() -> int:
                 cob_amp += 1
 
         crrna = to_rna(dr) + to_rna(spacer)
+        todos_primers = [x for x in fws] + [revcomp(x) for x in rvs]
+        gcs = [gc_frac(x) for x in todos_primers]
+        homos = [homopolimero(x) for x in todos_primers]
+
         rows.append({
             "gene": gene,
             "rango": t["rango"],
@@ -235,6 +261,15 @@ def main() -> int:
             "invertido": "si" if invertido else "no",
             "dentro_amplicon": "si" if dentro else "no",
             "hibrida_transcrito": "si" if hibrida_transcrito else "no",
+            # Composición de los partidores. No invalidan el diseño: en un
+            # organismo al 28,9 % de GC, exigir el mínimo que recomiendan los
+            # fabricantes (30 %) dejaría sin partidores a buena parte del
+            # genoma. Se miden y se avisan para que el laboratorio lo sepa
+            # antes de encargarlos (D36).
+            "gc_min_primer": round(min(gcs), 3) if gcs else "",
+            "gc_max_primer": round(max(gcs), 3) if gcs else "",
+            "primers_gc_bajo_30": sum(1 for g in gcs if g < 0.30),
+            "homopolimero_max": max(homos) if homos else 0,
         })
 
     path = out / "oligos.tsv"
@@ -255,6 +290,19 @@ def main() -> int:
             log(f"  {f}")
         die(f"{len(fatal)} diseños no superan la verificación. No se continúa.")
     log(f"\nLos {len(rows)} diseños superan las cuatro comprobaciones.")
+
+    # Avisos de composición: no invalidan nada, informan.
+    bajos = [r for r in rows if r.get("primers_gc_bajo_30")]
+    homo = [r for r in rows if (r.get("homopolimero_max") or 0) >= 5]
+    if bajos or homo:
+        log("\nComposición de los partidores (avisos, no descartes):")
+        if bajos:
+            log(f"  {len(bajos)}/{len(rows)} diseños llevan algún partidor por "
+                f"debajo del 30 % de GC que recomiendan los fabricantes. "
+                f"El genoma está al 28,9 %, así que es esperable (D36).")
+        if homo:
+            log(f"  {len(homo)}/{len(rows)} diseños llevan un homopolímero de "
+                f"5 bases o más en algún partidor.")
     return 0
 
 

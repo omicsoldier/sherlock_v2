@@ -70,6 +70,17 @@ def cargar(data: Path) -> List[dict]:
     for f in filas:
         p_ = f["pos_ref_inicio"]
         f["accesibilidad"] = acc.get((f["gene"], int(p_)), -1.0) if p_ else -1.0
+    # Composición de los partidores (módulo 07). En un organismo al 28,9 % de
+    # GC no sirve como filtro —dejaría sin diseño a buena parte del genoma— pero
+    # sí como desempate: entre dos diseños de igual cobertura y margen, es
+    # preferible el que no obliga a encargar un partidor al 25 % de GC o con un
+    # tramo de seis bases iguales. Se ordena por delante de la accesibilidad,
+    # que no tiene validación experimental, y por detrás del plegado, que sí
+    # tiene un mecanismo conocido detrás (D36).
+    for f in filas:
+        f["gc_bajo"] = int(f.get("primers_gc_bajo_30") or 0)
+        f["homopol"] = int(f.get("homopolimero_max") or 0)
+
     # Plegado del crRNA (módulo 13). A diferencia de la accesibilidad, aquí hay
     # un mecanismo conocido detrás: la horquilla del repeat es lo que la enzima
     # reconoce para cargar la guía. Entra en la selección por delante de la
@@ -102,7 +113,15 @@ def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
                  if not (cfg_r["excluir_riesgo"] and f["veredicto"] == "RIESGO")
                  and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
         f_desc = aptos or cand        # si ninguno pasa, se informa igual
+        # Orden de desempate, de más a menos fundado. La composición de los
+        # partidores va por delante del plegado del crRNA por una razón
+        # concreta: el plegado predicho corresponde al RNA libre y la enzima
+        # impone su propia conformación al repeat al unirlo, de modo que una
+        # predicción mala puede no tener consecuencia; en cambio la
+        # amplificación por RPA ocurre sin ninguna proteína que corrija un
+        # partidor al 25 % de GC o con un tramo de seis bases iguales (D36).
         mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"],
+                                              f["gc_bajo"], f["homopol"],
                                               -f["plegado_ok"], -f["horquilla"],
                                               -f["act"],
                                               -f["accesibilidad"]))[0]

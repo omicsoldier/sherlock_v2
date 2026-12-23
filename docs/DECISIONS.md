@@ -951,6 +951,28 @@ escrita, no un peso que se cree aplicado y no lo está.
 
 ---
 
+
+### Nota añadida: la accesibilidad no tiene validación experimental
+
+Una revisión bibliográfica posterior buscó el respaldo de este criterio y el
+resultado conviene dejarlo escrito sin suavizarlo: **ningún estudio publicado
+relaciona RNAplfold, ni ninguna otra medida de accesibilidad, con la tasa de
+corte de Cas13a ni con el límite de detección de un ensayo.** La idea de evitar
+estructura en el blanco circula como asentada, pero su origen rastreable es una
+frase heurística y texto de patente, no un experimento.
+
+Hay además un dato que viene del propio ADAPT y que pesa: al entrenar sobre
+19.209 pares guía-blanco de LwaCas13a, el modelo que mejor funcionó fue una red
+convolucional **sobre la secuencia cruda**, que superó a los nueve modelos
+probados, incluidos los que llevaban rasgos construidos a mano. El modelo de
+ADAPT **no usa estructura como entrada**
+(doi:10.1038/s41587-022-01213-5).
+
+Esto no obliga a quitar la accesibilidad del pipeline, pero sí a no presentarla
+como más de lo que es. Queda como está —último desempate, por detrás de todo lo
+demás— y etiquetada como **no validada**. La correlación de 0,137 que se midió
+aquí entre accesibilidad y actividad predicha concuerda con esa lectura: son casi
+independientes.
 ## D25 — Qué moldes sintéticos hacen falta y de qué tipo
 
 **Estado:** resuelta
@@ -1525,3 +1547,108 @@ problema del ensamblado o de su identificación. La cifra honesta sigue siendo
 revise el diseño pueda aplicar el filtro que prefiera y ver por sí mismo que las
 conclusiones no dependen de esa elección. Eso es preferible a tomar la decisión
 por él sin decírselo.
+
+---
+
+## D36 — Composición de los partidores en un genoma al 28,9 % de GC
+
+**Estado:** resuelta — se mide y se avisa; el panel no cambia, y se explica por
+qué
+
+**El punto de partida.** Una revisión bibliográfica señaló dos cosas sobre los
+partidores de RPA en este organismo. La primera: **no existe fuente primaria que
+explique por qué la RPA falla en moldes ricos en AT**; las reglas que circulan
+—GC del 30 al 60 %, evitar por debajo del 30 %— son material de fabricante, no
+resultado publicado. La segunda, que sí es verificable y más útil: **ninguna de
+las herramientas de diseño de partidores RPA al uso filtra homopolímeros por
+defecto**, y en un genoma al 28,9 % de GC los tramos poli-A y poli-T son
+frecuentes.
+
+**Qué hay en el panel.** Medido sobre la parte que hibrida, sin contar el
+promotor T7:
+
+| | Panel | Los 40 diseños |
+|---|---|---|
+| Partidores por debajo del 30 % de GC | **4 de 12** | 35 de 40 diseños |
+| Con un homopolímero de 5 bases o más | **3 de 12** | 15 de 40 diseños |
+| Homopolímero más largo | 6 nt | — |
+
+El partidor más expuesto es `cdtA_rv1`: 25,0 % de GC **y** un tramo de seis bases
+iguales.
+
+**Por qué no se usa como filtro.** El umbral del pipeline ya era `[0.2, 0.7]`,
+más permisivo que el de los fabricantes (0,30) y que el del propio ADAPT (0,35).
+Subirlo al 30 % dejaría sin partidores a buena parte de un genoma que está al
+28,9 %: sería exigir al diseño una composición que el organismo no tiene. Lo que
+se hizo fue medirlo, avisarlo y usarlo como desempate.
+
+**Dónde va el desempate, y por qué ahí.** Por delante del plegado del crRNA, lo
+que puede parecer contraintuitivo y tiene una razón concreta: el plegado predicho
+corresponde al **RNA libre**, y la enzima impone su propia conformación al repeat
+al unirlo, de modo que una predicción mala puede no tener consecuencia alguna. La
+amplificación por RPA, en cambio, ocurre **sin ninguna proteína que corrija** un
+partidor al 25 % de GC o con seis bases iguales seguidas. Y por detrás de
+cobertura y margen, que es lo que decide el resultado.
+
+**El panel no cambia, y el motivo es el correcto.** Existen alternativas de
+composición perfecta, pero todas pierden en un criterio superior:
+
+| Gen | Elegido | Alternativa mejor compuesta | Por qué pierde |
+|---|---|---|---|
+| *cdtA* | r2: 111/111, margen 8 | r4: 0 GC bajos, homopolímero 4 | 110/111: un genoma menos |
+| *cdtB* | r1: 112/112, margen 10 | r7: composición perfecta | margen 6 frente a 10 |
+| *tcdA* | r3: 242/242, margen 10 | r8 | 178/242 |
+| *tcdB* | r3: 272/274, margen 3 | r2 | 74/274 |
+| *tcdC*, *tpiA* | — | ninguna | — |
+
+Sacrificar cobertura o margen de especificidad por la composición de un partidor
+sería un mal negocio, y el orden de criterios lo impide. El caso de *cdtA* es el
+único discutible: se acepta un homopolímero de seis bases a cambio de **un solo
+genoma** de cobertura. Queda anotado por si el laboratorio prefiere la otra
+opción, que es una decisión legítima.
+
+**Lo que esto aporta, siendo exactos.** No un panel distinto, sino que quien
+encargue los oligos sepa de antemano cuáles son los cuatro partidores que caen
+por debajo de la recomendación del fabricante y cuál lleva el tramo largo. Si
+alguno falla en el piloto, el primer sospechoso ya está señalado y no habrá que
+buscarlo.
+
+---
+
+## D37 — Si algún día se usa UHGG como base de exclusión, hay que podarla
+
+**Estado:** anotada por adelantado; no afecta al pipeline actual
+
+**Por qué se escribe esto ahora.** La base de exclusión actual son 29 especies
+elegidas a mano (D20), y una mejora evidente es sustituirla por un catálogo de
+microbiota intestinal humana. El candidato natural es **UHGG**, de MGnify: la
+versión 2.0.2 ofrece 4.744 representantes de especie, que es un tamaño manejable.
+Antes de hacerlo hay que saber una cosa que no es obvia.
+
+**La trampa.** **UHGG contiene *Clostridioides difficile***. Hay dos clústeres:
+
+- `MGYG000002369` — *s__Clostridioides difficile*, 377 genomas
+- `MGYG000002370` — *s__Clostridioides difficile_A*, la segunda especie en que
+  GTDB divide el taxón
+
+Usarla tal cual como base de exclusión haría que **todas** las guías del panel
+parecieran inespecíficas, porque estarían acertando sobre su propio blanco. El
+fallo no daría error: daría un resultado limpio y equivocado, que es la peor
+clase de fallo. Hay que eliminar **los dos** clústeres, no solo el primero.
+
+**Lo que además conviene hacer.** La exclusión debería **cambiar según el gen
+blanco**, porque los organismos peligrosos no son los mismos:
+
+- Para los genes de toxina, los que importan son los portadores de homólogos de
+  las toxinas clostridiales grandes —*Paeniclostridium sordellii* (TcsL, TcsH),
+  *Clostridium perfringens* (toxina iota), *Clostridium novyi* (TcnA)—, que son
+  taxonómicamente lejanos pero llevan los homólogos de nucleótido más próximos.
+  Los tres están ya en la base actual, y el módulo 08 detecta precisamente a
+  *P. sordellii* frente a *tcdB*, lo que confirma que el panel actual apunta
+  donde debe.
+- Para blancos ribosómicos mandan los vecinos taxonómicos, y para eso el módulo
+  15 ya usa las 27.657 cepas tipo de NCBI, que es mejor instrumento que UHGG.
+
+**Estado actual.** No se ha migrado. La base de 29 especies cubre las dos
+categorías que la literatura señala y el panel pasa sus comprobaciones. Esta
+decisión existe para que, el día que se amplíe, la poda no se olvide.
