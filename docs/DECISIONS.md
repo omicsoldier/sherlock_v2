@@ -1654,88 +1654,97 @@ categorías que la literatura señala y el panel pasa sus comprobaciones. Esta
 decisión existe para que, el día que se amplíe, la poda no se olvide.
 
 ---
+## D38 — Validación contra todo RefSeq: tres errores de medida y un panel mejor
 
-## D38 — Validación del panel contra todo RefSeq, y lo que cambió por verla
+**Estado:** aplicada — módulo 17; el panel cambia en tres genes y sus fallos se
+reducen a la mitad
 
-**Estado:** aplicada — módulo 17; el panel cambia en dos genes y aparece un fallo
-del módulo 12
+**El punto de partida.** El pipeline diseñaba sobre 329 genomas y validaba sobre
+150 más. De los 38.624 ensamblados públicos de la especie estaba usando el 1 %.
 
-**Lo que había.** El pipeline diseñaba sobre 329 genomas y validaba sobre 150
-más (módulo 14). Esa validación respondía a la pregunta correcta pero con pocos
-datos, y la revisión bibliográfica señaló que de los 38.624 ensamblados de la
-especie el pipeline estaba usando el 1 %.
+**Qué conjunto, y por qué no los 38.624.** De esos, **34.455 son contigs**:
+ensamblados de vigilancia fragmentados, en los que un gen puede quedar partido
+entre dos. Contarlos como fallo del diseño sería atribuir al crRNA un defecto del
+ensamblado. El conjunto correcto es **RefSeq**: 3.547 ensamblados curados, de los
+que **3.514 pasan** el filtro de calidad (completitud ≥ 95 %, contaminación
+≤ 5 %, verificación taxonómica por ANI correcta). Descontando los ya usados
+quedan **3.207 genomas nuevos**, diez veces el conjunto de diseño.
 
-**Qué conjunto se eligió, y por qué no los 38.624.** De los 38.624, **34.455 son
-contigs**: ensamblados de vigilancia fragmentados, en los que un gen puede quedar
-partido entre dos contigs. Eso ya se había visto en las cepas chilenas, donde el
-16S aparecía en dos trozos. Contarlos como fallo del diseño sería atribuir al
-crRNA un defecto del ensamblado. El conjunto correcto es **RefSeq**, que está
-curado: 3.547 ensamblados, de los cuales **3.514 pasan** el filtro de calidad
-(completitud ≥ 95 %, contaminación ≤ 5 %, verificación taxonómica por ANI
-correcta). Descontando los 329 del diseño y los que ya usaba el módulo 14,
-quedan **3.207 genomas que el pipeline no había visto nunca**: diez veces el
-conjunto de diseño.
+**La medición no necesita anotación**, basta buscar el sitio en las dos hebras,
+pero sí necesita un denominador correcto, y ahí estuvo la dificultad. Un genoma
+puede no dar señal porque **el gen no está** —cepa no toxigénica, o sin el locus
+binario—, que no es un fallo, o porque **el gen está y el sitio cambió**, que sí
+lo es. Separarlos bien costó tres intentos, y conviene dejar escrito por qué,
+porque las tres versiones daban resultados plausibles y dos eran falsas.
 
-**Cómo se mide, sin necesitar anotación.** Basta buscar la secuencia del sitio
-blanco en las dos hebras. Eso permite separar los dos motivos por los que un
-genoma no da señal, que no son lo mismo: que **el gen no esté** —cepa no
-toxigénica, o que perdió el locus binario—, en cuyo caso no hay nada que detectar
-y no cuenta como fallo; o que **el gen esté y el sitio haya cambiado**, que sí lo
-es. Se distinguen mirando si los partidores del mismo diseño están presentes.
+**Error 1: cada diseño medido contra su propio denominador.** La primera versión
+daba por presente el gen si el diseño que se estaba midiendo encontraba su sitio
+o su partidor. Así cada diseño se mide contra un denominador distinto, y sale
+favorecido precisamente el que menos genomas reconoce, porque los que no
+reconoce no entran en su denominador en lugar de contar como fallo. Con ese
+método *cdtB* r6 daba **100,00 %** y parecía el mejor del gen. Con denominador
+común tiene cuatro fallos y hay seis diseños mejores.
 
-**El panel que había, medido a escala:**
+**Error 2: unión de sondas.** La segunda versión tomaba el gen por presente si
+**cualquier** diseño del gen lo encontraba. Basta entonces un diseño cuyo sitio
+aparezca fuera del gen para inflar el denominador de todos los demás, y con
+*cdtB* ocurre: su diseño r10 acierta en el 92 % de los genomas cuando la toxina
+binaria está en una cuarta parte de las cepas. Resultado: coberturas del 31 % en
+diseños correctos.
 
-| Gen | Genomas con el gen | Sitio intacto | Cobertura |
-|---|---|---|---|
-| *tpiA* | 3.198 | 3.198 | **100,00 %** |
-| *cdtA* | 727 | 727 | **100,00 %** |
-| *tcdA* | 2.773 | 2.772 | 99,96 % |
-| *tcdC* | 2.774 | 2.773 | 99,96 % |
-| *tcdB* | 2.775 | 2.722 | 98,09 % |
-| ***cdtB*** | 726 | 703 | **96,83 %** |
+**Error 3: la mayoría, y un partidor contado diez veces.** La tercera versión
+pedía mayoría de las sondas, con dos defectos. Con dos candidatos, «mayoría»
+equivale a unanimidad, y por eso *tpiA* —housekeeping, presente en casi todas las
+cepas— salía ausente en 291 genomas. Y el recurso al partidor cuando ningún sitio
+aparece contaba **un voto por candidato**, cuando todos los candidatos de un gen
+comparten el partidor del panel: diez votos de golpe, suficientes para declarar
+presente un gen del que no aparece ni un solo sitio. Eso inflaba el denominador
+de *cdtB* en 65 genomas. Se comprobó descargándolos: **65 de 67 no tienen ningún
+sitio de *cdtA* ni de *cdtB***, es decir, no llevan el locus binario.
 
-El marcador de especie aguanta sin un solo fallo en 3.198 genomas, que es
-exactamente lo que se le pide. Y aparece lo que 329 genomas no podían mostrar:
-***cdtB* pierde 23 genomas**, cuando en el conjunto de diseño era 112 de 112.
+**El criterio que quedó.** El gen está si lo encuentran **al menos un tercio** de
+las sondas del gen, nunca menos de una, y el recurso al partidor cuenta **una
+vez**. Es robusto a los dos extremos: ni exige unanimidad con pocos candidatos,
+ni deja que un diseño anómalo decida por los demás. La comprobación de que
+funciona es que *cdtA* y *cdtB*, que van en el mismo locus, dan ahora
+denominadores casi iguales —725 y 730— cuando antes diferían en 70.
 
-**Lo que se hizo con ese dato.** Medir también los 40 diseños alternativos, no
-solo el del panel, y dejar que la cobertura a escala entre como criterio de
-selección en el módulo 09, **por delante de todos los demás**: son diez veces más
-genomas y ninguno visto antes, de modo que es la mejor evidencia disponible sobre
-si un diseño acierta. Entra **en tramos de medio punto porcentual**, no al
-decimal, para que una diferencia de uno o dos genomas no baste para sacrificar
-margen de especificidad. Sin ese detalle, *tcdC* habría cambiado de diseño para
-ganar un genoma a cambio de tres unidades de margen.
+**El panel resultante, y lo que cambia:**
 
-**El panel cambia en dos genes:**
+| Gen | Antes | Fallos | Horquilla | | Ahora | Fallos | Horquilla | Margen |
+|---|---|---|---|---|---|---|---|---|
+| *cdtA* | r2 | 2 | 0,444 | → | **r5** | **0** | **1,000** | 5 |
+| *cdtB* | r1 | 27 | 1,000 | → | **r7** | **2** | 1,000 | 6 |
+| *tcdB* | r3 | 58 | 1,000 | → | **r7** | **38** | 1,000 | 3 |
+| *tcdA* | r3 | 2 | 1,000 | = | r3 | 2 | 1,000 | 10 |
+| *tcdC* | r2 | 5 | 1,000 | = | r2 | 5 | 1,000 | 8 |
+| *tpiA* | r1 | 0 | 1,000 | = | r1 | 0 | 1,000 | 6 |
 
-| Gen | Antes | Ahora | Cobertura a escala |
-|---|---|---|---|
-| *cdtB* | r1 | **r6** | 96,83 % → **100,00 %** |
-| *tcdB* | r3 | **r7** | 98,09 % → 98,56 % |
+**Los fallos del panel pasan de 94 a 47**, y las seis horquillas quedan intactas,
+cuando antes la de *cdtA* estaba degradada a 0,444.
 
-Los otros cuatro ya eran la mejor opción. El cambio de *cdtB* es el que importa:
-recupera los 23 genomas, con la misma cobertura en el conjunto de diseño
-(112/112) y margen 8 en lugar de 10.
+**Un ajuste del criterio de selección, con fundamento.** La cobertura a escala
+entra por delante de todo lo demás, en tramos de medio punto para que una
+diferencia de uno o dos genomas no sacrifique especificidad. Y el margen de
+especificidad se **satura en 5**: por encima de cuatro o cinco desajustes ningún
+modelo publicado de Cas13a distingue nada —Gootenberg demuestra discriminación
+con dos, uno sintético y uno natural, y el modelo de Leski se entrena sobre cero
+a cuatro—, de modo que un margen de 9 no es mejor que uno de 8 en ningún sentido
+medible. Tratarlos como distintos hacía que una unidad de holgura sobrante
+pesara más que un homopolímero de cinco bases en un partidor, que sí tiene efecto
+conocido. Con la saturación, *cdtB* elige r7, el único diseño del gen con
+composición de partidores impecable: ninguno por debajo del 30 % de GC y ningún
+tramo de más de tres bases iguales.
 
-**Un intercambio que conviene no esconder.** El diseño r6 de *cdtB* es el único
-de su gen cuya horquilla predicha del crRNA se degrada: **de 1,000 a 0,444**. La
-alternativa r7 la conserva intacta y cubre 725 de 726, es decir **un genoma
-menos**. El panel usa r6 porque la cobertura está medida y el plegado es una
-predicción sin validación experimental (D24, D36), pero la diferencia entre
-ambos es de un solo genoma y la elección es revisable: si el laboratorio prefiere
-conservar el plegado, r7 es la opción conservadora, con margen 6 en lugar de 8.
-Esto es, en rigor, algo que decide un experimento y no un cálculo.
+**Un fallo del pipeline que esto destapó.** Al entrar en el panel un diseño con
+**dos variantes de partidor reverso** —que difieren en un nucleótido, porque la
+población tiene las dos—, el módulo 12 declaró inválido el molde sintético de
+*tcdB*. No lo era: el molde se construye de una cepa, que lleva una de las dos, y
+el módulo comprobaba siempre la primera. Ahora exige que **alguna** esté
+completa. El fallo llevaba ahí desde el principio, sin manifestarse porque ningún
+diseño del panel anterior tenía más de una variante.
 
-**Un fallo del pipeline que este cambio destapó.** Al entrar en el panel un
-diseño con **dos variantes de partidor reverso** —que difieren en un nucleótido,
-porque la población tiene las dos—, el módulo 12 declaró que el molde sintético
-de *tcdB* era inválido. No lo era: el molde se construye de una cepa, que lleva
-una de las dos variantes, y el módulo comprobaba siempre la primera. Ahora exige
-que **alguna** variante esté completa, que es lo correcto. El fallo llevaba ahí
-desde el principio y no se había manifestado porque ningún diseño del panel
-anterior tenía más de una variante.
+**Estado.** 6 crRNA de 64 nt, todos con la repetición directa; 13 partidores
+—uno más, por la segunda variante de *tcdB*—; 10 moldes sin fallos; 31 pruebas en
+verde.
 
-**Estado tras los cambios.** 6 crRNA de 64 nt, todos con la repetición directa;
-13 partidores —uno más que antes, por la segunda variante de *tcdB*—; 10 moldes
-sintéticos sin fallos; 31 pruebas en verde.

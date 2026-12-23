@@ -171,11 +171,21 @@ def main() -> int:
     genes = sorted(sondas)
     log(f"sondas a medir: {len(genes)}\n")
 
-    # presentes[gen] = genomas donde el gen está; acierta[gen] = y el sitio también
+    # presentes[sonda] = genomas donde el gen está; acierta[sonda] = y el sitio
+    # también. Con --candidatos el denominador se toma en común por gen: el gen
+    # está si **cualquier** diseño de ese gen lo encuentra, no solo el que se
+    # está midiendo. Sin eso cada diseño se mide contra su propio denominador,
+    # que depende de su propio partidor, y los porcentajes dejan de ser
+    # comparables entre sí: un diseño cuyo partidor localiza el gen en menos
+    # genomas sale favorecido, porque los que no encuentra no entran en su
+    # denominador en lugar de contar como fallo (D38).
     presentes = {g: 0 for g in genes}
     acierta = {g: 0 for g in genes}
     fallos: List[dict] = []
     hechos = 0
+    por_gen: Dict[str, List[str]] = {}
+    for clave in genes:
+        por_gen.setdefault(clave.split(":")[0], []).append(clave)
 
     for i in range(0, len(accs), args.lote):
         lote = accs[i:i + args.lote]
@@ -201,17 +211,46 @@ def main() -> int:
             texto = "".join(
                 l.strip() for l in fna.read_text().splitlines()
                 if not l.startswith(">")).upper()
-            for gen in genes:
-                s = sondas[gen]
-                hay_sitio = busca(texto, s["sitio"])
-                hay_gen = hay_sitio or (
-                    "partidor" in s and busca(texto, s["partidor"]))
-                if hay_gen:
-                    presentes[gen] += 1
-                    if hay_sitio:
-                        acierta[gen] += 1
+            # Primero, por gen, si el gen está: lo decide la unión de todas
+            # sus sondas, de modo que el denominador no dependa del diseño.
+            sitio_de = {g: busca(texto, sondas[g]["sitio"]) for g in genes}
+            gen_esta = {}
+            for g_base, claves in por_gen.items():
+                # Consenso por mayoría, no unión. La unión es frágil: basta un
+                # diseño cuyo sitio aparezca fuera del gen para inflar el
+                # denominador de todos los demás, y con cdtB ocurre —hay un
+                # diseño que acierta en el 92 % de los genomas cuando la toxina
+                # binaria solo está en una cuarta parte de las cepas, señal de
+                # que su sitio no es privativo del gen. La mayoría de las
+                # sondas del gen es robusta a ese caso (D38).
+                votos = sum(1 for k in claves if sitio_de[k])
+                if votos == 0:
+                    # Un solo voto, no uno por candidato: todos los candidatos
+                    # de un gen comparten el partidor del panel, de modo que
+                    # contarlo una vez por candidato daba de golpe tantos votos
+                    # como candidatos y bastaba para declarar presente un gen
+                    # del que no aparece ni un solo sitio. Eso inflaba el
+                    # denominador de cdtB en 65 genomas que no llevan el locus
+                    # binario, y los contaba como fallos del diseño (D38).
+                    votos = 1 if any(
+                        busca(texto, sondas[k]["partidor"])
+                        for k in claves if "partidor" in sondas[k]) else 0
+                # Un tercio de las sondas, nunca menos de una. La mayoría
+                # estricta no sirve: con dos candidatos exigiría unanimidad, y
+                # entonces un gen housekeeping presente en casi todas las cepas
+                # saldría ausente en cientos de genomas solo porque uno de sus
+                # dos diseños falla ahí. Un tercio sigue siendo robusto al caso
+                # contrario, el de un diseño cuyo sitio aparece fuera del gen,
+                # que por sí solo no alcanza el umbral (D38).
+                minimo = max(1, (len(claves) + 2) // 3)
+                gen_esta[g_base] = votos >= minimo
+            for clave in genes:
+                if gen_esta[clave.split(":")[0]]:
+                    presentes[clave] += 1
+                    if sitio_de[clave]:
+                        acierta[clave] += 1
                     else:
-                        fallos.append({"acc": acc, "gen": gen})
+                        fallos.append({"acc": acc, "gen": clave})
             hechos += 1
 
         pct = ", ".join(
@@ -230,14 +269,15 @@ def main() -> int:
                       "sitio_intacto": a, "cobertura_pct": round(cob, 2)})
     import csv as _csv
     with open(out / "cobertura.tsv", "w", newline="") as fh:
-        w = _csv.DictWriter(fh, delimiter="\t",
+        w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                             fieldnames=["gen", "genomas_con_el_gen",
                                         "sitio_intacto", "cobertura_pct"])
         w.writeheader()
         w.writerows(filas)
     if fallos:
         with open(out / "fallos.tsv", "w", newline="") as fh:
-            w = _csv.DictWriter(fh, delimiter="\t", fieldnames=["acc", "gen"])
+            w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                                fieldnames=["acc", "gen"])
             w.writeheader()
             w.writerows(fallos)
         log(f"\n{len(fallos)} casos en que el gen está y el sitio cambió: "

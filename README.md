@@ -153,30 +153,41 @@ confirm species identity — that role is served by *tpiA* (D33).
 
 The panel is validated against **3,207 RefSeq assemblies the pipeline had never
 seen** — ten times the design set — after filtering for assembly quality
-(completeness ≥ 95%, contamination ≤ 5%, ANI taxonomy check passed). Contig-level
-assemblies are excluded: 34,455 of the 38,624 public assemblies are fragmented
-draft genomes in which a target gene may be split across contigs, which would
+(completeness >= 95%, contamination <= 5%, ANI taxonomy check passed).
+Contig-level assemblies are excluded: 34,455 of the 38,624 public assemblies are
+fragmented drafts in which a target gene may be split across contigs, which would
 score an assembly defect as a design failure.
 
-Coverage is measured per gene, separating the two reasons a genome yields no
-signal: the gene is absent (non-toxigenic strain, or loss of the binary toxin
-locus), which is not a failure, from the gene being present with an altered
-target site, which is.
+Coverage separates the two reasons a genome yields no signal: the gene is absent
+(non-toxigenic strain, or no binary toxin locus), which is not a failure, from
+the gene being present with an altered target site, which is. Gene presence is
+called by consensus across the gene's candidate designs — at least one third of
+them — rather than by the design under test, so that every design is measured
+against the same denominator. Getting this wrong is easy and silent: three
+earlier formulations each produced plausible but false numbers, one of them
+crediting a design with 100% coverage that in fact ranks seventh of ten in its
+gene (D38).
 
 | Gene | Genomes with the gene | Site intact | Coverage |
 |---|---|---|---|
-| *tpiA* | 3,198 | 3,198 | **100.00%** |
-| *cdtB* | 727 | 727 | **100.00%** |
-| *cdtA* | 727 | 727 | **100.00%** |
-| *tcdA* | 2,773 | 2,772 | 99.96% |
-| *tcdC* | 2,774 | 2,773 | 99.96% |
-| *tcdB* | 2,781 | 2,741 | 98.56% |
+| *cdtA* | 725 | 725 | 100.00% |
+| *tpiA* | 3,198 | 3,198 | 100.00% |
+| *tcdA* | 2,774 | 2,772 | 99.93% |
+| *cdtB* | 730 | 728 | 99.73% |
+| *tcdC* | 2,778 | 2,773 | 99.82% |
+| *tcdB* | 2,779 | 2,741 | 98.63% |
 
-This validation changed the panel: at 329 genomes the *cdtB* design scored 112/112
-and looked settled, but at scale it lost 23 genomes (96.83%). An alternative with
-identical design-set coverage recovers all of them. Scale coverage therefore
-enters selection ahead of every other criterion, in half-point bands so that a
-one- or two-genome difference cannot outweigh specificity margin (D38).
+Scale validation changed the panel in three genes and **halved its total failures,
+from 94 to 47**. At 329 genomes the *cdtB* design scored 112/112 and looked
+settled; at scale it lost 27 genomes, and an alternative with identical design-set
+coverage loses 2. All six crRNAs now retain an intact repeat hairpin.
+
+Scale coverage enters selection ahead of every other criterion, in half-point
+bands so a one- or two-genome difference cannot outweigh specificity margin. The
+margin itself saturates at 5 mismatches: no published Cas13a activity model
+discriminates beyond four, so treating a margin of 9 as better than 8 would let
+surplus headroom outweigh a five-base homopolymer in a primer, which has a known
+effect (D38).
 
 ## Limitations
 

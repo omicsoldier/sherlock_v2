@@ -99,6 +99,15 @@ def cargar(data: Path) -> List[dict]:
     # que no tiene validación experimental, y por detrás del plegado, que sí
     # tiene un mecanismo conocido detrás (D36).
     for f in filas:
+        # Margen saturado. Por encima de cuatro o cinco desajustes ningún
+        # modelo publicado de Cas13a distingue nada: Gootenberg demuestra
+        # discriminación con dos —uno sintético y uno natural— y el modelo de
+        # Leski se entrena sobre cero a cuatro. Un margen de 9 no es por tanto
+        # "mejor" que uno de 8 en ningún sentido medible, y tratarlos como
+        # distintos hace que una unidad de holgura sobrante pese más que un
+        # homopolímero de cinco bases en un partidor, que sí tiene efecto
+        # conocido. Se satura en 5 y la elección pasa a lo tangible (D38).
+        f["margen_sat"] = min(f["margen"], 5) if f["margen"] >= 0 else -1
         f["gc_bajo"] = int(f.get("primers_gc_bajo_30") or 0)
         f["homopol"] = int(f.get("homopolimero_max") or 0)
 
@@ -142,8 +151,9 @@ def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
         # amplificación por RPA ocurre sin ninguna proteína que corrija un
         # partidor al 25 % de GC o con un tramo de seis bases iguales (D36).
         mejor = sorted(f_desc, key=lambda f: (-f["escala_tramo"],
-                                              -f["cob_n"], -f["margen"],
+                                              -f["cob_n"], -f["margen_sat"],
                                               f["gc_bajo"], f["homopol"],
+                                              -f["margen"],
                                               -f["plegado_ok"], -f["horquilla"],
                                               -f["act"],
                                               -f["accesibilidad"]))[0]
