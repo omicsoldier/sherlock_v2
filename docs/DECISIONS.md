@@ -128,7 +128,8 @@ probaron 24 especies.
 
 ## D05 — *tcdC*: la deleción de la posición 117, con la diferencia en la semilla
 
-**Estado:** propuesta, pendiente de confirmación del equipo
+**Estado:** resuelta: el diseño está hecho y verificado en D20, con la
+regla de Cas13a y no la de Cas13d que se había citado por error
 
 **Contexto.** RT027 presenta dos lesiones en *tcdC*: una deleción puntual en la
 posición 117 y una deleción de 18 nt. Hay que elegir cuál sirve para discriminar.
@@ -558,7 +559,8 @@ factor limitante es siempre la guía y nunca los partidores.
 
 ## D16 — Para *tcdB* el orden por actividad no es el criterio correcto
 
-**Estado:** propuesta, pendiente de confirmación del equipo
+**Estado:** resuelta por el criterio de D19, que ordena por cobertura y deja
+la actividad como desempate
 
 **Contexto.** El módulo 07 ordena los candidatos por actividad esperada, que es
 el objetivo que ADAPT maximiza. Para un blanco cuyo propósito es **cobertura
@@ -620,7 +622,8 @@ parentesco, indica que está midiendo lo que debe.
 
 ## D18 — En *tcdA* y *tcdB* la especie no la distingue el crRNA, sino los partidores
 
-**Estado:** propuesta, pendiente de confirmación del equipo
+**Estado:** resuelta por el criterio de D19, que filtra por margen antes de
+ordenar. El candidato elegido de tcdB tiene margen 3 en lugar de 0
 
 **Evidencia.** Al medir el margen de cada spacer frente a la base de exclusión
 —el mínimo de desajustes contra cualquier especie no blanco— la diferencia entre
