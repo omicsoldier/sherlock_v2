@@ -43,6 +43,58 @@ from common import die, load_config, log, read_fasta, revcomp, stage_dir
 TRANSVERSION = {"A": "C", "C": "A", "G": "T", "T": "G"}
 
 
+
+# Regiones del spacer que el modelo de LwaCas13a de Leski et al. 2023 señala
+# como las que más pesan en que haya señal o no (doi:10.1038/s41598-023-33494-4).
+# Numeradas 1-28 en dirección 5' a 3', como en ese trabajo.
+REGIONES = {
+    "interruptor HEPN (5-8)": range(5, 9),
+    "semilla central (8-16)": range(8, 17),
+    "primera mitad (1-14)": range(1, 15),
+    "último cuarto (21-28)": range(21, 29),
+}
+
+
+def rasgos_leski(posiciones: List[int]) -> Dict[str, object]:
+    """Los descriptores del clasificador RuleFit de Leski et al. 2023.
+
+    Son, por orden de importancia en ese trabajo: el número de desajustes, el
+    rango intercuartílico de sus posiciones —14 significa distribución
+    uniforme a lo largo del spacer, y apartarse de 14 significa que están
+    agrupados—, la posición del más cercano al extremo 5' y la distancia
+    entre los dos extremos. El cuarto descriptor, la identidad del nucleótido
+    en el primer sitio flanqueante del protoespaciador, se calcula aparte
+    porque depende del blanco y no del spacer.
+
+    No se predice actividad: el modelo no está publicado en forma utilizable y
+    está entrenado sobre un virus. Lo que se hace es dejar escritos los
+    descriptores con los que se mediría, y en qué regiones críticas caen los
+    desajustes.
+    """
+    pos = sorted(posiciones)
+    n = len(pos)
+    out: Dict[str, object] = {
+        "leski_n": n,
+        "leski_min": min(pos) if pos else "",
+        "leski_range": (max(pos) - min(pos)) if n > 1 else 0,
+    }
+    if n > 1:
+        import statistics as st
+        q = st.quantiles(pos, n=4, method="inclusive")
+        out["leski_iqr"] = round(q[2] - q[0], 2)
+    else:
+        out["leski_iqr"] = ""
+    tocadas = [nombre for nombre, r in REGIONES.items()
+               if any(x in r for x in pos)]
+    out["leski_regiones"] = "; ".join(tocadas) if tocadas else "ninguna"
+    # Tres desajustes seguidos en la semilla: en el trabajo citado ningún par
+    # con esa configuración dio señal.
+    seguidos = any(pos[i] + 1 == pos[i + 1] and pos[i + 1] + 1 == pos[i + 2]
+                   and all(8 <= pos[i + k] <= 16 for k in range(3))
+                   for i in range(len(pos) - 2))
+    out["leski_tres_seguidos_en_semilla"] = "si" if seguidos else "no"
+    return out
+
 def to_rna(s: str) -> str:
     return s.upper().replace("T", "U")
 
@@ -217,6 +269,21 @@ def main() -> int:
         b_dentro = sum(1 for x in dentro if blanco in x)
         b_fuera = sum(1 for x in fuera if blanco in x)
         o_fuera = sum(1 for x in fuera if otro in x)
+        # Posición del desajuste sintético y del nucleótido que distingue los
+        # alelos, ambas sobre el spacer y numeradas desde su extremo 5',
+        # como en el trabajo citado.
+        spacer_nat = revcomp(blanco)
+        difs = [i + 1 for i, (a, b) in enumerate(zip(spacer_nat, mmv))
+                if a != b]
+        pos_sintetico = difs[0] if difs else 0
+        # El nucleótido que distingue los alelos se coloca en largo-3 contando
+        # desde el inicio del protoespaciador, que al invertirlo y complementarlo
+        # cae en la posición 3 del spacer.
+        pos_discriminante = 3
+        # PFS #1: el nucleótido del blanco contiguo al extremo 3' del
+        # protoespaciador. LwaCas13a prefiere que no sea G.
+        pfs1 = ref[ini - 1 + largo:ini + largo] or "?"
+
         filas.append({
             "gen": args.gene, "sitio": s["pos"],
             "base_grupo": s["base_blanco"], "base_resto": s["base_otros"],
@@ -233,6 +300,15 @@ def main() -> int:
             "amplicon_largo": der["fin"] - izq["ini"] + 1,
             "primer_fw": izq["seq"], "primer_rv": revcomp(der["seq"]),
             "sitio_interior": "si" if izq["fin"] < s["pos"] < der["ini"] else "NO",
+            # Descriptores del modelo de LwaCas13a de Leski et al. 2023, para
+            # los dos casos que importan: frente a su propio alelo, donde solo
+            # está el desajuste sintético y la señal debe conservarse, y frente
+            # al otro, donde se suma el natural y la señal debe desaparecer.
+            **{f"blanco_{k}": v for k, v in
+               rasgos_leski([pos_sintetico]).items()},
+            **{f"otro_{k}": v for k, v in
+               rasgos_leski(sorted({pos_sintetico, pos_discriminante})).items()},
+            "pfs_1": pfs1,
         })
 
     if not filas:
@@ -255,6 +331,27 @@ def main() -> int:
     log("\nUn diseño sirve si: un desajuste frente a su propio alelo (el "
         "sintético), dos frente al otro, el sitio queda en el interior y el "
         "amplicón se forma en los dos grupos.")
+
+    # Descriptores del modelo de LwaCas13a, y el aviso que traen. No invalidan
+    # el diseño: la posición 5 es la que prescribe Gootenberg y la que está
+    # validada para discriminar un solo nucleótido.
+    for f in filas:
+        log(f"\nDescriptores de Leski et al. 2023 para el sitio {f['sitio']}:")
+        log(f"  frente a su propio alelo:  n={f['blanco_leski_n']}, "
+            f"5' más próximo en la posición {f['blanco_leski_min']}")
+        log(f"  frente al otro alelo:      n={f['otro_leski_n']}, "
+            f"5' más próximo en la posición {f['otro_leski_min']}, "
+            f"IQR {f['otro_leski_iqr']} frente a los 14 de una distribución "
+            f"uniforme: desajustes agrupados")
+        log(f"  PFS #1: {f['pfs_1']}"
+            + ("  (favorable: LwaCas13a prefiere que no sea G)"
+               if f['pfs_1'] != 'G' else "  (G, el nucleótido menos favorable)"))
+        if "interruptor HEPN" in str(f.get("blanco_leski_regiones", "")):
+            log(f"  Aviso: el desajuste sintético cae en la región 5-8, que ese "
+                f"trabajo identifica como el interruptor de la nucleasa HEPN, "
+                f"la que induce el corte colateral. Implica que el diseño "
+                f"rebaja también la señal de su propio blanco, no solo la del "
+                f"otro alelo; cuánto, lo dice un experimento (D40).")
     return 0
 
 

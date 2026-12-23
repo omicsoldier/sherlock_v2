@@ -169,7 +169,7 @@ halts at the first failure.
 | `07_oligos.py` | RT-RPA primers with T7 promoter; four geometric checks |
 | `08_specificity.py` | Cross-reactivity against an exclusion database (BLAST+) |
 | `09_report.py` | Panel selection and synthesis list |
-| `10_discriminant.py` | RT027-discriminating crRNA on *tcdC* |
+| `10_discriminant.py` | RT027-discriminating crRNA on *tcdC*, with Leski et al. activity descriptors |
 | `11_control.py` | Internal 16S control, with `barrnap` fallback |
 | `12_controls.py` | Synthetic templates for the pilot run |
 | `13_folding.py` | crRNA secondary structure (RNAfold) |
@@ -322,7 +322,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D39)
+  evidence and its citation (D01–D40)
 
 ---
 

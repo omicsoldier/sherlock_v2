@@ -1790,3 +1790,60 @@ basado en la propia medida:
 seis genes y 0,992 en *tcdB*, y el amplicón de *tcdB* pasa de encontrarse en 0 de
 los 150 ensamblados a encontrarse en 127, que era el mismo error del separador
 corregido en el módulo 12.
+
+---
+
+## D40 — El crRNA discriminante, medido con el segundo modelo de LwaCas13a
+
+**Estado:** aplicada — el módulo 10 reporta los descriptores; el diseño no cambia
+
+**Por qué este modelo y no otro.** Solo existen dos modelos de actividad
+entrenados sobre **LwaCas13a**, que es la enzima de este ensayo: el de ADAPT, que
+el pipeline ya usa para diseñar, y el de Leski et al. 2023, un clasificador
+RuleFit de 95 % de exactitud y AUC 0,97 sobre actividad colateral
+(doi:10.1038/s41598-023-33494-4, PMID 37081092). Todo lo demás que circula
+—cas13design, TIGER, DeepCas13— está entrenado sobre **RfxCas13d**, que es otro
+ortólogo, y no sirve aquí.
+
+**Qué mide ese modelo.** Según el trabajo, los descriptores que más pesan en que
+un par guía-blanco dé señal son, por orden: el **número de desajustes**; el
+**rango intercuartílico de sus posiciones**, donde 14 significa reparto uniforme
+a lo largo del spacer y apartarse de 14 significa que están agrupados; la
+**posición del desajuste más cercano al extremo 5'**; y la **identidad del
+nucleótido en el primer sitio flanqueante del protoespaciador**.
+
+**El crRNA discriminante de *tcdC*, medido así:**
+
+| | Frente a su propio alelo (RT027) | Frente al otro alelo |
+|---|---|---|
+| Desajustes | 1, el sintético | 2 |
+| Posición del más 5' | 5 | 3 |
+| Distancia entre extremos | — | 2 |
+| IQR | — | **1,0**, frente a 14 |
+| PFS #1 | A | A |
+
+El PFS es favorable: LwaCas13a prefiere que ese nucleótido no sea G. Y no hay
+tres desajustes seguidos en la región semilla, configuración con la que, en ese
+trabajo, **ningún par dio señal positiva**.
+
+**El hallazgo que importa.** El trabajo sitúa las regiones del spacer que más
+pesan, y una de ellas es la **5-8**, que identifica como *"the HEPN-nuclease
+switch 5-8 region responsible for inducing collateral RNase activity"*. El
+desajuste sintético de este diseño está en la **posición 5**, es decir, dentro de
+ese interruptor.
+
+Eso no contradice la regla de Gootenberg que lo puso ahí (D10): la explica. La
+posición 5 funciona para discriminar precisamente porque toca el mecanismo que
+genera la señal, de modo que un desajuste la rebaja y dos la suprimen. Pero tiene
+una consecuencia que conviene tener escrita antes del experimento: **el diseño
+rebaja también la señal de su propio blanco**, no solo la del alelo que quiere
+excluir. Cuánto, no lo dice ningún cálculo. Si en el piloto la señal del RT027
+resulta demasiado baja, el primer parámetro que conviene mover es la posición del
+desajuste sintético, hacia fuera de la región 5-8 y sin entrar en la semilla
+central 8-16.
+
+**Lo que no se hace, y por qué.** No se predice actividad con este modelo. Está
+entrenado sobre un virus —Lassa—, igual que el de ADAPT, y no se publica en forma
+directamente utilizable. Lo que el módulo hace es dejar escritos los descriptores
+con los que se mediría y avisar de en qué regiones críticas caen los desajustes,
+que es información accionable sin fingir una predicción que no se tiene.
