@@ -2015,3 +2015,59 @@ independientes, con el más bajo en 0,992.
 **Lo que esto no arregla.** Las versiones quedan registradas, no fijadas: el
 módulo las lee, no las impone. Fijarlas de verdad exige un contenedor o un
 fichero de entorno resuelto, y eso es trabajo de empaquetado, no de diseño.
+
+---
+
+## D44 — Un segundo crRNA para *tcdB*, dentro del amplicón que ya se amplifica
+
+**Estado:** propuesta, con los filtros del panel pasados; integrarla al panel es
+decisión del laboratorio
+
+**El hueco.** Tres aislados de 274 no llevan el sitio de *tcdB* del panel, y son
+los que mantienen su cobertura en 98,9 % mientras los otros cinco genes están en
+100 %. Pertenecen a dos grupos de subtipo que el módulo 16 ya señalaba.
+
+**Por qué un cóctel definido y no una base degenerada.** No existe ninguna
+evaluación publicada de posiciones degeneradas en crRNA de Cas13a. Una posición
+degenerada en un oligo sintetizado es físicamente una mezcla con estequiometría
+descontrolada y sin predicción de actividad por miembro, de modo que el miembro
+más débil fija el límite de detección sin que se sepa cuál es. Dos oligos
+separados tienen cada uno su actividad y su cobertura conocidas.
+
+**La restricción que se impuso, y por qué.** El módulo busca el segundo sitio
+**solo dentro del amplicón que el panel ya amplifica**. Un segundo crRNA en otra
+región del gen existe —el candidato r10 de ADAPT, en 4213-4362, también alcanza a
+los tres— pero exigiría **dos partidores propios y una segunda región a
+amplificar en la misma reacción**, con competencia entre amplicones de por medio.
+Eso es una decisión distinta, y no se toma aquí.
+
+**La trampa, que es la parte instructiva.** De las 11 ventanas del amplicón que
+alcanzan a los tres huérfanos, **tres cubren los 274 aislados**, que es cobertura
+perfecta. Las tres tienen **margen de especificidad 0**: están conservadas
+también fuera de la especie, que es justamente por qué están tan conservadas
+dentro. Si el criterio hubiera sido la cobertura, se habría elegido un sitio que
+no distingue *C. difficile* de sus vecinos.
+
+**El resultado.** De las 11 ventanas, nueve se descartan: seis por margen 0, dos
+por alterar la horquilla del repeat, una por tener G en el sitio flanqueante, que
+es el nucleótido que LwaCas13a peor tolera. Queda el sitio **+91 del amplicón**:
+
+| | Valor |
+|---|---|
+| Cobertura por sí solo | 273/274 |
+| **Cobertura del cóctel con el crRNA actual** | **274/274** |
+| Margen de especificidad | 4 (el panel exige 3) |
+| Horquilla del repeat | **intacta, 36/36** |
+| Sitio flanqueante #1 | A (favorable: no es G) |
+| Desajustes frente al gen más próximo del panel | 7 (*tcdA*) |
+| Desajustes frente al otro sitio del cóctel | 22 |
+| Separación entre los dos sitios | 50 nt, sin solape |
+| Coste | **un oligo**; comparte los partidores del panel |
+
+**Lo que no se ha hecho.** No se ha integrado al fichero de síntesis. La
+interferencia entre crRNA coincubados en una reacción de Cas13a **no está medida
+en ningún estudio publicado** —competencia por la proteína, cinética de
+agotamiento del reporter—, de modo que el cóctel gana cobertura in silico a cambio
+de una incógnita experimental. Dos crRNA que comparten amplicón y están separados
+50 nt es la configuración menos arriesgada posible, pero la decisión de
+sintetizarlo es del laboratorio, no del pipeline.

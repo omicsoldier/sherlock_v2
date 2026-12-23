@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Un segundo crRNA para los aislados que el primero no alcanza.
+
+Ningún crRNA de 28 nt cubre todas las variantes de un gen de toxina. En *tcdB*
+quedan tres aislados de 274 sin el sitio del panel, y son los que mantienen la
+cobertura en 98,9 %. La vía para cerrar ese hueco es un **cóctel definido**: dos
+crRNA, cada uno sintetizado por separado y con su actividad conocida.
+
+**Por qué un cóctel y no una base degenerada.** No existe ninguna evaluación
+publicada de posiciones degeneradas en crRNA de Cas13a. Y una posición degenerada
+en un oligo sintetizado es físicamente una mezcla con estequiometría
+descontrolada y sin predicción de actividad por miembro, de modo que el más débil
+fija el límite de detección sin que se sepa cuál es (D44).
+
+**Lo que este módulo no hace.** No propone un segundo crRNA que exija partidores
+propios. Solo busca dentro del **amplicón que el panel ya amplifica**, de modo que
+el cóctel cueste un oligo y no tres, y la reacción siga amplificando una sola
+región por gen. Un segundo amplicón es una decisión distinta, con competencia
+entre amplicones de por medio, y no se toma aquí.
+
+Los candidatos pasan **los mismos filtros duros que el panel**: cobertura,
+margen de especificidad contra la base de exclusión, horquilla del repeat
+intacta y sitio flanqueante favorable. Un sitio muy conservado que no pase el
+margen no sirve, y es la trampa principal: las ventanas más conservadas de un gen
+suelen serlo porque lo están también fuera de la especie.
+
+Uso:
+    python3 workflow/21_cocktail.py [--gen tcdB]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Set
+
+sys.path.insert(0, str(Path(__file__).parent))
+import common
+from common import log, read_fasta, revcomp
+
+LARGO_SPACER = 28
+
+
+def plegado_repeat(dr: str, spacer: str, referencia: str) -> int:
+    """Posiciones del repeat que conservan su estructura con este spacer."""
+    cr = (dr + spacer).replace("T", "U")
+    p = subprocess.run(["RNAfold", "--noPS"], input=cr,
+                       capture_output=True, text=True)
+    est = p.stdout.splitlines()[1].split()[0]
+    return sum(1 for a, b in zip(est[:len(dr)], referencia) if a == b)
+
+
+def min_desajustes(texto: str, sonda: str) -> int:
+    L = len(sonda)
+    mejor = L
+    for h in (texto, revcomp(texto)):
+        for i in range(len(h) - L + 1):
+            d = sum(1 for a, b in zip(h[i:i + L], sonda) if a != b)
+            if d < mejor:
+                mejor = d
+                if d == 0:
+                    return 0
+    return mejor
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--gen", help="limitar a un gen")
+    args = ap.parse_args()
+
+    cfg = common.load_config()
+    data = Path(cfg["paths"]["data"])
+    out = data / "21_cocktail"
+    out.mkdir(parents=True, exist_ok=True)
+    dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+    min_margen = int(cfg["report"]["min_margen_spacer"])
+    alarma = int(cfg["specificity"]["max_mismatches_spacer"])
+    db = data / "08_specificity" / "exclusion"
+
+    log("Segundo crRNA para los aislados que el primero no alcanza\n")
+
+    # Estructura del repeat aislado, que es la referencia de plegado.
+    est_dr = subprocess.run(
+        ["RNAfold", "--noPS"], input=dr.replace("T", "U"),
+        capture_output=True, text=True).stdout.splitlines()[1].split()[0]
+
+    # El sitio y el amplicón que el panel usa para cada gen.
+    panel: Dict[str, str] = {}
+    for r in csv.DictReader(
+            open(data / "09_report" / "sintesis.tsv"), delimiter="\t"):
+        if r.get("tipo") == "crRNA":
+            s = r["secuencia"].upper().replace("U", "T")
+            panel[r["gen"]] = revcomp(s[len(dr):] if s.startswith(dr) else s)
+
+    # Secuencias de referencia de todos los genes, para la ortogonalidad.
+    refs: Dict[str, str] = {}
+    for f in sorted((data / "03_cds").glob("*.fasta")):
+        sq = read_fasta(f)
+        el = next((v for k, v in sq.items()
+                   if cfg["align"]["reference"] in k), None)
+        refs[f.stem] = (el or next(iter(sq.values()))).upper().replace("-", "")
+
+    filas: List[dict] = []
+    for gen in sorted(panel):
+        if args.gen and gen != args.gen:
+            continue
+        f_cds = data / "03_cds" / f"{gen}.fasta"
+        f_tgt = data / "06_design" / f"{gen}.targets.tsv"
+        if not (f_cds.exists() and f_tgt.exists()):
+            continue
+        seqs = {k: v.upper().replace("-", "")
+                for k, v in read_fasta(f_cds).items()}
+        sitio = panel[gen]
+        cubiertos: Set[str] = {k for k, v in seqs.items() if sitio in v}
+        huerfanos = set(seqs) - cubiertos
+        log(f"{gen}: {len(cubiertos)}/{len(seqs)} con el sitio del panel, "
+            f"{len(huerfanos)} sin él")
+        if not huerfanos:
+            log("  cobertura completa: no hace falta un segundo crRNA\n")
+            continue
+
+        # El amplicón vigente: el del candidato que el panel eligió.
+        tgts = list(csv.DictReader(open(f_tgt), delimiter="\t"))
+        ref = refs[gen]
+        elegido = None
+        for t in tgts:
+            ini, fin = int(t["target-start"]), int(t["target-end"])
+            if sitio in ref[ini:fin]:
+                elegido = (ini, fin)
+                break
+        if not elegido:
+            log("  no se localiza el amplicón del panel; se omite\n")
+            continue
+        ini, fin = elegido
+        amp = ref[ini:fin]
+        log(f"  amplicón vigente: {ini}-{fin} ({len(amp)} nt)")
+
+        # Ventanas del amplicón que alcanzan a los huérfanos.
+        cands = []
+        for i in range(len(amp) - LARGO_SPACER + 1):
+            w = amp[i:i + LARGO_SPACER]
+            alcanza = {k for k in huerfanos if w in seqs[k]}
+            if len(alcanza) < len(huerfanos):
+                continue
+            cands.append((i, w, {k for k, v in seqs.items() if w in v}))
+        log(f"  ventanas que alcanzan a los {len(huerfanos)}: {len(cands)}")
+        if not cands:
+            log("  ninguna ventana del amplicón los alcanza: haría falta un "
+                "segundo amplicón, que este módulo no propone\n")
+            continue
+
+        # Margen de especificidad de todas a la vez.
+        q = out / f"{gen}.cands.fasta"
+        with open(q, "w") as fh:
+            for i, w, _ in cands:
+                fh.write(f">w{i}\n{revcomp(w)}\n")
+        r = subprocess.run(
+            ["blastn", "-task", "blastn-short", "-query", str(q), "-db", str(db),
+             "-outfmt", "6 qseqid pident length qlen mismatch gapopen",
+             "-evalue", "1000", "-word_size", "7", "-max_target_seqs", "5000",
+             "-num_threads", str(cfg.get("threads", 4))],
+            capture_output=True, text=True)
+        margen: Dict[str, int] = {}
+        for l in r.stdout.splitlines():
+            qid, pid, ln, qlen, mm, go = l.split("\t")
+            d = int(mm) + int(go) + (int(qlen) - int(ln))
+            if qid not in margen or d < margen[qid]:
+                margen[qid] = d
+
+        log(f"\n  {'sitio':<8}{'cobertura':>11}{'margen':>8}{'repeat':>9}"
+            f"{'PFS':>5}{'cóctel':>9}")
+        viables = []
+        for i, w, cw in cands:
+            m = margen.get(f"w{i}", LARGO_SPACER)
+            cons = plegado_repeat(dr, revcomp(w), est_dr)
+            pfs = ref[ini + i + LARGO_SPACER:ini + i + LARGO_SPACER + 1] or "?"
+            comb = len(cubiertos | cw)
+            paso = (m >= min_margen and cons == len(dr) and pfs != "G")
+            log(f"  +{i:<7}{len(cw):>6}/{len(seqs):<4}{m:>8}{cons:>6}/{len(dr)}"
+                f"{pfs:>5}{comb:>6}/{len(seqs)}"
+                f"{'' if paso else '   descartado'}")
+            if paso:
+                viables.append({"offset": i, "sitio": w, "cobertura": len(cw),
+                                "margen": m, "pfs": pfs, "coctel": comb})
+        if not viables:
+            log("\n  Ninguna ventana pasa los filtros del panel. Las más "
+                "conservadas suelen fallar el margen, porque lo están también "
+                "fuera de la especie.\n")
+            continue
+
+        # Entre las viables, la que más añade; a igualdad, la de más margen.
+        mejor = sorted(viables, key=lambda v: (-v["coctel"], -v["margen"]))[0]
+        # Ortogonalidad: contra los demás genes y contra el primer crRNA.
+        peor_gen, cual = LARGO_SPACER, ""
+        for g, sq in sorted(refs.items()):
+            if g == gen:
+                continue
+            d = min_desajustes(sq, mejor["sitio"])
+            if d < peor_gen:
+                peor_gen, cual = d, g
+        entre = min_desajustes(sitio, mejor["sitio"])
+        pos = ref.find(mejor["sitio"])
+        sep = abs(pos - ref.find(sitio))
+        log(f"\n  Elegido +{mejor['offset']}: cóctel "
+            f"{mejor['coctel']}/{len(seqs)}, margen {mejor['margen']}, "
+            f"horquilla intacta, PFS {mejor['pfs']}")
+        log(f"  ortogonalidad: {peor_gen} desajustes frente a {cual} "
+            f"(el pipeline avisa por debajo de {alarma})")
+        log(f"  entre los dos sitios del cóctel: {entre} desajustes, "
+            f"separados {sep} nt {'sin solape' if sep >= LARGO_SPACER else 'CON SOLAPE'}")
+        log(f"  coste: un oligo más; comparte los partidores del panel\n")
+        filas.append({
+            "gen": gen, "offset_en_amplicon": mejor["offset"],
+            "cobertura_solo": f"{mejor['cobertura']}/{len(seqs)}",
+            "cobertura_coctel": f"{mejor['coctel']}/{len(seqs)}",
+            "margen": mejor["margen"], "pfs_1": mejor["pfs"],
+            "horquilla": "intacta",
+            "desajustes_vs_otro_gen": peor_gen, "gen_mas_proximo": cual,
+            "desajustes_entre_los_dos": entre, "separacion_nt": sep,
+        })
+
+    if filas:
+        with open(out / "coctel.tsv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                               fieldnames=list(filas[0].keys()))
+            w.writeheader()
+            w.writerows(filas)
+        log(f"escrito en {out / 'coctel.tsv'}")
+        log("\nEl spacer no se imprime aquí: el panel va en el fichero de "
+            "síntesis, que no se publica (D01).")
+    else:
+        log("No se propone ningún cóctel.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

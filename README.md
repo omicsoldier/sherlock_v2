@@ -180,6 +180,7 @@ halts at the first failure.
 | `18_amplicon_insilico.py` | In silico amplification of primer *pairs* against the exclusion set; primer dimers |
 | `19_paralogs.py` | Paralogs of the target genes within the genome itself; cross-recognition between channels |
 | `20_provenance.py` | Reproducibility manifest: tool versions, accessions, download date, file digests |
+| `21_cocktail.py` | Second crRNA for isolates the first misses, within the existing amplicon |
 
 ---
 
@@ -318,13 +319,18 @@ effect (D38).
 Three improvements were identified from the literature and deliberately left
 undone, with the reason in each case.
 
-**A defined guide cocktail (1–3 crRNAs per target).** One *tcdB* subtype group
-of two sequences does not carry the chosen site (module 16), which is what keeps
-*tcdB* at 98.6% rather than higher. A small defined cocktail is the
-better-supported fix: no published evaluation of degenerate positions in Cas13a
-crRNAs exists, and a degenerate position in a synthesised oligo is physically a
-mixture with uncontrolled stoichiometry and no per-member activity prediction.
-This needs a panel-level orthogonality check rather than a per-guide one.
+**A defined guide cocktail — now designed, not yet synthesised (module 21,
+D44).** Three *tcdB* isolates of 274 do not carry the panel site. Module 21
+searches the existing amplicon for a second site that reaches them, and applies
+the panel's own hard filters. Of the 11 candidate windows, three cover all 274
+isolates and all three have **specificity margin 0** — they are conserved outside
+the species too, which is why they are so conserved within it. The site that
+survives every filter is at **+91 of the amplicon**: margin 4, repeat hairpin
+intact, favourable flanking nucleotide, 7 mismatches from the nearest other panel
+gene, and **274/274 coverage in combination** with the current crRNA — for one
+extra oligo, sharing the panel's existing primers. It is not in the synthesis
+file: interference between co-incubated crRNAs has not been measured in any
+published study, so that call belongs to the laboratory.
 
 **Spatially separated multiplexing.** A single tube with pooled crRNAs is not
 supported, and the mechanism argues against it: collateral cleavage is not
@@ -375,7 +381,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D43)
+  evidence and its citation (D01–D44)
 
 ---
 
