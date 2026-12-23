@@ -107,8 +107,13 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
             guides = rec["guide-target-sequences"].split()
             positions = [int(p) for p in
                          rec["guide-target-sequence-positions"].strip("{}").replace(",", " ").split()]
-            lp = rec["left-primer-target-sequences"].split()[0]
-            rp = rec["right-primer-target-sequences"].split()[0]
+            # ADAPT puede proponer VARIOS partidores por extremo, que cubren
+            # la población en conjunto y se mezclan en la reacción. Se guardan
+            # todos, separados por ";" (ver D15).
+            lps = rec["left-primer-target-sequences"].split()
+            rps = rec["right-primer-target-sequences"].split()
+            lp = ";".join(lps)
+            rp = ";".join(rps)
             lp_start = int(rec["left-primer-start"])
             rp_start = int(rec["right-primer-start"])
 
@@ -143,7 +148,7 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                                and not hybridises)
 
                 # --- comprobación 3: la guía queda dentro del amplicón (A2, D02) ---
-                lp_end = lp_start + len(lp)        # primera columna después del partidor
+                lp_end = lp_start + max(len(x) for x in lps)  # tras el partidor
                 g_end = gpos + guide_len
                 inside = lp_end <= gpos and g_end <= rp_start
 
@@ -166,6 +171,8 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                     "amplicon_largo": int(rec["target-length"]),
                     "primer_fw": lp,
                     "primer_rv": rp,
+                    "n_primer_fw": len(lps),
+                    "n_primer_rv": len(rps),
                     "guia_en_amplicon": "si" if inside else "no",
                     "guia_hibrida": "si" if hybridises else "no",
                     "orientacion_invertida": "si" if sense_error else "no",

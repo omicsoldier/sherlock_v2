@@ -433,3 +433,74 @@ módulos. Las comprobaciones se hacen contra los aislados reales:
 **Consecuencia.** Conviene mirar la columna `igual_a_referencia` al revisar los
 diseños: un candidato que no coincide con R20291 no es sospechoso, pero sí
 conviene saberlo antes de comparar con trabajos que usen esa cepa.
+
+---
+
+## D15 — Un extremo puede necesitar varios partidores, y hay que sintetizarlos todos
+
+**Estado:** confirmada
+
+**Contexto.** ADAPT informa los partidores en las columnas
+`left-primer-target-sequences` y `right-primer-target-sequences`. El módulo 06
+tomaba de cada una la primera secuencia, con `.split()[0]`, suponiendo que había
+una sola.
+
+**Evidencia.** Al verificar el panel completo, dos blancos de *tcdB* no pasaron:
+ningún aislado llevaba a la vez la guía y los partidores elegidos. La causa no
+era un defecto del diseño, sino que el campo contenía **dos** partidores:
+
+```
+left-primer-num-primers        2
+left-primer-target-sequences   ACTGGGATGTAACATGTTTAGCTATTCTGTAA
+                               ATTAGGATGTAATATGTTTAGCTACTCTATCA
+```
+
+Son dos oligos distintos, no un partidor degenerado con bases mixtas. ADAPT los
+propone porque en esa posición la población se reparte entre dos variantes, y
+cada partidor cubre una. Al quedarme con el primero descartaba la mitad de la
+cobertura prevista, y el partidor que conservaba no correspondía a los mismos
+aislados que la guía: de ahí que no coincidieran en ninguna secuencia.
+
+**Decisión.** Se conserva el conjunto completo. El módulo 06 guarda todos los
+partidores separados por `;` y registra cuántos hay por extremo; el módulo 07
+busca la combinación que aparece junto a la guía, verifica que **ningún**
+partidor del conjunto sea inútil —cada uno debe existir en algún aislado, o
+sería un oligo que no hibrida con nada— y emite todos, cada forward con su
+promotor T7.
+
+**Consecuencia práctica para la síntesis.** Un blanco con dos partidores forward
+y dos reversos son **cuatro oligos**, no dos, y se mezclan en la misma reacción.
+Hay que contarlo al presupuestar la síntesis. En el panel actual, 8 de 38
+diseños están en ese caso, 7 de ellos en *tcdB*, que es el gen más variable del
+conjunto (84,0 % de columnas idénticas frente a 91-97 % en los demás).
+
+**Comprobación añadida.** El módulo 07 informa `cobertura_amplicon`: en cuántos
+aislados la guía queda flanqueada por alguna combinación del conjunto. En los 38
+diseños coincide exactamente con la cobertura del spacer, lo que indica que el
+factor limitante es siempre la guía y nunca los partidores.
+
+---
+
+## D16 — Para *tcdB* el orden por actividad no es el criterio correcto
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Contexto.** El módulo 07 ordena los candidatos por actividad esperada, que es
+el objetivo que ADAPT maximiza. Para un blanco cuyo propósito es **cobertura
+pan-específica**, ese orden puede engañar.
+
+**Evidencia.** En *tcdB* el candidato de mayor actividad no es el de mayor
+cobertura:
+
+| Rango | Actividad | Cobertura | Amplicón |
+|---|---|---|---|
+| 5 | 3,613 | 257/274 (93,8 %) | 145 nt |
+| 9 | 3,418 | **273/274 (99,6 %)** | 119 nt |
+
+El rango 9 deja fuera un solo aislado de 274, a cambio de un 5 % menos de
+actividad predicha. Para un ensayo que debe dar positivo en cualquier cepa
+toxigénica, perder 16 aislados de cobertura es peor que perder algo de señal.
+
+**Decisión propuesta.** Para *tcdA*, *tcdB*, *cdtA* y *cdtB*, elegir por
+cobertura y usar la actividad solo para desempatar. Para el crRNA discriminante
+de *tcdC* (D05) el criterio es el contrario: ahí manda la especificidad.

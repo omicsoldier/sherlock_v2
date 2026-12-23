@@ -89,16 +89,37 @@ def main() -> int:
         spacer = t["spacer"].upper()
         guide = t["secuencia_blanco"].upper()
         tag = f"{gene} rango {t['rango']}.{t['guia_n']}"
-        fw_target = t["primer_fw"].upper()
-        rv_target = t["primer_rv"].upper()
+        # Un extremo puede llevar varios partidores, que se mezclan en la
+        # reacción y cubren la población en conjunto (ver D15).
+        fws = [x.upper() for x in t["primer_fw"].split(";") if x]
+        rvs = [x.upper() for x in t["primer_rv"].split(";") if x]
 
-        # Secuencia testigo: un aislado real que lleve a la vez el blanco de la
-        # guía y ambos partidores. No se usa la referencia, porque ADAPT puede
-        # haber diseñado para otra variante (ver D14).
-        ref = next((x for x in pool[gene]
-                    if guide in x and fw_target in x and rv_target in x), None)
+        # Ningún partidor puede ser inútil: cada uno debe existir en algún
+        # aislado real, o se estaría mandando a sintetizar un oligo que no
+        # hibrida con nada.
+        huerfanos = [x for x in fws + rvs
+                     if not any(x in s for s in pool[gene])]
+        if huerfanos:
+            fatal.append(f"{tag}: {len(huerfanos)} de {len(fws) + len(rvs)} "
+                         f"partidores no aparecen en ningún aislado")
+
+        # Secuencia testigo: un aislado real que lleve el blanco de la guía y
+        # alguna combinación de partidores del conjunto. No se usa la
+        # referencia, porque ADAPT puede haber diseñado para otra variante
+        # (ver D14).
+        ref = fw_target = rv_target = None
+        for cand_fw in fws:
+            for cand_rv in rvs:
+                hit = next((x for x in pool[gene] if guide in x
+                            and cand_fw in x and cand_rv in x), None)
+                if hit is not None:
+                    ref, fw_target, rv_target = hit, cand_fw, cand_rv
+                    break
+            if ref is not None:
+                break
         if ref is None:
-            fatal.append(f"{tag}: ningún aislado lleva la guía y ambos partidores")
+            fatal.append(f"{tag}: ninguna combinación de partidores aparece "
+                         f"junto a la guía en un mismo aislado")
             continue
 
         # 1. Orientación: lo que debe aparecer en el mRNA es el RC del spacer.
@@ -113,8 +134,6 @@ def main() -> int:
         # ADAPT informa ambos partidores en el sentido del blanco, igual que
         # las guías. El forward se sintetiza tal cual; el reverso, como su
         # complemento reverso (ver D12).
-        fw = fw_target
-        rv = revcomp(rv_target)
         # Amplicón reconstruido sobre la referencia buscando los partidores:
         # no se reutiliza ninguna coordenada del módulo 06.
         i_fw = ref.find(fw_target)
@@ -141,6 +160,29 @@ def main() -> int:
         cov = coverage(spacer, pool[gene])
         n = len(pool[gene])
 
+        # Cobertura del amplicón: en cuántos aislados la guía queda flanqueada
+        # por alguna combinación del conjunto. Con varios partidores es mayor
+        # que la de uno solo, que es justo la razón de llevarlos todos.
+        cob_amp = 0
+        for s_i in pool[gene]:
+            gi_ = s_i.find(revcomp(spacer))
+            if gi_ < 0:
+                continue
+            ok = False
+            for a in fws:
+                ia = s_i.find(a)
+                if ia < 0 or ia + len(a) > gi_:
+                    continue
+                for b in rvs:
+                    ib = s_i.find(b, gi_ + len(spacer))
+                    if ib >= 0:
+                        ok = True
+                        break
+                if ok:
+                    break
+            if ok:
+                cob_amp += 1
+
         crrna = to_rna(dr) + to_rna(spacer)
         rows.append({
             "gene": gene,
@@ -152,8 +194,11 @@ def main() -> int:
             "spacer_dna": spacer,
             "crRNA": crrna,
             "crRNA_largo": len(crrna),
-            "primer_fw_T7": t7 + fw,
-            "primer_rv": rv,
+            "primer_fw_T7": " ".join(t7 + x for x in fws),
+            "primer_rv": " ".join(revcomp(x) for x in rvs),
+            "n_primer_fw": len(fws),
+            "n_primer_rv": len(rvs),
+            "cobertura_amplicon": f"{cob_amp}/{n}",
             "amplicon_ref_inicio": amp_ini,
             "amplicon_ref_fin": amp_fin,
             "cobertura_0mm": f"{cov['mm0']}/{n}",
