@@ -317,3 +317,36 @@ def gene_profile(
         out["feature"][gene] = best
         out["source"][gene] = best.source
     return out
+
+
+def mismatches(a: str, b: str) -> int:
+    """Número de posiciones distintas entre dos secuencias del mismo largo."""
+    if len(a) != len(b):
+        raise ValueError("Las secuencias deben tener el mismo largo")
+    return sum(1 for x, y in zip(a, b) if x != y)
+
+
+def best_match(probe: str, target: str) -> Tuple[int, int]:
+    """Mejor alineamiento sin huecos de `probe` dentro de `target`.
+
+    Devuelve (desajustes, posición base 1). Si `probe` no cabe, (len(probe), -1).
+    """
+    n, m = len(probe), len(target)
+    if n > m:
+        return n, -1
+    exact = target.find(probe)
+    if exact >= 0:
+        return 0, exact + 1
+    best, where = n, -1
+    for i in range(m - n + 1):
+        d = 0
+        for x, y in zip(probe, target[i:i + n]):
+            if x != y:
+                d += 1
+                if d >= best:
+                    break
+        if d < best:
+            best, where = d, i + 1
+            if best == 0:
+                break
+    return best, where

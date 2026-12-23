@@ -206,8 +206,16 @@ secuencia del protocolo de referencia
 doi:10.1038/s41596-019-0210-2). La variante del v1 coincide con la publicada por el
 grupo en Calderón et al. 2024 (doi:10.3390/microorganisms12020283).
 
-**Pendiente.** Confirmar con el equipo cuál se usará, ya que afecta a todos los
-oligos a sintetizar.
+**Evidencia nueva.** La formulación del proyecto especifica el *direct repeat*
+de forma explícita: `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, de 40 nt. El v1
+usaba uno de 41 nt, con una G de más en la posición 33. Es decir, los oligos del
+v1 no coinciden con lo que el propio proyecto define.
+
+**Decisión provisional.** El pipeline usa el del proyecto, declarado en
+`config.yaml` bajo `oligos.direct_repeat`, por ser el documento de referencia
+del trabajo financiado. Queda por confirmar con el equipo, porque afecta a todos
+los oligos a sintetizar y porque conviene descartar que se trate de una errata
+en alguno de los dos textos.
 
 ---
 
@@ -279,3 +287,76 @@ probabilidad de que el tramo de 28 nt completo esté desapareado. El valor se us
 para ordenar candidatos, no como umbral: en un genoma con 29 % de GC las
 probabilidades absolutas son bajas en todo el gen, y lo informativo es la
 comparación entre ventanas del mismo blanco.
+
+---
+
+## D11 — Partidores y guía se diseñan a la vez, no por separado
+
+**Estado:** confirmada
+
+**Contexto.** El v1 diseñaba las guías con ADAPT en modo `sliding-window` y
+luego buscaba los partidores aparte. Nada garantizaba que la guía quedara dentro
+del amplicón, y de hecho 29 de sus 32 diseños quedaron fuera (A2).
+
+**Evidencia.** ADAPT ofrece un segundo modo, `complete-targets`, que según su
+propia descripción busca *"primer pairs and guides between them"*, de modo que
+cada blanco contiene por construcción los partidores que acotan el amplicón y el
+conjunto de guías contenido en él. El problema desaparece en el diseño en lugar
+de tener que detectarse después.
+
+**Referencia.** Metsky et al. 2022, doi:10.1038/s41587-022-01213-5.
+
+**Decisión.** Se usa `complete-targets`. El módulo 07 vuelve a comprobarlo de
+forma independiente, reconstruyendo el amplicón por búsqueda de los partidores
+sobre la referencia, sin reutilizar ninguna coordenada del módulo 06.
+
+**Consecuencia añadida.** `complete-targets` admite `--specific-against-fastas`,
+que permite exigir que una guía no reconozca un conjunto dado de secuencias. Es
+el mecanismo con el que se abordará el crRNA discriminante de *tcdC* (D05).
+
+---
+
+## D12 — ADAPT informa guías y partidores en el sentido del blanco
+
+**Estado:** confirmada
+
+**Contexto.** Al construir los oligos hay que saber, para cada secuencia que
+ADAPT entrega, si se sintetiza tal cual o invertida.
+
+**Evidencia.** Las tres columnas relevantes se llaman `guide-target-sequences`,
+`left-primer-target-sequences` y `right-primer-target-sequences`: las tres dan la
+secuencia **del blanco**, no la del oligo. Comprobado sobre la referencia: el
+partidor izquierdo aparece tal cual en el CDS, y el derecho también aparece tal
+cual, no como complemento reverso. Por tanto:
+
+| Oligo | Cómo se sintetiza |
+|---|---|
+| Spacer del crRNA | complemento reverso de `guide-target-sequences` |
+| Partidor forward | `left-primer-target-sequences` tal cual, con el promotor T7 en 5' |
+| Partidor reverso | complemento reverso de `right-primer-target-sequences` |
+
+**Decisión.** Las tres conversiones son explícitas en el código y se verifican:
+el spacer debe hibridar con el transcrito y ambos partidores deben localizarse
+sobre la referencia en las orientaciones esperadas.
+
+---
+
+## D13 — Las comprobaciones detienen el pipeline y se prueban con casos negativos
+
+**Estado:** confirmada
+
+**Contexto.** El v1 tenía un módulo de validación que no detectó ninguno de los
+dos errores que invalidaron sus diseños (A9): buscaba el spacer en ambas hebras,
+con lo que la inversión le resultaba invisible, y comprobaba que los partidores
+amplificaran pero no que la guía quedara entre ellos.
+
+**Decisión.** Un fallo en cualquiera de las cuatro comprobaciones del módulo 07
+—hibridación, orientación, posición dentro del amplicón e hibridación con el
+transcrito simulado— detiene la ejecución con código de salida distinto de cero.
+No se emite como advertencia.
+
+**Comprobación.** Una verificación que nunca falla no verifica nada, así que se
+probó con diseños defectuosos construidos a propósito. Un spacer sin complementar
+(el error A1) se detecta con cuatro fallos y cobertura 0/269; un spacer desplazado
+fuera del amplicón (el error A2) se detecta con dos fallos y cobertura 66/269. En
+ambos casos el pipeline se detiene. Los 32 diseños del v1 no habrían pasado.

@@ -127,3 +127,43 @@ class TestCoordenadas(unittest.TestCase):
         from collections import Counter
         self.assertAlmostEqual(self.m04.entropy(Counter({"A": 4}), 4), 0.0)
         self.assertAlmostEqual(self.m04.entropy(Counter({"A": 2, "C": 2}), 4), 1.0)
+
+
+class TestCoincidencias(unittest.TestCase):
+    def test_desajustes(self):
+        self.assertEqual(common.mismatches("ACGT", "ACGT"), 0)
+        self.assertEqual(common.mismatches("ACGT", "ACGA"), 1)
+        with self.assertRaises(ValueError):
+            common.mismatches("ACG", "ACGT")
+
+    def test_mejor_coincidencia_exacta(self):
+        self.assertEqual(common.best_match("CGT", "AACGTAA"), (0, 3))
+
+    def test_mejor_coincidencia_aproximada(self):
+        d, pos = common.best_match("CGT", "AACTTAA")
+        self.assertEqual(d, 1)
+        self.assertEqual(pos, 3)
+
+    def test_sonda_mas_larga_que_el_blanco(self):
+        self.assertEqual(common.best_match("ACGTACGT", "ACGT"), (8, -1))
+
+
+class TestOrientacion(unittest.TestCase):
+    """El spacer hibrida con el transcrito, no coincide con él (D01, A1)."""
+
+    # Secuencia deliberadamente asimétrica: una que coincidiera con su propio
+    # complemento reverso no distinguiría un spacer correcto de uno invertido.
+    MRNA = "TTAGC" + "A" * 12 + "C" * 16 + "ATCGA"
+
+    def test_el_spacer_correcto_no_aparece_en_el_mrna(self):
+        blanco = self.MRNA[5:33]
+        spacer = common.revcomp(blanco)
+        self.assertEqual(len(blanco), 28)
+        self.assertNotIn(spacer, self.MRNA)      # el spacer no coincide,
+        self.assertIn(common.revcomp(spacer), self.MRNA)   # hibrida
+
+    def test_un_spacer_invertido_se_delata(self):
+        blanco = self.MRNA[5:33]
+        invertido = blanco  # el error del v1: usar la secuencia del blanco
+        self.assertIn(invertido, self.MRNA)
+        self.assertNotEqual(invertido, common.revcomp(blanco))

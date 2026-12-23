@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Módulo 07 — Verificación independiente y ensamblaje de los oligos.
+
+Vuelve a comprobar cada diseño del módulo 06 sin dar por buena ninguna de sus
+conclusiones, mide la cobertura real contra todas las secuencias del gen y
+construye los oligos tal como se encargarían a síntesis.
+
+Las dos comprobaciones que el v1 omitía y que invalidaron sus 32 diseños son
+obligatorias aquí: un fallo detiene la ejecución en lugar de aparecer como
+advertencia en un informe (A9).
+
+Además se simula el ensayo de extremo a extremo: se reconstruye el amplicón
+RT-RPA, se deriva el transcrito que produciría la T7 desde el partidor forward y
+se comprueba que el spacer hibrida con ese transcrito. Es la comprobación que
+habría detectado A1 y A3 de inmediato.
+
+Uso:
+    python workflow/07_oligos.py [--config RUTA]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+from typing import Dict, List
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import (best_match, die, load_config, log, read_fasta, revcomp,
+                    stage_dir)
+
+
+def to_rna(dna: str) -> str:
+    return dna.replace("T", "U")
+
+
+def to_dna(rna: str) -> str:
+    return rna.replace("U", "T")
+
+
+def coverage(spacer: str, seqs: List[str], max_mm: int = 1) -> Dict[str, int]:
+    """Cuántas secuencias detectaría el spacer, por número de desajustes.
+
+    El spacer hibrida con el transcrito, de modo que lo que debe aparecer en la
+    secuencia en sentido del mRNA es su complemento reverso.
+    """
+    probe = revcomp(spacer)
+    counts = {f"mm{i}": 0 for i in range(max_mm + 1)}
+    for s in seqs:
+        d, _ = best_match(probe, s)
+        for i in range(max_mm + 1):
+            if d <= i:
+                counts[f"mm{i}"] += 1
+    return counts
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--config", type=Path, default=None)
+    args = ap.parse_args()
+
+    cfg = load_config(args.config)
+    data = Path(cfg["paths"]["data"])
+    out = stage_dir(cfg, "07_oligos")
+    t7 = cfg["oligos"]["t7_promoter"].upper()
+    dr = cfg["oligos"]["direct_repeat"].upper()
+    ref_acc = cfg["align"]["reference"]
+
+    src = data / "06_design" / "targets.tsv"
+    if not src.is_file():
+        die(f"Falta {src}. Ejecuta el módulo 06 primero.")
+    with open(src, newline="") as fh:
+        targets = list(csv.DictReader(fh, delimiter="\t"))
+    log(f"Diseños a verificar: {len(targets)}")
+
+    # Secuencias por gen, para medir cobertura de verdad.
+    genes = sorted({t["gene"] for t in targets})
+    pool: Dict[str, List[str]] = {}
+    refs: Dict[str, str] = {}
+    for gene in genes:
+        seqs = read_fasta(data / "03_cds" / f"{gene}.fasta")
+        pool[gene] = list(seqs.values())
+        refs[gene] = next(s for n, s in seqs.items() if n.startswith(ref_acc))
+
+    rows: List[dict] = []
+    fatal: List[str] = []
+    for t in targets:
+        gene = t["gene"]
+        spacer = t["spacer"].upper()
+        guide = t["secuencia_blanco"].upper()
+        ref = refs[gene]
+        tag = f"{gene} rango {t['rango']}.{t['guia_n']}"
+
+        # 1. Orientación: lo que debe aparecer en el mRNA es el RC del spacer.
+        hibrida = revcomp(spacer) in ref
+        invertido = spacer in ref and not hibrida
+        if not hibrida:
+            fatal.append(f"{tag}: el spacer no hibrida con la referencia")
+        if invertido:
+            fatal.append(f"{tag}: el spacer está invertido (A1)")
+
+        # 2. El spacer debe caer dentro del amplicón, sin solapar los partidores.
+        # ADAPT informa ambos partidores en el sentido del blanco, igual que
+        # las guías. El forward se sintetiza tal cual; el reverso, como su
+        # complemento reverso (ver D01).
+        fw_target = t["primer_fw"].upper()
+        rv_target = t["primer_rv"].upper()
+        fw = fw_target
+        rv = revcomp(rv_target)
+        # Amplicón reconstruido sobre la referencia buscando los partidores:
+        # no se reutiliza ninguna coordenada del módulo 06.
+        i_fw = ref.find(fw_target)
+        i_rv = ref.find(rv_target)
+        if i_fw < 0 or i_rv < 0:
+            fatal.append(f"{tag}: los partidores no se localizan en la referencia")
+            continue
+        amp_ini, amp_fin = i_fw + 1, i_rv + len(rv_target)
+        amplicon = ref[amp_ini - 1:amp_fin]
+        g_ini = ref.find(revcomp(spacer)) + 1
+        g_fin = g_ini + len(spacer) - 1
+        # El spacer debe quedar estrictamente entre ambos partidores.
+        dentro = (i_fw + len(fw_target)) < g_ini and g_fin <= i_rv
+        if not dentro:
+            fatal.append(f"{tag}: el spacer no queda dentro del amplicón (A2)")
+
+        # 3. Simulación: el transcrito de la T7 desde el partidor forward.
+        transcrito = to_rna(amplicon)
+        hibrida_transcrito = to_rna(revcomp(spacer)) in transcrito
+        if not hibrida_transcrito:
+            fatal.append(f"{tag}: el spacer no hibrida con el transcrito del amplicón")
+
+        # 4. Cobertura real sobre todas las secuencias del gen.
+        cov = coverage(spacer, pool[gene])
+        n = len(pool[gene])
+
+        crrna = to_rna(dr) + to_rna(spacer)
+        rows.append({
+            "gene": gene,
+            "rango": t["rango"],
+            "guia_n": t["guia_n"],
+            "actividad_esperada": t["actividad_esperada"],
+            "pos_ref_inicio": t["pos_ref_inicio"],
+            "amplicon_largo": amp_fin - amp_ini + 1,
+            "spacer_dna": spacer,
+            "crRNA": crrna,
+            "crRNA_largo": len(crrna),
+            "primer_fw_T7": t7 + fw,
+            "primer_rv": rv,
+            "amplicon_ref_inicio": amp_ini,
+            "amplicon_ref_fin": amp_fin,
+            "cobertura_0mm": f"{cov['mm0']}/{n}",
+            "cobertura_0mm_pct": round(100 * cov["mm0"] / n, 2),
+            "cobertura_1mm_pct": round(100 * cov["mm1"] / n, 2),
+            "hibrida": "si" if hibrida else "no",
+            "invertido": "si" if invertido else "no",
+            "dentro_amplicon": "si" if dentro else "no",
+            "hibrida_transcrito": "si" if hibrida_transcrito else "no",
+        })
+
+    path = out / "oligos.tsv"
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, delimiter="\t", fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+    log(f"\nOligos: {path}")
+    log(f"\n{'gen':<7}{'rango':>6}{'actividad':>11}{'cobertura 0mm':>15}{'amplicón':>10}")
+    for r in sorted(rows, key=lambda r: (r["gene"], -float(r["actividad_esperada"]))):
+        log(f"{r['gene']:<7}{r['rango']:>6}{float(r['actividad_esperada']):>11.3f}"
+            f"{r['cobertura_0mm']:>15}{r['amplicon_largo']:>10}")
+
+    if fatal:
+        log("\nCOMPROBACIONES FALLIDAS:")
+        for f in fatal:
+            log(f"  {f}")
+        die(f"{len(fatal)} diseños no superan la verificación. No se continúa.")
+    log(f"\nLos {len(rows)} diseños superan las cuatro comprobaciones.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

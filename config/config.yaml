@@ -97,3 +97,24 @@ accessibility:
   window: 240
   span: 160
   probe: 28
+
+# Diseño de blancos completos (módulo 06), con ADAPT en modo complete-targets:
+# busca el par de partidores y la guía entre ellos a la vez, de modo que el
+# spacer no puede quedar fuera del amplicón (ver D11 y A2).
+# Las posiciones que informa ADAPT son índices base 0 sobre el alineamiento de
+# entrada, y absolutas: no se les suma el inicio de ninguna ventana (ver D02).
+design:
+  guide_length: 28
+  primer_length: 32        # RPA usa partidores más largos que PCR
+  max_target_length: 250   # amplicón RT-RPA
+  best_n_targets: 10
+  primer_gc_bounds: [0.2, 0.7]
+  objective: "maximize-activity"
+  seed: 0
+
+# Secuencias fijas del ensayo, tomadas del protocolo del proyecto.
+oligos:
+  # Promotor T7 que se añade en 5' a cada partidor forward.
+  t7_promoter: "AATTCTAATACGACTCACTATAGGGTCCA"
+  # Repetición directa del crRNA, en 5' del spacer. Ver D08.
+  direct_repeat: "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC"
