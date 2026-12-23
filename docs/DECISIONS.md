@@ -10,6 +10,10 @@ o si es una propuesta a la espera de revisión.
 Las referencias completas están en la sección References del
 [README](../README.md).
 
+> **Sobre la numeración.** No existen D20 ni D21: son números que quedaron sin
+> usar al reorganizar el documento, no decisiones retiradas. Las referencias que
+> apuntaban a ellos se corrigieron hacia donde el contenido está de verdad.
+
 ---
 
 ## D01 — El spacer es el complemento reverso del transcrito
@@ -129,8 +133,9 @@ probaron 24 especies.
 
 ## D05 — *tcdC*: la deleción de la posición 117, con la diferencia en la semilla
 
-**Estado:** resuelta: el diseño está hecho y verificado en D20, con la
-regla de Cas13a y no la de Cas13d que se había citado por error
+**Estado:** resuelta: el diseño está hecho y verificado en el módulo 10, con la
+regla de Cas13a y no la de Cas13d que se había citado por error, y medido con los
+descriptores del modelo de LwaCas13a en D40
 
 **Contexto.** RT027 presenta dos lesiones en *tcdC*: una deleción puntual en la
 posición 117 y una deleción de 18 nt. Hay que elegir cuál sirve para discriminar.
@@ -1620,7 +1625,8 @@ buscarlo.
 **Estado:** anotada por adelantado; no afecta al pipeline actual
 
 **Por qué se escribe esto ahora.** La base de exclusión actual son 29 especies
-elegidas a mano (D20), y una mejora evidente es sustituirla por un catálogo de
+elegidas a mano, listadas en `exclusion_species` del fichero de configuración, y
+una mejora evidente es sustituirla por un catálogo de
 microbiota intestinal humana. El candidato natural es **UHGG**, de MGnify: la
 versión 2.0.2 ofrece 4.744 representantes de especie, que es un tamaño manejable.
 Antes de hacerlo hay que saber una cosa que no es obvia.
@@ -1847,6 +1853,61 @@ entrenado sobre un virus —Lassa—, igual que el de ADAPT, y no se publica en 
 directamente utilizable. Lo que el módulo hace es dejar escritos los descriptores
 con los que se mediría y avisar de en qué regiones críticas caen los desajustes,
 que es información accionable sin fingir una predicción que no se tiene.
+
+---
+
+## D41 — Amplificación in silico: lo que el análisis oligo a oligo no ve
+
+**Estado:** aplicada — módulo 18; aparece un amplicón inespecífico real y se
+demuestra que no daría señal
+
+**El hueco.** El módulo 08 comprueba que **cada oligo por separado** no se
+parezca a nada de la base de exclusión, y el panel lo pasaba. Pero una RPA no
+amplifica por un oligo: amplifica cuando **dos** caen en el mismo molde,
+enfrentados y a una distancia que la polimerasa recorre. Dos oligos que
+individualmente parecen inocuos pueden formar entre ellos un amplicón en un
+organismo que no es el blanco, y esa comprobación no estaba.
+
+**Por qué no se usa isPcr.** Es la herramienta habitual —la emplea PathoGD, por
+ejemplo— y no está disponible en los canales de conda de este entorno, pero el
+motivo de fondo es otro: **isPcr simula una PCR**. Exige coincidencia casi exacta
+en el extremo 3' porque es lo que la Taq necesita para extender. La RPA trabaja
+con recombinasa, tolera más desajustes y no depende de esa coincidencia terminal,
+de modo que isPcr daría una respuesta optimista. El módulo usa BLAST con umbral
+laxo —80 % de identidad sobre al menos tres cuartos del oligo— e impone después
+las condiciones geométricas, que es lo que la reacción exige de verdad:
+orientación convergente y menos de 1.000 nt entre los dos sitios, el límite que
+el fichero de configuración ya fijaba para amplicones espurios.
+
+**Lo que encuentra.** De los 13 partidores del panel, 21 sitios en 12 secuencias
+de la base de exclusión, y **un amplicón posible**: los dos partidores del
+marcador de especie amplificarían 92 nt en *Romboutsia ilealis* con un 96,9 % de
+identidad. Ese organismo está en la base de exclusión precisamente por ser un
+comensal intestinal, y el módulo 08 no lo detectaba porque ninguno de los dos
+oligos, por separado, pasa su umbral.
+
+**Por qué no invalida el panel, y cómo se comprueba.** Un falso positivo necesita
+que fallen **las dos capas**: que la RPA amplifique y que el crRNA reconozca lo
+amplificado. El módulo mide la segunda, en vez de suponerla: el sitio del crRNA
+tiene **5 desajustes** en ese organismo, repartidos a lo largo de las 28
+posiciones y no agrupados en un extremo. Con cinco desajustes Cas13a no corta
+—la discriminación descrita por Gootenberg opera con uno o dos, y el modelo de
+Leski se entrena sobre cero a cuatro—, de modo que **la reacción amplificaría sin
+dar señal**.
+
+Lo que sí implica, y queda anotado para el piloto: si *R. ilealis* es abundante
+en una muestra fecal, **consumiría partidores del control de especie** sin
+producir señal, lo que puede rebajar su sensibilidad justo en las muestras más
+cargadas. Es un efecto de competencia, no de especificidad, y se detecta en el
+piloto comparando la señal del control entre muestras.
+
+**Dímeros.** Se evalúan los 91 pares de oligos del panel con primer3, el oligo
+consigo mismo incluido. El más estable es un partidor consigo mismo, con ΔG de
+−9,68 kcal/mol y Tm de 32,6 °C. **No se descarta ninguno**: las reglas de ΔG que
+circulan son de PCR y no hay umbral validado para RPA, que trabaja a 37-42 °C con
+proteínas de unión a hebra simple que alteran por completo el equilibrio. Lo que
+el módulo hace es ordenarlos y nombrar los más estables, para que el laboratorio
+sepa cuál mirar primero si una reacción da señal sin molde.
 
 ---
 
