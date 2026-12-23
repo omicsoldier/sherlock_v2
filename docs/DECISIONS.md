@@ -898,9 +898,10 @@ invertido, truncado sobre la huella de un partidor, y con el sitio del crRNA
 borrado. **Los cuatro se detectan**, y el invertido produce el aviso exacto de
 inversión. Queda en `tests/prueba_negativa_12.py`.
 
-**Un detalle que salió al construirlos.** El genoma de referencia del proyecto,
-R20291, **no tiene 16S anotado**: es uno de los 13 de 329 en esa situación. El
-molde del control se tomó de CD630Derm. No afecta al diseño, porque lo que se
+**Un detalle que salió al construirlos.** El molde del control de 16S se tomó de
+CD630Derm y no del genoma de referencia del proyecto, porque el filtro del
+módulo no localizaba la copia en este último. (Una versión anterior de esta nota
+decía que a la referencia le faltaba el 16S; es falso, sí lo tiene: ver D31.) No afecta al diseño, porque lo que se
 sintetiza es la ventana conservada y no el genoma, pero conviene saberlo si
 alguien intenta reproducir ese molde desde la referencia y no lo encuentra.
 
@@ -1128,3 +1129,67 @@ variable como *tcdB*, con solo el 84 % de columnas idénticas: dio una fracción
 de 6,25, imposible por definición, que delató el error. La versión final acepta
 cualquier evidencia del gen —ancla, sitio o huella de partidor—, con lo que la
 fracción no puede pasar de 1 por construcción.
+
+---
+
+## D31 — ¿Reanotar con Bakta?
+
+**Estado:** resuelta — **no**, y la medición es la razón
+
+**La pregunta.** El pipeline depende de la anotación que traen los ensamblados
+(PGAP para RefSeq, la del autor para GenBank), y hay bastantes genes que figuran
+como «no anotado»: 72 en *tcdA*, 60 en *tcdC*, 115 en *cdtA*, 215 en *cdtB*. Una
+reanotación uniforme con Bakta (Schwengers et al. 2021,
+doi:10.1099/mgen.0.000685) —que es independiente de taxón y, según sus autores,
+*"outperforms other tools in terms of functional annotations"*— podría recuperar
+genes que la anotación original perdió, y de paso dar nomenclatura consistente.
+
+**Cómo se decidió.** No por opinión: comprobando si esos genes están realmente en
+la secuencia. Si están y no figuran, la anotación es el problema y reanotar
+ayudaría; si no están, la anotación acierta y reanotar solo añadiría una
+dependencia pesada.
+
+**Primera medición, con sondas internas.** Parecía prometedor: en *tcdA*, 6 de 12
+aislados con el gen «no anotado» tenían secuencia interna del gen. Las sondas se
+comprobaron antes contra los parálogos para descartar un artefacto —*tcdA* y
+*tcdB* comparten solo 12 k-meros de 21 nt, el 0,17 %, de modo que a nivel de
+nucleótido no se confunden.
+
+**Segunda medición, y la que decide: buscar también los extremos.** Un gen que
+aparece por dentro pero cuyos extremos no se localizan **no está completo**. Al
+exigir los dos extremos, de 125 casos probados solo **2** dieron un ORF completo.
+
+**La comprobación más concreta, sobre las cepas chilenas**, que son las que más
+importan a este proyecto. Siete de las doce vienen de GenBank, con anotación
+menos uniforme, y entre ellas suman 13 genes del panel sin anotar:
+
+| Veredicto | Casos |
+|---|---|
+| **Ausente de verdad** (0/3 sondas internas, 0/2 extremos) | **12** |
+| Presente y completo, fallo de anotación real | **1** |
+
+Una de ellas, GCA_049907385.1, no tiene **ninguno** de los cinco genes de toxina
+en su secuencia: es una cepa no toxigénica, que es biología, no un fallo de
+anotación.
+
+**Decisión.** Bakta no mejoraría el diseño. Los genes que faltan, faltan: la
+anotación está acertando, y reanotar produciría los mismos resultados tras
+instalar la herramienta y descargar su base de datos. Un gen recuperable de
+trece en las cepas chilenas, y dos de ciento veinticinco en la muestra global,
+no justifican esa dependencia. Además, el módulo 03 ya valida por identidad de
+secuencia, de modo que la anotación es solo el mecanismo de búsqueda, no el
+criterio de inclusión.
+
+**Dónde sí habría ganancia, y qué conviene en su lugar.** En los rRNA: de los 13
+genomas sin 16S anotado, **11 de 12 comprobados sí lo tienen en la secuencia**, y
+siete de ellos son los chilenos de GenBank. Ahí la anotación falla de verdad.
+Pero para eso no hace falta Bakta: le bastaría a `barrnap`, que es lo que Bakta
+usa internamente para rRNA y pesa una fracción. No se ha añadido porque el
+módulo 11 funciona con los 316 genomas que sí lo traen y su criterio es por
+genoma, no por copia (D22); queda anotado por si en algún momento interesa
+recuperar esos trece.
+
+**Corrección.** Una nota anterior de D25 decía que el genoma de referencia del
+proyecto no tenía 16S anotado. **Es falso: sí lo tiene.** El molde del control se
+tomó de CD630Derm por otra razón, un filtro del módulo 12 que no encontraba la
+copia, no porque a la referencia le faltara el gen.
