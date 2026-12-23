@@ -181,6 +181,58 @@ def main() -> int:
             A(f"> Riesgo señalado frente a: {f['riesgo_especies']}")
             A("")
 
+    # --- el panel recomendado, con el discriminante y el control ---
+    pri = cfg.get("panel", {}).get("prioridad", {})
+    n_comp = cfg.get("panel", {}).get("comprometidos", 4)
+    extra = []
+    disc = data / "10_discriminant" / "discriminant.tsv"
+    if disc.exists():
+        d = list(csv.DictReader(open(disc), delimiter="\t"))
+        if d:
+            r = d[0]
+            extra.append({
+                "nombre": "tcdC_RT027", "papel": "discrimina el ribotipo 027",
+                "cobertura": f"{r['amplicon_en_grupo']} del grupo, "
+                             f"{r['amplicon_en_resto']} del resto",
+                "nota": f"sitio en la posición {r['sitio']}, "
+                        f"{r['desajustes_vs_blanco']} desajuste frente a su alelo "
+                        f"y {r['desajustes_vs_otro_alelo']} frente al otro"})
+    ctrl = data / "11_control" / "control_16S.tsv"
+    if ctrl.exists():
+        c = [x for x in csv.DictReader(open(ctrl), delimiter="\t") if x.get("primer_fw")]
+        if c:
+            mejor = max(c, key=lambda x: int(x["genomas_completos"].split("/")[0]))
+            extra.append({
+                "nombre": "control_16S",
+                "papel": "control de reacción y confirmación de especie",
+                "cobertura": f"{mejor['genomas_completos']} genomas",
+                "nota": f"partidores universales: {mejor['partidores_en_exclusion']}; "
+                        f"amplicón {mejor['amplicon_largo']} nt"})
+    if extra or pri:
+        A("## El panel recomendado")
+        A("")
+        A(f"El proyecto compromete {n_comp} crRNA. Por orden de justificación "
+          f"(ver D06 y la revisión en `docs/REVIEW.md`):")
+        A("")
+        A("| # | Blanco | Papel | Verificación |")
+        A("|---|---|---|---|")
+        orden = sorted(pri.items(), key=lambda kv: kv[1])
+        for nombre, n in orden:
+            ex = next((e for e in extra if e["nombre"] == nombre), None)
+            if ex:
+                fila = f"| {n} | **{nombre}** | {ex['papel']} | {ex['cobertura']} — {ex['nota']} |"
+            elif nombre in elegidos:
+                f = elegidos[nombre]
+                papel = cfg["genes"].get(nombre, {}).get("descripcion", "")
+                fila = (f"| {n} | **{nombre}** | {papel} | {f['cobertura_0mm']} "
+                        f"aislados, margen {f['margen'] if f['margen'] >= 0 else '?'} |")
+            else:
+                fila = f"| {n} | {nombre} | — | sin diseño |"
+            if n > n_comp:
+                fila = fila.replace(f"**{nombre}**", f"{nombre} *(fuera de los {n_comp})*")
+            A(fila)
+        A("")
+
     A("## Todos los candidatos evaluados")
     A("")
     A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | Veredicto |")

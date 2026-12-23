@@ -176,3 +176,17 @@ report:
   # después margen de especificidad, y la actividad solo desempata. Para el
   # crRNA discriminante de tcdC (D05) el criterio sería el inverso.
   orden: [cobertura, margen, actividad]
+
+# Jerarquía del panel, según D06. El proyecto compromete cuatro crRNA; estos
+# son los cuatro recomendados y el orden en que se justifican. Los demás
+# blancos se informan pero quedan fuera de los cuatro.
+panel:
+  prioridad:
+    tcdB: 1      # marcador primario; 35 aislados A-B+ lo hacen insustituible
+    tcdA: 2      # recomendado junto a tcdB por la literatura; añade 3 aislados
+    control_16S: 3   # control de reacción y confirmación de especie a la vez
+    tcdC_RT027: 4    # discriminante del ribotipo, objetivo del proyecto
+    cdtB: 5      # hipervirulencia; 108 de 112 llevan además tcdB
+    cdtA: 6
+    tcdC: 7      # como blanco pan-específico aporta poco: no marca toxigenicidad
+  comprometidos: 4

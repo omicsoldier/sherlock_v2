@@ -1,0 +1,153 @@
+# Revisión científica del pipeline
+
+Fecha: 2026-12-23. Revisa el pipeline completo contra la literatura, resuelve
+las decisiones que quedaban abiertas y evalúa si se cumple el propósito del
+proyecto. Cada recomendación va con su referencia o con la medición que la
+sostiene.
+
+---
+
+## 1. Veredicto general
+
+El pipeline es correcto en lo que hace y está verificado paso a paso, pero la
+revisión encontró **cuatro errores propios** y **un error heredado de la
+bibliografía del proyecto**, todos ya corregidos:
+
+| Hallazgo | Dónde | Estado |
+|---|---|---|
+| Regla de la región semilla tomada de un trabajo sobre **Cas13d**, no Cas13a | D05 | corregido |
+| PMID de Gootenberg 2017 erróneo en la bibliografía del proyecto | REFERENCES | corregido |
+| Suponer que la referencia es también el blanco del diseño | módulo 06 | corregido |
+| Descartar todos los partidores del conjunto menos el primero | módulo 06 | corregido |
+| Contar una copia de 16S por genoma habiendo doce | D04 | corregido |
+
+Los dos últimos solo aparecieron al ejecutar sobre los genes reales. Con un
+solo gen de prueba el pipeline parecía correcto.
+
+---
+
+## 2. Lo que la literatura respalda
+
+**La plataforma y el ortólogo.** LwCas13a es la elección correcta: Abudayyeh et
+al. 2017 lo identifican como el más efectivo de quince ortólogos evaluados
+(doi:10.1038/nature24049) y Gootenberg et al. 2017 confirman que supera a
+LshCas13a (doi:10.1126/science.aam9321). El esquema RPA + T7 + Cas13a es el de
+SHERLOCK, con sensibilidad attomolar y especificidad de una sola base.
+
+**Detectar transcritos y no DNA es una ventaja, no un capricho.** Es el punto
+más fuerte del diseño y conviene que figure en la justificación del proyecto.
+Los métodos de amplificación de ácidos nucleicos sobre DNA *"are confounded by
+the presence of asymptomatic colonization of toxigenic C. difficile and lead to
+overdiagnosis of CDI"*, mientras que la detección de la toxina como proteína
+tiene baja sensibilidad (Koya et al. 2019,
+doi:10.1016/j.jss.2019.06.039). Un ensayo de RT-RPA sobre el mRNA de las toxinas
+se sitúa entre ambos: informa de expresión activa, no de mera presencia del gen.
+
+**La elección de blancos.** Las cepas toxina A negativa y toxina B positiva son
+clínicamente relevantes y cada vez más frecuentes, de modo que los métodos
+diagnósticos deben *"detect both TcdA and TcdB"* (Drudy et al. 2007,
+doi:10.1016/j.ijid.2006.04.003; King et al. 2015, doi:10.2217/fmb.14.115). Los
+datos de este trabajo lo confirman:
+
+| Perfil | Aislados |
+|---|---|
+| tcdA y tcdB | 239 |
+| **tcdB sin tcdA** (A⁻B⁺) | **35** |
+| tcdA sin tcdB (A⁺B⁻) | 3 |
+| ninguno de los dos | 52 |
+
+Un ensayo con *tcdA* solo dejaría fuera 35 aislados toxigénicos; con *tcdB* solo,
+3. **tcdB es el marcador primario y no es sustituible.**
+
+---
+
+## 3. Decisiones resueltas
+
+Donde antes decía "pendiente de confirmación del equipo", ahora va una
+recomendación con su fundamento. Siguen siendo decisiones del equipo, pero ya
+no quedan sin respuesta.
+
+### D03 — ¿pan-tcdB o dos crRNA para tcdB?
+**Recomendación: un solo crRNA pan-tcdB.** Hay 244 ventanas de 28 nt con
+cobertura del 100 % y el candidato elegido cubre 272 de 274 aislados. Un segundo
+crRNA para el mismo gen añadiría coste sin cubrir casi nada; lo que falta cubrir
+no son variantes de *tcdB*, sino los 3 aislados A⁺B⁻, y ésos los cubre *tcdA*.
+
+### D04 — ¿16S o rpoB como control?
+**Recomendación: 16S.** No por la medición inicial, que estaba mal hecha, sino
+porque el propio artículo de SHERLOCK lo usa en esta plataforma para distinguir
+especies, con partidores universales en los flancos conservados y discriminación
+en la región variable (doi:10.1126/science.aam9321). Eso da dos controles en uno
+(D23), cosa que *rpoB*, de copia única y no universal, no puede dar. El coste es
+la heterogeneidad entre copias, que el módulo 11 mide y maneja (D22).
+
+### D05 — crRNA discriminante de RT027
+**Resuelto y diseñado** (D20). La regla aplicable es la de Cas13a —sitio en la
+posición 3 del spacer, desajuste sintético en la posición 5—, no la de Cas13d
+que se había citado por error.
+
+### D06 — ¿qué cuatro crRNA?
+El proyecto compromete cuatro. El panel verificado tiene siete candidatos.
+**Recomendación, por orden de justificación:**
+
+1. **tcdB** — marcador primario de toxigenicidad. Insustituible (35 aislados
+   A⁻B⁺).
+2. **tcdA** — recomendado explícitamente por la literatura junto a tcdB; añade
+   3 aislados.
+3. **16S** — control de reacción y confirmación de especie a la vez (D23). Sin
+   él, un negativo no se distingue de una reacción inhibida.
+4. **tcdC / RT027** — el discriminante del ribotipo, que es un objetivo
+   declarado del proyecto y no se obtiene de ningún otro blanco.
+
+*cdtA* y *cdtB* quedan fuera de los cuatro: marcan hipervirulencia, pero de los
+112 aislados con toxina binaria, 108 llevan también *tcdB* y solo 4 no, de modo
+que aportan poca información que el panel no tenga ya. Son los primeros
+candidatos a añadir si el presupuesto admite un quinto y un sexto.
+
+### D08 — direct repeat
+**Recomendación: corregirlo a 39 nt**, quitando la G sobrante del tramo poli-G.
+El núcleo de 36 nt es una repetición auténtica de *L. wadei*, pero la versión en
+uso, con cinco G, no aparece en ninguno de los 23 ensamblados examinados, y la
+del v1, con seis, tampoco. Antes de sintetizar hay que contrastarlo con el
+suplementario del protocolo o con el proveedor de la enzima, que es lo que fija
+la compatibilidad real.
+
+### D16 y D18 — criterio de selección en tcdB
+**Resuelto** con el orden lexicográfico de D19. El candidato elegido cubre 272
+de 274 con margen 3 frente a especies no blanco. Queda anotado que el rango 10
+es la alternativa si la señal resulta débil en el piloto.
+
+---
+
+## 4. ¿Se cumple el propósito del proyecto?
+
+El propósito es detectar *C. difficile* toxigénico con CRISPR-Cas13a. **En la
+parte computacional, sí.** El panel detecta toxigenicidad, distingue el ribotipo
+027, incluye un control que separa inhibición de negativo verdadero, y cada
+cifra procede de una comprobación sobre 329 genomas, no de una predicción.
+
+Lo que **no** está cumplido, y conviene decirlo con claridad:
+
+1. **Nada se ha probado en el laboratorio.** Todo el trabajo es computacional.
+   Las actividades predichas vienen del modelo de ADAPT, no de una medición.
+2. **El direct repeat sigue sin confirmar** (D08). Afecta a todos los crRNA a la
+   vez y es lo único que bloquea la síntesis.
+3. **El control de 16S necesita un catálogo amplio** antes de sintetizarse: 29
+   especies son pocas para el gen más conservado de la bacteria (D23).
+4. **Faltan los controles sintéticos** para el piloto: los moldes positivos y
+   negativos con los que validar cada crRNA antes de tocar una muestra clínica.
+5. **El umbral de decisión no está definido.** Qué cuenta como positivo en
+   términos de señal de fluorescencia, y con cuántas réplicas, es una decisión
+   que depende del piloto.
+
+---
+
+## 5. Un riesgo de diseño que conviene tener presente
+
+*tcdC* es un **regulador negativo** del PaLoc y se expresa poco comparado con las
+toxinas. Como el ensayo parte de RNA, detectar su transcrito puede ser más
+difícil que detectar los de *tcdA* o *tcdB*. Para el crRNA discriminante de
+RT027 esto importa: si la señal resulta insuficiente, la alternativa es
+construir el discriminante sobre un sitio de *tcdB*, que se expresa mucho más,
+aunque allí no hay una diferencia de ribotipo tan limpia como el SNP de la
+posición 524 de *tcdC*. Es un riesgo que solo el piloto puede resolver.
