@@ -123,3 +123,45 @@ oligos:
   direct_repeat: "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC"
   # Catálogo de repeticiones naturales, para esa comprobación.
   direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"
+
+# Módulo 08: especificidad frente a lo que acompaña al patógeno en la muestra.
+specificity:
+  # Un falso positivo necesita dos cosas a la vez: que los partidores amplifiquen
+  # algo en la especie no blanco, y que el spacer reconozca ese amplicón. Se
+  # evalúan por separado (ver D17).
+  max_mismatches_spacer: 5      # umbral de alarma para el spacer, sobre 28 nt
+  max_mismatches_primer: 5      # idem para cada partidor, sobre 32 nt
+  max_spurious_amplicon: 1000   # separación máxima entre partidores, en nt
+  blast_evalue: 1000            # permisivo: el filtrado se hace por desajustes
+  # Especies de exclusión. Las tres primeras importan más que todo el resto:
+  # llevan homólogos de las mismas toxinas que se buscan.
+  exclusion_species:
+    - Paeniclostridium sordellii      # TcsL y TcsH, homólogas de TcdB y TcdA
+    - Clostridium perfringens         # toxina iota, homóloga de CDT
+    - Clostridium novyi               # TcnA, homóloga de TcdA
+    - Clostridium botulinum
+    - Clostridium tetani
+    - Clostridium butyricum
+    - Clostridium innocuum
+    - Clostridium symbiosum
+    - Paraclostridium bifermentans
+    - Romboutsia ilealis
+    - Terrisporobacter glycolicus
+    - Intestinibacter bartlettii
+    - Bacteroides fragilis
+    - Bacteroides thetaiotaomicron
+    - Faecalibacterium prausnitzii
+    - Akkermansia muciniphila
+    - Bifidobacterium longum
+    - Blautia wexlerae
+    - Roseburia intestinalis
+    - Ruminococcus bromii
+    - Agathobacter rectalis
+    - Veillonella parvula
+    - Enterococcus faecalis
+    - Escherichia coli
+    - Klebsiella pneumoniae
+    - Salmonella enterica
+    - Campylobacter jejuni
+    - Staphylococcus aureus
+    - Listeria monocytogenes

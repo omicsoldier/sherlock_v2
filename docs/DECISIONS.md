@@ -573,3 +573,99 @@ toxigénica, perder 16 aislados de cobertura es peor que perder algo de señal.
 **Decisión propuesta.** Para *tcdA*, *tcdB*, *cdtA* y *cdtB*, elegir por
 cobertura y usar la actividad solo para desempatar. Para el crRNA discriminante
 de *tcdC* (D05) el criterio es el contrario: ahí manda la especificidad.
+
+---
+
+## D17 — La especificidad se evalúa en dos capas, no en una
+
+**Estado:** confirmada
+
+**Contexto.** El v1 declaró la especificidad como no resuelta: su propio informe
+marcaba *cdtA* y *tpiA* como FAIL sin que eso detuviera nada (hallazgo A12). El
+criterio era una sola pregunta: ¿se parece el crRNA a algo de otra especie?
+
+**Por qué una sola capa no basta.** Un falso positivo en SHERLOCK necesita dos
+cosas a la vez:
+
+1. que la pareja de partidores **amplifique** algo en la especie no blanco, y
+2. que el spacer **reconozca** ese amplicón.
+
+Si no hay amplicón no hay molde para la T7, y sin molde no hay RNA que el crRNA
+pueda reconocer, por muy parecido que sea. Evaluar solo el parecido del crRNA
+produce alarmas que no corresponden a falsos positivos reales, y —más grave—
+puede dar por buena una pareja de partidores que amplifica de más.
+
+**Decisión.** El módulo 08 evalúa las dos capas por separado contra una base de
+29 especies y solo declara riesgo cuando coinciden en la misma especie: hay
+amplicón espurio **y** el spacer lo reconoce.
+
+**Qué especies importan.** No las más abundantes del intestino, sino las que
+llevan homólogos de las mismas toxinas: *Paeniclostridium sordellii* (TcsL y
+TcsH, homólogas de TcdB y TcdA), *Clostridium perfringens* (toxina iota,
+homóloga de CDT) y *Clostridium novyi* (TcnA, homóloga de TcdA). La base las
+incluye en primer lugar.
+
+**Resultado.** De los 38 diseños, 4 quedan marcados con riesgo, todos de *tcdB*
+y todos frente a *P. sordellii*. Que el análisis señale justo la especie que
+lleva el homólogo de TcdB, y ninguna de las 25 especies de microbiota sin
+parentesco, indica que está midiendo lo que debe.
+
+---
+
+## D18 — En *tcdA* y *tcdB* la especie no la distingue el crRNA, sino los partidores
+
+**Estado:** propuesta, pendiente de confirmación del equipo
+
+**Evidencia.** Al medir el margen de cada spacer frente a la base de exclusión
+—el mínimo de desajustes contra cualquier especie no blanco— la diferencia entre
+genes es grande:
+
+| Gen | Margen mínimo | Mediana |
+|---|---|---|
+| tcdB | **0** | 2 |
+| tcdA | **2** | 5 |
+| tcdC | 5 | 6 |
+| cdtA | 5 | 8 |
+| cdtB | 6 | 8 |
+
+Dos spacers de *tcdB* son **idénticos, 28 de 28 nt**, a secuencias de
+*P. sordellii*. Se comprobó buscándolos literalmente en su genoma, sin pasar por
+BLAST:
+
+```
+tcdB rango 5   CTTGACTTATAGATGGCATTAATTCTGA
+P. sordellii   CTTGACTTATAGATGGCATTAATTCTGA   0 desajustes
+
+tcdB rango 1   GTATTTAAACCAGTACTAAATAATTGAG
+P. sordellii   GTATTTAAACCAGTACTAAATAATTGAG   0 desajustes
+```
+
+El rango 5 es el candidato **de mayor actividad** de *tcdB*. Su crRNA no
+distingue *C. difficile* de *P. sordellii* en absoluto: lo único que evita el
+falso positivo es que sus partidores no amplifican en esa especie. Es una
+protección de una sola capa, y RPA es conocida por tolerar desajustes
+(Piepenburg et al. 2006, doi:10.1371/journal.pbio.0040204).
+
+**Lectura.** *tcdB* y *tcsL* son homólogos, y las regiones que ADAPT elige por
+estar conservadas dentro de *C. difficile* tienden a ser también las conservadas
+entre ambos genes. Maximizar cobertura y maximizar especificidad de especie
+empujan en direcciones opuestas en este gen.
+
+**Proporción.** *P. sordellii* no es un habitante habitual del intestino: causa
+sobre todo infecciones de tejidos blandos y sepsis puerperal. La probabilidad de
+encontrarlo en una muestra fecal es baja, de modo que esto no invalida el
+ensayo. Pero es un riesgo evitable sin coste: hay candidatos con margen.
+
+**Decisión propuesta.** Para *tcdB*, elegir con los tres criterios a la vez en
+lugar de por actividad:
+
+| Rango | Actividad | Cobertura | Margen del spacer | Amplicones espurios |
+|---|---|---|---|---|
+| 5 | 3,613 | 257/274 | **0** | 0 |
+| 9 | 3,418 | 273/274 | 2 | **4** |
+| **10** | **3,456** | **266/274** | **4** | **0** |
+| 8 | 3,218 | 207/274 | 6 | 0 |
+
+El rango 10 es el mejor compromiso: 97 % de cobertura, cuatro desajustes de
+margen frente a *P. sordellii* y ningún amplicón espurio, a cambio de un 4 % de
+actividad predicha respecto del más activo.
