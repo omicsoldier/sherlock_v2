@@ -6,7 +6,7 @@ marco de lectura con el código genético 11 y lo contrasta con la anotación de
 GFF. Las secuencias que no superan la verificación quedan fuera del conjunto de
 diseño, pero se registran en el informe con el motivo.
 
-Corrige A11 del v1, que daba por completos los marcos de lectura sin
+No se dan por completos los marcos de lectura sin
 comprobarlos y releía el genoma una vez por cada gen.
 
 En *tcdC* la verificación no excluye nada: en RT027 el marco interrumpido es

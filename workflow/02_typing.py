@@ -5,12 +5,12 @@ Asigna el clado de cada aislado por identidad de su *tcdB* contra las
 referencias ancla, y registra por separado la presencia de toxina binaria y el
 estado de *tcdC*.
 
-Corrige A4 del v1, que agrupaba por presencia de toxina binaria y trataba ese
+No se agrupa por presencia de toxina binaria, porque eso trataría ese
 grupo como si fuera el linaje RT027: 43 de 109 cepas así clasificadas no lo
 eran. La toxina binaria no es exclusiva de RT027, de modo que aquí es un
 atributo más, nunca el criterio de agrupación (ver D07).
 
-Corrige también A5: el estado de *tcdC* no se decide por un umbral de longitud,
+El estado de *tcdC* no se decide por un umbral de longitud,
 sino por tres señales independientes que se registran sin interpretar.
 
 Uso:

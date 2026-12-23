@@ -16,7 +16,7 @@ documentación.
 evidencia y referencia bibliográfica verificada. No citar de memoria: comprobar la
 referencia antes de escribirla, y guardar su DOI en `docs/REFERENCES.md`.
 
-**Cada módulo valida su salida.** Las dos verificaciones que el v1 no hacía y que
+**Cada módulo valida su salida.** Las dos verificaciones que
 invalidaron sus diseños son obligatorias:
 1. El spacer debe hibridar en antisentido contra el CDS blanco.
 2. El spacer debe quedar contenido entre sus partidores, sin solaparlos.

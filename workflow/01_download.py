@@ -6,7 +6,8 @@ configuración, más las referencias ancla y las cepas chilenas, que se incluyen
 sin filtro. Verifica que cada ensamblado tenga secuencia y anotación, deduplica
 y deja constancia de la procedencia de cada uno en un manifiesto.
 
-Corrige A10 del v1: ninguna ruta apunta a una máquina concreta.
+Ninguna ruta apunta a una máquina concreta: todo sale de config.yaml, para
+que el pipeline corra igual en cualquier equipo.
 
 Uso:
     python workflow/01_download.py [--config RUTA] [--cache DIR] [--dry-run]

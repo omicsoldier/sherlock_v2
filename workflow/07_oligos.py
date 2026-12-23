@@ -5,14 +5,14 @@ Vuelve a comprobar cada diseño del módulo 06 sin dar por buena ninguna de sus
 conclusiones, mide la cobertura real contra todas las secuencias del gen y
 construye los oligos tal como se encargarían a síntesis.
 
-Las dos comprobaciones que el v1 omitía y que invalidaron sus 32 diseños son
+Las dos comprobaciones que bastan para invalidar un diseño entero son
 obligatorias aquí: un fallo detiene la ejecución en lugar de aparecer como
-advertencia en un informe (A9).
+advertencia en un informe: un diseño que no hibrida no es un diseño.
 
 Además se simula el ensayo de extremo a extremo: se reconstruye el amplicón
 RT-RPA, se deriva el transcrito que produciría la T7 desde el partidor forward y
 se comprueba que el spacer hibrida con ese transcrito. Es la comprobación que
-habría detectado A1 y A3 de inmediato.
+detecta de inmediato un spacer invertido o un molde mal construido.
 
 Uso:
     python workflow/07_oligos.py [--config RUTA]
@@ -155,7 +155,7 @@ def main() -> int:
         if not hibrida:
             fatal.append(f"{tag}: el spacer no hibrida con la referencia")
         if invertido:
-            fatal.append(f"{tag}: el spacer está invertido (A1)")
+            fatal.append(f"{tag}: el spacer está invertido")
 
         # 2. El spacer debe caer dentro del amplicón, sin solapar los partidores.
         # ADAPT informa ambos partidores en el sentido del blanco, igual que
@@ -175,7 +175,7 @@ def main() -> int:
         # El spacer debe quedar estrictamente entre ambos partidores.
         dentro = (i_fw + len(fw_target)) < g_ini and g_fin <= i_rv
         if not dentro:
-            fatal.append(f"{tag}: el spacer no queda dentro del amplicón (A2)")
+            fatal.append(f"{tag}: el spacer no queda dentro del amplicón")
 
         # 3. Simulación: el transcrito de la T7 desde el partidor forward.
         transcrito = to_rna(amplicon)

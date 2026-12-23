@@ -5,8 +5,9 @@ Reúne lo que calcularon los módulos anteriores —cobertura real (07), margen
 frente a especies no blanco (08), actividad predicha (06)— y selecciona por gen.
 
 La selección es un orden lexicográfico con filtros duros, no una suma de pesos
-(D19). El v1 usaba pesos que sumaban 0,80 y dejaba sin usar uno de los términos
-(hallazgo A8); una suma de pesos arbitrarios deja además que mucha actividad
+(D19). Una suma de pesos arbitrarios es frágil: es fácil que no sumen uno, o
+que un término quede sin aplicar sin que nadie lo note, y deja además que
+mucha actividad
 compense poca especificidad, que es justo lo que no se quiere.
 
 Produce tres cosas:

@@ -3,44 +3,83 @@
 Diseño de crRNA y partidores RT-RPA para la detección de cepas toxigénicas de
 *Clostridioides difficile* mediante CRISPR-Cas13a (SHERLOCK).
 
-Reescritura completa del pipeline anterior. Los diseños que produjo la versión 1
-**no deben sintetizarse**: dos errores independientes los invalidan (los spacers
-quedaron invertidos y la mayoría cae fuera de su propio amplicón). El detalle está
-en [docs/V1_AUDIT.md](docs/V1_AUDIT.md).
+El pipeline parte de los genomas públicos de la especie, mide conservación y
+especificidad sobre todos ellos, diseña el panel y verifica cada pieza antes de
+proponerla para síntesis. No produce candidatos para que alguien los revise
+después: produce candidatos ya comprobados, o se detiene.
 
 ## Principios
 
-1. **Toda decisión de diseño queda documentada con su evidencia y su referencia**
-   en [docs/DECISIONS.md](docs/DECISIONS.md). Nada se decide por costumbre.
-2. **Cada módulo valida su propia salida.** Un spacer en sentido equivocado o
-   fuera del amplicón detiene la ejecución en lugar de propagarse al reporte.
-3. **Reproducible en cualquier máquina.** Sin rutas fijas; entornos declarados en
-   `env/`.
+1. **Toda decisión de diseño queda documentada con su evidencia y su
+   referencia** en [docs/DECISIONS.md](docs/DECISIONS.md). Nada se decide por
+   costumbre.
+2. **Cada módulo verifica su propia salida** y se detiene si algo falla, en vez
+   de dejar una advertencia que nadie lee. Un diseño que no supera las
+   comprobaciones no llega al informe.
+3. **Las verificaciones se prueban contra fallos reales.** A un verificador que
+   nunca falla no se le puede creer, así que se le dan entradas rotas a
+   propósito y se comprueba que las detecta
+   (`tests/prueba_negativa_12.py`, D13).
+4. **Nada se mide sobre una sola referencia.** Las cifras de cobertura salen de
+   contar sobre los 329 aislados, no de predecirlas.
 
-## Estado
-
-En construcción, módulo por módulo. Ver [docs/DECISIONS.md](docs/DECISIONS.md)
-para saber qué está confirmado y qué espera revisión del equipo.
-
-## Entornos
-
-Tres entornos separados, porque ADAPT exige TensorFlow 2.3.2 y con ello Python 3.8
-y protobuf<3.20, incompatibles con el resto de las herramientas.
+## Cómo se ejecuta
 
 ```bash
-conda env create -f env/sherlock.yml   # alineamiento, estructura, BLAST
-conda env create -f env/adapt.yml      # diseño de guías
-conda env create -f env/rpa.yml        # diseño de partidores
+conda env create -f env/sherlock.yml
+conda activate sherlock
+conda env create -f env/adapt.yml     # ADAPT pide versiones aparte
+
+bash run_all.sh                       # todo, unas 2 h la primera vez
+bash run_all.sh 06 07 09              # solo algunos módulos
 ```
 
-## Datos
+`run_all.sh` comprueba las herramientas antes de empezar y para al primer
+fallo, porque cada módulo usa la salida del anterior.
 
-Los genomas, resultados y diseños **no se versionan**: este repositorio es
-público. El pipeline los descarga y los deja en `data/`, excluido por
-`.gitignore`.
+## Los módulos
 
-## Referencias
+| Módulo | Qué hace |
+|---|---|
+| `01_download.py` | Descarga y cura los ensamblados de la especie |
+| `02_typing.py` | Agrupa los aislados por el alelo de *tcdB* (D07) |
+| `03_extract_cds.py` | Extrae los CDS blanco y valida identidad y marco |
+| `04_align.py` | Alinea con MAFFT y mapea coordenadas a la referencia |
+| `05_accessibility.py` | Accesibilidad del RNA diana con RNAplfold |
+| `06_design.py` | Guías y partidores con ADAPT (`complete-targets`) |
+| `07_oligos.py` | Verifica cada diseño de forma independiente |
+| `08_specificity.py` | Especificidad frente a 29 especies, en dos capas |
+| `09_report.py` | Selecciona el panel y emite el informe |
+| `10_discriminant.py` | crRNA discriminante del ribotipo 027 |
+| `11_control.py` | Control interno sobre el 16S |
+| `12_controls.py` | Moldes sintéticos para el piloto |
+| `13_folding.py` | Plegado del crRNA completo con RNAfold (D26) |
 
-En [docs/REFERENCES.md](docs/REFERENCES.md), verificadas en PubMed con su DOI.
+## El panel
 
-- `workflow/12_controls.py` — moldes sintéticos para el piloto: un positivo por crRNA, un negativo de alelo para el discriminante y un negativo de especie frente a *P. sordellii* (D25).
+Seis blancos, con *tcdB* como marcador primario de toxigenicidad y *tpiA* como
+marcador de especie. El orden de prioridad y su fundamento están en D06 y D28.
+
+| Blanco | Papel |
+|---|---|
+| *tcdB* | Marcador primario. Insustituible: hay aislados A⁻B⁺ |
+| *tcdA* | Recomendado junto a *tcdB* por la literatura clínica |
+| *tpiA* | Marcador de especie establecido (Lemee et al. 2004) |
+| *tcdC* | Base del crRNA discriminante del ribotipo 027 |
+| *cdtA*, *cdtB* | Toxina binaria, marcador de hipervirulencia |
+
+## Qué está hecho y qué no
+
+Lo computacional está completo y verificado. **Nada se ha probado en
+laboratorio**: las actividades predichas vienen del modelo de ADAPT, no de una
+medición. El estado cláusula por cláusula frente a los objetivos del proyecto
+está en [docs/REVIEW.md](docs/REVIEW.md).
+
+Antes de sintetizar hay que confirmar la secuencia del direct repeat (D08), que
+afecta a todos los crRNA a la vez.
+
+## Datos y privacidad
+
+`data/` no se versiona. **Las secuencias del diseño no entran en este
+repositorio**, que es público: ni oligos, ni moldes, ni genomas, ni documentos
+del proyecto. Solo código y documentación.

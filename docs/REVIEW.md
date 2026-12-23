@@ -108,7 +108,7 @@ candidatos a añadir si el presupuesto admite un quinto y un sexto.
 **Recomendación: corregirlo a 39 nt**, quitando la G sobrante del tramo poli-G.
 El núcleo de 36 nt es una repetición auténtica de *L. wadei*, pero la versión en
 uso, con cinco G, no aparece en ninguno de los 23 ensamblados examinados, y la
-del v1, con seis, tampoco. Antes de sintetizar hay que contrastarlo con el
+la variante con seis G tampoco. Antes de sintetizar hay que contrastarlo con el
 suplementario del protocolo o con el proveedor de la enzima, que es lo que fija
 la compatibilidad real.
 
@@ -214,7 +214,8 @@ contar posiciones— el resultado es el correcto: C en 66 de 67 del grupo y T en
 El módulo 10 compara por contexto, que es lo que lo hace robusto. Quien revise
 este diseño debe hacerlo igual: **en un gen con indels, un índice absoluto no
 identifica la misma base en dos secuencias distintas**. Es el mismo error que
-produjo el hallazgo A6 del v1, en otra forma.
+ocurre al cruzar coordenadas entre un alineamiento y una secuencia sin
+alinear, en otra forma.
 ## Evaluación frente al proyecto
 
 > «Diseño e implementación de una plataforma de detección molecular sensible y

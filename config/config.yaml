@@ -89,7 +89,7 @@ genes:
 # La referencia fija el sistema de coordenadas: toda posición se informa como
 # columna del alineamiento y, a la vez, como posición en esta secuencia. Así no
 # hace falta derivar un consenso recortado, que era el origen del desajuste de
-# coordenadas del v1 (ver A6).
+# coordenadas al cruzar alineamiento y referencia.
 align:
   method: "--auto"
   reference: "GCF_015732555.1"   # R20291 (RT027)
@@ -106,7 +106,7 @@ accessibility:
 
 # Diseño de blancos completos (módulo 06), con ADAPT en modo complete-targets:
 # busca el par de partidores y la guía entre ellos a la vez, de modo que el
-# spacer no puede quedar fuera del amplicón (ver D11 y A2).
+# spacer no puede quedar fuera del amplicón (ver D11).
 # Las posiciones que informa ADAPT son índices base 0 sobre el alineamiento de
 # entrada, y absolutas: no se les suma el inicio de ninguna ventana (ver D02).
 design:

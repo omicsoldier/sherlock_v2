@@ -87,7 +87,7 @@ if __name__ == "__main__":
 
 
 class TestCoordenadas(unittest.TestCase):
-    """Pruebas del mapa entre columnas del alineamiento y la referencia (A6)."""
+    """Pruebas del mapa entre columnas del alineamiento y la referencia."""
 
     def setUp(self):
         import importlib.util
@@ -149,7 +149,7 @@ class TestCoincidencias(unittest.TestCase):
 
 
 class TestOrientacion(unittest.TestCase):
-    """El spacer hibrida con el transcrito, no coincide con él (D01, A1)."""
+    """El spacer hibrida con el transcrito, no coincide con él (D01)."""
 
     # Secuencia deliberadamente asimétrica: una que coincidiera con su propio
     # complemento reverso no distinguiría un spacer correcto de uno invertido.
@@ -164,7 +164,7 @@ class TestOrientacion(unittest.TestCase):
 
     def test_un_spacer_invertido_se_delata(self):
         blanco = self.MRNA[5:33]
-        invertido = blanco  # el error del v1: usar la secuencia del blanco
+        invertido = blanco  # el error clásico: usar la secuencia del blanco
         self.assertIn(invertido, self.MRNA)
         self.assertNotEqual(invertido, common.revcomp(blanco))
 

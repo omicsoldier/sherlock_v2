@@ -13,7 +13,8 @@ estructura que exigiera aparear bases separadas por miles de nucleótidos no
 existe en la molécula que se va a detectar.
 
 Las coordenadas son las de la referencia fijada en el módulo 04, de modo que
-conservación y accesibilidad se cruzan sin conversiones implícitas (ver A6).
+conservación y accesibilidad se cruzan sin conversiones implícitas: una
+conversión de coordenadas hecha de memoria es una fuente de error silencioso.
 
 Uso:
     python workflow/05_accessibility.py [--config RUTA] [--genes tcdB]

@@ -4,7 +4,7 @@
 Alinea las secuencias de cada gen blanco y calcula, columna a columna, cuán
 conservado está el alineamiento.
 
-Corrige A6 del v1. Allí se derivaba un consenso descartando las columnas con más
+No se deriva un consenso descartando las columnas con más
 de la mitad de huecos y luego se cruzaban esas posiciones con las del
 alineamiento, que ya no correspondían. Aquí no se recorta nada: cada fila del
 perfil lleva su columna del alineamiento y su posición en la secuencia de

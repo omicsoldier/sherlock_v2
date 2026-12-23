@@ -289,7 +289,7 @@ def gene_profile(
 ) -> dict:
     """Extrae los genes pedidos de un ensamblado, leyéndolo una sola vez.
 
-    Corrige A11 del v1, que releía el genoma completo para cada gen. Cuando un
+    No relee el genoma completo para cada gen. Cuando un
     gen aparece más de una vez se toma la copia más larga.
 
     Si se pasan referencias, los candidatos hallados por alias de producto se

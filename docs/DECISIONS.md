@@ -8,13 +8,12 @@ bibliográfica correspondiente. El estado indica si está confirmada por el equi
 o si es una propuesta a la espera de revisión.
 
 Las referencias completas están en [REFERENCES.md](REFERENCES.md).
-La auditoría de la versión anterior está en [V1_AUDIT.md](V1_AUDIT.md).
 
 ---
 
 ## D01 — El spacer es el complemento reverso del transcrito
 
-**Estado:** confirmada (corrección de un error del v1)
+**Estado:** confirmada
 
 **Contexto.** El crRNA se compone de un *direct repeat* en 5' seguido de un spacer
 de 28 nt. Para que la Cas13a corte, el spacer debe hibridar con el RNA blanco, es
@@ -22,7 +21,7 @@ decir debe ser su complemento reverso.
 
 **Evidencia.** ADAPT entrega las guías en el mismo sentido que las secuencias de
 entrada. Su documentación lo advierte de forma explícita: *"Synthesized guide
-sequences should be reverse complements of the output sequences"*. El v1 tomaba
+sequences should be reverse complements of the output sequences"*. Tomar
 la columna `target-sequences` y la usaba tal cual: los 32 diseños quedaron
 invertidos y ninguno habría hibridado con el mRNA.
 
@@ -38,18 +37,19 @@ de referencia. Un spacer en sentido es un error que detiene la ejecución.
 
 ## D02 — Las coordenadas que entrega ADAPT son absolutas
 
-**Estado:** confirmada (corrección de un error del v1)
+**Estado:** confirmada
 
 **Contexto.** En modo `sliding-window`, ADAPT informa la posición del blanco en
 la columna `target-sequence-positions`. Hay que saber si es relativa a la ventana
 o al alineamiento completo para ubicar el spacer dentro del amplicón RT-RPA.
 
 **Evidencia.** La posición es absoluta respecto del alineamiento de entrada. El
-v1 le sumaba el inicio de la ventana, desplazando cada coordenada. Verificado de
+sumarle el inicio de la ventana desplaza cada coordenada. Verificado de
 forma empírica: para el candidato de *tcdA* mejor rankeado, el spacer está en la
 posición 752 del CDS, pero sus partidores amplifican desde la 1243; la diferencia
 coincide exactamente con el inicio de la ventana. Con las coordenadas corregidas,
-29 de los 32 diseños del v1 caen fuera de su propio amplicón.
+con el desplazamiento, la mayoría de los diseños caerían fuera de su propio
+amplicón.
 
 **Decisión.** Las coordenadas se usan sin corrección. Una prueba comprueba que
 cada spacer queda contenido entre sus partidores y sin solaparlos.
@@ -61,7 +61,7 @@ cada spacer queda contenido entre sus partidores y sin solaparlos.
 **Estado:** resuelta en la revisión del 2026-12-23: un solo crRNA pan-tcdB.
 Ver `docs/REVIEW.md`, sección 3
 
-**Contexto.** El v1 dividía *tcdB* en dos crRNA, uno por clado, argumentando que
+**Contexto.** Cabe dividir *tcdB* en dos crRNA, uno por clado, con el argumento de que
 un crRNA único bajaría la sensibilidad a ≤86 %.
 
 **Evidencia.** Sobre las 277 secuencias de *tcdB* recuperadas, existen 244
@@ -85,7 +85,7 @@ funciones a la vez (D23). Ver `docs/REVIEW.md`, sección 3
 
 **Contexto.** El proyecto financiado define el control interno como rRNA 16S de
 *C. difficile*, con el fin de distinguir un negativo verdadero de un falso
-negativo por inhibidores de la matriz fecal. El v1 lo sustituyó por *rpoB*
+negativo por inhibidores de la matriz fecal. Una alternativa es *rpoB*
 aduciendo reactividad cruzada con la microbiota.
 
 **Evidencia.** Se midieron ambos genes con el mismo criterio, buscando ventanas
@@ -192,7 +192,7 @@ larga. Un crRNA diseñado sobre esa deleción daría señal en cepas no RT027.
 **Estado:** resuelta en la revisión del 2026-12-23: tcdB, tcdA, control de
 16S y el discriminante de RT027. Ver `docs/REVIEW.md`, sección 3
 
-**Contexto.** El v1 llegó a 9 blancos repartidos en dos reacciones, incluyendo
+**Contexto.** Es fácil llegar a 9 blancos repartidos en dos reacciones, incluyendo
 *tpiA*, que el proyecto no contempla.
 
 **Evidencia.** El proyecto financiado compromete *"multiplexación con 4 crRNAs"*
@@ -213,16 +213,16 @@ dirigidos a los transcritos de *tcdA*, *tcdB* y *cdtAB* y al regulador *tcdC*, m
 
 ## D07 — El clado se asigna por identidad de *tcdB*, no por presencia de toxina binaria
 
-**Estado:** confirmada (corrección de un error del v1)
+**Estado:** confirmada
 
-**Contexto.** El v1 agrupaba las cepas según tuvieran o no toxina binaria y
+**Contexto.** Una opción es agrupar las cepas según tengan o no toxina binaria y
 trataba ese grupo como si fuera el linaje RT027.
 
 **Evidencia.** La toxina binaria no es exclusiva de RT027: RT078, de otro clado,
 también la porta. Al medir la similitud de *tcdB* (Jaccard de k-meros, k=21) contra
 R20291 (RT027) y CD630Derm (RT012), el grupo con toxina binaria resultó mezclado:
 
-| Grupo del v1 | *tcdB* tipo RT027 | *tcdB* tipo 630 | *tcdB* divergente |
+| Grupo por toxina binaria | *tcdB* tipo RT027 | *tcdB* tipo 630 | *tcdB* divergente |
 |---|---|---|---|
 | A (binaria +) | 66 | 0 | 43 |
 | B | 0 | 147 | 18 |
@@ -242,17 +242,18 @@ aparte, no como criterio de agrupación.
 **Estado:** abierta, con una corrección concreta propuesta y verificada
 contra el genoma de *L. wadei*; requiere confirmación del equipo
 
-**Contexto.** El v1 emplea
+**Contexto.** El protocolo del proyecto emplea
 `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, con dos G adicionales respecto de la
 secuencia del protocolo de referencia
 (`gauuuagacuaccccaaaaacgaagggg acuaaaac`, Kellner et al. 2019,
-doi:10.1038/s41596-019-0210-2). La variante del v1 coincide con la publicada por el
+doi:10.1038/s41596-019-0210-2). Esa variante coincide con la publicada por el
 grupo en Calderón et al. 2024 (doi:10.3390/microorganisms12020283).
 
 **Evidencia nueva.** La formulación del proyecto especifica el *direct repeat*
-de forma explícita: `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, de 40 nt. El v1
+de forma explícita: `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, de 40 nt. Otras
+variantes en circulación
 usaba uno de 41 nt, con una G de más en la posición 33. Es decir, los oligos del
-v1 no coinciden con lo que el propio proyecto define.
+no coinciden con lo que el propio proyecto define.
 
 **Verificación en el genoma de *L. wadei*.** Como las tres versiones difieren
 entre sí, se fue a la fuente biológica: el locus CRISPR-Cas13a del que procede
@@ -284,7 +285,7 @@ Lo que no cuadra es la longitud del tramo poli-G:
 ```
 natural  (36 nt)  GATTTAGACTACCCCAAAAACGAAGGGG ACTAAAAC     4 apariciones
 proyecto (37 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC     0 apariciones
-v1       (38 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGGACTAAAAC    0 apariciones
+con 6 G  (38 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGGACTAAAAC    0 apariciones
 ```
 
 Ninguna de las dos versiones en uso aparece en ningún aislado. El patrón —cada
@@ -405,9 +406,9 @@ comparación entre ventanas del mismo blanco.
 
 **Estado:** confirmada
 
-**Contexto.** El v1 diseñaba las guías con ADAPT en modo `sliding-window` y
+**Contexto.** ADAPT admite el modo `sliding-window`, que
 luego buscaba los partidores aparte. Nada garantizaba que la guía quedara dentro
-del amplicón, y de hecho 29 de sus 32 diseños quedaron fuera (A2).
+del amplicón, de modo que la mayoría de los diseños acabarían fuera.
 
 **Evidencia.** ADAPT ofrece un segundo modo, `complete-targets`, que según su
 propia descripción busca *"primer pairs and guides between them"*, de modo que
@@ -456,8 +457,8 @@ sobre la referencia en las orientaciones esperadas.
 
 **Estado:** confirmada
 
-**Contexto.** El v1 tenía un módulo de validación que no detectó ninguno de los
-dos errores que invalidaron sus diseños (A9): buscaba el spacer en ambas hebras,
+**Contexto.** Un módulo de validación puede dar por buenos diseños inservibles
+si comprueba lo que no toca: por ejemplo, buscar el spacer en ambas hebras,
 con lo que la inversión le resultaba invisible, y comprobaba que los partidores
 amplificaran pero no que la guía quedara entre ellos.
 
@@ -468,9 +469,9 @@ No se emite como advertencia.
 
 **Comprobación.** Una verificación que nunca falla no verifica nada, así que se
 probó con diseños defectuosos construidos a propósito. Un spacer sin complementar
-(el error A1) se detecta con cuatro fallos y cobertura 0/269; un spacer desplazado
-fuera del amplicón (el error A2) se detecta con dos fallos y cobertura 66/269. En
-ambos casos el pipeline se detiene. Los 32 diseños del v1 no habrían pasado.
+se detecta con cuatro fallos y cobertura 0/269; un spacer desplazado
+fuera del amplicón se detecta con dos fallos y cobertura 66/269. En ambos casos
+el pipeline se detiene.
 
 ---
 
@@ -588,8 +589,9 @@ de *tcdC* (D05) el criterio es el contrario: ahí manda la especificidad.
 
 **Estado:** confirmada
 
-**Contexto.** El v1 declaró la especificidad como no resuelta: su propio informe
-marcaba *cdtA* y *tpiA* como FAIL sin que eso detuviera nada (hallazgo A12). El
+**Contexto.** La especificidad es el punto donde más fácil es engañarse: marcar
+un blanco como problemático en un informe no sirve de nada si eso no detiene el
+pipeline. El
 criterio era una sola pregunta: ¿se parece el crRNA a algo de otra especie?
 
 **Por qué una sola capa no basta.** Un falso positivo en SHERLOCK necesita dos
@@ -697,9 +699,9 @@ débil, el rango 10 es la alternativa, con seis aislados menos de cobertura y un
 
 **Estado:** confirmada
 
-**Contexto.** El v1 ordenaba los candidatos con una suma ponderada cuyos pesos
+**Contexto.** Una forma habitual de ordenar candidatos es una suma ponderada cuyos pesos
 sumaban 0,80, y uno de los términos —la accesibilidad— no se usaba en absoluto
-(hallazgo A8).
+se fijan a mano.
 
 **Por qué no se repite ese esquema.** Más allá del error aritmético, una suma de
 pesos tiene un defecto de fondo para este problema: permite que mucha actividad
@@ -808,13 +810,13 @@ descarta, pero son cuatro especies, no un catálogo.
 
 **Estado:** resuelta
 
-**El problema, que es el mismo A8 del v1.** El módulo 05 calcula con RNAplfold la
+**El problema.** El módulo 05 calcula con RNAplfold la
 probabilidad de que cada ventana esté desapareada, y esa información **no
 entraba en la selección final**: el módulo 09 ordenaba por cobertura, margen y
 actividad. Es exactamente el defecto que se le reprochó a la primera versión en
-el hallazgo A8, donde el ranking tenía un peso asignado a la accesibilidad que
-nunca se aplicaba. Calcular algo y no usarlo es lo mismo que no calcularlo, solo
-que más engañoso.
+un fallo fácil de cometer: dejar en el código un término que se cree aplicado y
+no lo está. Calcular algo y no usarlo es lo mismo que no calcularlo, solo que
+más engañoso.
 
 **Lo que se midió antes de decidir.** Si la accesibilidad fuese redundante con el
 modelo de actividad de ADAPT, lo correcto sería dejar de calcularla. No lo es:
@@ -840,8 +842,8 @@ magnitud, no.
 **Decisión.** Se usa como **último desempate**, después de cobertura, margen y
 actividad, y se informa en la tabla de candidatos para que quede a la vista.
 Con los datos actuales no cambia el panel elegido, porque no hay empates en los
-tres primeros criterios. La diferencia con el v1 es que aquí es una decisión
-tomada y escrita, no un peso que se creía aplicado y no lo estaba.
+tres primeros criterios. Lo que importa es que sea una decisión tomada y
+escrita, no un peso que se cree aplicado y no lo está.
 
 ---
 
@@ -884,7 +886,8 @@ sitio donde hacerlo.
 **Lo que se verifica sobre el molde ya construido**, y no sobre coordenadas:
 las huellas de ambos partidores están completas; el sitio del crRNA está en el
 transcrito; **el spacer complementa al transcrito y no al molde**, que es el
-error A1 que invalidó 32 diseños del v1; y ningún par de partidores amplifica un
+error que invalida un diseño entero sin dar ninguna señal; y ningún par de
+partidores amplifica un
 molde ajeno, porque si dos controles se amplifican cruzadamente una
 contaminación entre tubos pasa por señal legítima. Los nueve moldes pasan las
 cuatro y la comprobación de ortogonalidad.

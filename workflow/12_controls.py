@@ -30,8 +30,9 @@ Y verifica, sobre los moldes ya construidos:
   1. Las huellas de los dos partidores están completas.
   2. El sitio del crRNA está presente y dentro del amplicón.
   3. El spacer es el complemento reverso del transcrito, no del molde. Es el
-     error que invalidó 32 diseños del v1 (A1) y aquí se vuelve a comprobar
-     sobre el producto final, no sobre una coordenada.
+     error más costoso posible, porque invalida el diseño entero sin dar
+     ninguna señal, y aquí se comprueba sobre el producto final y no sobre una
+     coordenada.
   4. Ningún par de partidores amplifica un molde que no es el suyo. Si dos
      controles se amplifican cruzadamente, una contaminación entre tubos pasa
      por señal legítima.

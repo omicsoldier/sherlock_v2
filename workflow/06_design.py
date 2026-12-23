@@ -2,18 +2,19 @@
 """Módulo 06 — Diseño de blancos completos: partidores y guía entre ellos.
 
 Usa ADAPT en modo `complete-targets`, que busca a la vez el par de partidores y
-el conjunto de guías contenido entre ellos. El v1 usaba `sliding-window`, que
+el conjunto de guías contenido entre ellos. El modo `sliding-window`, en cambio,
 diseña solo guías, y luego buscaba partidores por separado: de ahí que 29 de sus
-32 spacers quedaran fuera de su propio amplicón (A2). Aquí eso no puede ocurrir
+un spacer quede fuera de su propio amplicón, con lo que nunca se amplificaría
+la región que la guía reconoce. Con `complete-targets` eso no puede ocurrir
 por construcción (ver D11).
 
-Dos detalles de la salida de ADAPT, que el v1 interpretó mal:
+Dos detalles de la salida de ADAPT que es fácil interpretar mal:
 
 - Las guías salen **en el mismo sentido que las secuencias de entrada**. Lo que
-  se sintetiza es su complemento reverso (D01, A1). Aquí la conversión es
+  se sintetiza es su complemento reverso (D01). Aquí la conversión es
   explícita y se verifica.
 - Las posiciones son índices **base 0** y **absolutos sobre el alineamiento**.
-  No se les suma el inicio de ninguna ventana (D02, A2).
+  No se les suma el inicio de ninguna ventana (D02).
 
 Uso:
     python workflow/06_design.py [--genes tcdB] [--adapt-bin RUTA] [--force]
@@ -139,7 +140,7 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                 else:
                     start_ref, end_ref = ref_positions[0], ref_positions[-1]
 
-                # --- comprobación 2: orientación (A1, D01) ---
+                # --- comprobación 2: orientación (D01) ---
                 spacer = revcomp(guide)
                 if revcomp(spacer) != guide:
                     die(f"{gene} rango {rank}: el complemento reverso no es involutivo.")
@@ -147,7 +148,7 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                 sense_error = (any(spacer in r.replace("-", "") for r in aln.values())
                                and not hybridises)
 
-                # --- comprobación 3: la guía queda dentro del amplicón (A2, D02) ---
+                # --- comprobación 3: la guía queda dentro del amplicón (D02) ---
                 lp_end = lp_start + max(len(x) for x in lps)  # tras el partidor
                 g_end = gpos + guide_len
                 inside = lp_end <= gpos and g_end <= rp_start
@@ -213,7 +214,7 @@ def main() -> int:
             f"orientación invertida {len(bad_or)}")
         if bad_amp or bad_or:
             die(f"{gene}: hay diseños que no superan las comprobaciones. "
-                f"No se continúa (ver A1 y A2).")
+                f"No se continúa (ver D01 y D02).")
         all_rows.extend(rows)
 
     # Con --genes solo se rediseñan esos genes, pero la tabla conjunta debe
