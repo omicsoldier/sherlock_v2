@@ -126,7 +126,18 @@ oligos:
   # formulación del proyecto. El módulo 07 contrasta su núcleo con las
   # repeticiones naturales de L. wadei y avisa si no coincide con ninguna:
   # hoy sobra una G en el tramo poli-G (ver D08).
-  direct_repeat: "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC"
+  # Repetición directa de LwaCas13a. Ver D08: la versión anterior
+  # (GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC) tenía dos defectos. Uno de
+  # secuencia: cinco G seguidas donde las diez variantes del array de
+  # L. wadei tienen cuatro, un nucleótido que no existe en ninguna de ellas.
+  # Y uno de estructura: el prefijo de cuatro G, que no es biológico sino
+  # añadido para la transcripción con T7, empeora el plegado del crRNA.
+  # Esta es la variante del array que mejor conserva la horquilla con los
+  # spacers del panel, sin prefijo: 91 % frente al 62 % de la anterior.
+  # Si el crRNA se produce por transcripción in vitro en lugar de comprarse
+  # como RNA, basta anteponer UNA G, que es la que el T7 pone en +1 y apenas
+  # cambia el plegado (90 %); dos o tres lo degradan al 52-59 %.
+  direct_repeat: "GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC"
   # Catálogo de repeticiones naturales, para esa comprobación.
   direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"
 

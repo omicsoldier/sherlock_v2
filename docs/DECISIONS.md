@@ -239,8 +239,8 @@ aparte, no como criterio de agrupación.
 
 ## D08 — Secuencia del *direct repeat*
 
-**Estado:** abierta, con una corrección concreta propuesta y verificada
-contra el genoma de *L. wadei*; requiere confirmación del equipo
+**Estado:** **resuelta**. La corrección se aplicó y se midió su efecto; el
+`direct_repeat` de `config/config.yaml` ya es el que aquí se recomienda.
 
 **Contexto.** El protocolo del proyecto emplea
 `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, con dos G adicionales respecto de la
@@ -331,6 +331,77 @@ crRNA a la vez.
 
 ---
 
+
+### Resolución
+
+Faltaban dos cosas: decidir cuántas G lleva el extremo 5' y comprobar qué efecto
+tiene cada opción. Ambas están ya resueltas.
+
+**De dónde salen las G del 5': del T7, no de la biología.** En el genoma, el
+repeat no va precedido de G: los contextos de las cuatro apariciones del núcleo
+son `TTGGATGG`, `GATATAAA`, `TTCTACAT` y `TTTACCAG`. Las G se añaden porque el
+crRNA se produce por transcripción *in vitro* y la T7 RNA polimerasa inicia en
+una G. Así lo describe el trabajo que caracterizó esta enzima: los crRNA se
+encargan *"as DNA ... with an additional 5′ T7 promoter sequence"* y se
+transcriben (Abudayyeh et al. 2017, doi:10.1038/nature24049). El mismo trabajo
+confirma el spacer de 28 nt que usa este diseño, *"shorter than the 29-30 nt
+length found in the native L. wadei CRISPR array"*.
+
+**Cuántas G convienen: las menos posibles.** Medido con RNAfold sobre los seis
+crRNA del panel, tomando como referencia la estructura del repeat aislado:
+
+| Prefijo | Horquilla conservada | Spacer libre |
+|---|---|---|
+| ninguno | **91 %** | **71 %** |
+| una G | 90 % | 68 % |
+| dos G | 52 % | 52 % |
+| tres G | 59 % | 49 % |
+| cuatro G | 80 % | 57 % |
+
+El prefijo de cuatro G que traía el protocolo era la peor de las opciones
+razonables. Y basta **una** G para transcribir: es la que la T7 pone en +1, y
+apenas cambia el plegado. Las demás se añaden por costumbre, para subir el
+rendimiento de la transcripción, a costa de la estructura.
+
+**Qué se puso en su lugar.** De las diez variantes del array se eligió la que
+mejor conserva la horquilla con los spacers del panel, sin prefijo:
+
+```
+GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC      36 nt
+```
+
+No es la más frecuente en *L. wadei* —esa aparece once veces y rinde un 68 %—
+pero el criterio aquí es estructural y no de frecuencia: Cas13a reconoce la
+horquilla, y las diez variantes pertenecen al mismo array, de modo que la enzima
+procesa todas. Si el crRNA se transcribe en lugar de comprarse como RNA, se le
+antepone una sola G.
+
+**Efecto medido sobre los 40 diseños.** No es un cambio cosmético:
+
+| Medida | Antes | Después |
+|---|---|---|
+| Diseños con avisos de plegado | 31 | **16** |
+| Horquilla conservada al 100 % | 26 | **31** |
+| Veredicto «ok» | 9 | **24** |
+| Con apareamientos cruzados spacer-repeat | 30 | **14** |
+| Spacer entero accesible | 2 | **8** |
+
+Once diseños mejoran la horquilla y cuatro empeoran. El panel elegido no cambia:
+los mismos seis genes con las mismas coberturas.
+
+**Una matización honesta sobre el alcance de esto.** RNAfold predice la
+estructura del RNA **libre**, y en la reacción el crRNA está unido a la proteína,
+que impone su propia conformación al repeat. Que el prefijo de cuatro G
+empeorara la predicción no significa que no funcionara: los protocolos
+publicados lo usan y detectan. El argumento de peso para cambiarlo no es el
+plegado sino el otro, el de secuencia: **la G de más no existe en ninguna de las
+diez variantes naturales**. El plegado solo sirvió para elegir entre las diez, y
+para decidir el prefijo.
+
+**Lo que sigue correspondiendo al equipo.** Confirmar contra el protocolo que ya
+tengan validado en el laboratorio, si lo hay, antes de encargar la síntesis. La
+recomendación de aquí está fundada en el genoma y en la estructura, no en datos
+de actividad propios.
 ## D09 — Los genes hallados por alias de producto se validan por identidad
 
 **Estado:** confirmada
