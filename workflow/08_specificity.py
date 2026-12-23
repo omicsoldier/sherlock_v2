@@ -179,6 +179,8 @@ def blast(queries: Dict[str, str], db: Path, out: Path, threads: int,
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cache", type=Path, help="directorio con zips ya descargados")
+    ap.add_argument("--rebuild", action="store_true",
+                    help="rehace la base de exclusión aunque ya exista")
     ap.add_argument("--threads", type=int)
     args = ap.parse_args()
 
@@ -198,7 +200,21 @@ def main() -> int:
 
     log("\nBase de exclusión:")
     db = out / "exclusion"
-    presentes = build_db(sp_cfg["exclusion_species"], genomes, args.cache, db)
+    # Reutiliza la base ya construida en lugar de rehacerla: son 107 MB de
+    # genomas que, si no están en disco, habría que volver a descargar entero
+    # cada vez que se añade un gen al panel. Con --rebuild se fuerza.
+    combinado = db.with_suffix(".fasta")
+    if (not args.rebuild and combinado.exists()
+            and db.with_suffix(".ndb").exists()):
+        presentes = {}
+        for linea in open(combinado):
+            if linea.startswith(">"):
+                sp = linea[1:].split("|")[0].replace("_", " ")
+                presentes.setdefault(sp, sp)
+        log(f"base de exclusión ya construida: {len(presentes)} especies, "
+            f"{combinado.stat().st_size // (1024*1024)} MB (--rebuild la rehace)")
+    else:
+        presentes = build_db(sp_cfg["exclusion_species"], genomes, args.cache, db)
     log(f"  {len(presentes)} especies en la base")
 
     # --- consultas: cada spacer y cada partidor, por separado ---

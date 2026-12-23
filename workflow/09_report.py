@@ -69,6 +69,26 @@ def cargar(data: Path) -> List[dict]:
     for f in filas:
         p_ = f["pos_ref_inicio"]
         f["accesibilidad"] = acc.get((f["gene"], int(p_)), -1.0) if p_ else -1.0
+    # Plegado del crRNA (módulo 13). A diferencia de la accesibilidad, aquí hay
+    # un mecanismo conocido detrás: la horquilla del repeat es lo que la enzima
+    # reconoce para cargar la guía. Entra en la selección por delante de la
+    # accesibilidad, pero por detrás de cobertura y margen (D26).
+    fold = {}
+    f_fold = data / "13_folding" / "folding.tsv"
+    if f_fold.exists():
+        for r in csv.DictReader(open(f_fold), delimiter="\t"):
+            fold[(r["gene"], r["rango"])] = r
+    for f in filas:
+        r = fold.get((f["gene"], f["rango"]))
+        if r:
+            f["horquilla"] = float(r["horquilla_conservada"])
+            f["spacer_libre"] = float(r["spacer_libre"])
+            f["cruces"] = int(r["cruzados_spacer_repeat"])
+            f["plegado_ok"] = 1 if r["veredicto"] == "ok" else 0
+        else:
+            f["horquilla"] = f["spacer_libre"] = -1.0
+            f["cruces"] = -1
+            f["plegado_ok"] = -1
     return filas
 
 
@@ -81,7 +101,9 @@ def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
                  if not (cfg_r["excluir_riesgo"] and f["veredicto"] == "RIESGO")
                  and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
         f_desc = aptos or cand        # si ninguno pasa, se informa igual
-        mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"], -f["act"],
+        mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"],
+                                              -f["plegado_ok"], -f["horquilla"],
+                                              -f["act"],
                                               -f["accesibilidad"]))[0]
         mejor["descartados"] = len(cand) - len(aptos)
         mejor["sin_apto"] = not aptos
@@ -250,18 +272,58 @@ def main() -> int:
             A(fila)
         A("")
 
+    # Aviso de alternativa por plegado. La cobertura sigue mandando, porque el
+    # plegado es una predicción sobre el crRNA libre y en el ensayo va unido a
+    # la proteína (D26). Pero si el elegido tiene mal plegado y hay otro
+    # candidato con plegado correcto y cobertura casi igual, el laboratorio
+    # debe saberlo: es una decisión suya, no del pipeline.
+    alternativas = []
+    for gene, f in elegidos.items():
+        # Lo que importa es la horquilla del repeat, que es el elemento que la
+        # enzima reconoce: unos pocos apareamientos cruzados son otra cosa.
+        if f.get("horquilla", -1) < 0 or f["horquilla"] >= 0.8:
+            continue
+        otros = [x for x in filas
+                 if x["gene"] == gene and x["rango"] != f["rango"]
+                 and x["veredicto"] == "ok" and x.get("horquilla", -1) >= 0.8
+                 and x["cob_n"] >= f["cob_n"] * 0.98
+                 and x["margen"] >= f["margen"] - 1]
+        if otros:
+            mejor_alt = sorted(otros, key=lambda x: (-x["horquilla"], -x["cob_n"],
+                                                     -x["margen"]))[0]
+            alternativas.append((gene, f, mejor_alt))
+    if alternativas:
+        A("## Aviso: alternativas con mejor plegado")
+        A("")
+        A("En estos genes el candidato elegido por cobertura deja la horquilla "
+          "del direct repeat deformada, y hay otro con plegado correcto y "
+          "cobertura casi igual. La cobertura manda en la selección porque el "
+          "plegado se predice sobre el crRNA libre, y en el ensayo va unido a "
+          "la proteína, que puede rehacerlo (D26). Decidir cuál sintetizar es "
+          "del laboratorio.")
+        A("")
+        A("| Gen | Elegido | Cobertura | Horquilla | Alternativa | Cobertura | Horquilla |")
+        A("|---|---|---|---|---|---|---|")
+        for gene, f, alt in alternativas:
+            A(f"| {gene} | rango {f['rango']} | {f['cobertura_0mm']} | "
+              f"**{f['horquilla']*100:.0f} %** | rango {alt['rango']} | "
+              f"{alt['cobertura_0mm']} | {alt['horquilla']*100:.0f} % |")
+        A("")
+
     A("## Todos los candidatos evaluados")
     A("")
     A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | "
-      "Accesibilidad | Veredicto |")
-    A("|---|---|---|---|---|---|---|---|")
+      "Horquilla | Spacer libre | Accesibilidad | Veredicto |")
+    A("|---|---|---|---|---|---|---|---|---|---|")
     for f in sorted(filas, key=lambda x: (x["gene"], -x["cob_n"], -x["act"])):
         m = f["margen"] if f["margen"] >= 0 else "?"
         elegido = " **←**" if elegidos.get(f["gene"]) is f else ""
         ac = f"{f['accesibilidad']:.4f}" if f["accesibilidad"] >= 0 else "?"
+        hq = f"{f['horquilla']*100:.0f} %" if f["horquilla"] >= 0 else "?"
+        sl = (f"{f['spacer_libre']*100:.0f} %" if f["spacer_libre"] >= 0 else "?")
         A(f"| {f['gene']} | {f['rango']}{elegido} | {f['cobertura_0mm']} | {m} | "
-          f"{f['amplicones_espurios']} | {f['actividad_esperada']} | {ac} | "
-          f"{f['veredicto']} |")
+          f"{f['amplicones_espurios']} | {f['actividad_esperada']} | {hq} | {sl} | "
+          f"{ac} | {f['veredicto']} |")
     A("")
     A("## Antes de sintetizar")
     A("")

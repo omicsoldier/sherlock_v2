@@ -906,3 +906,128 @@ señal de fluorescencia cuenta como positiva, con cuántas réplicas y con qué
 tiempo de lectura, no se decide en el ordenador: sale de medir los positivos
 frente a los negativos sin molde en el propio piloto. Los moldes son la
 condición para fijar ese umbral, no el umbral.
+
+---
+
+## D26 — Falta comprobar que el crRNA se pliegue bien
+
+**Estado:** resuelta, con módulo nuevo (13)
+
+**Lo que no se miraba.** El crRNA no es una secuencia cualquiera: el direct
+repeat forma una horquilla que la enzima reconoce para cargar la guía, y el
+spacer tiene que quedar disponible para aparearse con la diana. Si al unir ambos
+el spacer se aparea con el repeat, el crRNA puede no cargarse o no reconocer su
+blanco, por perfecto que sea el spacer sobre el papel. **Ningún módulo lo
+comprobaba.** El módulo 05 mide la accesibilidad del RNA *diana*, que es otra
+pregunta: allí se mira si el sitio del transcrito está libre; aquí, si la propia
+guía está bien formada.
+
+**Cómo se mide**, con RNAfold (Lorenz et al. 2011,
+doi:10.1186/1748-7188-6-26): se pliega el repeat solo para tener su estructura
+de referencia, se pliega el crRNA completo, y se compara **posición a posición**
+cuáles de las bases apareadas del repeat siguen apareadas con la misma pareja.
+Además se cuentan las bases del spacer que quedan libres y las que se aparean
+con el repeat.
+
+**Que el criterio separa candidatos se vio en el primer gen al que se aplicó.**
+En *tpiA*, el candidato de **mejor cobertura (329/329)** deja la horquilla del
+repeat **completamente deformada**, con 9 bases del spacer apareadas al repeat y
+solo el 39 % del spacer libre; el de 326/329 la conserva intacta. Sin esta
+comprobación se habría elegido el primero por cobertura.
+
+**Hasta dónde llega esta predicción, y hasta dónde no.** RNAfold pliega el
+crRNA **libre en solución**, y en el ensayo el crRNA va unido a la proteína, que
+estabiliza la horquilla y puede rehacer un plegado desfavorable. Por eso esto
+**no descarta** un candidato: avisa. Tiene, eso sí, una diferencia con la
+accesibilidad de D24: aquí hay un mecanismo concreto y conocido detrás —la
+horquilla es el elemento que la enzima reconoce—, no solo una correlación sin
+comprobar. Se informa como aviso y entra en la selección por delante de la
+accesibilidad, pero por detrás de cobertura y margen.
+
+---
+
+## D27 — Los partidores tienen poco GC, y no puede ser de otro modo
+
+**Estado:** resuelta, es información para el banco
+
+**El hallazgo.** Cinco de los diez partidores del panel están **por debajo del
+30 % de GC**, y el más bajo llega al 21,9 %. El límite inferior configurado es
+0,20, cuando lo que suele recomendarse para RPA es 30-70 %.
+
+**Por qué no es un descuido.** Medido sobre los propios datos:
+
+| | GC |
+|---|---|
+| Genoma completo de R20291 | **28,9 %** |
+| Conjunto de los genes blanco | **28,0 %** |
+| *tcdA* | 27,3 % |
+
+*C. difficile* es un organismo AT-rico. Exigir partidores al 30-70 % de GC sobre
+un genoma al 28,9 % dejaría fuera la mayor parte del gen, y en las regiones más
+conservadas probablemente no habría ninguno. Un partidor al 25 % de GC **está en
+línea con el organismo**, no fuera de norma.
+
+**Lo que esto implica para el piloto**, que es la parte accionable: los
+partidores quedan en el extremo bajo del rango habitual para RPA, de modo que si
+el rendimiento de amplificación resulta pobre, la causa más probable no es el
+diseño sino la composición, y lo que hay que ajustar es la temperatura de
+reacción o la concentración de partidor, no buscar otras secuencias. Conviene
+que el laboratorio lo sepa de antemano para no descartar un diseño correcto.
+
+---
+
+## D28 — Incluir *tpiA* como marcador de especie
+
+**Estado:** resuelta, recomendada e incorporada al panel
+
+**Por qué se plantea.** El control de especie estaba resuelto con el 16S (D04,
+D23), pero *tpi* es **el marcador de especie establecido** para *C. difficile*
+en diagnóstico molecular, no una alternativa cualquiera:
+
+- Lemee et al. 2004 (doi:10.1128/JCM.42.12.5710-5714.2004) diseñan una PCR
+  múltiple sobre *tpi* como *"species-specific internal fragment"* junto a
+  *tcdA* y *tcdB*, validada con 72 cepas de *C. difficile* y 11 especies de
+  *Clostridium*. Es, cláusula por cláusula, el mismo panel que este proyecto.
+- Kilic et al. 2015 (doi:10.3343/alm.2015.35.3.306) lo llevan a PCR múltiple en
+  tiempo real con *tpi*, *cdtA*, *tcdA* y *tcdB*, con 95,6 % de sensibilidad y
+  98,6 % de especificidad frente a cultivo toxigénico.
+
+**Lo que se midió aquí.**
+
+| Medida | Resultado |
+|---|---|
+| Aislados con *tpiA* anotado y validado | **329 / 329** |
+| Excluidos por identidad o por ORF | **0** |
+| Columnas idénticas en el alineamiento | 92,1 % |
+| Ventanas de 28 nt idénticas en los 329 | 116 |
+| Cobertura del candidato elegido | **329 / 329** |
+| Margen frente a las 29 especies de exclusión | **6** |
+
+Es **el único gen del panel presente en los 329 aislados sin una sola
+exclusión**, que es justo lo que se espera de un marcador de especie. Y aunque
+sea un gen housekeeping —presente en muchas bacterias— el crRNA conserva un
+margen de 6 desajustes frente a las especies de exclusión, de modo que la
+especificidad no se resiente.
+
+**Qué aporta sobre el 16S.** Las dos ventajas que decidieron la recomendación:
+
+1. **Es de copia única.** Se libra por completo del problema de D22: no hay 12
+   copias por genoma, ni 269 de 316 aislados con copias distintas entre sí, ni
+   que comprobar que crRNA y partidores caigan en la misma copia.
+2. **Está validado como marcador de especie** en dos estudios clínicos
+   independientes, mientras que el uso del 16S para esto es una adaptación del
+   artículo de SHERLOCK, correcta pero no específica de *C. difficile*.
+
+**Lo que el 16S hace y *tpiA* no.** Los partidores del 16S son universales, así
+que amplifican cualquier bacteria de la muestra y delatan una inhibición total
+(D23). *tpiA* no puede hacer eso: si da negativo, no distingue «no hay
+*C. difficile*» de «la reacción falló».
+
+**Recomendación.** *tpiA* **entra en el panel como el marcador de especie**, y el
+16S se mantiene como control de inhibición si el presupuesto admite un crRNA
+más. Si hubiera que elegir solo uno, *tpiA*: confirmar la especie con el
+marcador establecido pesa más que detectar una inhibición total, que además es
+el caso menos frecuente frente a la inhibición parcial, que ninguno de los dos
+detecta. Para la inhibición, lo metodológicamente correcto no es un gen de la
+muestra sino un control externo añadido a ella, y eso queda fuera del diseño
+computacional.

@@ -216,11 +216,32 @@ def main() -> int:
                 f"No se continúa (ver A1 y A2).")
         all_rows.extend(rows)
 
+    # Con --genes solo se rediseñan esos genes, pero la tabla conjunta debe
+    # seguir conteniendo los demás: ADAPT tarda decenas de minutos en los genes
+    # largos y sobrescribirla dejaría el pipeline sin diseños que ya estaban
+    # calculados y verificados. Los resultados por gen se conservan en
+    # <gen>.targets.tsv, así que la tabla se reconstruye a partir de ellos.
     path = out / "targets.tsv"
+    rehechos = {r["gene"] for r in all_rows}
+    previas = []
+    if path.exists():
+        with open(path) as fh:
+            for r in csv.DictReader(fh, delimiter="\t"):
+                if r["gene"] not in rehechos:
+                    previas.append(r)
+    if previas:
+        log(f"  se conservan {len(previas)} candidatos de "
+            f"{len(set(x['gene'] for x in previas))} genes no rediseñados")
+    all_rows = previas + all_rows
+    if not all_rows:
+        die("no hay ningún candidato que escribir")
+    campos = list(all_rows[-1].keys())
     with open(path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, delimiter="\t", fieldnames=list(all_rows[0].keys()))
+        w = csv.DictWriter(fh, delimiter="\t", fieldnames=campos,
+                           extrasaction="ignore")
         w.writeheader()
-        w.writerows(all_rows)
+        for r in all_rows:
+            w.writerow({k: r.get(k, "") for k in campos})
     log(f"\nDiseños: {path}  ({len(all_rows)} candidatos)")
     return 0
 
