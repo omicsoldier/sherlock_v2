@@ -166,11 +166,11 @@ target site, which is.
 | Gene | Genomes with the gene | Site intact | Coverage |
 |---|---|---|---|
 | *tpiA* | 3,198 | 3,198 | **100.00%** |
-| *cdtB* | 726 | 726 | **100.00%** |
+| *cdtB* | 727 | 727 | **100.00%** |
 | *cdtA* | 727 | 727 | **100.00%** |
 | *tcdA* | 2,773 | 2,772 | 99.96% |
 | *tcdC* | 2,774 | 2,773 | 99.96% |
-| *tcdB* | 2,775 | 2,735 | 98.56% |
+| *tcdB* | 2,781 | 2,741 | 98.56% |
 
 This validation changed the panel: at 329 genomes the *cdtB* design scored 112/112
 and looked settled, but at scale it lost 23 genomes (96.83%). An alternative with
