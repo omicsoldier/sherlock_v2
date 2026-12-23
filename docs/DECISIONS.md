@@ -130,6 +130,14 @@ en Cas13 *"spacer nucleotides 15-21 are largely intolerant of target site
 mismatches"*, es decir, la región semilla
 (doi:10.1038/s41587-020-0456-9).
 
+**Comprobación posterior.** Al ejecutar el módulo 05 apareció una prueba
+independiente y más concluyente. Tomando R20291 (RT027) como referencia, las
+ventanas de 28 nt que abarcan la deleción de 18 nt resultaron estar presentes
+**literalmente** en el 100 % de las secuencias de *tcdC*, alelos silvestres
+incluidos. La causa es que la deleción ocurre dentro de una repetición en
+tándem: quitar una copia deja una secuencia que sigue contenida en la versión
+larga. Un crRNA diseñado sobre esa deleción daría señal en cepas no RT027.
+
 **Decisión propuesta.** Un crRNA dirigido al alelo RT027 en la posición 117,
 ubicando las diferencias respecto del alelo silvestre en las posiciones 15-21 del
 spacer. Señal positiva significa RT027. Las ventanas que sitúen la diferencia en
@@ -242,3 +250,32 @@ el máximo de los falsos y 0,411 el mínimo de los verdaderos.
 **Comprobación.** Entre los rechazados figura la propia referencia CD630Derm
 para *cdtA*, con contención 0,39. Es el resultado correcto: su locus CdtLoc está
 degradado y lo que el GFF anota no es *cdtA*.
+
+---
+
+## D10 — La accesibilidad se calcula con plegamiento local, no sobre el gen entero
+
+**Estado:** confirmada
+
+**Contexto.** La Cas13a solo corta donde el RNA está accesible, de modo que
+conviene preferir blancos con baja estructura secundaria. Queda decidir sobre
+qué molécula se calcula esa estructura.
+
+**Evidencia.** En el ensayo la Cas13a no encuentra el mRNA completo: encuentra el
+transcrito del amplicón RT-RPA, de unos pocos cientos de nucleótidos. Plegar el
+gen entero predeciría apareamientos entre bases separadas por miles de
+nucleótidos, que no pueden existir en la molécula que se va a detectar. Es,
+además, el motivo por el que esto no contradice la objeción habitual al 16S
+(ver D04): lo que se pliega no es el rRNA dentro del ribosoma.
+
+**Referencia.** RNAplfold calcula las probabilidades de apareamiento local
+*"independent of the exact positions of the sequence window"* (Bernhart et al.
+2006, doi:10.1093/bioinformatics/btk014), que es la propiedad que hace falta
+cuando los límites exactos del amplicón todavía no están fijados.
+
+**Decisión.** El plegamiento se calcula con RNAplfold sobre una ventana del
+orden del amplicón (`accessibility.window`, 240 nt por omisión), y se informa la
+probabilidad de que el tramo de 28 nt completo esté desapareado. El valor se usa
+para ordenar candidatos, no como umbral: en un genoma con 29 % de GC las
+probabilidades absolutas son bajas en todo el gen, y lo informativo es la
+comparación entre ventanas del mismo blanco.

@@ -84,3 +84,46 @@ class TestConfig(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCoordenadas(unittest.TestCase):
+    """Pruebas del mapa entre columnas del alineamiento y la referencia (A6)."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "m04", Path(__file__).resolve().parent.parent / "workflow" / "04_align.py")
+        self.m04 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.m04)
+
+    def test_mapa_sin_huecos(self):
+        self.assertEqual(self.m04.column_to_reference("ACGT"), [1, 2, 3, 4])
+
+    def test_mapa_con_huecos(self):
+        # La referencia no avanza en las columnas de inserción.
+        self.assertEqual(self.m04.column_to_reference("A--CG"), [1, None, None, 2, 3])
+
+    def test_el_mapa_cubre_toda_la_referencia(self):
+        row = "AC--GT-A"
+        mapping = self.m04.column_to_reference(row)
+        posiciones = [p for p in mapping if p is not None]
+        self.assertEqual(posiciones, list(range(1, len(row.replace("-", "")) + 1)))
+
+    def test_ventanas_conservadas(self):
+        rows = [{"identica": "si"} for _ in range(10)]
+        # Ventanas deslizantes: con 10 columnas idénticas y tamaño 5 hay 6.
+        self.assertEqual(len(self.m04.conserved_windows(rows, 5)), 6)
+        self.assertEqual(len(self.m04.conserved_windows(rows, 10)), 1)
+        self.assertEqual(len(self.m04.conserved_windows(rows, 11)), 0)
+
+    def test_una_columna_variable_corta_las_ventanas(self):
+        rows = [{"identica": "si"} for _ in range(10)]
+        rows[5]["identica"] = "no"
+        # Quedan los tramos 1-5 y 7-10; solo el primero alcanza para 5 columnas.
+        self.assertEqual(self.m04.conserved_windows(rows, 5), [(1, 5)])
+        self.assertEqual(self.m04.conserved_windows(rows, 4), [(1, 4), (2, 5), (7, 10)])
+
+    def test_entropia(self):
+        from collections import Counter
+        self.assertAlmostEqual(self.m04.entropy(Counter({"A": 4}), 4), 0.0)
+        self.assertAlmostEqual(self.m04.entropy(Counter({"A": 2, "C": 2}), 4), 1.0)

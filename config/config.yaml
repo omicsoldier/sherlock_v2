@@ -78,3 +78,22 @@ genes:
   cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"]}
   cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"]}
   cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"]}
+
+# Alineamiento y conservación (módulo 04).
+# La referencia fija el sistema de coordenadas: toda posición se informa como
+# columna del alineamiento y, a la vez, como posición en esta secuencia. Así no
+# hace falta derivar un consenso recortado, que era el origen del desajuste de
+# coordenadas del v1 (ver A6).
+align:
+  method: "--auto"
+  reference: "GCF_015732555.1"   # R20291 (RT027)
+  genes: [tcdA, tcdB, tcdC, cdtA, cdtB]
+
+# Accesibilidad estructural (módulo 05), con RNAplfold.
+# window: tamaño de la ventana de plegamiento; span: distancia máxima entre
+# bases apareadas; probe: longitud del tramo cuya probabilidad de estar
+# desapareado se calcula (la del spacer).
+accessibility:
+  window: 240
+  span: 160
+  probe: 28

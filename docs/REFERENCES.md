@@ -65,5 +65,21 @@ Verificadas en PubMed. Cada entrada indica dónde se usa.
 
 ## Herramientas
 
-Pendiente de registrar al integrarlas: MAFFT, ViennaRNA, BLAST+, seqkit, Primer3,
-bowtie2. Se añadirán con su cita al escribir el módulo que las use.
+- **Katoh K, Standley DM. 2013.** MAFFT multiple sequence alignment software
+  version 7: improvements in performance and usability. *Mol Biol Evol*
+  30:772-780. doi:[10.1093/molbev/mst010](https://doi.org/10.1093/molbev/mst010).
+  PMID 23329690. — Alineamiento múltiple, módulo 04.
+
+- **Bernhart SH, Hofacker IL, Stadler PF. 2006.** Local RNA base pairing
+  probabilities in large sequences. *Bioinformatics* 22:614-615.
+  doi:[10.1093/bioinformatics/btk014](https://doi.org/10.1093/bioinformatics/btk014).
+  PMID 16368769. — RNAplfold. Calcula el apareamiento local "independent of the
+  exact positions of the sequence window", que es justamente lo que se necesita
+  cuando el transcrito a detectar es un amplicón de límites no fijados. Ver D10.
+
+- **Lorenz R et al. 2011.** ViennaRNA Package 2.0. *Algorithms Mol Biol* 6:26.
+  doi:[10.1186/1748-7188-6-26](https://doi.org/10.1186/1748-7188-6-26).
+  PMID 22115189. — Paquete que incluye RNAplfold, módulo 05.
+
+Pendiente de registrar al integrarlas: BLAST+, seqkit, Primer3, bowtie2. Se
+añadirán con su cita al escribir el módulo que las use.
