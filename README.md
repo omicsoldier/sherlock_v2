@@ -42,3 +42,5 @@ público. El pipeline los descarga y los deja en `data/`, excluido por
 ## Referencias
 
 En [docs/REFERENCES.md](docs/REFERENCES.md), verificadas en PubMed con su DOI.
+
+- `workflow/12_controls.py` — moldes sintéticos para el piloto: un positivo por crRNA, un negativo de alelo para el discriminante y un negativo de especie frente a *P. sordellii* (D25).

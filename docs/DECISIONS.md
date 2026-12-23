@@ -842,3 +842,67 @@ actividad, y se informa en la tabla de candidatos para que quede a la vista.
 Con los datos actuales no cambia el panel elegido, porque no hay empates en los
 tres primeros criterios. La diferencia con el v1 es que aquí es una decisión
 tomada y escrita, no un peso que se creía aplicado y no lo estaba.
+
+---
+
+## D25 — Qué moldes sintéticos hacen falta y de qué tipo
+
+**Estado:** resuelta
+
+**Por qué son RNA y no DNA.** El molde se construye como DNA de doble hebra con
+su propio promotor T7, para transcribirlo in vitro y obtener RNA. Un control de
+DNA entraría en la reacción **después** de la retrotranscripción y dejaría sin
+validar justamente el primer paso del ensayo, que es el que distingue este
+diseño de un NAAT convencional. El control tiene que recorrer el mismo camino
+que recorrerá la muestra.
+
+**Los nueve moldes.**
+
+| Molde | Para qué sirve |
+|---|---|
+| Cinco positivos, uno por crRNA de toxina | que cada crRNA dé señal |
+| Positivo del control de 16S | que el control interno funcione |
+| Positivo del alelo RT027 | que el discriminante dé señal con su ribotipo |
+| **Negativo de alelo** | que el discriminante **no** la dé con el otro alelo |
+| **Negativo de especie** | que el panel no responda a *P. sordellii* |
+
+Los dos negativos son los que deciden si el diseño sirve. El de alelo es el
+único que demuestra que el crRNA discriminante distingue el ribotipo en lugar
+de limitarse a detectar *tcdC*: es el mismo molde con **una sola base** cambiada
+en el sitio discriminante. El de especie ataca el riesgo que encontró el módulo
+08: la región homóloga de *P. sordellii*, con un 86,6 % de identidad frente al
+amplicón de *tcdB*, localizada con BLAST. Como el crRNA de *tcdB* no separa las
+dos especies por sí solo (D18) y RPA tolera desajustes (Higgins et al. 2019,
+doi:10.1093/bioinformatics/bty701), que los partidores no amplifiquen ahí es una
+predicción del pipeline, no un hecho: este molde es lo que la pone a prueba.
+
+**El flanco de 25 nt** a cada lado del amplicón es secuencia genómica real, no
+relleno. La recombinasa de RPA invade el dúplex para colocar el partidor, de
+modo que un partidor que empieza en el extremo exacto del molde tiene menos
+sitio donde hacerlo.
+
+**Lo que se verifica sobre el molde ya construido**, y no sobre coordenadas:
+las huellas de ambos partidores están completas; el sitio del crRNA está en el
+transcrito; **el spacer complementa al transcrito y no al molde**, que es el
+error A1 que invalidó 32 diseños del v1; y ningún par de partidores amplifica un
+molde ajeno, porque si dos controles se amplifican cruzadamente una
+contaminación entre tubos pasa por señal legítima. Los nueve moldes pasan las
+cuatro y la comprobación de ortogonalidad.
+
+**La prueba negativa.** Un verificador que nunca falla no verifica nada, así que
+se le dieron cuatro moldes rotos a propósito: sin promotor, con el cuerpo
+invertido, truncado sobre la huella de un partidor, y con el sitio del crRNA
+borrado. **Los cuatro se detectan**, y el invertido produce el aviso exacto de
+inversión. Queda en `tests/prueba_negativa_12.py`.
+
+**Un detalle que salió al construirlos.** El genoma de referencia del proyecto,
+R20291, **no tiene 16S anotado**: es uno de los 13 de 329 en esa situación. El
+molde del control se tomó de CD630Derm. No afecta al diseño, porque lo que se
+sintetiza es la ventana conservada y no el genoma, pero conviene saberlo si
+alguien intenta reproducir ese molde desde la referencia y no lo encuentra.
+
+**Lo que estos moldes todavía no resuelven.** El umbral de positividad. Qué
+señal de fluorescencia cuenta como positiva, con cuántas réplicas y con qué
+tiempo de lectura, no se decide en el ordenador: sale de medir los positivos
+frente a los negativos sin molde en el propio piloto. Los moldes son la
+condición para fijar ese umbral, no el umbral.
