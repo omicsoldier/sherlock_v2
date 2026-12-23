@@ -104,8 +104,19 @@ del 80 % del RNA total bacteriano, mientras que un mRNA como el de *rpoB* está 
 pocas copias por célula. Ante inhibición parcial —el escenario que el control debe
 detectar— el 16S conserva señal y *rpoB* puede perderla.
 
-**Decisión propuesta.** Volver al 16S, con una condición: la ventana elegida debe
-validarse contra el catálogo UHGG antes de sintetizar, ya que aquí solo se
+**Respaldo en la literatura.** El artículo original de SHERLOCK usa precisamente
+este gen para distinguir especies bacterianas: *"We targeted the 16S rRNA gene V3
+region, where conserved flanking regions allow universal RPA primers to be used
+across bacterial species and the variable internal region allows for
+differentiation of species"* (Gootenberg et al. 2017,
+doi:10.1126/science.aam9321). Con ese diseño discriminaron *E. coli* de
+*Pseudomonas aeruginosa* y clasificaron correctamente cinco patógenos con baja
+reactividad cruzada. Es decir, el 16S no solo sirve como control de inhibición:
+en esta misma plataforma ya se ha usado para identificar especie.
+
+**Decisión propuesta.** Volver al 16S, con dos condiciones: dirigir la guía a una
+región variable con flancos conservados, siguiendo ese diseño, y validar la
+ventana elegida contra el catálogo UHGG antes de sintetizar, ya que aquí solo se
 probaron 24 especies.
 
 ---
@@ -125,10 +136,38 @@ diferencias en una ventana de 28 nt.
 
 **Referencias.** Wolff et al. 2009 muestran que la deleción en la posición 117
 *"is well conserved in all PCR ribotype 027 isolates"* y la usan como blanco
-discriminante (doi:10.1007/s10096-009-0731-7). Wessels et al. 2020 establecen que
-en Cas13 *"spacer nucleotides 15-21 are largely intolerant of target site
-mismatches"*, es decir, la región semilla
-(doi:10.1038/s41587-020-0456-9).
+discriminante (doi:10.1007/s10096-009-0731-7).
+
+**Corrección sobre dónde situar la diferencia.** Una versión anterior de esta
+decisión situaba la diferencia discriminante en las posiciones 15-21 del spacer,
+citando a Wessels et al. 2020 (doi:10.1038/s41587-020-0456-9). Esa cita no
+corresponde: ese trabajo caracteriza **Cas13d**, y la plataforma de este proyecto
+usa **LwCas13a**. La fuente correcta es el artículo original de SHERLOCK, que para
+LwCas13a establece lo contrario de una región semilla central:
+
+> "Cas13a detection achieves maximal specificity while maintaining on-target
+> sensitivity when a mutation is in position 3 of the spacer and the synthetic
+> mismatch is in position 5"
+> — Gootenberg et al. 2017, doi:10.1126/science.aam9321
+
+Es decir, la discriminación de una sola base en Cas13a no se consigue colocando
+la diferencia en el centro, sino cerca del extremo 5' del spacer **y añadiendo
+un segundo desajuste artificial** en la posición 5. Ese segundo desajuste
+desestabiliza el dúplex lo justo para que el alelo incorrecto no active la
+enzima, mientras el correcto sí.
+
+**Decisión propuesta (corregida).** Un crRNA dirigido al alelo RT027 en la
+posición 117, construido de modo que:
+
+1. la diferencia respecto del alelo silvestre caiga en la **posición 3** del
+   spacer;
+2. se introduzca un **desajuste sintético en la posición 5**, que no
+   corresponde a ninguna de las dos variantes naturales.
+
+Esto no lo hace ADAPT: su modelo busca guías de máxima actividad, no pares
+discriminantes con desajuste añadido. Hay que construirlo y verificarlo aparte,
+comprobando contra los alelos reales de ambos grupos que el crRNA distingue.
+Señal positiva significa RT027.
 
 **Comprobación posterior.** Al ejecutar el módulo 05 apareció una prueba
 independiente y más concluyente. Tomando R20291 (RT027) como referencia, las
@@ -138,11 +177,7 @@ incluidos. La causa es que la deleción ocurre dentro de una repetición en
 tándem: quitar una copia deja una secuencia que sigue contenida en la versión
 larga. Un crRNA diseñado sobre esa deleción daría señal en cepas no RT027.
 
-**Decisión propuesta.** Un crRNA dirigido al alelo RT027 en la posición 117,
-ubicando las diferencias respecto del alelo silvestre en las posiciones 15-21 del
-spacer. Señal positiva significa RT027. Las ventanas que sitúen la diferencia en
-los extremos se descartan, porque Cas13 tolera esos desajustes y el ensayo
-perdería especificidad.
+
 
 ---
 

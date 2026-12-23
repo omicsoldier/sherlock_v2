@@ -6,7 +6,26 @@ Verificadas en PubMed. Cada entrada indica dónde se usa.
 
 - **Gootenberg JS et al. 2017.** Nucleic acid detection with CRISPR-Cas13a/C2c2.
   *Science* 356:438-442. doi:[10.1126/science.aam9321](https://doi.org/10.1126/science.aam9321).
-  PMID 28408077. — Base de la plataforma.
+  PMID **28408723**. — Base de la plataforma. Fuente de tres cosas que este
+  pipeline usa: que el ortólogo elegido es LwCas13a, por su mayor actividad
+  frente a LshCas13a; que la discriminación de una sola base se logra con la
+  mutación en la posición 3 del spacer y un desajuste sintético en la posición 5
+  (D05); y que el 16S es un blanco viable para identificar especie en esta misma
+  plataforma (D04).
+
+  Nota: la bibliografía del proyecto cita este trabajo con el PMID 28408077, que
+  corresponde a un artículo de cirugía pediátrica sin relación. El correcto es
+  28408723; el DOI sí era el adecuado.
+
+- **Abudayyeh OO et al. 2016.** C2c2 is a single-component programmable
+  RNA-guided RNA-targeting CRISPR effector. *Science* 353:aaf5573.
+  doi:[10.1126/science.aaf5573](https://doi.org/10.1126/science.aaf5573).
+  PMID 27256883. — Caracterización original del efector.
+
+- **Abudayyeh OO et al. 2017.** RNA targeting with CRISPR-Cas13. *Nature*
+  550:280-284. doi:[10.1038/nature24049](https://doi.org/10.1038/nature24049).
+  PMID 28976959. — Identifica LwaCas13a, de *Leptotrichia wadei*, como el
+  ortólogo más efectivo de quince evaluados.
 
 - **Kellner MJ et al. 2019.** SHERLOCK: nucleic acid detection with CRISPR
   nucleases. *Nat Protoc*.
@@ -16,8 +35,10 @@ Verificadas en PubMed. Cada entrada indica dónde se usa.
 - **Wessels HH et al. 2020.** Massively parallel Cas13 screens reveal principles
   for guide RNA design. *Nat Biotechnol* 38:722-727.
   doi:[10.1038/s41587-020-0456-9](https://doi.org/10.1038/s41587-020-0456-9).
-  PMID 32518401. — Región semilla: las posiciones 15-21 del spacer no toleran
-  desajustes. Ver D05.
+  PMID 32518401. — **Atención: caracteriza Cas13d, no Cas13a.** Sus reglas de
+  diseño, incluida la intolerancia a desajustes en las posiciones 15-21 del
+  spacer, no son trasladables sin más a la plataforma de este proyecto. Se cita
+  aquí para dejar constancia de la distinción, no como base de ninguna decisión.
 
 - **Calderón IL et al. 2024.** Detection of nucleic acids of the fish pathogen
   *Yersinia ruckeri* with a CRISPR/Cas13a-based assay. *Microorganisms* 12:283.
