@@ -666,6 +666,55 @@ lugar de por actividad:
 | **10** | **3,456** | **266/274** | **4** | **0** |
 | 8 | 3,218 | 207/274 | 6 | 0 |
 
-El rango 10 es el mejor compromiso: 97 % de cobertura, cuatro desajustes de
-margen frente a *P. sordellii* y ningún amplicón espurio, a cambio de un 4 % de
-actividad predicha respecto del más activo.
+**Corrección tras aplicar el criterio sistemático.** Arriba se proponía a mano
+el rango 10. Al integrar las tres medidas en el módulo 09 aparece un candidato
+mejor que se había pasado por alto, el rango 3: cubre **272 de 274** aislados,
+seis más que el rango 10, con margen 3 y ningún amplicón espurio. Es el que el
+pipeline elige.
+
+| Rango | Actividad | Cobertura | Margen | Amplicones |
+|---|---|---|---|---|
+| 5 | 3,613 | 257/274 | **0** | 0 |
+| 10 | 3,456 | 266/274 | 4 | 0 |
+| **3** | 3,173 | **272/274** | 3 | 0 |
+
+Los tres son compromisos distintos y la diferencia no es trivial: el rango 3 da
+la mejor cobertura pero la actividad más baja de los tres, y su margen de 3 es
+el más justo del panel. **Esta es una elección que conviene que tome el equipo**,
+no el orden por defecto: si en el ensayo piloto la señal de *tcdB* resulta
+débil, el rango 10 es la alternativa, con seis aislados menos de cobertura y un
+9 % más de actividad predicha.
+
+---
+
+## D19 — La selección es un orden lexicográfico, no una suma de pesos
+
+**Estado:** confirmada
+
+**Contexto.** El v1 ordenaba los candidatos con una suma ponderada cuyos pesos
+sumaban 0,80, y uno de los términos —la accesibilidad— no se usaba en absoluto
+(hallazgo A8).
+
+**Por qué no se repite ese esquema.** Más allá del error aritmético, una suma de
+pesos tiene un defecto de fondo para este problema: permite que mucha actividad
+compense poca especificidad. Un candidato con margen 0 frente a *P. sordellii*
+puede acabar primero si su actividad predicha es alta, que es exactamente lo que
+pasaba con el rango 5 de *tcdB*. La especificidad no es una cualidad que se
+pueda compensar: o el ensayo distingue la especie, o no sirve.
+
+**Decisión.** Dos filtros duros y después un orden lexicográfico:
+
+1. Se descarta lo marcado con riesgo por el módulo 08.
+2. Se descarta lo que tenga margen menor que `min_margen_spacer` (hoy 3).
+3. De lo que queda: cobertura, luego margen, y la actividad solo desempata.
+
+Todo queda declarado en `config.yaml` bajo `report`, y el informe lista los 38
+candidatos con sus tres medidas, de modo que el equipo puede ver qué se descartó
+y por qué. Si ningún candidato de un gen pasa los filtros, el informe lo dice en
+lugar de callarlo.
+
+**Efecto medible.** El panel que resulta no es el que daría ordenar por
+actividad. En *tcdA* el candidato más activo tiene margen 2 y el elegido tiene
+margen **10**, con la misma cobertura del 100 %. En *tcdB*, margen 3 en lugar de
+0. Ordenar por actividad habría puesto en la hoja de síntesis dos crRNA que no
+distinguen *C. difficile* de *P. sordellii*.

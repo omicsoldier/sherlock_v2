@@ -70,14 +70,14 @@ typing:
 #               ancla antes de aceptarse (ver D09). Son términos genéricos:
 #               "ADP-ribosyltransferase family protein" no es cdtA.
 genes:
-  tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"]}
-  tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"]}
-  tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"]}
-  tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"]}
-  tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"]}
-  cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"]}
-  cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"]}
-  cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"]}
+  tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"], descripcion: "toxina A, enterotoxina"}
+  tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"], descripcion: "toxina B, citotoxina"}
+  tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"], descripcion: "regulador negativo del PaLoc"}
+  tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"], descripcion: "factor sigma del PaLoc"}
+  tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"], descripcion: "holina del PaLoc"}
+  cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"], descripcion: "toxina binaria, componente enzimático"}
+  cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"], descripcion: "toxina binaria, componente de unión"}
+  cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"], descripcion: "regulador del CdtLoc"}
 
 # Alineamiento y conservación (módulo 04).
 # La referencia fija el sistema de coordenadas: toda posición se informa como
@@ -165,3 +165,14 @@ specificity:
     - Campylobacter jejuni
     - Staphylococcus aureus
     - Listeria monocytogenes
+
+# Módulo 09: integración y selección final.
+report:
+  # Filtros duros: un diseño que no los pase no se recomienda, da igual su
+  # actividad. Ver D19.
+  min_margen_spacer: 3        # desajustes mínimos frente a especies no blanco
+  excluir_riesgo: true        # descarta los marcados RIESGO por el módulo 08
+  # El orden es lexicográfico, no una suma de pesos: primero cobertura,
+  # después margen de especificidad, y la actividad solo desempata. Para el
+  # crRNA discriminante de tcdC (D05) el criterio sería el inverso.
+  orden: [cobertura, margen, actividad]

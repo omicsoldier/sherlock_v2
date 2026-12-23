@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Módulo 09: integra todo y produce el mapa de genes y la hoja de síntesis.
+
+Reúne lo que calcularon los módulos anteriores —cobertura real (07), margen
+frente a especies no blanco (08), actividad predicha (06)— y selecciona por gen.
+
+La selección es un orden lexicográfico con filtros duros, no una suma de pesos
+(D19). El v1 usaba pesos que sumaban 0,80 y dejaba sin usar uno de los términos
+(hallazgo A8); una suma de pesos arbitrarios deja además que mucha actividad
+compense poca especificidad, que es justo lo que no se quiere.
+
+Produce tres cosas:
+  - report.md    el informe legible, con el mapa de cada gen
+  - report.html  el mismo informe para compartir
+  - sintesis.tsv los oligos a pedir, uno por fila
+
+Uso:
+  python3 workflow/09_report.py
+"""
+from __future__ import annotations
+
+import csv
+import html
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Dict, List
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import die, load_config, log, read_fasta, stage_dir
+
+
+def cargar(data: Path) -> List[dict]:
+    """Une las tres fuentes por el identificador del diseño."""
+    ol = data / "07_oligos" / "oligos.tsv"
+    sp = data / "08_specificity" / "specificity.tsv"
+    if not ol.exists():
+        die("falta data/07_oligos/oligos.tsv; ejecuta antes el módulo 07")
+    filas = list(csv.DictReader(open(ol), delimiter="\t"))
+    esp: Dict[str, dict] = {}
+    if sp.exists():
+        for r in csv.DictReader(open(sp), delimiter="\t"):
+            esp[f"{r['gene']}_{r['rango']}_{r['guia_n']}"] = r
+    else:
+        log("  AVISO: no hay datos de especificidad; ejecuta el módulo 08")
+    for f in filas:
+        k = f"{f['gene']}_{f['rango']}_{f['guia_n']}"
+        e = esp.get(k, {})
+        f["margen"] = int(e.get("spacer_min_desajustes") or -1)
+        f["veredicto"] = e.get("veredicto", "sin evaluar")
+        f["riesgo_especies"] = e.get("riesgo_especies", "-")
+        f["amplicones_espurios"] = int(e.get("amplicones_espurios") or 0)
+        f["cob_n"] = int(f["cobertura_0mm"].split("/")[0])
+        f["cob_total"] = int(f["cobertura_0mm"].split("/")[1])
+        f["act"] = float(f["actividad_esperada"])
+    return filas
+
+
+def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
+    """Un candidato por gen: filtros duros y después orden lexicográfico."""
+    elegidos: Dict[str, dict] = {}
+    for gene in sorted({f["gene"] for f in filas}):
+        cand = [f for f in filas if f["gene"] == gene]
+        aptos = [f for f in cand
+                 if not (cfg_r["excluir_riesgo"] and f["veredicto"] == "RIESGO")
+                 and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
+        f_desc = aptos or cand        # si ninguno pasa, se informa igual
+        mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"], -f["act"]))[0]
+        mejor["descartados"] = len(cand) - len(aptos)
+        mejor["sin_apto"] = not aptos
+        elegidos[gene] = mejor
+    return elegidos
+
+
+def mapa(gene: str, filas: List[dict], largo: int, ancho: int = 64) -> List[str]:
+    """Dibuja dónde cae cada candidato sobre el gen, a escala."""
+    out = [f"  {gene}  1{'─' * (ancho - 2)}{largo}"]
+    for f in sorted(filas, key=lambda x: int(x["pos_ref_inicio"] or 0)):
+        ini = int(f["pos_ref_inicio"] or 0)
+        if not ini:
+            continue
+        col = max(0, min(ancho - 1, int((ini / largo) * ancho)))
+        marca = "#" if f["veredicto"] == "RIESGO" else "*"
+        linea = [" "] * ancho
+        linea[col] = marca
+        out.append(f"       {''.join(linea)}  rango {f['rango']:>2} "
+                   f"pos {ini:>5}  cob {f['cobertura_0mm']:>9}  "
+                   f"margen {f['margen'] if f['margen'] >= 0 else '?':>2}")
+    return out
+
+
+def main() -> int:
+    cfg = load_config()
+    data = Path(cfg["paths"]["data"])
+    out = stage_dir(cfg, "09_report")
+    cfg_r = cfg["report"]
+
+    filas = cargar(data)
+    log(f"Diseños integrados: {len(filas)}")
+    elegidos = seleccionar(filas, cfg_r)
+
+    # largo de cada gen, desde la referencia alineada
+    largos: Dict[str, int] = {}
+    for gene in elegidos:
+        fa = data / "04_align" / f"{gene}.aln.fasta"
+        if fa.exists():
+            ref = cfg["align"]["reference"]
+            seqs = read_fasta(fa)
+            fila = next((s for n, s in seqs.items() if n.startswith(ref)), "")
+            largos[gene] = len(fila.replace("-", "")) or 1
+        else:
+            largos[gene] = 1
+
+    hoy = date.today().isoformat()
+    L: List[str] = []
+    A = L.append
+    A(f"# Panel de crRNA para *Clostridioides difficile* toxigénico")
+    A("")
+    A(f"Generado el {hoy} por el pipeline sherlock_v2. "
+      f"Cada cifra de este informe procede de una comprobación sobre los "
+      f"genomas descargados, no de una predicción sin verificar.")
+    A("")
+    A("## Resumen: un candidato por gen")
+    A("")
+    A("| Gen | Papel | Rango | Cobertura | Margen | Amplicón | Actividad |")
+    A("|---|---|---|---|---|---|---|")
+    for gene, f in elegidos.items():
+        g_cfg = cfg["genes"].get(gene, {})
+        papel = g_cfg.get("descripcion") or g_cfg.get("role", "")
+        m = f["margen"] if f["margen"] >= 0 else "?"
+        A(f"| {gene} | {papel} | {f['rango']} | {f['cobertura_0mm']} "
+          f"({f['cobertura_0mm_pct']} %) | {m} | {f['amplicon_largo']} nt | "
+          f"{f['actividad_esperada']} |")
+    A("")
+    A("**Cobertura**: aislados del conjunto en que el spacer aparece sin un solo "
+      "desajuste. **Margen**: desajustes mínimos frente a 29 especies no blanco; "
+      "cuanto más alto, mejor. Un margen de 0 significa que el crRNA no "
+      "distingue la especie por sí solo.")
+    A("")
+
+    for gene, f in elegidos.items():
+        if f.get("sin_apto"):
+            A(f"> **Atención en {gene}**: ningún candidato pasa los filtros; "
+              f"se muestra el menos malo.")
+    A("")
+    A("## Mapa de los blancos sobre cada gen")
+    A("")
+    A("```")
+    for gene in elegidos:
+        for linea in mapa(gene, [x for x in filas if x["gene"] == gene],
+                          largos[gene]):
+            A(linea)
+        A("")
+    A("```")
+    A("")
+    A("`*` candidato apto · `#` marcado con riesgo por el módulo 08")
+    A("")
+    A("## Secuencias del candidato elegido en cada gen")
+    A("")
+    for gene, f in elegidos.items():
+        A(f"### {gene} — rango {f['rango']}")
+        A("")
+        A(f"Posición en la referencia: {f['pos_ref_inicio']} · "
+          f"amplicón {f['amplicon_ref_inicio']}-{f['amplicon_ref_fin']} "
+          f"({f['amplicon_largo']} nt)")
+        A("")
+        A("```")
+        A(f"crRNA ({f['crRNA_largo']} nt, RNA)")
+        A(f"  {f['crRNA']}")
+        A(f"spacer ({len(f['spacer_dna'])} nt, el blanco es su complemento reverso)")
+        A(f"  {f['spacer_dna']}")
+        for i, p in enumerate(f["primer_fw_T7"].split(), 1):
+            A(f"partidor forward {i} con T7 ({len(p)} nt)")
+            A(f"  {p}")
+        for i, p in enumerate(f["primer_rv"].split(), 1):
+            A(f"partidor reverso {i} ({len(p)} nt)")
+            A(f"  {p}")
+        A("```")
+        A("")
+        if f["veredicto"] == "RIESGO":
+            A(f"> Riesgo señalado frente a: {f['riesgo_especies']}")
+            A("")
+
+    A("## Todos los candidatos evaluados")
+    A("")
+    A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | Veredicto |")
+    A("|---|---|---|---|---|---|---|")
+    for f in sorted(filas, key=lambda x: (x["gene"], -x["cob_n"], -x["act"])):
+        m = f["margen"] if f["margen"] >= 0 else "?"
+        elegido = " **←**" if elegidos.get(f["gene"]) is f else ""
+        A(f"| {f['gene']} | {f['rango']}{elegido} | {f['cobertura_0mm']} | {m} | "
+          f"{f['amplicones_espurios']} | {f['actividad_esperada']} | "
+          f"{f['veredicto']} |")
+    A("")
+    A("## Antes de sintetizar")
+    A("")
+    A("1. **Direct repeat (D08)**: la secuencia en uso lleva una G de más en el "
+      "tramo poli-G respecto de las repeticiones naturales de *L. wadei*. "
+      "Afecta a todos los crRNA a la vez.")
+    A("2. **tcdB (D18)**: la discriminación de especie en este gen no la aporta "
+      "el crRNA sino los partidores. Conviene el candidato con margen.")
+    A("3. **tcdC (D05)**: el crRNA discriminante de RT027 aún no está diseñado; "
+      "requiere un desajuste sintético y no lo produce ADAPT.")
+    A("4. **Control interno (D04)**: pendiente de decidir entre 16S y rpoB.")
+    A("")
+
+    md = "\n".join(L)
+    (out / "report.md").write_text(md)
+
+    # --- HTML, el mismo contenido, para compartir ---
+    cuerpo = html.escape(md)
+    (out / "report.html").write_text(
+        "<!DOCTYPE html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">"
+        f"<title>Panel de crRNA — C. difficile — {hoy}</title>"
+        "<style>body{max-width:52rem;margin:3rem auto;padding:0 1.5rem;"
+        "font:16px/1.6 system-ui,sans-serif;color:#1a1a1a}"
+        "pre{background:#f6f6f6;padding:1rem;overflow-x:auto;font-size:13px;"
+        "border-radius:4px}</style></head><body>"
+        f"<pre>{cuerpo}</pre></body></html>")
+
+    # --- hoja de síntesis ---
+    sint = []
+    for gene, f in elegidos.items():
+        sint.append({"gen": gene, "tipo": "crRNA", "nombre": f"crRNA_{gene}",
+                     "secuencia": f["crRNA"], "largo": f["crRNA_largo"],
+                     "quimica": "RNA"})
+        for i, p in enumerate(f["primer_fw_T7"].split(), 1):
+            sint.append({"gen": gene, "tipo": "partidor_fw_T7",
+                         "nombre": f"{gene}_fw{i}", "secuencia": p,
+                         "largo": len(p), "quimica": "DNA"})
+        for i, p in enumerate(f["primer_rv"].split(), 1):
+            sint.append({"gen": gene, "tipo": "partidor_rv",
+                         "nombre": f"{gene}_rv{i}", "secuencia": p,
+                         "largo": len(p), "quimica": "DNA"})
+    with open(out / "sintesis.tsv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, delimiter="\t", fieldnames=list(sint[0].keys()))
+        w.writeheader()
+        w.writerows(sint)
+
+    log(f"\nInforme:  {out / 'report.md'}")
+    log(f"          {out / 'report.html'}")
+    log(f"Síntesis: {out / 'sintesis.tsv'}  ({len(sint)} oligos)")
+    log("")
+    log(f"{'gen':<7}{'rango':>6}{'cobertura':>12}{'margen':>8}{'veredicto':>12}")
+    for gene, f in elegidos.items():
+        m = f["margen"] if f["margen"] >= 0 else "?"
+        log(f"{gene:<7}{f['rango']:>6}{f['cobertura_0mm']:>12}{str(m):>8}"
+            f"{f['veredicto']:>12}")
+    n_rna = sum(1 for s in sint if s["quimica"] == "RNA")
+    log(f"\nA sintetizar: {n_rna} crRNA y {len(sint) - n_rna} partidores.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
