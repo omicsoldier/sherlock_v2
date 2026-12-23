@@ -177,6 +177,9 @@ halts at the first failure.
 | `15_16S_catalog.py` | 16S control against 27,657 NCBI type-strain sequences |
 | `16_subtypes.py` | Coverage per nucleotide-sequence group, independent of clade |
 | `17_refseq_scale.py` | Panel validation against every quality-filtered RefSeq assembly |
+| `18_amplicon_insilico.py` | In silico amplification of primer *pairs* against the exclusion set; primer dimers |
+| `19_paralogs.py` | Paralogs of the target genes within the genome itself; cross-recognition between channels |
+| `20_provenance.py` | Reproducibility manifest: tool versions, accessions, download date, file digests |
 
 ---
 
@@ -322,7 +325,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D40)
+  evidence and its citation (D01–D43)
 
 ---
 
