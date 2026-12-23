@@ -116,5 +116,10 @@ design:
 oligos:
   # Promotor T7 que se añade en 5' a cada partidor forward.
   t7_promoter: "AATTCTAATACGACTCACTATAGGGTCCA"
-  # Repetición directa del crRNA, en 5' del spacer. Ver D08.
+  # Repetición directa del crRNA, en 5' del spacer. Tal como la especifica la
+  # formulación del proyecto. El módulo 07 contrasta su núcleo con las
+  # repeticiones naturales de L. wadei y avisa si no coincide con ninguna:
+  # hoy sobra una G en el tramo poli-G (ver D08).
   direct_repeat: "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC"
+  # Catálogo de repeticiones naturales, para esa comprobación.
+  direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"

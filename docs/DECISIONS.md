@@ -232,7 +232,8 @@ aparte, no como criterio de agrupación.
 
 ## D08 — Secuencia del *direct repeat*
 
-**Estado:** abierta, requiere confirmación del equipo
+**Estado:** abierta, con una corrección concreta propuesta y verificada
+contra el genoma de *L. wadei*; requiere confirmación del equipo
 
 **Contexto.** El v1 emplea
 `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, con dos G adicionales respecto de la
@@ -246,11 +247,79 @@ de forma explícita: `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, de 40 nt. El v1
 usaba uno de 41 nt, con una G de más en la posición 33. Es decir, los oligos del
 v1 no coinciden con lo que el propio proyecto define.
 
-**Decisión provisional.** El pipeline usa el del proyecto, declarado en
-`config.yaml` bajo `oligos.direct_repeat`, por ser el documento de referencia
-del trabajo financiado. Queda por confirmar con el equipo, porque afecta a todos
-los oligos a sintetizar y porque conviene descartar que se trate de una errata
-en alguno de los dos textos.
+**Verificación en el genoma de *L. wadei*.** Como las tres versiones difieren
+entre sí, se fue a la fuente biológica: el locus CRISPR-Cas13a del que procede
+esta repetición. De los 23 ensamblados RefSeq de *Leptotrichia wadei*
+(taxón 157687), 11 llevan un array tipo VI-A junto a un gen Cas13a de 1155-1161
+aminoácidos. Las repeticiones miden **36 nt**, van separadas por espaciadores de
+31-32 nt y son idénticas entre sí dentro de cada array. Entre aislados hay diez
+variantes, que difieren en las posiciones 9, 10, 15, 20, 21, 22 y 27:
+
+| Repetición | Veces |
+|---|---|
+| `GATTTAGAGTACCCCAAAAATGAAGGGGACTAAAAC` | 11 |
+| `GATTTAGAGCACCCCAAAAGTGAAGGGGACTAAAAC` | 8 |
+| **`GATTTAGACTACCCCAAAAACGAAGGGGACTAAAAC`** | **4** |
+| `GATTTAGAGCACCCCAAAAATGAAGGGGACTAAAAC` | 4 |
+| `GATTTAGAGTACCCCAAAAATAAAGGGGACTAAAAC` | 4 |
+| (otras cinco) | 1-3 |
+
+El catálogo completo está en `config/lwadei_direct_repeats.txt`.
+
+**Qué resuelve esto.** El núcleo de la secuencia del proyecto, una vez quitadas
+las G del extremo 5', es **una repetición natural auténtica**: la tercera más
+frecuente, presente en cuatro aislados. Las posiciones 9 y 21, donde difiere de
+la variante mayoritaria, son justamente dos de las siete que varían de forma
+natural. No es, por tanto, una secuencia inventada ni un ortólogo equivocado.
+
+Lo que no cuadra es la longitud del tramo poli-G:
+
+```
+natural  (36 nt)  GATTTAGACTACCCCAAAAACGAAGGGG ACTAAAAC     4 apariciones
+proyecto (37 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC     0 apariciones
+v1       (38 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGGACTAAAAC    0 apariciones
+```
+
+Ninguna de las dos versiones en uso aparece en ningún aislado. El patrón —cada
+versión con una G más que la anterior, en un homopolímero— es el de un error de
+copia que se fue acumulando al transcribir la secuencia a mano.
+
+**Decisión propuesta.** Usar `GGG` seguido del núcleo natural de 36 nt, es decir
+**39 nt**:
+
+```
+GGGGAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC
+```
+
+Las tres G iniciales se conservan porque favorecen la iniciación de la T7 si el
+crRNA se produce por transcripción in vitro; si se sintetiza químicamente son
+prescindibles, pero no estorban.
+
+**Lo que esta verificación no demuestra.** El *direct repeat* tiene que ser
+compatible con la proteína concreta que se use en el ensayo. Si se trabaja con
+LwaCas13a recombinante de una construcción publicada, la secuencia que manda es
+la de su material suplementario, que no se ha podido consultar aquí: el texto
+completo en PMC no incluye las tablas. El análisis genómico es evidencia fuerte
+e independiente de que sobra una G, pero **antes de sintetizar conviene
+contrastar con el suplementario de Kellner et al. 2019 o con el proveedor de la
+enzima**. Hay además un motivo técnico para corregirlo: un tramo de cinco o seis
+G seguidas complica la síntesis química del oligo y favorece estructuras
+G-cuádruplex.
+
+**Mientras tanto.** El `config.yaml` conserva la secuencia del proyecto, por ser
+el documento de referencia, y el módulo 07 contrasta su núcleo con el catálogo y
+avisa en cada ejecución:
+
+```
+AVISO: el núcleo del direct repeat (37 nt) no coincide con ninguna
+repetición natural conocida.
+  en uso:    GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC
+  más común: GATTTAGAGTACCCCAAAAATGAAGGGGACTAAAAC  (36 nt)
+  revisa D08 antes de mandar a sintetizar.
+```
+
+Cambiar la secuencia es decisión del equipo, no del pipeline: afecta a los cinco
+crRNA a la vez.
 
 ---
 

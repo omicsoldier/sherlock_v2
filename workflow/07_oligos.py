@@ -26,7 +26,8 @@ from pathlib import Path
 from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (best_match, die, load_config, log, read_fasta, revcomp,
+from common import (best_match, die, load_config, log, read_fasta, repo_root,
+                    revcomp,
                     stage_dir)
 
 
@@ -81,6 +82,32 @@ def main() -> int:
         seqs = read_fasta(data / "03_cds" / f"{gene}.fasta")
         pool[gene] = list(seqs.values())
         refs[gene] = next(s for n, s in seqs.items() if n.startswith(ref_acc))
+
+    # --- el direct repeat es el oligo común a todos los crRNA: un error aquí
+    # los inutiliza todos. Se contrasta su núcleo con las repeticiones
+    # naturales de L. wadei (D08). No es fatal: la secuencia la fija el
+    # protocolo y la decisión de cambiarla es del equipo.
+    cat_path = cfg["oligos"].get("direct_repeat_catalogo")
+    if cat_path:
+        cat = repo_root() / cat_path
+        if cat.exists():
+            nat = [l.split("\t")[0].strip() for l in open(cat)
+                   if l.strip() and not l.startswith("#")]
+            dr_dna = to_dna(dr).upper()
+            nucleo = dr_dna.lstrip("G")
+            nucleo = "G" + nucleo if nucleo else dr_dna
+            if nucleo in nat:
+                log(f"  direct repeat: núcleo de {len(nucleo)} nt presente "
+                    f"en las repeticiones naturales de L. wadei")
+            else:
+                cercanas = sorted(
+                    nat, key=lambda x: abs(len(x) - len(nucleo)))[:1]
+                log(f"  AVISO: el núcleo del direct repeat ({len(nucleo)} nt) "
+                    f"no coincide con ninguna repetición natural conocida.")
+                log(f"    en uso:    {nucleo}")
+                for c in cercanas:
+                    log(f"    más común: {c}  ({len(c)} nt)")
+                log(f"    revisa D08 antes de mandar a sintetizar.")
 
     rows: List[dict] = []
     fatal: List[str] = []
