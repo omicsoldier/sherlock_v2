@@ -1228,23 +1228,30 @@ no usó:
 | Gen | Con el sitio | Con el amplicón | Entre los que llevan el gen |
 |---|---|---|---|
 | ***tpiA*** | **150/150** | **150** | **1,000** |
-| *tcdC* | 128/150 | 126 | 1,000 |
-| *cdtB* | 40/150 | 40 | 1,000 |
-| *tcdA* | 128/150 | 126 | 0,992 |
-| *tcdB* | 125/150 | 125 | 0,977 |
-| *cdtA* | 40/150 | 40 | 0,360 |
+| *cdtA* | 40/150 | 40 | **1,000** |
+| *cdtB* | 40/150 | 40 | **1,000** |
+| *tcdA* | 128/150 | 126 | **1,000** |
+| *tcdC* | 128/150 | 126 | **1,000** |
+| *tcdB* | 127/150 | **127** | 0,992 |
 
 Lo que sostiene: **la cobertura se mantiene fuera del conjunto de diseño**. Entre
-los aislados que llevan cada gen, el sitio está en el 97,7 % al 100 %. *tpiA*
+los aislados que llevan cada gen, el sitio está en el 99,2 % al 100 %. *tpiA*
 aparece en **los 150**, lo que confirma de forma independiente su valor como
 marcador de especie (D28).
 
-**El 0,360 de *cdtA* no es un fallo del diseño**, y es coherente con D29: en
-muchos de esos aislados lo que hay es el pseudogén truncado. Las anclas o las
-huellas de partidor caen dentro del fragmento, de modo que cuentan como
-«evidencia del gen», pero el sitio del crRNA no está porque la parte del gen que
-lo contiene ya no existe. Un ensayo sobre *cdtA* no detectará esas cepas, y es
-lo correcto: no producen toxina binaria.
+> **Corrección de una cifra y de su explicación.** La primera medición daba
+> **0,360** para *cdtA* y **0,977** para *tcdB*, y esta decisión llegó a explicar
+> el 0,360 por el pseudogén truncado de D29: las anclas caerían dentro del
+> fragmento y contarían como evidencia del gen, mientras que el sitio del crRNA
+> ya no existiría. La explicación era plausible y **era falsa**. La causa real
+> eran dos defectos del módulo, no la biología: una de las cuatro anclas de
+> *cdtA* aparece en 111 de los 150 ensamblados cuando el gen está en 40, de modo
+> que por sí sola metía 71 genomas sin el gen en el denominador; y el amplicón de
+> *tcdB* se contaba sobre un separador equivocado, lo que lo dejaba en 0 de 150
+> cuando está en 127. Corregidos —se exige el sitio o **dos** anclas, y se lee el
+> separador que el módulo 07 escribe de verdad—, las cifras son las de la tabla.
+> Se deja escrito porque una explicación biológica convincente fue durante un
+> tiempo la razón por la que no se buscó el fallo (D39).
 
 **Lo que esta validación no puede decir.** Un sitio ausente en un ensamblado
 fragmentado puede faltar de verdad o caer en un hueco, así que cada cifra es un

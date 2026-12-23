@@ -280,15 +280,26 @@ effect (D38).
 - crRNA folding is predicted for the free RNA. In the reaction the crRNA is
   bound to the protein, which imposes its own conformation, so folding warnings
   are advisory (D26, D08).
-- The *cdtA* holdout figure is low (0.360) because the locus is frequently
-  present as a pseudogene; module 03 distinguishes pseudogene fragments from
-  unrelated genes carrying the same annotated product (D29).
+- The binary-toxin locus (*cdtA*, *cdtB*) is present in only a minority of
+  isolates — 40 of the 150 holdout assemblies and 23% of RefSeq — and is
+  frequently a pseudogene. Module 03 distinguishes pseudogene fragments from
+  unrelated genes carrying the same annotated product (D29). Coverage for these
+  two genes is therefore reported over the genomes that carry the locus, not
+  over all genomes.
 - Five of the thirteen panel primers fall below the 30% GC that vendors
   recommend, and one carries a homopolymer of five bases. This is
   expected in a 28.9% GC genome and is reported rather than filtered: raising
   the floor would leave much of the genome without primers. The affected
   primers are named in the output so the first suspect is known if one
   underperforms (D36).
+- The two species-control primers would amplify a 92 nt product in
+  *Romboutsia ilealis*, a gut commensal, at 96.9% identity. The crRNA carries
+  five mismatches against that organism, so the reaction would amplify without
+  producing signal — but in a heavily colonised sample the competing
+  amplification could consume primer and lower the control's sensitivity
+  exactly where it matters most (D41).
+- No published threshold for primer-dimer free energy exists for RPA; the
+  figures reported by module 18 are ranked and named, not filtered (D41).
 - The exclusion database covers 29 species. For the protein-coding targets this
   is adequate; the 16S control required the far larger type-strain comparison
   described above.
@@ -299,6 +310,45 @@ effect (D38).
   fallback is to build the discriminant on a *tcdB* site, which is far more
   highly expressed, though no ribotype difference there is as clean as the
   *tcdC* position 524 SNP. Only a pilot run can settle this.
+
+---
+
+## Future work
+
+Three improvements were identified from the literature and deliberately left
+undone, with the reason in each case.
+
+**A defined guide cocktail (1–3 crRNAs per target).** One *tcdB* subtype group
+of two sequences does not carry the chosen site (module 16), which is what keeps
+*tcdB* at 98.6% rather than higher. A small defined cocktail is the
+better-supported fix: no published evaluation of degenerate positions in Cas13a
+crRNAs exists, and a degenerate position in a synthesised oligo is physically a
+mixture with uncontrolled stoichiometry and no per-member activity prediction.
+This needs a panel-level orthogonality check rather than a per-guide one.
+
+**Spatially separated multiplexing.** A single tube with pooled crRNAs is not
+supported, and the mechanism argues against it: collateral cleavage is not
+sequence-specific, so any crRNA that fires cuts the shared reporter and a
+positive cannot be attributed to a target. The published solutions are spatial
+(CARMEN, mCARMEN) or use orthogonal enzymes with orthogonal reporters — which is
+what the OC-MAB *C. difficile* assay does, running Cas13a on the *tcdA* product
+and Cas12a on the *tcdB* one. Two of the three in silico checks this implies are
+already in place here: primer-pair orthogonality across the panel (module 18)
+and guide cross-reactivity against every other panel target (module 19). The
+third, shared PFS compatibility within a cocktail, only becomes relevant if the
+cocktail above is built.
+
+**A confirmatory screen against `nt_prok`.** The exclusion set is 29 hand-picked
+species. The natural next tier is NCBI's `nt_prok` as a single confirmatory pass
+over the final shortlist: 8,990,813 sequences and 128.9 GB uncompressed as of
+2026-12-07. Useful but heavy, and it confirms rather than changes a design. A
+lighter intermediate is a human gut catalogue — UHGG representatives, or
+HumGut's 5,170-genome 95% identity set — with the caveat recorded in D37.
+
+Interference between co-incubated crRNAs in a Cas13a reaction has not been
+measured in any published study. That is a real gap in the literature, not an
+omission here, and it bounds how far any multiplexing design can be validated in
+silico.
 
 ---
 
