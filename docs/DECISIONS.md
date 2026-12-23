@@ -1,13 +1,14 @@
 # Decisiones de diseño
 
 > Las decisiones que quedaban abiertas se resolvieron en la revisión científica
-> del 2026-12-23, con su fundamento: ver [`REVIEW.md`](REVIEW.md).
+> del 2026-12-23, con su fundamento.
 
 Cada decisión registra el contexto, la evidencia que la sustenta y la referencia
 bibliográfica correspondiente. El estado indica si está confirmada por el equipo
 o si es una propuesta a la espera de revisión.
 
-Las referencias completas están en [REFERENCES.md](REFERENCES.md).
+Las referencias completas están en la sección References del
+[README](../README.md).
 
 ---
 
@@ -59,7 +60,7 @@ cada spacer queda contenido entre sus partidores y sin solaparlos.
 ## D03 — Un solo crRNA pan-*tcdB*
 
 **Estado:** resuelta en la revisión del 2026-12-23: un solo crRNA pan-tcdB.
-Ver `docs/REVIEW.md`, sección 3
+Ver el README, sección 3
 
 **Contexto.** Cabe dividir *tcdB* en dos crRNA, uno por clado, con el argumento de que
 un crRNA único bajaría la sensibilidad a ≤86 %.
@@ -81,7 +82,7 @@ multiplex.
 ## D04 — El control interno es 16S
 
 **Estado:** resuelta en la revisión del 2026-12-23: 16S, por cumplir dos
-funciones a la vez (D23). Ver `docs/REVIEW.md`, sección 3
+funciones a la vez (D23). Ver el README, sección 3
 
 **Contexto.** El proyecto financiado define el control interno como rRNA 16S de
 *C. difficile*, con el fin de distinguir un negativo verdadero de un falso
@@ -190,7 +191,7 @@ larga. Un crRNA diseñado sobre esa deleción daría señal en cepas no RT027.
 ## D06 — Panel de cuatro crRNA más control interno
 
 **Estado:** resuelta en la revisión del 2026-12-23: tcdB, tcdA, control de
-16S y el discriminante de RT027. Ver `docs/REVIEW.md`, sección 3
+16S y el discriminante de RT027. Ver el README, sección 3
 
 **Contexto.** Es fácil llegar a 9 blancos repartidos en dos reacciones, incluyendo
 *tpiA*, que el proyecto no contempla.

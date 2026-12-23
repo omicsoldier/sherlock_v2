@@ -14,7 +14,8 @@ documentación.
 
 **Cada decisión de diseño se registra en `docs/DECISIONS.md`** con contexto,
 evidencia y referencia bibliográfica verificada. No citar de memoria: comprobar la
-referencia antes de escribirla, y guardar su DOI en `docs/REFERENCES.md`.
+referencia antes de escribirla, y guardar su DOI en la sección References del
+README.
 
 **Cada módulo valida su salida.** Las dos verificaciones que
 invalidaron sus diseños son obligatorias:

@@ -252,7 +252,7 @@ def main() -> int:
         A("## El panel recomendado")
         A("")
         A(f"El proyecto compromete {n_comp} crRNA. Por orden de justificación "
-          f"(ver D06 y la revisión en `docs/REVIEW.md`):")
+          f"(ver D06):")
         A("")
         A("| # | Blanco | Papel | Verificación |")
         A("|---|---|---|---|")

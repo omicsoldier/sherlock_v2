@@ -1,87 +1,317 @@
 # sherlock_v2
 
-Diseño de crRNA y partidores RT-RPA para la detección de cepas toxigénicas de
-*Clostridioides difficile* mediante CRISPR-Cas13a (SHERLOCK).
+Design and in silico validation of CRISPR-Cas13a (SHERLOCK) crRNAs and RT-RPA
+primers for the detection of toxigenic *Clostridioides difficile*.
 
-El pipeline parte de los genomas públicos de la especie, mide conservación y
-especificidad sobre todos ellos, diseña el panel y verifica cada pieza antes de
-proponerla para síntesis. No produce candidatos para que alguien los revise
-después: produce candidatos ya comprobados, o se detiene.
+The pipeline starts from the public genomes of the species, measures
+conservation and specificity across all of them, designs the panel, and verifies
+every component before proposing it for synthesis. It does not emit candidates
+for later review: it emits candidates that have already passed their checks, or
+it stops.
 
-## Principios
+**Status:** computational design complete and internally validated. **No
+component has been tested experimentally.** Predicted activities come from
+ADAPT's model, not from measurement.
 
-1. **Toda decisión de diseño queda documentada con su evidencia y su
-   referencia** en [docs/DECISIONS.md](docs/DECISIONS.md). Nada se decide por
-   costumbre.
-2. **Cada módulo verifica su propia salida** y se detiene si algo falla, en vez
-   de dejar una advertencia que nadie lee. Un diseño que no supera las
-   comprobaciones no llega al informe.
-3. **Las verificaciones se prueban contra fallos reales.** A un verificador que
-   nunca falla no se le puede creer, así que se le dan entradas rotas a
-   propósito y se comprueba que las detecta
-   (`tests/prueba_negativa_12.py`, D13).
-4. **Nada se mide sobre una sola referencia.** Las cifras de cobertura salen de
-   contar sobre los 329 aislados, no de predecirlas.
+---
 
-## Cómo se ejecuta
+## Overview
+
+Clinical detection of *C. difficile* faces a specific difficulty: nucleic acid
+amplification tests on DNA cannot separate infection from asymptomatic
+carriage, which leads to overdiagnosis ([Koya et al.
+2019](https://doi.org/10.1016/j.jss.2019.06.039)). Cas13a detects RNA, so an
+assay built on it reports transcription rather than gene presence.
+
+This repository implements the design side of such an assay. From 329 curated
+genome assemblies it produces a six-target panel with six crRNAs and twelve
+primers, each validated for coverage, specificity, amplicon geometry and
+secondary structure.
+
+### Design principles
+
+1. **Every design decision is recorded with its evidence and its citation** in
+   [`docs/DECISIONS.md`](docs/DECISIONS.md). Nothing is decided by convention.
+2. **Each module validates its own output** and halts on failure, rather than
+   emitting a warning nobody reads.
+3. **The validators are themselves tested against known-bad input**
+   (`tests/prueba_negativa_12.py`). A checker that never fails cannot be
+   trusted.
+4. **No figure is derived from a single reference genome.** Coverage is counted
+   across all 329 assemblies.
+5. **Open questions are stated, not hidden.** Where the evidence is weak, the
+   relevant decision says so.
+
+---
+
+## Installation
 
 ```bash
 conda env create -f env/sherlock.yml
 conda activate sherlock
-conda env create -f env/adapt.yml     # ADAPT pide versiones aparte
-
-bash run_all.sh                       # todo, unas 2 h la primera vez
-bash run_all.sh 06 07 09              # solo algunos módulos
 ```
 
-`run_all.sh` comprueba las herramientas antes de empezar y para al primer
-fallo, porque cada módulo usa la salida del anterior.
+ADAPT runs in its own environment (`env/adapt.yml`) because of conflicting
+dependencies. Required external tools: MAFFT, BLAST+, ViennaRNA (RNAfold and
+RNAplfold), NCBI Datasets, seqkit. `barrnap` is optional and used only as a
+fallback for assemblies with unannotated rRNA.
 
-## Los módulos
+## Usage
 
-| Módulo | Qué hace |
+```bash
+./run_all.sh
+```
+
+To run selected stages:
+
+```bash
+./run_all.sh 06_design 07_oligos 09_report
+```
+
+`run_all.sh` verifies that the required tools are present before starting and
+halts at the first failure.
+
+---
+
+## Pipeline
+
+| Module | Function |
 |---|---|
-| `01_download.py` | Descarga y cura los ensamblados de la especie |
-| `02_typing.py` | Agrupa los aislados por el alelo de *tcdB* (D07) |
-| `03_extract_cds.py` | Extrae los CDS blanco y valida identidad y marco |
-| `04_align.py` | Alinea con MAFFT y mapea coordenadas a la referencia |
-| `05_accessibility.py` | Accesibilidad del RNA diana con RNAplfold |
-| `06_design.py` | Guías y partidores con ADAPT (`complete-targets`) |
-| `07_oligos.py` | Verifica cada diseño de forma independiente |
-| `08_specificity.py` | Especificidad frente a 29 especies, en dos capas |
-| `09_report.py` | Selecciona el panel y emite el informe |
-| `10_discriminant.py` | crRNA discriminante del ribotipo 027 |
-| `11_control.py` | Control interno sobre el 16S, con barrnap de respaldo (D32) |
-| `12_controls.py` | Moldes sintéticos para el piloto |
-| `13_folding.py` | Plegado del crRNA completo con RNAfold (D26) |
-| `15_16S_catalog.py` | Contrasta el control de 16S con 27.657 cepas tipo de NCBI (D33) |
-| `14_holdout.py` | Valida el panel en genomas que el diseño no usó (D30) |
+| `01_download.py` | Retrieve and curate assemblies from NCBI Datasets |
+| `02_typing.py` | Assign clade from *tcdB* sequence similarity |
+| `03_extract_cds.py` | Extract and validate target CDS (ORF integrity, identity) |
+| `04_align.py` | Multiple alignment (MAFFT) and per-window conservation |
+| `05_accessibility.py` | Target RNA accessibility (RNAplfold) |
+| `06_design.py` | Guide design with ADAPT in `complete-targets` mode |
+| `07_oligos.py` | RT-RPA primers with T7 promoter; four geometric checks |
+| `08_specificity.py` | Cross-reactivity against an exclusion database (BLAST+) |
+| `09_report.py` | Panel selection and synthesis list |
+| `10_discriminant.py` | RT027-discriminating crRNA on *tcdC* |
+| `11_control.py` | Internal 16S control, with `barrnap` fallback |
+| `12_controls.py` | Synthetic templates for the pilot run |
+| `13_folding.py` | crRNA secondary structure (RNAfold) |
+| `14_holdout.py` | Validation on assemblies excluded from design |
+| `15_16S_catalog.py` | 16S control against 27,657 NCBI type-strain sequences |
 
-## El panel
+---
 
-Seis blancos, con *tcdB* como marcador primario de toxigenicidad y *tpiA* como
-marcador de especie. El orden de prioridad y su fundamento están en D06 y D28.
+## Panel
 
-| Blanco | Papel |
+Six targets, with *tcdB* as the primary toxigenicity marker and *tpiA* as the
+species marker. Priority order and rationale in D06 and D28.
+
+| Target | Role | Coverage |
+|---|---|---|
+| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 272/274 |
+| *tcdA* | Recommended alongside *tcdB* by clinical literature | 242/242 |
+| *tpiA* | Established species marker | 329/329 |
+| *tcdC* | Basis of the ribotype 027 discriminating crRNA | 269/269 |
+| *cdtA* | Binary toxin, hypervirulence marker | 111/111 |
+| *cdtB* | Binary toxin, hypervirulence marker | 112/112 |
+
+Coverage is the number of assemblies carrying the target site among those that
+carry the gene at all. Absent genes reflect biology — non-toxigenic strains,
+strains without the CdtLoc — not detection failure.
+
+---
+
+## Validation
+
+| Check | Result |
 |---|---|
-| *tcdB* | Marcador primario. Insustituible: hay aislados A⁻B⁺ |
-| *tcdA* | Recomendado junto a *tcdB* por la literatura clínica |
-| *tpiA* | Marcador de especie establecido (Lemee et al. 2004) |
-| *tcdC* | Base del crRNA discriminante del ribotipo 027 |
-| *cdtA*, *cdtB* | Toxina binaria, marcador de hipervirulencia |
+| Assemblies used for design | 329 (312 filtered, 12 Chilean, 5 anchors) |
+| Candidate designs passing all geometric checks | 40/40 |
+| Designs with specificity risk | 4, all *tcdB* vs *P. sordellii* |
+| Independent holdout assemblies | 150, none used in design |
+| Holdout detection of target site, given the gene | *tpiA* 1.000, *tcdC* 1.000, *cdtB* 1.000, *tcdA* 0.992, *tcdB* 0.977 |
+| Synthetic templates | 10, no failures, primer sets mutually orthogonal |
+| Unit tests | 31, all passing |
+| Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
-## Qué está hecho y qué no
+The 16S internal control was additionally checked against the NCBI curated
+type-strain database (module 15). Three species out of 27,657 sequences carry
+the crRNA site together with both primers; two of them are not *C. difficile*.
+The control is therefore sound as a reaction control, and is **not** claimed to
+confirm species identity — that role is served by *tpiA* (D33).
 
-Lo computacional está completo y verificado. **Nada se ha probado en
-laboratorio**: las actividades predichas vienen del modelo de ADAPT, no de una
-medición. El estado cláusula por cláusula frente a los objetivos del proyecto
-está en [docs/REVIEW.md](docs/REVIEW.md).
+---
 
-Antes de sintetizar hay que confirmar la secuencia del direct repeat (D08), que
-afecta a todos los crRNA a la vez.
+## Limitations
 
-## Datos y privacidad
+- **Nothing has been tested in the laboratory.** All activity values are
+  predictions.
+- Predicted accessibility and predicted activity are nearly independent in this
+  dataset (r = 0.137), so accessibility is used only as a final tie-breaker
+  (D24).
+- crRNA folding is predicted for the free RNA. In the reaction the crRNA is
+  bound to the protein, which imposes its own conformation, so folding warnings
+  are advisory (D26, D08).
+- The *cdtA* holdout figure is low (0.360) because the locus is frequently
+  present as a pseudogene; module 03 distinguishes pseudogene fragments from
+  unrelated genes carrying the same annotated product (D29).
+- The exclusion database covers 29 species. For the protein-coding targets this
+  is adequate; the 16S control required the far larger type-strain comparison
+  described above.
+- ***tcdC* expression is a real risk for the RT027 discriminant.** *tcdC* is a
+  negative regulator of the PaLoc and is expressed at much lower levels than the
+  toxins. Because the assay starts from RNA, its transcript may be harder to
+  detect than those of *tcdA* or *tcdB*. If signal proves insufficient, the
+  fallback is to build the discriminant on a *tcdB* site, which is far more
+  highly expressed, though no ribotype difference there is as clean as the
+  *tcdC* position 524 SNP. Only a pilot run can settle this.
 
-`data/` no se versiona. **Las secuencias del diseño no entran en este
-repositorio**, que es público: ni oligos, ni moldes, ni genomas, ni documentos
-del proyecto. Solo código y documentación.
+---
+
+## A methodological note for reviewers
+
+When re-checking the RT027 discriminant, a hand-made check initially suggested
+the RT027 allele was present in 61% of the remaining isolates, which would have
+invalidated the crRNA. **The check was wrong, not the design.**
+
+The cause: comparing position 524 across sequences of different lengths. *tcdC*
+is 680 nt in RT027 and 699 nt in clade 1, so position 524 in one is not the same
+base as position 524 in the other — deletions shift it by 19 nt. Done by
+**sequence context** instead of by index, the result is correct: C in 66 of 67
+isolates in the group and T in 202 of 202 outside it.
+
+Module 10 compares by context, which is what makes it robust. Anyone reviewing
+this design should do the same: **in a gene carrying indels, an absolute index
+does not identify the same base in two different sequences.** This is the same
+class of error as crossing coordinates between an alignment and an unaligned
+sequence. It is pinned in `tests/test_common.py`.
+
+---
+
+## Documentation
+
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
+  evidence and its citation (D01–D33)
+
+---
+
+## References
+
+Verified in PubMed. Each entry notes where it is used.
+
+**Platform and enzyme**
+
+- Gootenberg JS, Abudayyeh OO, Lee JW, et al. Nucleic acid detection with
+  CRISPR-Cas13a/C2c2. *Science* 2017;356:438–442.
+  [doi:10.1126/science.aam9321](https://doi.org/10.1126/science.aam9321).
+  PMID 28408723. — Platform basis; source of the LwCas13a choice, of the
+  single-base discrimination rule (mutation at spacer position 3, synthetic
+  mismatch at position 5; D05), and of 16S as a viable target on this platform.
+- Abudayyeh OO, Gootenberg JS, Konermann S, et al. C2c2 is a single-component
+  programmable RNA-guided RNA-targeting CRISPR effector. *Science*
+  2016;353:aaf5573.
+  [doi:10.1126/science.aaf5573](https://doi.org/10.1126/science.aaf5573).
+  PMID 27256883.
+- Abudayyeh OO, Gootenberg JS, Essletzbichler P, et al. RNA targeting with
+  CRISPR-Cas13a. *Nature* 2017;550:280–284.
+  [doi:10.1038/nature24049](https://doi.org/10.1038/nature24049).
+  PMID 28976959. — LwaCas13a the most effective of 15 orthologues; source of
+  the 28 nt spacer length and of the T7 transcription route for crRNA (D08).
+- Kellner MJ, Koob JG, Gootenberg JS, et al. SHERLOCK: nucleic acid detection
+  with CRISPR nucleases. *Nat Protoc* 2019;14:2986–3012.
+  [doi:10.1038/s41596-019-0210-2](https://doi.org/10.1038/s41596-019-0210-2).
+
+**Design tools**
+
+- Metsky HC, Welch NL, Pillai PP, et al. Designing sensitive viral diagnostics
+  with machine learning. *Nat Biotechnol* 2022;40:1123–1131.
+  [doi:10.1038/s41587-022-01213-5](https://doi.org/10.1038/s41587-022-01213-5).
+  PMID 35241837. — ADAPT, used in module 06.
+- Higgins M, Ravenhall M, Ward D, et al. PrimedRPA: primer design for
+  recombinase polymerase amplification assays. *Bioinformatics*
+  2019;35:682–684.
+  [doi:10.1093/bioinformatics/bty701](https://doi.org/10.1093/bioinformatics/bty701).
+  PMID 30101342. — Source of the RPA primer rules applied in module 07,
+  including the preference for the smallest possible amplicon.
+- Piepenburg O, Williams CH, Stemple DL, Armes NA. DNA detection using
+  recombination proteins. *PLoS Biol* 2006;4:e204.
+  [doi:10.1371/journal.pbio.0040204](https://doi.org/10.1371/journal.pbio.0040204).
+  PMID 16756388.
+- Katoh K, Standley DM. MAFFT multiple sequence alignment software version 7.
+  *Mol Biol Evol* 2013;30:772–780.
+  [doi:10.1093/molbev/mst010](https://doi.org/10.1093/molbev/mst010).
+  PMID 23329690.
+- Lorenz R, Bernhart SH, Höner zu Siederdissen C, et al. ViennaRNA Package 2.0.
+  *Algorithms Mol Biol* 2011;6:26.
+  [doi:10.1186/1748-7188-6-26](https://doi.org/10.1186/1748-7188-6-26).
+  PMID 22115189.
+- Bernhart SH, Hofacker IL, Stadler PF. Local RNA base pairing probabilities in
+  large sequences. *Bioinformatics* 2006;22:614–615.
+  [doi:10.1093/bioinformatics/btk014](https://doi.org/10.1093/bioinformatics/btk014).
+  PMID 16368769.
+- Schwengers O, Jelonek L, Dieckmann MA, et al. Bakta: rapid and standardized
+  annotation of bacterial genomes via alignment-free sequence identification.
+  *Microb Genom* 2021;7:000685.
+  [doi:10.1099/mgen.0.000685](https://doi.org/10.1099/mgen.0.000685).
+  PMID 34739369. — Evaluated and not adopted; see D31 for the measurements.
+
+**Clinical and microbiological basis**
+
+- Lemee L, Dhalluin A, Testelin S, et al. Multiplex PCR targeting *tpi*
+  (triose phosphate isomerase), *tcdA* (toxin A), and *tcdB* (toxin B) genes
+  for toxigenic culture of *Clostridium difficile*. *J Clin Microbiol*
+  2004;42:5710–5714.
+  [doi:10.1128/JCM.42.12.5710-5714.2004](https://doi.org/10.1128/JCM.42.12.5710-5714.2004).
+  PMID 15583303. — Establishes *tpi* as a species-specific marker (D28).
+- Kilic A, Alam MJ, Tisdel NL, et al. Multiplex real-time PCR method for
+  simultaneous identification and toxigenic type characterization of
+  *Clostridium difficile*. *Ann Lab Med* 2015;35:306–313.
+  [doi:10.3343/alm.2015.35.3.306](https://doi.org/10.3343/alm.2015.35.3.306).
+  PMID 25932438.
+- Drudy D, Fanning S, Kyne L. Toxin A-negative, toxin B-positive
+  *Clostridium difficile*. *Int J Infect Dis* 2007;11:5–10.
+  [doi:10.1016/j.ijid.2006.04.003](https://doi.org/10.1016/j.ijid.2006.04.003).
+  PMID 16857405. — Why *tcdB* cannot be replaced by *tcdA*.
+- King AM, Mackin KE, Lyras D. Emergence of toxin A-negative, toxin B-positive
+  *Clostridium difficile* strains. *Future Microbiol* 2015;10:1–4.
+  [doi:10.2217/fmb.14.115](https://doi.org/10.2217/fmb.14.115).
+  PMID 25598331.
+- Carter GP, Lyras D, Allen DL, et al. Binary toxin production in
+  *Clostridium difficile* is regulated by CdtR. *J Bacteriol*
+  2007;189:7290–7301.
+  [doi:10.1128/JB.00731-07](https://doi.org/10.1128/JB.00731-07).
+  PMID 17693517. — The CdtLoc is replaced by a conserved 68 bp sequence in
+  strains lacking the binary toxin (D29).
+- Metcalf DS, Weese JS. Binary toxin locus analysis in *Clostridium difficile*.
+  *J Med Microbiol* 2011;60:1137–1145.
+  [doi:10.1099/jmm.0.028498-0](https://doi.org/10.1099/jmm.0.028498-0).
+  PMID 21459907.
+- Wolff D, Brüning T, Gerritzen A. Rapid detection of the *Clostridium
+  difficile* ribotype 027 *tcdC* gene frame shift mutation. *Eur J Clin
+  Microbiol Infect Dis* 2009;28:959–962.
+  [doi:10.1007/s10096-009-0731-7](https://doi.org/10.1007/s10096-009-0731-7).
+  PMID 19333630. — Basis of the RT027 discriminant (D05).
+- Koya SK, Brusatori M, Yurgelevic S, et al. Rapid detection of
+  *Clostridium difficile* toxins in stool. *J Surg Res* 2019;244:111–116.
+  [doi:10.1016/j.jss.2019.06.039](https://doi.org/10.1016/j.jss.2019.06.039).
+  PMID 31279995. — DNA-based NAAT is confounded by asymptomatic colonisation.
+- Gerritsen J, Umanets A, Staneva I, et al. *Romboutsia hominis* sp. nov., the
+  first human gut-derived representative of the genus *Romboutsia*. *Int J Syst
+  Evol Microbiol* 2018;68:3479–3486.
+  [doi:10.1099/ijsem.0.003012](https://doi.org/10.1099/ijsem.0.003012).
+  PMID 30226461. — Why the 16S control cannot confirm species identity (D33).
+
+**Note on Cas13 orthologues.** Activity-prediction work by Wessels et al. 2020
+([doi:10.1038/s41587-020-0456-9](https://doi.org/10.1038/s41587-020-0456-9),
+PMID 32518401) is frequently cited in Cas13a contexts but was derived from
+**Cas13d**, a different orthologue. This pipeline does not apply its seed-region
+rule; the specificity rule used here is the Cas13a-specific one from Gootenberg
+et al. 2017.
+
+---
+
+## Data handling
+
+`data/` is not version-controlled. **Design sequences are not committed to this
+repository**, which is public: no oligos, no templates, no genomes, no project
+documents. Code and documentation only.
+
+## Citation
+
+If this pipeline contributes to published work, please cite this repository
+along with ADAPT (Metsky et al. 2022) and the SHERLOCK platform papers
+(Gootenberg et al. 2017; Abudayyeh et al. 2017).
