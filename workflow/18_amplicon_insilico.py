@@ -34,10 +34,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 import common
 from common import log, revcomp
 
-# Un amplicón de RPA no pasa de unos centenares de bases; por encima de este
-# límite la reacción no lo produce aunque los dos sitios existan.
-MAX_AMPLICON = 1000
-
 # Identidad mínima de un sitio de partidor para considerarlo utilizable. La RPA
 # tolera desajustes, así que el umbral es más laxo que el de una PCR.
 MIN_IDENT = 80.0
@@ -140,10 +136,14 @@ def min_desajustes(texto: str, sonda: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--max-amplicon", type=int, default=MAX_AMPLICON)
+    ap.add_argument("--max-amplicon", type=int, default=None,
+                    help="separación máxima entre partidores; por defecto, la "
+                         "del config (max_spurious_amplicon)")
     args = ap.parse_args()
 
     cfg = common.load_config()
+    if args.max_amplicon is None:
+        args.max_amplicon = int(cfg["specificity"]["max_spurious_amplicon"])
     data = Path(cfg["paths"]["data"])
     out = data / "18_amplicon_insilico"
     out.mkdir(parents=True, exist_ok=True)

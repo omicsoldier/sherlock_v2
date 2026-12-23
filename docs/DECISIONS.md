@@ -1847,3 +1847,60 @@ entrenado sobre un virus —Lassa—, igual que el de ADAPT, y no se publica en 
 directamente utilizable. Lo que el módulo hace es dejar escritos los descriptores
 con los que se mediría y avisar de en qué regiones críticas caen los desajustes,
 que es información accionable sin fingir una predicción que no se tiene.
+
+---
+
+## D42 — Parálogos: la pregunta de pangenoma que este panel necesitaba
+
+**Estado:** aplicada — módulo 19; se mide en vez de instalar un pangenoma entero
+
+**El hueco.** Todo el análisis de especificidad miraba **hacia fuera**: los oligos
+contra otras especies (módulo 08) y los pares de partidores contra ellas (módulo
+18, D41). Faltaba mirar hacia dentro. Si *C. difficile* lleva en su propio genoma
+un parálogo de un gen blanco, un crRNA podría reconocer las dos copias, y entonces
+la señal de ese canal ya no significa lo que el panel dice.
+
+La pregunta no era ociosa. *tcdA* y *tcdB* son parálogos reconocidos: las dos son
+glucosiltransferasas grandes de la misma familia y comparten arquitectura de
+dominios. Y *cdtA* y *cdtB* son los dos componentes de una toxina binaria con
+homólogos descritos en otras especies de *Clostridium*.
+
+**Por qué no se instaló Panaroo ni PPanGGOLiN.** Panaroo no está en los canales de
+conda de este entorno; PPanGGOLiN sí. Pero el motivo de fondo es que lo que
+aportarían aquí no compensa lo que cuestan. Ambos exigen **reanotar el conjunto
+entero** y devuelven una clasificación —persistente, concha, nube— que este
+pipeline ya tiene medida directamente y con más genomas: el marcador de especie
+aparece en 329 de 329 genomas del diseño y en 3.198 de 3.198 de la validación a
+escala (D38), y los genes de toxina en los subconjuntos que la biología predice.
+Lo que esas herramientas añadirían sobre eso es precisamente la detección de
+parálogos, y eso se mide sobre las secuencias sin anotación intermedia. Se hace
+así, y queda dicho que la clasificación del pangenoma se obtuvo por otra vía.
+
+**Primer resultado, y es el inesperado.** Ningún par de genes blanco alcanza el
+70 % de identidad de nucleótido sobre 100 nt o más —tampoco *tcdA* con *tcdB*.
+Son parálogos a nivel de proteína y de arquitectura de dominios, pero a nivel de
+nucleótido han divergido lo bastante como para que un BLAST permisivo no los
+empareje. Para un ensayo que trabaja sobre RNA, que es lo que aquí importa, esa
+divergencia es la que cuenta.
+
+**Segundo resultado, el que decide.** Lo que importa no es si los genes se
+parecen, sino si **algún crRNA del panel reconoce un gen que no es el suyo**. Se
+miden los 48 pares posibles de crRNA contra gen ajeno:
+
+| crRNA | gen mirado | Desajustes mínimos |
+|---|---|---|
+| *tcdB* | *cdtB* | 7 |
+| *tcdC* | *cdtB* | 8 |
+| *tcdC* | *tcdE* | 8 |
+
+El mínimo sobre los 48 pares es de **7 desajustes**. El pipeline exige 3 frente a
+otras especies (`min_margen_spacer`) y avisa por debajo de 5
+(`max_mismatches_spacer`), de modo que 7 queda holgadamente por encima de ambos
+umbrales. Con esa distancia Cas13a no corta: **la señal de cada canal significa lo
+que el panel dice que significa.**
+
+**Nota sobre los umbrales.** La primera versión de este módulo avisaba por debajo
+de 8, un número que no salía de ninguna parte: lo había elegido yo. Con él, el par
+*tcdB*/*cdtB* disparaba una alarma falsa. Los umbrales se leen ahora del fichero
+de configuración, que es donde el resto del pipeline los tiene, y no se vuelven a
+escribir a mano en cada módulo.
