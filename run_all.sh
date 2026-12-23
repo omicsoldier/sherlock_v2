@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Ejecuta el pipeline completo, en orden, parando al primer fallo.
+#
+#   bash run_all.sh                 # todo
+#   bash run_all.sh 06 07 09        # solo esos módulos
+#
+# Tiempos aproximados en 8 hilos: 01 descarga unos 40 min la primera vez,
+# 06 unos 50 min por el diseño de tcdA, 08 unos 10 min. El resto, minutos.
+# Los módulos reutilizan lo ya calculado, así que una segunda pasada es rápida.
+set -euo pipefail
+
+cd "$(dirname "$0")"
+MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
+         06_design 07_oligos 08_specificity 09_report 10_discriminant
+         11_control 12_controls 13_folding)
+
+if [ $# -gt 0 ]; then
+  pedidos=()
+  for n in "$@"; do
+    for m in "${MODULOS[@]}"; do
+      [[ "$m" == "$n"* ]] && pedidos+=("$m")
+    done
+  done
+  MODULOS=("${pedidos[@]}")
+fi
+
+# Comprueba las herramientas antes de empezar, no a mitad: un fallo en el
+# módulo 13 tras una hora de cómputo por falta de RNAfold es tiempo perdido.
+faltan=()
+for h in mafft RNAplfold RNAfold blastn datasets seqkit; do
+  command -v "$h" >/dev/null 2>&1 || faltan+=("$h")
+done
+if [ ${#faltan[@]} -gt 0 ]; then
+  echo "Faltan estas herramientas en el PATH: ${faltan[*]}"
+  echo
+  echo "Activa el entorno antes de ejecutar:"
+  echo "  conda env create -f env/sherlock.yml   # solo la primera vez"
+  echo "  conda activate sherlock"
+  echo
+  echo "El diseño de guías (módulo 06) usa además su propio entorno, porque"
+  echo "ADAPT pide versiones incompatibles con el resto:"
+  echo "  conda env create -f env/adapt.yml"
+  exit 1
+fi
+
+inicio_total=$SECONDS
+for m in "${MODULOS[@]}"; do
+  echo "=============================================================="
+  echo "  $m"
+  echo "=============================================================="
+  inicio=$SECONDS
+  if ! python3 "workflow/${m}.py"; then
+    echo
+    echo "FALLÓ en $m. El pipeline se detiene aquí a propósito: los módulos"
+    echo "siguientes usan su salida y seguir daría resultados sin sentido."
+    exit 1
+  fi
+  echo "  ($m terminó en $((SECONDS - inicio)) s)"
+  echo
+done
+
+echo "=============================================================="
+echo "  pruebas"
+echo "=============================================================="
+python3 -m unittest discover -s tests
+python3 tests/prueba_negativa_12.py
+
+echo
+echo "Pipeline completo en $(( (SECONDS - inicio_total) / 60 )) min."
+echo "El informe queda en data/09_report/report.html"
+echo "Las secuencias del diseño quedan en data/, que no se versiona."

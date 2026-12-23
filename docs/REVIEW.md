@@ -215,3 +215,43 @@ El módulo 10 compara por contexto, que es lo que lo hace robusto. Quien revise
 este diseño debe hacerlo igual: **en un gen con indels, un índice absoluto no
 identifica la misma base en dos secuencias distintas**. Es el mismo error que
 produjo el hallazgo A6 del v1, en otra forma.
+## Evaluación frente al proyecto
+
+> «Diseño e implementación de una plataforma de detección molecular sensible y
+> específica de cepas toxigénicas de *Clostridioides difficile* desde muestras
+> clínicas, mediante un sistema CRISPR-Cas»
+
+Se evalúa el título cláusula por cláusula, porque cada una compromete algo
+distinto y no todas están en el mismo estado.
+
+| Cláusula | Estado | Qué lo sostiene |
+|---|---|---|
+| «Diseño» | **cumplido** | 40 candidatos verificados sobre 329 genomas, panel seleccionado con criterio escrito |
+| «mediante un sistema CRISPR-Cas» | **cumplido** | LwCas13a, el ortólogo mejor respaldado |
+| «específica» | **in silico** | 29 especies de exclusión, 428 040 alineamientos; falta contraste en banco |
+| «de cepas toxigénicas» | **cumplido en el diseño** | tcdB como marcador primario, con tcdA por las A⁻B⁺ |
+| «sensible» | **no demostrado** | la sensibilidad se mide, no se predice |
+| «implementación de una plataforma» | **parcial** | existe el pipeline computacional, no el ensayo montado |
+| **«desde muestras clínicas»** | **no abordado** | ver abajo |
+
+### La cláusula que falta por completo
+
+«Desde muestras clínicas» no está tratado en ninguna parte del pipeline, y no es
+un detalle de ejecución: es una fuente de fallo conocida que afecta al diseño.
+
+1. **La matriz.** Las heces contienen inhibidores de la amplificación —sales
+   biliares, polisacáridos, hemoglobina, restos de alimento— que afectan a RPA.
+   Nada en el diseño actual los tiene en cuenta.
+2. **El RNA.** El ensayo detecta transcritos, que se degradan deprisa. El
+   procedimiento de recogida, conservación y extracción de RNA desde heces
+   condiciona si hay algo que detectar, y no está definido.
+3. **Qué significa un negativo.** El control de 16S distingue inhibición de
+   ausencia, pero solo si la inhibición es total. Una inhibición parcial baja la
+   señal de todo el panel sin anular el control.
+4. **El umbral.** Qué fluorescencia cuenta como positiva en esa matriz, y con
+   cuántas réplicas, no se decide en el ordenador.
+
+Esto no invalida lo hecho: el diseño es la condición previa. Pero conviene
+decirlo sin rodeos, porque la diferencia entre «diseñado» y «validado desde
+muestra clínica» es justamente donde fracasan los ensayos moleculares que
+funcionan bien con molde sintético.
