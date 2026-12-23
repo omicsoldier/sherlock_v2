@@ -22,6 +22,8 @@ from __future__ import annotations
 import argparse
 import csv
 import re
+import shutil
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -32,6 +34,82 @@ from common import (die, extract, find_assemblies, load_config, log, read_fasta,
                     revcomp, stage_dir, Feature)
 
 PROD = re.compile(r"product=([^;]*)")
+
+
+# Rango de longitud aceptable para una copia de 16S. Medido sobre las 3547
+# copias anotadas del conjunto: mediana 1503 nt y el 98,9 % entre 1450 y 1550.
+# El límite inferior se baja a 1350 y no a 1400 porque barrnap predice los
+# extremos con Infernal y recorta unos nucleótidos: hay copias legítimas de
+# 1398 y 1399 nt que un umbral de 1400 descartaría por uno o dos. A 1350 siguen
+# fuera los fragmentos reales, que en los casos vistos no pasan de 1186 nt.
+LARGO_MIN_16S = 1350
+LARGO_MAX_16S = 1700
+
+
+def copias_barrnap(fna: Path, seqs: Dict[str, str]) -> List[str]:
+    """Copias de 16S predichas con barrnap, para genomas sin rRNA anotado.
+
+    Hay 13 ensamblados del conjunto cuyo GFF no trae ninguna anotación de 16S
+    aunque la secuencia sí lo contiene; siete son aislados chilenos depositados
+    en GenBank. barrnap (Seemann) los localiza con los modelos de covarianza de
+    Rfam, que es lo que usan los anotadores completos para rRNA.
+
+    Devuelve lista vacía si barrnap no está instalado: es un respaldo, no un
+    requisito, y el módulo funciona sin él con los genomas ya anotados.
+    """
+    if not shutil.which("barrnap"):
+        return []
+    try:
+        pr = subprocess.run(["barrnap", "--kingdom", "bac", "--quiet", str(fna)],
+                            capture_output=True, text=True, timeout=600)
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    if pr.returncode != 0:
+        return []
+    out = []
+    for line in pr.stdout.splitlines():
+        if line.startswith("#"):
+            continue
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 9 or f[2] != "rRNA" or "16S" not in f[8]:
+            continue
+        feat = Feature(seqid=f[0], kind=f[2], start=int(f[3]), end=int(f[4]),
+                       strand=f[6], attrs={"product": "16S ribosomal RNA"})
+        sq = extract(seqs, feat)
+        if sq and LARGO_MIN_16S <= len(sq) <= LARGO_MAX_16S:
+            out.append(sq.upper())
+    return out
+
+
+def fragmentos_16s(fna: Path, seqs: Dict[str, str]) -> List[str]:
+    """Trozos de 16S de cualquier longitud, para VERIFICAR, no para diseñar.
+
+    En un ensamblado fragmentado las repeticiones de rRNA colapsan y el 16S
+    queda partido entre contigs: se ven trozos de 500 a 700 nt en lugar de una
+    copia de 1500. Esos trozos no sirven para medir conservación —falsearían
+    el recuento de copias— pero sí para responder una pregunta distinta: si el
+    sitio del crRNA está presente en ese aislado.
+    """
+    if not shutil.which("barrnap"):
+        return []
+    try:
+        pr = subprocess.run(["barrnap", "--kingdom", "bac", "--quiet", str(fna)],
+                            capture_output=True, text=True, timeout=600)
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+    out = []
+    for line in pr.stdout.splitlines():
+        if line.startswith("#"):
+            continue
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 9 or f[2] != "rRNA" or "16S" not in f[8]:
+            continue
+        feat = Feature(seqid=f[0], kind=f[2], start=int(f[3]), end=int(f[4]),
+                       strand=f[6], attrs={"product": "16S ribosomal RNA"})
+        sq = extract(seqs, feat)
+        if sq:
+            out.append(sq.upper())
+    return out
 
 
 def copias_16s(gff: Path, seqs: Dict[str, str]) -> List[str]:
@@ -49,7 +127,7 @@ def copias_16s(gff: Path, seqs: Dict[str, str]) -> List[str]:
         feat = Feature(seqid=f[0], kind=f[2], start=int(f[3]), end=int(f[4]),
                        strand=f[6], attrs={"product": m.group(1)})
         s = extract(seqs, feat)
-        if s and 1400 <= len(s) <= 1700:      # descarta fragmentos
+        if s and LARGO_MIN_16S <= len(s) <= LARGO_MAX_16S:   # descarta fragmentos
             out.append(s.upper())
     return out
 
@@ -75,10 +153,20 @@ def main() -> int:
     # --- 1. extraer todas las copias ---
     por_genoma: Dict[str, List[str]] = {}
     n_copias = Counter()
+    n_rescatados = 0
+    rescatados: List[str] = []
     for i, acc in enumerate(accs, 1):
         a = asms[acc]
         try:
-            cps = copias_16s(a.gff, read_fasta(a.fna))
+            seqs_g = read_fasta(a.fna)
+            cps = copias_16s(a.gff, seqs_g)
+            if not cps:
+                # Sin 16S anotado: se intenta predecirlo. Las copias así
+                # obtenidas se marcan para que quede claro de dónde salen.
+                cps = copias_barrnap(a.fna, seqs_g)
+                if cps:
+                    n_rescatados += 1
+                    rescatados.append(a.accession)
         except Exception as exc:
             log(f"  {acc}: no se pudo leer ({exc})")
             continue
@@ -87,7 +175,14 @@ def main() -> int:
         n_copias[len(cps)] += 1
         if i % 60 == 0:
             log(f"  {i}/{len(accs)}...")
-    log(f"  genomas con 16S anotado: {len(por_genoma)}/{len(accs)}")
+    if n_rescatados:
+        log(f"  rescatados con barrnap: {n_rescatados} genomas sin 16S anotado "
+            f"({', '.join(rescatados[:5])}"
+            f"{', ...' if len(rescatados) > 5 else ''})")
+    elif not shutil.which("barrnap"):
+        log("  barrnap no está instalado: los genomas sin 16S anotado quedan "
+            "fuera (ver D32)")
+    log(f"  genomas con 16S: {len(por_genoma)}/{len(accs)}")
     log(f"  copias por genoma: {dict(sorted(n_copias.items()))}")
 
     todas = [c for cps in por_genoma.values() for c in cps]
@@ -242,6 +337,34 @@ def main() -> int:
         f"{len(por_genoma)} genomas y en ninguna especie de exclusión.")
     log(f"En las {len(todas)} copias sin excepción: "
         f"{sum(1 for r in filas if r['frac_copias'] == 1.0)} de {len(filas)}.")
+
+    # --- verificación sobre los genomas sin copia completa ---
+    # Son ensamblados fragmentados donde el 16S queda partido entre contigs.
+    # No entran en el diseño, pero sus trozos sirven para saber si el sitio del
+    # crRNA está presente en esos aislados, que es lo que de verdad importa
+    # para la cobertura del control.
+    sin_copia = [a for a in accs if a not in por_genoma]
+    con_primers = [r for r in filas if r.get("primer_fw")]
+    if sin_copia and con_primers:
+        mejor = max(con_primers,
+                    key=lambda r: int(str(r["genomas_completos"]).split("/")[0]))
+        blanco = str(mejor["secuencia_blanco"]).upper()
+        n_blanco = 0
+        for acc in sin_copia:
+            a = asms.get(acc)
+            if not a:
+                continue
+            try:
+                frs = fragmentos_16s(a.fna, read_fasta(a.fna))
+            except Exception:
+                continue
+            if any(blanco in x for x in frs):
+                n_blanco += 1
+        log(f"\nGenomas sin una copia completa de 16S: {len(sin_copia)}. "
+            f"En {n_blanco} de ellos el sitio del crRNA sí está presente, "
+            f"en fragmentos cortados por el ensamblado.")
+        log(f"Cobertura efectiva del sitio: "
+            f"{len(por_genoma) + n_blanco}/{len(accs)} genomas.")
     return 0
 
 

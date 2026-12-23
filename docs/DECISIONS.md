@@ -1193,3 +1193,55 @@ recuperar esos trece.
 proyecto no tenía 16S anotado. **Es falso: sí lo tiene.** El molde del control se
 tomó de CD630Derm por otra razón, un filtro del módulo 12 que no encontraba la
 copia, no porque a la referencia le faltara el gen.
+
+---
+
+## D32 — barrnap para los genomas sin 16S anotado: qué aportó y qué no
+
+**Estado:** resuelta, con el resultado medido
+
+**El punto de partida.** D31 dejó anotado que la anotación sí falla en los rRNA:
+de 13 genomas sin 16S anotado, 11 de 12 comprobados lo tienen en la secuencia, y
+siete son aislados chilenos depositados en GenBank. Se añadió `barrnap`, que
+localiza rRNA con los modelos de covarianza de Rfam y es lo que los anotadores
+completos usan para esto.
+
+**El resultado, dicho sin adornos: barrnap no rescató ninguna copia.** Al
+ejecutarlo sobre los genomas sin anotación, lo que encuentra en ellos son trozos
+de 500 a 700 nt, no copias de 1500. La razón es del ensamblado, no de la
+herramienta: en un ensamblado fragmentado las repeticiones de rRNA colapsan y el
+16S queda partido entre contigs. El filtro de longitud los descarta, y hace bien.
+
+**Lo que sí recuperó cuatro genomas fue otra cosa: el umbral.** Midiendo las
+3547 copias anotadas del conjunto —mediana 1503 nt, el 98,9 % entre 1450 y
+1550— se vio que el límite inferior de 1400 dejaba fuera copias legítimas de
+**1398 y 1399 nt**, recortadas uno o dos nucleótidos por la predicción. Bajarlo a
+1350 las admite sin dar entrada a los fragmentos reales, que en los casos vistos
+no pasan de 1186 nt.
+
+| | Genomas con copia completa |
+|---|---|
+| Antes | 316 / 329 |
+| Con el umbral a 1350 | **320 / 329** |
+| Aportación de barrnap | **0** |
+
+**Dónde barrnap sí resultó útil, aunque no fuera para lo que se añadió.** Los
+fragmentos que descarta el diseño sirven para responder una pregunta distinta:
+¿está el sitio del crRNA en esos aislados? Para eso no hace falta la copia
+entera. De los 9 genomas sin copia completa, **el sitio está presente en 8**:
+
+> **Cobertura efectiva del sitio: 328 de 329 genomas.**
+
+El amplicón completo no se confirma en ninguno de esos 8, pero no porque falte:
+los contigs están cortados justo donde van los partidores. Es una limitación del
+ensamblado, no del diseño.
+
+**Decisión.** Se mantiene `barrnap` como respaldo, por dos razones: hace esa
+verificación, que mejora la cifra de cobertura que se puede defender, y servirá
+para ensamblados futuros que estén mejor cerrados pero sin anotar. Es opcional:
+si no está instalado, el módulo lo dice y sigue con los genomas anotados.
+
+**Conviene no confundir las dos cifras.** 320 de 329 es el conjunto sobre el que
+se mide la conservación, que es lo que debe usarse para diseñar. 328 de 329 es la
+cobertura del sitio, que es lo que importa para saber a cuántos aislados
+detectaría el control. La primera es más conservadora a propósito.

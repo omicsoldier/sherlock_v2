@@ -30,6 +30,11 @@ faltan=()
 for h in mafft RNAplfold RNAfold blastn datasets seqkit; do
   command -v "$h" >/dev/null 2>&1 || faltan+=("$h")
 done
+# barrnap es opcional: el módulo 11 lo usa de respaldo para los genomas sin
+# 16S anotado y avisa si no está, en lugar de fallar.
+command -v barrnap >/dev/null 2>&1 || \
+  echo "Nota: barrnap no está instalado. El módulo 11 seguirá con los genomas"$'\n'"      que traen el 16S anotado (ver D32)."$'\n'
+
 if [ ${#faltan[@]} -gt 0 ]; then
   echo "Faltan estas herramientas en el PATH: ${faltan[*]}"
   echo

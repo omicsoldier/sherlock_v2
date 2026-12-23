@@ -10,6 +10,7 @@ dependencies:
   - scipy=1.17
   - mafft=7.526
   - viennarna=2.8.0
+  - barrnap
   - blast=2.17.0
   - bowtie2=2.5.5
   - seqkit=2.14.0

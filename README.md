@@ -51,7 +51,7 @@ fallo, porque cada módulo usa la salida del anterior.
 | `08_specificity.py` | Especificidad frente a 29 especies, en dos capas |
 | `09_report.py` | Selecciona el panel y emite el informe |
 | `10_discriminant.py` | crRNA discriminante del ribotipo 027 |
-| `11_control.py` | Control interno sobre el 16S |
+| `11_control.py` | Control interno sobre el 16S, con barrnap de respaldo (D32) |
 | `12_controls.py` | Moldes sintéticos para el piloto |
 | `13_folding.py` | Plegado del crRNA completo con RNAfold (D26) |
 | `14_holdout.py` | Valida el panel en genomas que el diseño no usó (D30) |
