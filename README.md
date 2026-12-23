@@ -173,8 +173,8 @@ gene (D38).
 | *cdtA* | 725 | 725 | 100.00% |
 | *tpiA* | 3,198 | 3,198 | 100.00% |
 | *tcdA* | 2,774 | 2,772 | 99.93% |
-| *cdtB* | 730 | 728 | 99.73% |
 | *tcdC* | 2,778 | 2,773 | 99.82% |
+| *cdtB* | 730 | 728 | 99.73% |
 | *tcdB* | 2,779 | 2,741 | 98.63% |
 
 Scale validation changed the panel in three genes and **halved its total failures,
