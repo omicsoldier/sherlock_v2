@@ -1904,3 +1904,46 @@ de 8, un número que no salía de ninguna parte: lo había elegido yo. Con él, 
 *tcdB*/*cdtB* disparaba una alarma falsa. Los umbrales se leen ahora del fichero
 de configuración, que es donde el resto del pipeline los tiene, y no se vuelven a
 escribir a mano en cada módulo.
+
+---
+
+## D43 — Reproducibilidad: versiones, accesiones, fecha y una métrica comparable
+
+**Estado:** aplicada — módulo 20, y la métrica de ADAPT añadida al módulo 14
+
+**Lo que faltaba para que otro pueda repetir esto.** Un diseño in silico no es
+reproducible por tener el código publicado. Hacen falta tres cosas más, y ninguna
+estaba escrita: las **versiones exactas** de las herramientas que lo produjeron,
+la lista de **accesiones** sobre las que se calculó, y la **fecha** en que se
+descargaron, porque las bases públicas crecen y el mismo comando, mañana, no
+devuelve el mismo conjunto. Sin la fecha, la cifra de cobertura no se puede
+reproducir ni refutar.
+
+El módulo 20 escribe las tres, más la huella SHA-256 de los ficheros que definen
+el resultado y el commit del código, con aviso si hay cambios sin confirmar:
+
+| | |
+|---|---|
+| ADAPT | v1.6.0 (en su propio entorno, D06) |
+| MAFFT | 7.526 |
+| BLAST+ | 2.17.0+ |
+| ViennaRNA (RNAfold, RNAplfold) | 2.8.0 |
+| primer3 | 2.6.1 (core), 2.4.0 (python) |
+| seqkit / datasets / barrnap | 2.14.0 / 18.44.1 / 1.10.5 |
+| Biopython | 1.88 |
+| Genomas | 329 accesiones, descargadas hasta 2026-12-23 |
+
+No sustituye a un contenedor ni a un depósito con DOI: los prepara. Lo que
+escribe es exactamente lo que hay que archivar o citar.
+
+**Una métrica que se pueda comparar.** El pipeline medía su cobertura con un
+criterio propio. ADAPT, que es la herramienta que diseñó las guías, reporta la
+suya como **fracción de genomas detectados con un objetivo del 85 % o más**
+(Metsky 2022). El módulo 14 contrasta ahora las dos, de modo que la cifra del
+holdout sea legible para quien conozca ADAPT y no solo para quien lea este
+repositorio: **los 6 de 6 genes alcanzan ese objetivo** en los 150 ensamblados
+independientes, con el más bajo en 0,992.
+
+**Lo que esto no arregla.** Las versiones quedan registradas, no fijadas: el
+módulo las lee, no las impone. Fijarlas de verdad exige un contenedor o un
+fichero de entorno resuelto, y eso es trabajo de empaquetado, no de diseño.

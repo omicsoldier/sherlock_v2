@@ -210,6 +210,20 @@ def main():
         print(f"{f['gene']:<7} {f['con_el_sitio']:>7}/{f['ensamblados']:<6} "
               f"{f['con_amplicon_completo']:>9} "
               f"{f['frac_sitio_entre_los_que_tienen_el_gen']:>29}")
+    # La métrica con la que ADAPT reporta sus diseños es la fracción de genomas
+    # detectados, con un objetivo del 85 % o más (Metsky 2022). Se contrasta
+    # aquí para que la cifra sea comparable con la de la herramienta que diseñó
+    # las guías, y no solo con el criterio interno de este pipeline (D43).
+    objetivo = 0.85
+    clave = "frac_sitio_entre_los_que_tienen_el_gen"
+    bajos = [f for f in filas if float(f[clave]) < objetivo]
+    print(f"\nMétrica de ADAPT (fracción de genomas detectados, objetivo "
+          f">= {objetivo:.0%}):")
+    print(f"  {len(filas) - len(bajos)} de {len(filas)} genes la alcanzan en "
+          f"este conjunto independiente.")
+    for f in bajos:
+        print(f"  por debajo: {f['gene']} con {f[clave]}")
+
     print(f"\nescrito en {f_out}")
     return 0
 
