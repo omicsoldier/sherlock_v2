@@ -293,15 +293,18 @@ effect (D38).
   the floor would leave much of the genome without primers. The affected
   primers are named in the output so the first suspect is known if one
   underperforms (D36).
-- The two species-control primers would amplify a 92 nt product in
-  *Romboutsia ilealis*, a gut commensal, at 96.9% identity. The crRNA carries
-  five mismatches against that organism, so the reaction would amplify without
-  producing signal — but in a heavily colonised sample the competing
-  amplification could consume primer and lower the control's sensitivity
-  exactly where it matters most (D41).
+- **The species control is the panel's weak point, and it is now measured.**
+  Against the 65-species exclusion set, all nine spurious amplicons belong to
+  the *tpiA* control and all fall within Peptostreptococcaceae; the five
+  diagnostic channels have none. In *Romboutsia hominis* and *R. maritimum* the
+  control crRNA sits at **three mismatches** — two of them inside the
+  mismatch-hypersensitive seed region, which argues against cleavage, but close
+  enough that these two species are obligatory negative controls for the pilot.
+  This is inherent to using a housekeeping gene: it is conserved precisely among
+  relatives. Note that diagnosis does not hang on this channel (D45, D41).
 - No published threshold for primer-dimer free energy exists for RPA; the
   figures reported by module 18 are ranked and named, not filtered (D41).
-- The exclusion database covers 29 species. For the protein-coding targets this
+- The exclusion database covers 65 species, the whole of Peptostreptococcaceae included (D45). For the protein-coding targets this
   is adequate; the 16S control required the far larger type-strain comparison
   described above.
 - ***tcdC* expression is a real risk for the RT027 discriminant.** *tcdC* is a
@@ -381,7 +384,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D44)
+  evidence and its citation (D01–D45)
 
 ---
 

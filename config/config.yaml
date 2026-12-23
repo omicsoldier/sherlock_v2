@@ -182,6 +182,46 @@ specificity:
     - Campylobacter jejuni
     - Staphylococcus aureus
     - Listeria monocytogenes
+    # Familia Peptostreptococcaceae al completo (D45): los parientes
+    # más próximos son los que más se parecen en secuencia, y la lista
+    # anterior solo recogía cinco de ellos.
+    - Asaccharospora irregularis
+    - Faecalimicrobium dakarense
+    - Mediannikoviicoccus vaginalis
+    - Metaclostridioides mangenotii
+    - Paeniclostridium hominis
+    - Paraclostridium benzoelyticum
+    - Paraclostridium dentum
+    - Paraclostridium ghonii
+    - Paraclostridium sordellii
+    - Paraclostridium tenue
+    - Peptacetobacter hiranonis
+    - Peptacetobacter hominis
+    - Peptostreptococcus anaerobius
+    - Peptostreptococcus canis
+    - Peptostreptococcus equinus
+    - Peptostreptococcus faecalis
+    - Peptostreptococcus porci
+    - Peptostreptococcus russellii
+    - Peptostreptococcus stomatis
+    - Romboutsia faecis
+    - Romboutsia hominis
+    - Romboutsia lituseburensis
+    - Romboutsia maritimum
+    - Romboutsia sedimentorum
+    - Romboutsia timonensis
+    - Romboutsia weinsteinii
+    - Tepidibacter aestuarii
+    - Tepidibacter formicigenes
+    - Tepidibacter hydrothermalis
+    - Tepidibacter mesophilus
+    - Tepidibacter thalassicus
+    - Terrisporobacter hibernicus
+    - Terrisporobacter mayombei
+    - Terrisporobacter muris
+    - Terrisporobacter othiniensis
+    - Terrisporobacter petrolearius
+    - Terrisporobacter vanillatitrophus
 
 # Módulo 09: integración y selección final.
 report:

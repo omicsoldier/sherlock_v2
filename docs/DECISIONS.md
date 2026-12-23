@@ -2071,3 +2071,68 @@ agotamiento del reporter—, de modo que el cóctel gana cobertura in silico a c
 de una incógnita experimental. Dos crRNA que comparten amplicón y están separados
 50 nt es la configuración menos arriesgada posible, pero la decisión de
 sintetizarlo es del laboratorio, no del pipeline.
+
+---
+
+## D45 — La familia entera en la base de exclusión, y lo que destapó
+
+**Estado:** aplicada — 29 especies pasan a 65; el panel no cambia, pero el
+control de especie tiene ahora un riesgo medido
+
+**Por qué la familia y no un catálogo de microbiota.** El plan era ampliar la
+base de exclusión con un catálogo intestinal, UHGG o HumGut. Sus servidores no
+están permitidos desde este entorno, y `nt_prok` son **120 GB** frente a los 45 GB
+libres (metadata de NCBI consultada en vivo: 8.990.813 secuencias, 43 volúmenes,
+2026-12-07). Pero había una opción mejor para el riesgo que de verdad importa:
+**Peptostreptococcaceae**, la familia de *C. difficile*. Un pariente próximo se
+parece en secuencia mucho más que un organismo intestinal cualquiera, y la lista
+anterior solo recogía cinco de ellos. NCBI sirve 41 especies de referencia; 37 no
+estaban. La base pasa de 29 a **65 especies**.
+
+**Lo que no cambió.** Ninguna de las 37 especies nuevas pone en riesgo los cinco
+canales que deciden el diagnóstico. Los genes de toxina son privativos de
+*C. difficile*, y eso se confirma ahora contra sus parientes más cercanos:
+**cero amplicones espurios** para *tcdA*, *tcdB*, *tcdC*, *cdtA* y *cdtB*.
+
+**Lo que sí cambió, y es el hallazgo.** El crRNA del **control de especie** pasa a
+`RIESGO`. Los nueve amplicones espurios que el módulo 18 encuentra con la base
+ampliada son **todos suyos**, y todos en la familia:
+
+| Organismo | Desajustes del crRNA |
+|---|---|
+| *Romboutsia maritimum* | **3** |
+| *Romboutsia hominis* | **3** |
+| *Romboutsia sedimentorum* | 4 |
+| *Asaccharospora irregularis* | 4 |
+| *Romboutsia ilealis* | 5 |
+| *Faecalimicrobium dakarense* | 5 |
+| *Romboutsia timonensis* | 6 |
+| *Romboutsia weinsteinii* | 6 |
+| *Tepidibacter mesophilus* | 7 |
+
+Era previsible y es inherente: *tpiA* es un gen housekeeping, y un housekeeping
+está conservado precisamente entre parientes. Lo que antes era una suposición
+ahora es una medida.
+
+**Los dos casos de 3 desajustes, con los descriptores de D40.** En *R. hominis*
+los desajustes caen en las posiciones 11, 14 y 23, con IQR 6,0. Dos de los tres
+están dentro de la **semilla central 8-16**, que Leski et al. describen como
+hipersensible a desajustes, lo que juega a favor: son las posiciones que más
+penalizan el corte. Pero el modelo de ese trabajo se entrena sobre 0-4 desajustes
+y clasifica con 95 % de exactitud, lo que significa que **algunos pares con tres
+desajustes sí dan señal**. No se predice el resultado: se deja medido.
+
+**Por qué no se cambia el diseño.** *tpiA* solo tiene dos candidatos, y ninguno
+cumple las dos condiciones. El del panel cubre **329/329** con margen de spacer 3,
+pero amplifica en nueve parientes. El otro no amplifica en ninguno, pero pierde
+tres genomas y su spacer queda a **un solo desajuste** de 26 especies, de modo que
+confía toda la especificidad a que los partidores nunca fallen. Entre un riesgo
+acotado a dos especies, con los desajustes en la región que peor los tolera, y
+uno repartido sobre 26 que depende de una sola capa, se mantiene el primero.
+
+**Lo accionable.** *Romboutsia hominis* y *Romboutsia maritimum* son los dos
+**controles negativos obligados del piloto**. Si el control de especie da señal
+con ellos, hay que cambiarlo de gen, no de ventana. Y conviene recordar que el
+diagnóstico no cuelga de este canal: un control positivo con los cinco canales de
+toxina negativos se informa como ausencia de *C. difficile* toxigénico, que es la
+conclusión correcta aunque el control haya reaccionado con un pariente.
