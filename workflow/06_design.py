@@ -96,7 +96,7 @@ def alignment_to_reference(ref_row: str) -> List[Optional[int]]:
 
 
 def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
-                  guide_len: int) -> List[dict]:
+                  guide_len: int) -> List[dict]:  # noqa: C901
     """Lee la salida de ADAPT y la traduce a oligos verificados."""
     mapping = alignment_to_reference(ref_row)
     ref_seq = ref_row.replace("-", "")
@@ -114,10 +114,18 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
 
             for gi, (guide, gpos) in enumerate(zip(guides, positions), 1):
                 # --- comprobación 1: la posición informada es la real ---
-                if ref_row[gpos:gpos + guide_len] != guide:
-                    die(f"{gene} rango {rank}: la guía no está en la columna {gpos} "
-                        f"del alineamiento. ADAPT cambió de convención de índices; "
-                        f"revisa el módulo 06 antes de seguir.")
+                # La guía no tiene por qué coincidir con la referencia: ADAPT
+                # elige la variante que mejor cubre el conjunto, que puede ser
+                # otra. La referencia solo fija el sistema de coordenadas
+                # (ver D14). Lo que sí debe cumplirse es que alguna secuencia
+                # lleve esa guía en esa columna.
+                n_con_guia = sum(1 for row in aln.values()
+                                 if row[gpos:gpos + guide_len] == guide)
+                if n_con_guia == 0:
+                    die(f"{gene} rango {rank}: la guía no aparece en la columna "
+                        f"{gpos} en ninguna secuencia. ADAPT cambió de convención "
+                        f"de índices; revisa el módulo 06 antes de seguir.")
+                igual_a_referencia = ref_row[gpos:gpos + guide_len] == guide
 
                 ref_positions = mapping[gpos:gpos + guide_len]
                 if any(p is None for p in ref_positions):
@@ -130,8 +138,9 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                 spacer = revcomp(guide)
                 if revcomp(spacer) != guide:
                     die(f"{gene} rango {rank}: el complemento reverso no es involutivo.")
-                hybridises = guide in ref_seq
-                sense_error = spacer in ref_seq and not hybridises
+                hybridises = any(guide in r.replace("-", "") for r in aln.values())
+                sense_error = (any(spacer in r.replace("-", "") for r in aln.values())
+                               and not hybridises)
 
                 # --- comprobación 3: la guía queda dentro del amplicón (A2, D02) ---
                 lp_end = lp_start + len(lp)        # primera columna después del partidor
@@ -149,6 +158,8 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                     "pos_ref_inicio": start_ref if start_ref else "",
                     "pos_ref_fin": end_ref if end_ref else "",
                     "secuencia_blanco": guide,
+                    "secuencias_con_guia": n_con_guia,
+                    "igual_a_referencia": "si" if igual_a_referencia else "no",
                     "spacer": spacer,
                     "amplicon_inicio": int(rec["target-start"]),
                     "amplicon_fin": int(rec["target-end"]),

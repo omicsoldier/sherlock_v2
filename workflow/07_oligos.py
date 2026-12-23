@@ -88,8 +88,18 @@ def main() -> int:
         gene = t["gene"]
         spacer = t["spacer"].upper()
         guide = t["secuencia_blanco"].upper()
-        ref = refs[gene]
         tag = f"{gene} rango {t['rango']}.{t['guia_n']}"
+        fw_target = t["primer_fw"].upper()
+        rv_target = t["primer_rv"].upper()
+
+        # Secuencia testigo: un aislado real que lleve a la vez el blanco de la
+        # guía y ambos partidores. No se usa la referencia, porque ADAPT puede
+        # haber diseñado para otra variante (ver D14).
+        ref = next((x for x in pool[gene]
+                    if guide in x and fw_target in x and rv_target in x), None)
+        if ref is None:
+            fatal.append(f"{tag}: ningún aislado lleva la guía y ambos partidores")
+            continue
 
         # 1. Orientación: lo que debe aparecer en el mRNA es el RC del spacer.
         hibrida = revcomp(spacer) in ref
@@ -102,9 +112,7 @@ def main() -> int:
         # 2. El spacer debe caer dentro del amplicón, sin solapar los partidores.
         # ADAPT informa ambos partidores en el sentido del blanco, igual que
         # las guías. El forward se sintetiza tal cual; el reverso, como su
-        # complemento reverso (ver D01).
-        fw_target = t["primer_fw"].upper()
-        rv_target = t["primer_rv"].upper()
+        # complemento reverso (ver D12).
         fw = fw_target
         rv = revcomp(rv_target)
         # Amplicón reconstruido sobre la referencia buscando los partidores:

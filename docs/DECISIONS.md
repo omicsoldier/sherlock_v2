@@ -360,3 +360,41 @@ probó con diseños defectuosos construidos a propósito. Un spacer sin compleme
 (el error A1) se detecta con cuatro fallos y cobertura 0/269; un spacer desplazado
 fuera del amplicón (el error A2) se detecta con dos fallos y cobertura 66/269. En
 ambos casos el pipeline se detiene. Los 32 diseños del v1 no habrían pasado.
+
+---
+
+## D14 — La referencia fija las coordenadas; no es el blanco del diseño
+
+**Estado:** confirmada
+
+**Contexto.** El pipeline usa R20291 como referencia para expresar posiciones.
+Es tentador suponer además que las guías que ADAPT entrega coinciden con esa
+secuencia, y el módulo 06 lo daba por hecho en su primera versión.
+
+**Evidencia.** Al ejecutar el diseño sobre *tcdA* la comprobación se disparó en
+el octavo blanco. La guía resultó diferir de R20291 en una sola base:
+
+```
+guía de ADAPT  TCTGATTTATTTAAAACAATATCTAGAC
+R20291         TCTGATTTATTTAAAACAATACCTAGAC
+                                    ^
+```
+
+La variante elegida está en 178 de 242 aislados y la de R20291 no: ADAPT había
+escogido la mayoritaria, que es lo correcto, porque su objetivo es cubrir el
+conjunto y no reproducir una secuencia arbitraria. La comprobación era demasiado
+estricta, no el diseño.
+
+**Decisión.** La referencia se usa solo para dar coordenadas comparables entre
+módulos. Las comprobaciones se hacen contra los aislados reales:
+
+- El módulo 06 exige que la guía aparezca en esa columna en **alguna** secuencia
+  del alineamiento, cuenta en cuántas y registra si coincide o no con la
+  referencia. Que no aparezca en ninguna sí sería un error de índices.
+- El módulo 07 elige una **secuencia testigo**, un aislado que lleve a la vez el
+  blanco de la guía y ambos partidores, y verifica orientación, amplicón y
+  transcrito sobre ella.
+
+**Consecuencia.** Conviene mirar la columna `igual_a_referencia` al revisar los
+diseños: un candidato que no coincide con R20291 no es sospechoso, pero sí
+conviene saberlo antes de comparar con trabajos que usen esa cepa.
