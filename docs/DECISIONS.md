@@ -715,3 +715,80 @@ actividad. En *tcdA* el candidato más activo tiene margen 2 y el elegido tiene
 margen **10**, con la misma cobertura del 100 %. En *tcdB*, margen 3 en lugar de
 0. Ordenar por actividad habría puesto en la hoja de síntesis dos crRNA que no
 distinguen *C. difficile* de *P. sordellii*.
+
+---
+
+## D22 — El 16S tiene varias copias por genoma y no son idénticas
+
+**Estado:** confirmada
+
+**Contexto.** Los genes anteriores son de copia única. El 16S no: en los 316
+ensamblados con el gen anotado hay **3515 copias**, doce en la mayoría de los
+genomas.
+
+**Lo que se midió.** En **269 de 316** genomas las copias **no son todas
+idénticas**; hay casos con cinco copias y cinco variantes distintas. La
+consecuencia es tajante:
+
+> De las 1447 ventanas de 28 nt de una copia de referencia, las que están
+> presentes en las 3515 copias son **cero**.
+
+Ninguna ventana de 28 nt del 16S está en todas las copias de todos los
+aislados. Esto invalida el modo en que se midió este gen en la primera
+exploración de D04, que contaba una sola copia por genoma y daba 1191 ventanas
+"al 100 %": esa cifra describía genomas, no copias.
+
+**Por qué no es un impedimento.** Con doce copias, basta con que **alguna** lleve
+el blanco para que haya señal; de hecho la multicopia favorece la sensibilidad.
+El criterio correcto es por genoma, no por copia. Con él quedan 1163 ventanas,
+277 ausentes en las 29 especies de exclusión y 180 tras los filtros de oligo.
+Las mejores están en 3511 de las 3515 copias, un 99,9 %.
+
+**Lo que sí hay que comprobar, y es nuevo.** El sitio del crRNA y los partidores
+tienen que estar en **la misma copia**. Si están en copias distintas, lo que se
+amplifica no es lo que se reconoce. El módulo 11 lo verifica copia a copia y lo
+informa en `copias_completas`; sin esa comprobación el diseño parecería válido
+cuando podría no serlo.
+
+---
+
+## D23 — El control del 16S cumple dos funciones a la vez
+
+**Estado:** propuesta, recomendada
+
+**El diseño.** Siguiendo a Gootenberg et al. 2017
+(doi:10.1126/science.aam9321), partidores en los flancos conservados y crRNA en
+la región variable. El mejor candidato queda en la **posición 104** del 16S, con
+un amplicón de 92 nt:
+
+| Medida | Resultado |
+|---|---|
+| Genomas con una copia completa (crRNA y ambos partidores) | **315/316** |
+| Copias completas | 3424/3515 (97,4 %) |
+| crRNA presente en especies de exclusión | no |
+| Partidores presentes en especies de exclusión | **sí** |
+
+**Por qué esa última fila es lo interesante.** Que los partidores aparezcan
+también en las otras 29 especies no es un defecto: es lo que convierte este
+blanco en dos controles en uno.
+
+1. **Control de la reacción.** Los partidores son universales, así que
+   amplifican el 16S de cualquier bacteria de la muestra. Una muestra fecal
+   siempre lleva bacterias: si no hay amplificación, la reacción falló o hay
+   inhibición, y eso se distingue de un negativo verdadero.
+2. **Confirmación de especie.** El crRNA solo reconoce el 16S de
+   *C. difficile*, de modo que da señal cuando la especie está presente, lleve
+   o no las toxinas.
+
+**Valor clínico de la segunda función.** Permite separar tres situaciones que
+sin ella se confunden: no hay *C. difficile*; lo hay pero no es toxigénico; y lo
+hay y expresa toxinas. Un panel que solo mire las toxinas no distingue la
+primera de la segunda.
+
+**Lo que falta por verificar.** Las 29 especies de exclusión son pocas para un
+gen tan conservado. Antes de sintetizar conviene contrastar la ventana elegida
+con un catálogo amplio de microbiota, como UHGG, y comprobar que los parientes
+próximos del género —*Romboutsia*, *Paraclostridium*, *Terrisporobacter*,
+*Intestinibacter*, que son los que más 16S comparten con *C. difficile*— quedan
+fuera también ahí. Los cuatro están ya en la base de exclusión y el crRNA los
+descarta, pero son cuatro especies, no un catálogo.
