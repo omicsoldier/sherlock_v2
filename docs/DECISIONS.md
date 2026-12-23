@@ -1034,3 +1034,97 @@ el caso menos frecuente frente a la inhibición parcial, que ninguno de los dos
 detecta. Para la inhibición, lo metodológicamente correcto no es un gen de la
 muestra sino un control externo añadido a ella, y eso queda fuera del diseño
 computacional.
+
+---
+
+## D29 — Un pseudogén no es un gen distinto, y el informe debe decirlo
+
+**Estado:** resuelta
+
+**Lo que se veía.** El informe del módulo 03 marcaba 82 aislados de *cdtA* como
+«descartado por identidad (0,39)», justo por debajo del umbral de 0,40. Que
+ochenta y pico casos caigan todos al borde del umbral no parece casualidad, y la
+primera lectura es que el filtro está perdiendo genes válidos por tres
+centésimas.
+
+**Lo que son en realidad.** Miden **526 nt frente a los 1392** del *cdtA*
+completo, y comparten el 45 % de sus k-meros. No son otro gen: son **el mismo
+gen degenerado**. Uno de ellos es CD630, un RT012 sin toxina binaria funcional.
+Está descrito: hay cepas que llevan *"cdtAB pseudogenes"*, y aquellas en las que
+ni siquiera eso queda tienen el CdtLoc entero sustituido por una secuencia
+conservada de 68 pb (Carter et al. 2007, doi:10.1128/JB.00731-07).
+
+**El filtro acierta, el mensaje engaña.** Descartar un pseudogén truncado es
+exactamente lo que debe hacer: incluirlo metería un fragmento en el alineamiento
+y falsearía la conservación. Pero llamarlo «descartado por identidad» hace
+pensar que se perdió algo recuperable.
+
+**Lo que se cambió.** El informe ahora distingue dos situaciones, por la
+longitud relativa a la referencia y la identidad:
+
+| Caso | Mensaje | *cdtA* |
+|---|---|---|
+| Corto y con homología | «fragmento del gen, probable pseudogén» | **84** |
+| Longitud normal, sin homología | «otro gen con el mismo producto anotado» | **15** |
+
+Los 15 del segundo grupo tienen identidad 0,00 y longitudes de 1305 a 1419 nt:
+son ADP-ribosiltransferasas distintas a las que la anotación dio el mismo
+producto. Ese grupo sí justifica por sí solo el filtro de identidad.
+
+---
+
+## D30 — Validar el panel en genomas que el diseño no vio
+
+**Estado:** resuelta, con módulo nuevo (14)
+
+**El problema.** Toda la cobertura del informe se mide sobre los mismos 329
+ensamblados con los que se diseñó el panel. No es un error —la conservación se
+mide donde se mide— pero deja una pregunta sin responder: si las ventanas se
+eligieron **por** estar conservadas en ese conjunto, ¿lo seguirán estando en
+aislados que el diseño no vio? Medir el acierto sobre los datos con que se
+ajustó algo lo sobreestima siempre.
+
+**Qué se puede usar.** El módulo 01 descarta los ensamblados de nivel scaffold y
+contig, con razón: un gen de 8 kb puede estar partido entre contigs y dar un CDS
+truncado. Pero para preguntar si una ventana de **28 nt** está presente no hace
+falta que el gen esté completo. Esos miles de ensamblados descartados sirven
+justo para eso.
+
+**El resultado**, sobre 150 ensamblados tomados al azar entre los que el diseño
+no usó:
+
+| Gen | Con el sitio | Con el amplicón | Entre los que llevan el gen |
+|---|---|---|---|
+| ***tpiA*** | **150/150** | **150** | **1,000** |
+| *tcdC* | 128/150 | 126 | 1,000 |
+| *cdtB* | 40/150 | 40 | 1,000 |
+| *tcdA* | 128/150 | 126 | 0,992 |
+| *tcdB* | 125/150 | 125 | 0,977 |
+| *cdtA* | 40/150 | 40 | 0,360 |
+
+Lo que sostiene: **la cobertura se mantiene fuera del conjunto de diseño**. Entre
+los aislados que llevan cada gen, el sitio está en el 97,7 % al 100 %. *tpiA*
+aparece en **los 150**, lo que confirma de forma independiente su valor como
+marcador de especie (D28).
+
+**El 0,360 de *cdtA* no es un fallo del diseño**, y es coherente con D29: en
+muchos de esos aislados lo que hay es el pseudogén truncado. Las anclas o las
+huellas de partidor caen dentro del fragmento, de modo que cuentan como
+«evidencia del gen», pero el sitio del crRNA no está porque la parte del gen que
+lo contiene ya no existe. Un ensayo sobre *cdtA* no detectará esas cepas, y es
+lo correcto: no producen toxina binaria.
+
+**Lo que esta validación no puede decir.** Un sitio ausente en un ensamblado
+fragmentado puede faltar de verdad o caer en un hueco, así que cada cifra es un
+**suelo**, no una medida exacta. Por eso se informa la fracción entre los
+aislados con evidencia del gen, que es la que no depende de lo completo que esté
+el ensamblado.
+
+**Un detalle metodológico que costó dos intentos.** La primera versión decidía si
+el gen estaba presente buscando un tramo del propio spacer, lo que es circular:
+un sitio ausente arrastra al ancla y el gen parece faltar siempre que falta el
+sitio. La segunda usó anclas fijas de 30 nt del CDS, y tampoco sirve en un gen
+variable como *tcdB*, con solo el 84 % de columnas idénticas: dio una fracción
+de 6,25, imposible por definición, que delató el error. La versión final acepta
+cualquier evidencia del gen —ancla, sitio o huella de partidor—, con lo que la
+fracción no puede pasar de 1 por construcción.

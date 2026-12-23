@@ -83,8 +83,30 @@ def main() -> int:
             seq = prof["genes"].get(gene)
             if not seq:
                 rej = prof["rejected"].get(gene)
-                motivo = ("no anotado" if not rej else
-                          f"descartado por identidad ({rej[1]:.2f}): {rej[0]}")
+                if not rej:
+                    motivo = "no anotado"
+                else:
+                    # Distinguir un pseudogén de un gen distinto. No es lo
+                    # mismo: un fragmento corto que comparte secuencia con la
+                    # referencia es el gen degenerado, lo que en el CdtLoc
+                    # está descrito —hay cepas que llevan pseudogenes de cdtAB
+                    # (Carter et al. 2007, doi:10.1128/JB.00731-07)—, mientras
+                    # que una secuencia de longitud normal y sin homología es
+                    # otro gen al que la anotación dio el mismo producto.
+                    # Decir "descartado por identidad" a las dos cosas hace
+                    # pensar que se perdió un gen válido.
+                    ref_lens = [len(x) for x in refs.get(gene, [])] or [0]
+                    ref_len = max(ref_lens)
+                    frac = (rej[2] / ref_len) if ref_len else 0
+                    if frac < 0.60 and rej[1] >= 0.20:
+                        motivo = (f"fragmento del gen, probable pseudogén: "
+                                  f"{rej[2]} nt frente a {ref_len} de la "
+                                  f"referencia ({frac*100:.0f} %), "
+                                  f"identidad {rej[1]:.2f}: {rej[0]}")
+                    else:
+                        motivo = (f"otro gen con el mismo producto anotado "
+                                  f"(identidad {rej[1]:.2f}, {rej[2]} nt): "
+                                  f"{rej[0]}")
                 report.append({"accession": acc, "clade": clade, "gene": gene,
                                "length": 0, "orf_completo": "", "anotado_pseudo": "",
                                "incluido": "no", "motivo": motivo})

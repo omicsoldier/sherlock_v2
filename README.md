@@ -54,6 +54,7 @@ fallo, porque cada módulo usa la salida del anterior.
 | `11_control.py` | Control interno sobre el 16S |
 | `12_controls.py` | Moldes sintéticos para el piloto |
 | `13_folding.py` | Plegado del crRNA completo con RNAfold (D26) |
+| `14_holdout.py` | Valida el panel en genomas que el diseño no usó (D30) |
 
 ## El panel
 

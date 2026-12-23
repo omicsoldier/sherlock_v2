@@ -309,7 +309,7 @@ def gene_profile(
         if best.source == "product" and refs is not None and min_containment > 0:
             score = containment(seq, refs.get(gene, []), k)
             if score < min_containment:
-                out["rejected"][gene] = (best.product, score)
+                out["rejected"][gene] = (best.product, score, len(seq))
                 continue
         out["genes"][gene] = seq
         out["pseudo"][gene] = best.is_pseudo
