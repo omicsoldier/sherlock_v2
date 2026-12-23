@@ -107,6 +107,10 @@ def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
             d["sitio"] = revcomp(spacer)
         elif r.get("tipo") == "partidor_fw_T7":
             d["partidor"] = seq.split(t7)[-1] if t7 in seq else seq
+        elif r.get("tipo") == "partidor_rv":
+            # Hace falta también el reverso: un amplicón necesita los dos, y
+            # con uno solo se declaraba presente un gen que no está (D46).
+            d["partidor_rv"] = seq
     return sondas
 
 
@@ -165,7 +169,8 @@ def main() -> int:
             clave = f"{g}:r{r['rango']}"
             sondas[clave] = {
                 "sitio": revcomp(r["spacer_dna"].upper()),
-                **({"partidor": base[g]["partidor"]}
+                **({"partidor": base[g]["partidor"],
+                    "partidor_rv": base[g].get("partidor_rv", "")}
                    if g in base and "partidor" in base[g] else {}),
             }
     genes = sorted(sondas)
@@ -232,8 +237,12 @@ def main() -> int:
                     # del que no aparece ni un solo sitio. Eso inflaba el
                     # denominador de cdtB en 65 genomas que no llevan el locus
                     # binario, y los contaba como fallos del diseño (D38).
+                    # Los DOS partidores, no cualquiera: sin ambos no hay
+                    # amplicón, y exigir uno solo contaba como presente un gen
+                    # del que no aparece ningún sitio (D46).
                     votos = 1 if any(
                         busca(texto, sondas[k]["partidor"])
+                        and busca(texto, sondas[k].get("partidor_rv") or "\x00")
                         for k in claves if "partidor" in sondas[k]) else 0
                 # Un tercio de las sondas, nunca menos de una. La mayoría
                 # estricta no sirve: con dos candidatos exigiría unanimidad, y

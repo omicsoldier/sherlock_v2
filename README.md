@@ -216,7 +216,7 @@ strains without the CdtLoc — not detection failure.
 | Holdout detection of target site, given the gene | *tpiA* 1.000, *cdtA* 1.000, *cdtB* 1.000, *tcdA* 1.000, *tcdC* 1.000, *tcdB* 0.992 |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
 | Sequence-group coverage (module 16) | every gene covers all its groups; *tcdB* fails only on two singleton sequences |
-| RefSeq-scale coverage (module 17) | 3,207 unseen assemblies; 47 total site failures across the panel |
+| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 22 total site failures across the panel |
 | Unit tests | 31, all passing |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
@@ -249,17 +249,24 @@ gene (D38).
 
 | Gene | Genomes with the gene | Site intact | Coverage |
 |---|---|---|---|
-| *cdtA* | 725 | 725 | 100.00% |
-| *tpiA* | 3,198 | 3,198 | 100.00% |
-| *tcdA* | 2,774 | 2,772 | 99.93% |
-| *tcdC* | 2,778 | 2,773 | 99.82% |
-| *cdtB* | 730 | 728 | 99.73% |
-| *tcdB* | 2,779 | 2,741 | 98.63% |
+| *cdtA* | 705 | 705 | 100.00% |
+| *cdtB* | 708 | 708 | 100.00% |
+| *tpiA* | 3,125 | 3,125 | 100.00% |
+| *tcdA* | 2,714 | 2,713 | 99.96% |
+| *tcdC* | 2,715 | 2,714 | 99.96% |
+| *tcdB* | 2,703 | 2,683 | 99.26% |
 
-Scale validation changed the panel in three genes and **halved its total failures,
-from 94 to 47**. At 329 genomes the *cdtB* design scored 112/112 and looked
-settled; at scale it lost 27 genomes, and an alternative with identical design-set
-coverage loses 2. All six crRNAs now retain an intact repeat hairpin.
+Scale validation drove two rounds of change. It first replaced three designs,
+halving total failures from 94 to 47: at 329 genomes the *cdtB* design scored
+112/112 and looked settled, while at scale it lost 27 genomes. Expanding the
+exclusion set (D45) then shifted the specificity margins, and the selection rule
+picked a different *cdtB* candidate — same coverage, margin 8 instead of 4.
+Revalidating that panel exposed a counting defect of my own: the gene-presence
+test accepted a **single** primer as evidence, and without both there is no
+amplicon (D46). With it fixed, total failures fall from 47 to **22**, and the
+*cdtA*/*cdtB* denominators agree (705 and 708) as they must for two halves of one
+locus. Only *cdtB* changed design, so every other gene's improvement comes from
+the corrected count alone. All six crRNAs retain an intact repeat hairpin.
 
 Scale coverage enters selection ahead of every other criterion, in half-point
 bands so a one- or two-genome difference cannot outweigh specificity margin. The
@@ -384,7 +391,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D45)
+  evidence and its citation (D01–D46)
 
 ---
 

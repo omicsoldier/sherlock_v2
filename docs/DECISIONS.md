@@ -2136,3 +2136,69 @@ con ellos, hay que cambiarlo de gen, no de ventana. Y conviene recordar que el
 diagnóstico no cuelga de este canal: un control positivo con los cinco canales de
 toxina negativos se informa como ausencia de *C. difficile* toxigénico, que es la
 conclusión correcta aunque el control haya reaccionado con un pariente.
+
+---
+
+## D46 — Un partidor no hace un amplicón: el mismo error, por cuarta vez
+
+**Estado:** corregido; el panel cambia de diseño en *cdtB* y la cobertura a
+escala mejora en todos los genes
+
+**Cómo apareció.** Al ampliar la base de exclusión (D45) los márgenes de
+especificidad cambiaron, y el criterio de selección —cobertura, luego margen,
+luego actividad (D19)— eligió para *cdtB* un candidato distinto: el que antes
+tenía margen 6 bajó a 4 con las 36 especies nuevas, y otro con **margen 8** pasó
+a encabezar, con la misma cobertura de 112/112 y la horquilla igual de intacta.
+El panel cambió un crRNA y dos partidores.
+
+Revalidando a escala, *cdtB* se desplomó a **29,91 %**. Pero el numerador no
+había caído: 708 genomas con el sitio, frente a los 705 de *cdtA*. Lo que había
+crecido era el denominador, de 730 a **2.367**.
+
+**El contraste que lo delató** es el mismo que D38 dejó establecido: *cdtA* y
+*cdtB* son los dos componentes del mismo locus binario, de modo que **un genoma
+que lleva uno lleva el otro**. *cdtA* medía 705 con cero fallos; *cdtB* afirmaba
+tener el gen en 1.662 genomas más. Imposible.
+
+**La causa.** Se descargaron cuatro de los genomas señalados como fallo y se
+miraron uno a uno: ninguno tiene el sitio de *cdtA*, ni el de *cdtB*, ni los
+partidores de *cdtA*. Lo único que tienen es **uno de los dos partidores de
+*cdtB***. El módulo los contaba como «el gen está» por esa sola coincidencia, y
+los metía en el denominador como fallos del diseño.
+
+El fallo estaba en dos sitios del código, y es el mismo de siempre:
+
+1. Al leer el panel solo se guardaba el partidor **forward** (`partidor_fw_T7`);
+   el reverso no se leía nunca.
+2. El respaldo preguntaba con `any(...)` por los partidores guardados, es decir,
+   **bastaba uno**.
+
+Sin los dos partidores no hay amplicón. Corregido: se leen ambos y se exigen
+ambos. (Con un centinela, además, porque un partidor ausente deja una cadena
+vacía y `"" in texto` es siempre cierto, lo que habría dejado el fallo abierto
+por otra vía.)
+
+**Esta es la cuarta vez.** D39 ya recogía tres apariciones del mismo error en
+tres módulos: una sonda, un ancla, un partidor contado por candidato. Ahora, un
+partidor de dos. En las cuatro, la cifra resultante era verosímil y el error solo
+salió por un contraste externo que no dependía de la propia medida. La regla de
+D39 —exigir concurrencia, y comprobar con algo ajeno— no bastó porque se aplicó a
+los sitios y no a los partidores.
+
+**Las cifras, antes y después.** La medición vieja tenía el denominador inflado en
+todos los genes, no solo en *cdtB*; el criterio corregido quita los genomas que
+entraban por un partidor suelto:
+
+| Gen | Cobertura antes | Cobertura ahora | Qué cambió |
+|---|---|---|---|
+| *cdtA* | 100,00 % | 100,00 % | nada |
+| ***cdtB*** | 99,73 % | **100,00 %** | diseño **y** criterio |
+| *tcdA* | 99,93 % | 99,96 % | solo el criterio |
+| ***tcdB*** | 98,63 % | **99,26 %** | solo el criterio |
+| *tcdC* | 99,82 % | 99,96 % | solo el criterio |
+| *tpiA* | 100,00 % | 100,00 % | nada |
+
+Los fallos totales del panel pasan de **47 a 22**. La atribución es separable
+porque solo *cdtB* cambió de diseño: la mejora de los demás es enteramente del
+criterio corregido. En *tcdB*, por ejemplo, el denominador baja de 2.718 a 2.703,
+que son los quince genomas que entraban por un partidor suelto.
