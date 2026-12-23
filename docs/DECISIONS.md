@@ -763,9 +763,9 @@ cuando podría no serlo.
 
 ---
 
-## D23 — El control del 16S cumple dos funciones a la vez
+## D23 — El control del 16S: de dos funciones a una
 
-**Estado:** propuesta, recomendada
+**Estado:** resuelta, con una de las dos funciones retirada tras verificarla (D33)
 
 **El diseño.** Siguiendo a Gootenberg et al. 2017
 (doi:10.1126/science.aam9321), partidores en los flancos conservados y crRNA en
@@ -796,13 +796,23 @@ sin ella se confunden: no hay *C. difficile*; lo hay pero no es toxigénico; y l
 hay y expresa toxinas. Un panel que solo mire las toxinas no distingue la
 primera de la segunda.
 
-**Lo que falta por verificar.** Las 29 especies de exclusión son pocas para un
-gen tan conservado. Antes de sintetizar conviene contrastar la ventana elegida
-con un catálogo amplio de microbiota, como UHGG, y comprobar que los parientes
-próximos del género —*Romboutsia*, *Paraclostridium*, *Terrisporobacter*,
-*Intestinibacter*, que son los que más 16S comparten con *C. difficile*— quedan
-fuera también ahí. Los cuatro están ya en la base de exclusión y el crRNA los
-descarta, pero son cuatro especies, no un catálogo.
+**Lo que faltaba por verificar, y ya está verificado: la segunda función no se
+sostiene.** Esta decisión anticipaba que 29 especies de exclusión eran pocas para
+un gen tan conservado, y nombraba los géneros a comprobar: *Romboutsia*,
+*Paraclostridium*, *Terrisporobacter*, *Intestinibacter*. Contrastado con las
+27.657 secuencias de cepas tipo de NCBI (módulo 15), **el crRNA no es exclusivo
+de *C. difficile***: dos especies más llevan el sitio y ambos partidores, y una de
+ellas es *Romboutsia hominis*, exactamente el género que esta decisión señalaba.
+El detalle está en D33.
+
+**Qué queda en pie y qué no.** La primera función —control de la reacción— se
+confirma y es sólida: el partidor directo es exacto en 8567 especies de 1491
+géneros, de modo que amplifica el 16S de cualquier bacteria de la muestra. La
+segunda —confirmación de especie— **se retira**: no puede defenderse que el
+crRNA del 16S confirme *C. difficile*. Esa función la cumple **tpiA** (D28), que
+es marcador de especie validado para esto (Lemee et al. 2004,
+doi:10.1128/JCM.42.12.5710-5714.2004) y que en este conjunto cubre 329 de 329
+genomas y 150 de 150 ensamblados de validación.
 
 ---
 
@@ -1245,3 +1255,67 @@ si no está instalado, el módulo lo dice y sigue con los genomas anotados.
 se mide la conservación, que es lo que debe usarse para diseñar. 328 de 329 es la
 cobertura del sitio, que es lo que importa para saber a cuántos aislados
 detectaría el control. La primera es más conservadora a propósito.
+
+---
+
+## D33 — El control del 16S contrastado con el catálogo de cepas tipo
+
+**Estado:** resuelta — cierra la brecha que D23 dejaba abierta, con un resultado
+que obliga a corregirla
+
+**Por qué hacía falta.** El control interno se diseñó sobre el 16S y se validó
+contra 29 especies de exclusión. Para el gen más conservado de la bacteria eso es
+poco: 29 especies no dicen nada sobre las miles que viven en un intestino. D23
+dejó anotado que antes de sintetizar había que contrastarlo con un catálogo
+amplio.
+
+**Con qué se contrastó.** `16S_ribosomal_RNA` de NCBI, la base curada de
+secuencias de 16S de cepas tipo de bacterias y arqueas: **27.657 secuencias**. Se
+eligió esta y no un catálogo metagenómico porque está curada por cepa tipo, es
+decir, cada entrada tiene una identificación taxonómica fiable, que es lo que
+hace falta para nombrar a los que den señal. Queda automatizado en el módulo 15.
+
+**La pregunta correcta.** No cuántas especies comparten *algún* tramo —en un gen
+así siempre serán miles— sino cuántas llevan **a la vez** el sitio del crRNA y
+los dos partidores, que son las únicas que podrían dar señal completa.
+
+| Elemento | Especies con alineamiento parcial | Con coincidencia exacta |
+|---|---|---|
+| Sitio del crRNA (28 nt) | 3447 | **5** |
+| Partidor directo | 20720 | **8567** |
+| Partidor reverso | 2253 | **7** |
+
+**El resultado que importa: tres especies llevan los tres elementos.**
+
+> *Clostridioides difficile*, ***Asaccharospora irregularis*** y
+> ***Romboutsia hominis***.
+
+Admitiendo un desajuste en cualquiera de los tres, se suman *Intestinibacter
+bartlettii*, *Peptacetobacter hiranonis* y *Peptacetobacter hominis*: **seis en
+total**. Todas son Peptostreptococcaceae, la familia de *C. difficile*, lo que
+era de esperar y confirma que el resultado no es un artefacto.
+
+**Por qué esto importa clínicamente.** *Romboutsia hominis* no es una bacteria
+ambiental cualquiera: es *"the first human gut-derived representative of the
+genus Romboutsia, isolated from ileostoma effluent"* (Gerritsen et al. 2018,
+doi:10.1099/ijsem.0.003012). Vive en el intestino humano, que es justo la muestra
+donde se busca *C. difficile*. Un crRNA que no la distingue no puede presentarse
+como confirmación de especie.
+
+**Consecuencia sobre el diseño.** Ninguna sobre el control en sí: sigue siendo
+válido y necesario como **control de la reacción**, y para esa función el
+resultado es inmejorable —el partidor directo cubre 8567 especies de 1491
+géneros, así que cualquier muestra fecal dará señal y una ausencia significa
+fallo de extracción o inhibición, no un negativo verdadero. Lo que se retira es
+la **segunda función** que D23 le atribuía.
+
+**Y por qué eso no abre un hueco.** Porque la confirmación de especie ya está
+cubierta, y mejor, por **tpiA** (D28): un gen de copia única, marcador validado
+para este fin (Lemee et al. 2004, doi:10.1128/JCM.42.12.5710-5714.2004), con
+cobertura de 329/329 en el conjunto de diseño y 150/150 en la validación
+independiente. La función no se pierde; cambia de blanco a uno que sí la
+sostiene.
+
+**Lección de método.** El contraste se hizo porque la propia decisión que
+proponía el diseño anotó su punto débil en lugar de darlo por bueno. Conviene que
+las decisiones de este repositorio sigan declarando qué les falta comprobar.
