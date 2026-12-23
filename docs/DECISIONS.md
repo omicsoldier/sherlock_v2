@@ -1472,3 +1472,56 @@ genomas; Mansfield, B1-B12 sobre 8.839. Cualquier subtipo que se declare debe
 nombrar su esquema. Aquí se mide diversidad de **nucleótidos**, que es sobre lo
 que actúan el crRNA y los partidores, de modo que los grupos de este módulo no
 equivalen a subtipos y no deben presentarse como tales.
+
+---
+
+## D35 — Calidad de los ensamblados: se audita, no se recorta
+
+**Estado:** resuelta — auditoría añadida al módulo 01, conjunto intacto
+
+**Qué se añadió y por qué.** NCBI Datasets publica, por ensamblado y sin coste
+alguno, dos métricas que hasta ahora el pipeline ignoraba: `checkm_info`
+—completeness y contamination, calculadas con CheckM v1.2.4 usando el conjunto de
+marcadores de la propia especie— y
+`average_nucleotide_identity.taxonomy_check_status`, que indica si la
+identificación taxonómica del ensamblado concuerda con su ANI frente a los
+genomas tipo. Se consultan ahora en el módulo 01 y se guardan en
+`calidad.tsv`. No hace falta instalar CheckM para tenerlas.
+
+**Lo que dicen del conjunto.** De los 329 ensamblados, **15 no pasarían un filtro
+habitual** (completeness < 95 %, contamination > 5 % o ANI distinto de `OK`).
+Entre ellos, cuatro tienen la comprobación taxonómica por ANI en **`Failed`**, lo
+que significa que su identificación como *C. difficile* es dudosa, y uno baja a
+**84,2 % de completeness**. La mediana del conjunto, en cambio, es buena:
+completeness 98,89 % y contamination 0,40 %.
+
+**La decisión: no se recorta el conjunto.** La razón no es comodidad, es que se
+midió el efecto y no hay ninguno:
+
+| Gen | Con los 329 | Excluyendo los dudosos |
+|---|---|---|
+| *tpiA* | 329/329 | 316/316 |
+| *tcdC* | 269/269 | 264/264 |
+| *tcdA* | 242/242 | 241/241 |
+| *cdtB* | 112/112 | 109/109 |
+| *cdtA* | 111/111 | 108/108 |
+| *tcdB* | 272/274 | 266/267 |
+
+Ninguna cobertura cambia de forma apreciable. Y hay un argumento de fondo:
+recortar el conjunto **mejoraría las cifras sin hacerlas más ciertas**, porque
+reduce el denominador. Un ensamblado incompleto que *sí* lleva el sitio del
+crRNA es evidencia perfectamente válida de que ese sitio existe en esa cepa; la
+incompletitud solo puede hacer perder sitios, no inventarlos. Mantener el
+conjunto es, por tanto, el criterio conservador.
+
+**Un detalle que la auditoría sí explica.** De los dos ensamblados de *tcdB* que
+no llevan el sitio del crRNA, **uno —`GCF_945861085.1`— es precisamente uno de
+los cuatro con ANI en `Failed`**. Es decir, parte del único fallo de cobertura
+del panel probablemente no es variación biológica de *C. difficile* sino un
+problema del ensamblado o de su identificación. La cifra honesta sigue siendo
+272/274, pero ahora se sabe qué hay detrás de los dos.
+
+**Qué queda declarado.** Las métricas se publican en `calidad.tsv` para que quien
+revise el diseño pueda aplicar el filtro que prefiera y ver por sí mismo que las
+conclusiones no dependen de esa elección. Eso es preferible a tomar la decisión
+por él sin decírselo.

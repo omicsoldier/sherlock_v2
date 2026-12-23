@@ -131,6 +131,7 @@ strains without the CdtLoc — not detection failure.
 | Check | Result |
 |---|---|
 | Assemblies used for design | 329 (312 filtered, 12 Chilean, 5 anchors) |
+| Assembly quality (CheckM + ANI, from NCBI) | median completeness 98.9%, contamination 0.4%; 15/329 below a standard filter, declared not removed (D35) |
 | Candidate designs passing all geometric checks | 40/40 |
 | Designs with specificity risk | 4, all *tcdB* vs *P. sordellii* |
 | Independent holdout assemblies | 150, none used in design |

@@ -135,6 +135,43 @@ def verify(dest: Path, expected: List[str]) -> Dict[str, Assembly]:
     return found
 
 
+def calidad(accs: List[str]) -> Dict[str, dict]:
+    """Métricas de calidad que NCBI Datasets ya publica por ensamblado.
+
+    La API devuelve `checkm_info` (completeness y contamination, CheckM v1.2.4
+    con el conjunto de marcadores de la especie) y
+    `average_nucleotide_identity.taxonomy_check_status`, que dice si la
+    identificación taxonómica del ensamblado concuerda con su ANI frente a los
+    genomas tipo. No hace falta instalar CheckM para tenerlas.
+
+    Se consultan como auditoría, no como filtro: ver D35 para por qué el
+    conjunto no se recorta con ellas.
+    """
+    out: Dict[str, dict] = {}
+    for i in range(0, len(accs), 100):
+        lote = accs[i:i + 100]
+        try:
+            pr = subprocess.run(
+                ["curl", "-sS", "-X", "POST",
+                 "https://api.ncbi.nlm.nih.gov/datasets/v2alpha/genome/"
+                 "dataset_report",
+                 "-H", "Content-Type: application/json",
+                 "-d", json.dumps({"accessions": lote, "page_size": 100})],
+                capture_output=True, text=True, timeout=600)
+            d = json.loads(pr.stdout)
+        except Exception:
+            continue
+        for r in d.get("reports", []):
+            cm = r.get("checkm_info") or {}
+            ani = r.get("average_nucleotide_identity") or {}
+            out[r.get("accession")] = {
+                "completeness": cm.get("completeness"),
+                "contamination": cm.get("contamination"),
+                "ani_check": ani.get("taxonomy_check_status"),
+            }
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", type=Path, default=None)
@@ -209,6 +246,34 @@ def main() -> int:
                            delimiter="\t")
         w.writeheader()
         w.writerows(rows)
+
+    # --- auditoría de calidad ---
+    q = calidad([r["accession"] for r in rows])
+    if q:
+        q_path = out / "calidad.tsv"
+        with open(q_path, "w", newline="") as fh:
+            w = csv.writer(fh, delimiter="\t")
+            w.writerow(["accession", "completeness", "contamination",
+                        "ani_taxonomy_check"])
+            for r in rows:
+                v = q.get(r["accession"], {})
+                w.writerow([r["accession"], v.get("completeness", ""),
+                            v.get("contamination", ""),
+                            v.get("ani_check", "")])
+        bajos = [a for a, v in q.items()
+                 if (v["completeness"] is not None and v["completeness"] < 95)
+                 or (v["contamination"] is not None and v["contamination"] > 5)
+                 or (v["ani_check"] not in ("OK", None))]
+        fallidos = [a for a, v in q.items() if v["ani_check"] == "Failed"]
+        log(f"\nCalidad (CheckM y ANI, de NCBI Datasets): {q_path}")
+        log(f"  por debajo del umbral habitual "
+            f"(completeness < 95, contamination > 5 o ANI distinto de OK): "
+            f"{len(bajos)}/{len(q)}")
+        if fallidos:
+            log(f"  con la comprobación taxonómica por ANI en Failed: "
+                f"{len(fallidos)} ({', '.join(fallidos[:4])}"
+                f"{', ...' if len(fallidos) > 4 else ''})")
+        log("  No se recorta el conjunto con estos valores: ver D35.")
 
     ok = sum(1 for r in rows if r["status"] == "ok")
     log(f"\nManifiesto: {man_path}")
