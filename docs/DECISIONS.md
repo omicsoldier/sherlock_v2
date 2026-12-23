@@ -478,11 +478,11 @@ secuencia, y el módulo 06 lo daba por hecho en su primera versión.
 **Evidencia.** Al ejecutar el diseño sobre *tcdA* la comprobación se disparó en
 el octavo blanco. La guía resultó diferir de R20291 en una sola base:
 
-```
-guía de ADAPT  TCTGATTTATTTAAAACAATATCTAGAC
-R20291         TCTGATTTATTTAAAACAATACCTAGAC
-                                    ^
-```
+La guía difería de R20291 en una sola base, la vigesimosegunda de las 28. La
+variante elegida está en 178 de 242 aislados y la de R20291 no: ADAPT había
+escogido la mayoritaria, que es lo correcto, porque su objetivo es cubrir el
+conjunto y no reproducir una secuencia arbitraria. La comprobación era
+demasiado estricta, no el diseño.
 
 La variante elegida está en 178 de 242 aislados y la de R20291 no: ADAPT había
 escogido la mayoritaria, que es lo correcto, porque su objetivo es cubrir el
@@ -520,8 +520,8 @@ era un defecto del diseño, sino que el campo contenía **dos** partidores:
 
 ```
 left-primer-num-primers        2
-left-primer-target-sequences   ACTGGGATGTAACATGTTTAGCTATTCTGTAA
-                               ATTAGGATGTAATATGTTTAGCTACTCTATCA
+left-primer-target-sequences   <32 nt, ver data/06_design/>
+                               <32 nt, ver data/06_design/>
 ```
 
 Son dos oligos distintos, no un partidor degenerado con bases mixtas. ADAPT los
@@ -632,13 +632,10 @@ Dos spacers de *tcdB* son **idénticos, 28 de 28 nt**, a secuencias de
 *P. sordellii*. Se comprobó buscándolos literalmente en su genoma, sin pasar por
 BLAST:
 
-```
-tcdB rango 5   CTTGACTTATAGATGGCATTAATTCTGA
-P. sordellii   CTTGACTTATAGATGGCATTAATTCTGA   0 desajustes
-
-tcdB rango 1   GTATTTAAACCAGTACTAAATAATTGAG
-P. sordellii   GTATTTAAACCAGTACTAAATAATTGAG   0 desajustes
-```
+Los spacers de los rangos 1 y 5 aparecen **completos y exactos** en el genoma de
+*P. sordellii*: los 28 nt sin una sola diferencia. Las secuencias no se
+reproducen aquí porque este repositorio es público; están en
+`data/07_oligos/oligos.tsv`, y la comprobación se repite ejecutando el módulo 08.
 
 El rango 5 es el candidato **de mayor actividad** de *tcdB*. Su crRNA no
 distingue *C. difficile* de *P. sordellii* en absoluto: lo único que evita el

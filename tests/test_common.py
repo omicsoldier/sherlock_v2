@@ -167,3 +167,58 @@ class TestOrientacion(unittest.TestCase):
         invertido = blanco  # el error del v1: usar la secuencia del blanco
         self.assertIn(invertido, self.MRNA)
         self.assertNotEqual(invertido, common.revcomp(blanco))
+
+
+class PruebasDiscriminante(unittest.TestCase):
+    """El crRNA discriminante: la posición del sitio es lo delicado, porque el
+    spacer es el complemento reverso del blanco y es fácil contar al revés."""
+
+    def setUp(self):
+        import importlib.util
+        ruta = Path(__file__).resolve().parent.parent / "workflow" / "10_discriminant.py"
+        spec = importlib.util.spec_from_file_location("disc", ruta)
+        self.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.m)
+        self.revcomp = common.revcomp
+
+    def test_el_sitio_queda_en_la_posicion_3_del_spacer(self):
+        # referencia con el sitio discriminante en la posición 40
+        ref = "ACGT" * 15                      # 60 nt
+        sitio = 40
+        nat, mmv, ini = self.m.construir_spacer(ref, sitio, 28)
+        self.assertEqual(len(nat), 28)
+        # la base 3 del spacer es el complemento de la base del sitio
+        self.assertEqual(nat[2], self.revcomp(ref[sitio - 1]))
+        # y el spacer es el complemento reverso exacto de la ventana
+        self.assertEqual(nat, self.revcomp(ref[ini - 1:ini - 1 + 28]))
+
+    def test_el_desajuste_sintetico_va_en_la_posicion_5(self):
+        ref = "ACGT" * 15
+        nat, mmv, _ = self.m.construir_spacer(ref, 40, 28)
+        difs = [i for i in range(28) if nat[i] != mmv[i]]
+        self.assertEqual(difs, [4])            # índice 4 = posición 5
+
+    def test_un_desajuste_con_su_alelo_y_dos_con_el_otro(self):
+        ref = "ACGT" * 15
+        sitio = 40
+        nat, mmv, ini = self.m.construir_spacer(ref, sitio, 28)
+        blanco = ref[ini - 1:ini - 1 + 28]
+        otro = list(blanco)
+        otro[28 - 3] = "A" if blanco[28 - 3] != "A" else "C"
+        propio = sum(1 for a, b in zip(mmv, self.revcomp(blanco)) if a != b)
+        ajeno = sum(1 for a, b in zip(mmv, self.revcomp("".join(otro))) if a != b)
+        self.assertEqual(propio, 1)
+        self.assertEqual(ajeno, 2)
+
+    def test_el_desajuste_es_una_transversion(self):
+        # una transversión desestabiliza más que una transición
+        purinas, pirimidinas = set("AG"), set("CT")
+        for base, cambio in self.m.TRANSVERSION.items():
+            mismo_tipo = ({base, cambio} <= purinas) or ({base, cambio} <= pirimidinas)
+            self.assertFalse(mismo_tipo, f"{base}->{cambio} no es transversión")
+
+    def test_sin_espacio_devuelve_vacio(self):
+        # un sitio demasiado cerca del extremo no admite spacer
+        nat, mmv, ini = self.m.construir_spacer("ACGTACGTAC", 2, 28)
+        self.assertEqual(nat, "")
+        self.assertEqual(ini, -1)
