@@ -149,6 +149,35 @@ confirm species identity — that role is served by *tpiA* (D33).
 
 ---
 
+## Scale validation
+
+The panel is validated against **3,207 RefSeq assemblies the pipeline had never
+seen** — ten times the design set — after filtering for assembly quality
+(completeness ≥ 95%, contamination ≤ 5%, ANI taxonomy check passed). Contig-level
+assemblies are excluded: 34,455 of the 38,624 public assemblies are fragmented
+draft genomes in which a target gene may be split across contigs, which would
+score an assembly defect as a design failure.
+
+Coverage is measured per gene, separating the two reasons a genome yields no
+signal: the gene is absent (non-toxigenic strain, or loss of the binary toxin
+locus), which is not a failure, from the gene being present with an altered
+target site, which is.
+
+| Gene | Genomes with the gene | Site intact | Coverage |
+|---|---|---|---|
+| *tpiA* | 3,198 | 3,198 | **100.00%** |
+| *cdtB* | 726 | 726 | **100.00%** |
+| *cdtA* | 727 | 727 | **100.00%** |
+| *tcdA* | 2,773 | 2,772 | 99.96% |
+| *tcdC* | 2,774 | 2,773 | 99.96% |
+| *tcdB* | 2,775 | 2,735 | 98.56% |
+
+This validation changed the panel: at 329 genomes the *cdtB* design scored 112/112
+and looked settled, but at scale it lost 23 genomes (96.83%). An alternative with
+identical design-set coverage recovers all of them. Scale coverage therefore
+enters selection ahead of every other criterion, in half-point bands so that a
+one- or two-genome difference cannot outweigh specificity margin (D38).
+
 ## Limitations
 
 - **Nothing has been tested in the laboratory.** All activity values are

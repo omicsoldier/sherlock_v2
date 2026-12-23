@@ -84,16 +84,25 @@ def verifica(nombre, mol, t7, fw, rv, spacer, sitio):
         fallos.append("el molde no lleva el promotor T7")
         return fallos
 
-    # 1. huellas de los partidores
-    for etiq, p in (("fw", fw), ("rv", rv)):
+    # 1. huellas de los partidores. Un diseño puede llevar varias variantes de
+    # un partidor, porque la población tiene varias; el molde se construye de
+    # una cepa, que lleva una de ellas. Basta por tanto con que **alguna**
+    # variante esté completa en el molde: exigir la primera descartaría un
+    # diseño correcto solo porque el genoma de referencia lleva la segunda
+    # (D38).
+    for etiq, ps in (("fw", fw), ("rv", rv)):
+        variantes = ps if isinstance(ps, (list, tuple)) else [ps]
         if etiq == "fw":
-            ok = p in mol or p in tr
+            ok = any(p in mol or p in tr for p in variantes)
         else:
             # el reverse se une a la otra hebra: su secuencia aparece
             # complementada e invertida en el molde que escribimos
-            ok = revcomp(p) in tr or p in tr
+            ok = any(revcomp(p) in tr or p in tr for p in variantes)
         if not ok:
-            fallos.append(f"la huella del partidor {etiq} no está completa")
+            fallos.append(
+                f"la huella del partidor {etiq} no está completa"
+                + (f" en ninguna de sus {len(variantes)} variantes"
+                   if len(variantes) > 1 else ""))
 
     # 2. el sitio del crRNA está, y está en el transcrito
     if sitio not in tr:
@@ -188,12 +197,13 @@ def main():
         ini, fin = int(r["amplicon_ref_inicio"]), int(r["amplicon_ref_fin"])
         mol, a, b = molde(ref, ini, fin, t7)
         fw = r["primer_fw_T7"].upper().replace(t7, "")
-        fws = [x for x in r["primer_fw_T7"].upper().split(";") if x]
-        fw = fws[0].replace(t7, "")
-        rv = [x for x in r["primer_rv"].upper().split(";") if x][0]
+        fws = [x.replace(t7, "")
+               for x in r["primer_fw_T7"].upper().split() if x]
+        rvs = [x for x in r["primer_rv"].upper().split() if x]
+        fw, rv = fws[0], rvs[0]
         spacer = r["spacer_dna"].upper()
         sitio = revcomp(spacer)
-        fallos = verifica(gen, mol, t7, fw, rv, spacer, sitio)
+        fallos = verifica(gen, mol, t7, fws, rvs, spacer, sitio)
         moldes[gen] = mol
         partidores[gen] = (fw, rv)
         filas.append({
@@ -219,8 +229,8 @@ def main():
             sitio_pos = int(r["sitio"])
             spacer = r["spacer_con_desajuste"].upper()
             natural = r["spacer_natural"].upper()
-            fw = r["primer_fw"].upper().split(";")[0]
-            rv = r["primer_rv"].upper().split(";")[0]
+            fw = r["primer_fw"].upper().split()[0]
+            rv = r["primer_rv"].upper().split()[0]
             mol, a, b = molde(ref, ini, fin, t7)
             sitio = revcomp(natural)
             fallos = verifica("RT027", mol, t7, fw, rv, natural, sitio)
@@ -358,8 +368,8 @@ def main():
             if copia:
                 ini, fin = int(mejor["amplicon_ini"]), int(mejor["amplicon_fin"])
                 mol, a, b = molde(copia, ini, fin, t7)
-                fw = mejor["primer_fw"].upper().split(";")[0]
-                rv = mejor["primer_rv"].upper().split(";")[0]
+                fw = mejor["primer_fw"].upper().split()[0]
+                rv = mejor["primer_rv"].upper().split()[0]
                 spacer = mejor["spacer"].upper().replace("U", "T")
                 sitio = mejor["secuencia_blanco"].upper()
                 fallos = verifica("control_16S", mol, t7, fw, rv, spacer, sitio)
