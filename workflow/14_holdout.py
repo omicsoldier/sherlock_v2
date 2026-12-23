@@ -160,8 +160,8 @@ def main():
         spacer = d["spacer_dna"].upper()
         sitio = revcomp(spacer)
         fws = [x.replace(cfg["oligos"]["t7_promoter"].upper(), "")
-               for x in d["primer_fw_T7"].upper().split(";") if x]
-        rvs = [x for x in d["primer_rv"].upper().split(";") if x]
+               for x in d["primer_fw_T7"].upper().split() if x]
+        rvs = [x for x in d["primer_rv"].upper().split() if x]
         n_sitio = n_amp = n_gen = 0
         for f in fnas:
             seqs = read_fasta(f)
@@ -172,14 +172,15 @@ def main():
             # partes del gen, nunca del propio sitio: usar un tramo del spacer
             # haría la medida circular, porque un sitio ausente arrastraría al
             # ancla y el gen parecería faltar siempre que falta el sitio.
-            # «Lleva el gen» es haber encontrado cualquier evidencia de él:
-            # una de las anclas, el propio sitio o una huella de partidor. Con
-            # anclas solas la cifra no sirve en un gen variable como tcdB,
-            # donde un tramo fijo de 30 nt puede no estar conservado y el gen
-            # parecería ausente aunque esté.
-            hay_gen = (hay_sitio
-                       or any(a in todo or a in rc for a in anclas[gene])
-                       or any(x in todo or x in rc for x in fws + rvs))
+            # «Lleva el gen» pide dos evidencias, no una. Las huellas de
+            # partidor no cuentan —un oligo de 32 nt puede aparecer fuera de su
+            # gen— y una sola ancla tampoco basta: una de las cuatro de cdtA
+            # aparece en 111 de los 150 ensamblados cuando el gen solo está en
+            # 40, de modo que por sí sola metía en el denominador 71 genomas
+            # sin el gen y hundía la cifra de 1,000 a 0,36. Con el sitio
+            # presente el gen está; si no, hacen falta dos anclas (D38).
+            n_anclas = sum(1 for a in anclas[gene] if a in todo or a in rc)
+            hay_gen = hay_sitio or n_anclas >= 2
             hay_amp = hay_sitio and any(
                 (fw in todo or fw in rc) and (rv in todo or rv in rc)
                 for fw in fws for rv in rvs)

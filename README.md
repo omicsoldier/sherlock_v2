@@ -1,7 +1,8 @@
-# sherlock_v2
+# SHERLOCK crRNA Design Pipeline for Toxigenic *Clostridioides difficile*
 
 Design and in silico validation of CRISPR-Cas13a (SHERLOCK) crRNAs and RT-RPA
-primers for the detection of toxigenic *Clostridioides difficile*.
+primers for the detection of toxigenic *Clostridioides difficile* from clinical
+samples.
 
 The pipeline starts from the public genomes of the species, measures
 conservation and specificity across all of them, designs the panel, and verifies
@@ -15,7 +16,74 @@ ADAPT's model, not from measurement.
 
 ---
 
+## Authors
+
+**Fausto Sebastián Cabezas-Mera**
+Doctoral Candidate — Doctorado en Informática Aplicada a Salud y Medio Ambiente
+Departamento de Informática y Computación, Facultad de Ingeniería
+Universidad Tecnológica Metropolitana (UTEM), Santiago, Chile
+[fcabezasme@utem.cl](mailto:fcabezasme@utem.cl) · ORCID: [0000-0002-3064-7089](https://orcid.org/0000-0002-3064-7089) · [github.com/fcabezasmera](https://github.com/fcabezasmera)
+
+**Ana Rosa Moya-Beltrán, Ph.D.** *(Thesis supervisor · Co-investigator)*
+Research Assistant Professor — Bioinformática y Microbiología Computacional
+Departamento de Informática y Computación, Facultad de Ingeniería
+Universidad Tecnológica Metropolitana (UTEM), Santiago, Chile
+[amoya@utem.cl](mailto:amoya@utem.cl) · [Google Scholar](https://scholar.google.com/citations?user=vYrLnT4AAAAJ)
+
+---
+
+## Project context
+
+This pipeline is the **in silico design component** of the project:
+
+> *"Diseño e implementación de una plataforma de detección molecular sensible y
+> específica de cepas toxigénicas de* Clostridioides difficile *desde muestras
+> clínicas, mediante un sistema CRISPR-Cas"*
+> **Concurso Endowment I+D Investigación Clínica para la Salud 2025, Universidad
+> Andrés Bello (UNAB)**
+
+**Principal investigator:** Dr. Iván Calderón Lizana — Centro de Investigación de
+Resiliencia a Pandemias, Facultad de Ciencias de la Vida, UNAB
+**Co-investigators:** Dra. Lillian Acuña Olivares (UNAB) · Dra. Ana Rosa
+Moya-Beltrán (UTEM) · Dra. Paola Pidal Méndez (Clínica Indisa) · Dra. Erna Cona
+Trujillo (Clínica Indisa)
+**Clinical partner:** Clínica Indisa, Unidad de Control de Infecciones Asociadas
+a la Atención de Salud (IAAS), Santiago, Chile
+
+Experimental validation of the designed crRNAs and RT-RPA primers will be
+conducted at UNAB and Clínica Indisa on clinical fecal samples from hospitalized
+patients with suspected CDI, using LwCas13a purified by the Calderón laboratory
+(plasmid pC013-huLwCas13a). This repository covers only the computational design;
+it makes no experimental claim.
+
+---
+
+## Clinical motivation
+
+*C. difficile* infection is the leading cause of antibiotic-associated diarrhea
+in healthcare settings. In Chile the epidemiological picture is dominated by the
+hypervirulent ribotype RT027 (NAP1/BI/ST1), which carries both major toxins and
+the binary toxin CDT; after the 2012 outbreak — the largest on record in the
+country, with 79% incidence of the NAP1/ST1 strain — incidence and recurrence
+have remained high.
+
+The diagnostic gap this project addresses is that **nucleic acid amplification
+tests on DNA cannot separate infection from asymptomatic carriage**: they detect
+toxin genes but not whether those genes are being transcribed, which drives both
+overdiagnosis and unnecessary antibiotic use ([Koya et al.
+2019](https://doi.org/10.1016/j.jss.2019.06.039)).
+
+SHERLOCK, built on the RNA-guided collateral cleavage of LwCas13a, detects RNA
+rather than genomic DNA, so an assay based on it reports transcription. It
+offers attomolar sensitivity, single-mismatch discrimination, isothermal
+operation at 37 °C and lateral-flow readout. The Calderón group has previously
+shown SHERLOCK detection of bacterial transcripts from a fish pathogen
+(*Yersinia ruckeri*) with sensitivity comparable to RT-qPCR.
+
+---
+
 ## Overview
+
 
 Clinical detection of *C. difficile* faces a specific difficulty: nucleic acid
 amplification tests on DNA cannot separate infection from asymptomatic
@@ -34,7 +102,7 @@ genome-scale conservation analysis, holdout validation, or deposited design
 code.
 
 This repository implements the design side of such an assay. From 329 curated
-genome assemblies it produces a six-target panel with six crRNAs and twelve
+genome assemblies it produces a six-target panel with six crRNAs and thirteen
 primers, each validated for coverage, specificity, amplicon geometry and
 secondary structure.
 
@@ -47,9 +115,14 @@ secondary structure.
 3. **The validators are themselves tested against known-bad input**
    (`tests/prueba_negativa_12.py`). A checker that never fails cannot be
    trusted.
-4. **No figure is derived from a single reference genome.** Coverage is counted
-   across all 329 assemblies.
-5. **Open questions are stated, not hidden.** Where the evidence is weak, the
+4. **Presence is never decided by a single probe.** Whether a genome carries a
+   gene requires concurring evidence, and the design's own oligos do not count
+   as evidence for it. Three separate measurement errors in this repository all
+   reduced to that one mistake, and none of them produced an implausible number
+   (D39).
+5. **No figure is derived from a single reference genome.** Coverage is counted
+   across all 329 design assemblies and 3,207 unseen ones.
+6. **Open questions are stated, not hidden.** Where the evidence is weak, the
    relevant decision says so.
 
 ---
@@ -103,6 +176,7 @@ halts at the first failure.
 | `14_holdout.py` | Validation on assemblies excluded from design |
 | `15_16S_catalog.py` | 16S control against 27,657 NCBI type-strain sequences |
 | `16_subtypes.py` | Coverage per nucleotide-sequence group, independent of clade |
+| `17_refseq_scale.py` | Panel validation against every quality-filtered RefSeq assembly |
 
 ---
 
@@ -113,7 +187,7 @@ species marker. Priority order and rationale in D06 and D28.
 
 | Target | Role | Coverage |
 |---|---|---|
-| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 272/274 |
+| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 271/274 |
 | *tcdA* | Recommended alongside *tcdB* by clinical literature | 242/242 |
 | *tpiA* | Established species marker | 329/329 |
 | *tcdC* | Basis of the ribotype 027 discriminating crRNA | 269/269 |
@@ -135,9 +209,10 @@ strains without the CdtLoc — not detection failure.
 | Candidate designs passing all geometric checks | 40/40 |
 | Designs with specificity risk | 4, all *tcdB* vs *P. sordellii* |
 | Independent holdout assemblies | 150, none used in design |
-| Holdout detection of target site, given the gene | *tpiA* 1.000, *tcdC* 1.000, *cdtB* 1.000, *tcdA* 0.992, *tcdB* 0.977 |
+| Holdout detection of target site, given the gene | *tpiA* 1.000, *cdtA* 1.000, *cdtB* 1.000, *tcdA* 1.000, *tcdC* 1.000, *tcdB* 0.992 |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
 | Sequence-group coverage (module 16) | every gene covers all its groups; *tcdB* fails only on two singleton sequences |
+| RefSeq-scale coverage (module 17) | 3,207 unseen assemblies; 47 total site failures across the panel |
 | Unit tests | 31, all passing |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
@@ -205,8 +280,8 @@ effect (D38).
 - The *cdtA* holdout figure is low (0.360) because the locus is frequently
   present as a pseudogene; module 03 distinguishes pseudogene fragments from
   unrelated genes carrying the same annotated product (D29).
-- Four of the twelve panel primers fall below the 30% GC that vendors
-  recommend, and three carry a homopolymer of five bases or more. This is
+- Five of the thirteen panel primers fall below the 30% GC that vendors
+  recommend, and one carries a homopolymer of five bases. This is
   expected in a 28.9% GC genome and is reported rather than filtered: raising
   the floor would leave much of the genome without primers. The affected
   primers are named in the output so the first suspect is known if one
@@ -403,3 +478,26 @@ documents. Code and documentation only.
 If this pipeline contributes to published work, please cite this repository
 along with ADAPT (Metsky et al. 2022) and the SHERLOCK platform papers
 (Gootenberg et al. 2017; Abudayyeh et al. 2017).
+
+---
+
+## Acknowledgments
+
+This work is part of the project *"Diseño e implementación de una plataforma de
+detección molecular sensible y específica de cepas toxigénicas de Clostridioides
+difficile desde muestras clínicas, mediante un sistema CRISPR-Cas"* (Concurso
+Endowment I+D, UNAB 2025). The authors thank Dr. Iván Calderón Lizana and Dra.
+Lillian Acuña Olivares (UNAB) for their experimental expertise in
+SHERLOCK/LwCas13a, and Dra. Paola Pidal Méndez and Dra. Erna Cona Trujillo
+(Clínica Indisa) for clinical guidance and access to characterized clinical
+isolates.
+
+---
+
+## License
+
+MIT License — see the `LICENSE` file.
+
+**Contact:** Fausto Sebastián Cabezas-Mera ·
+[fcabezasme@utem.cl](mailto:fcabezasme@utem.cl) ·
+[github.com/fcabezasmera](https://github.com/fcabezasmera)

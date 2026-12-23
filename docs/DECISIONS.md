@@ -1748,3 +1748,45 @@ diseño del panel anterior tenía más de una variante.
 —uno más, por la segunda variante de *tcdB*—; 10 moldes sin fallos; 31 pruebas en
 verde.
 
+
+---
+
+## D39 — Un mismo error, tres veces: una sonda no basta como evidencia
+
+**Estado:** corregido en los módulos 12, 14 y 17
+
+**El patrón.** Al llevar la validación a escala apareció tres veces el mismo
+error, con tres disfraces, y conviene dejarlo escrito porque es fácil de repetir
+y no da ningún síntoma: **decidir un hecho biológico con una sola sonda**.
+
+| Dónde | Qué se decidía con una sonda | Qué salía mal |
+|---|---|---|
+| Módulo 12 | si el molde sintético contiene el partidor | declaraba inválido un molde correcto, porque comprobaba solo la primera de las dos variantes del partidor y la cepa del molde lleva la otra |
+| Módulo 14 | si un ensamblado lleva el gen | una de las cuatro anclas de *cdtA* aparece en 111 de los 150 ensamblados cuando el gen está en 40, y por sí sola metía 71 genomas sin el gen en el denominador: la cifra caía de 1,000 a 0,36 |
+| Módulo 17 | si un genoma lleva el gen | el recurso al partidor contaba un voto por cada candidato cuando todos comparten el mismo, y diez votos de golpe daban por presente un gen del que no aparece ni un solo sitio: 65 genomas sin locus binario contados como fallos de *cdtB* |
+
+**Por qué no se ve.** En los tres casos el resultado es plausible. Un molde que
+«falla» una comprobación, una cobertura de 0,36 en un gen accesorio, un gen
+accesorio presente en más cepas de lo esperado: ninguna de las tres cifras grita
+que algo va mal. La primera versión de la medida a escala llegó incluso a dar
+**100,00 %** a un diseño que, medido bien, es el séptimo de diez de su gen.
+
+**La regla que queda.** Donde se decide si algo está presente, se exige
+**concurrencia**: dos anclas en el módulo 14, un tercio de las sondas en el 17,
+cualquiera de las variantes en el 12. Y los oligos del propio diseño no sirven
+como evidencia de que el gen está, porque un tramo de 30 nt puede aparecer fuera
+de su gen y porque hace la medida circular.
+
+**Cómo se comprueba que ahora está bien.** Tres contrastes, ninguno de ellos
+basado en la propia medida:
+
+- *cdtA* y *cdtB* van en el mismo locus, de modo que sus denominadores deben ser
+  casi iguales: lo son, 725 y 730, cuando antes diferían en setenta.
+- La toxina binaria debe aparecer en torno a una cuarta parte de las cepas: sale
+  en el 23 % de los ensamblados de RefSeq y en 40 de los 150 del holdout.
+- *tpiA* es housekeeping y debe estar en prácticamente todos: 3.198 de 3.207.
+
+**Efecto sobre las cifras publicadas.** El holdout pasa a 1,000 en cinco de los
+seis genes y 0,992 en *tcdB*, y el amplicón de *tcdB* pasa de encontrarse en 0 de
+los 150 ensamblados a encontrarse en 127, que era el mismo error del separador
+corregido en el módulo 12.
