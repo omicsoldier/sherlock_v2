@@ -23,6 +23,16 @@ carriage, which leads to overdiagnosis ([Koya et al.
 2019](https://doi.org/10.1016/j.jss.2019.06.039)). Cas13a detects RNA, so an
 assay built on it reports transcription rather than gene presence.
 
+Three CRISPR-based assays for *C. difficile* have been published, all operating
+on DNA: multiplex RPA with Cas12a for *tcdA*/*tcdB*
+([Jiang et al. 2023](https://doi.org/10.3389/fmicb.2023.1119395), 10 clinical
+samples); OC-MAB, an orthogonal Cas13a + Cas12a platform for the same two genes
+([Jiang et al. 2023](https://doi.org/10.1128/spectrum.01886-23), 72 clinical
+stools, 100% sensitivity); and a Cas12a electrochemical biosensor for *tcdB*
+([Cheng et al. 2026](https://doi.org/10.1016/j.bios.2026.118779)). None reports
+genome-scale conservation analysis, holdout validation, or deposited design
+code.
+
 This repository implements the design side of such an assay. From 329 curated
 genome assemblies it produces a six-target panel with six crRNAs and twelve
 primers, each validated for coverage, specificity, amplicon geometry and
@@ -92,6 +102,7 @@ halts at the first failure.
 | `13_folding.py` | crRNA secondary structure (RNAfold) |
 | `14_holdout.py` | Validation on assemblies excluded from design |
 | `15_16S_catalog.py` | 16S control against 27,657 NCBI type-strain sequences |
+| `16_subtypes.py` | Coverage per nucleotide-sequence group, independent of clade |
 
 ---
 
@@ -125,6 +136,7 @@ strains without the CdtLoc — not detection failure.
 | Independent holdout assemblies | 150, none used in design |
 | Holdout detection of target site, given the gene | *tpiA* 1.000, *tcdC* 1.000, *cdtB* 1.000, *tcdA* 0.992, *tcdB* 0.977 |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
+| Sequence-group coverage (module 16) | every gene covers all its groups; *tcdB* fails only on two singleton sequences |
 | Unit tests | 31, all passing |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
@@ -206,6 +218,14 @@ Verified in PubMed. Each entry notes where it is used.
   2016;353:aaf5573.
   [doi:10.1126/science.aaf5573](https://doi.org/10.1126/science.aaf5573).
   PMID 27256883.
+- East-Seletsky A, O'Connell MR, Burstein D, Knott GJ, Doudna JA. RNA targeting
+  by functionally orthogonal type VI-A CRISPR-Cas enzymes. *Mol Cell*
+  2017;66:373–383.
+  [doi:10.1016/j.molcel.2017.04.008](https://doi.org/10.1016/j.molcel.2017.04.008).
+  PMID 28475872. — The Cas13a family splits into two functional groups
+  recognising orthogonal crRNA sets, so a repeat is orthologue-specific; and
+  pre-crRNA processing is not essential for ssRNA cleavage, which supports
+  ordering a mature repeat (D08).
 - Abudayyeh OO, Gootenberg JS, Essletzbichler P, et al. RNA targeting with
   CRISPR-Cas13a. *Nature* 2017;550:280–284.
   [doi:10.1038/nature24049](https://doi.org/10.1038/nature24049).
@@ -248,6 +268,24 @@ Verified in PubMed. Each entry notes where it is used.
   *Microb Genom* 2021;7:000685.
   [doi:10.1099/mgen.0.000685](https://doi.org/10.1099/mgen.0.000685).
   PMID 34739369. — Evaluated and not adopted; see D31 for the measurements.
+
+**Toxin sequence variation**
+
+- Mansfield MJ, Tremblay BJ-M, Zeng J, et al. Phylogenomics of 8,839
+  *Clostridioides difficile* genomes reveals recombination-driven evolution and
+  diversification of toxin A and B. *PLoS Pathog* 2020;16:e1009181.
+  [doi:10.1371/journal.ppat.1009181](https://doi.org/10.1371/journal.ppat.1009181).
+  PMID 33370413. — TcdB diversifies by homologous recombination across its
+  entire sequence; defines the A1–A7 / B1–B12 subtypes and states that toxin
+  sequence variation poses major challenges for diagnostic assay development
+  (D34).
+- Shen E, Zhu K, Li D, et al. Subtyping analysis reveals new variants and
+  accelerated evolution of *Clostridioides difficile* toxin B. *Commun Biol*
+  2020;3:347.
+  [doi:10.1038/s42003-020-1078-y](https://doi.org/10.1038/s42003-020-1078-y).
+  PMID 32620855. — TcdB subtype distribution is not aligned with strain
+  phylogeny; defines a separate B1–B8 scheme, **not interchangeable** with
+  Mansfield's B1–B12 (D34).
 
 **Clinical and microbiological basis**
 

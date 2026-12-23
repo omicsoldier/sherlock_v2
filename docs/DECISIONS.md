@@ -399,6 +399,28 @@ plegado sino el otro, el de secuencia: **la G de más no existe en ninguna de la
 diez variantes naturales**. El plegado solo sirvió para elegir entre las diez, y
 para decidir el prefijo.
 
+**Respaldo posterior en la literatura, y una advertencia que viene con él.** Una
+revisión bibliográfica posterior localizó el trabajo que más directamente sostiene
+esta decisión: East-Seletsky et al. 2017, *Mol Cell* 66:373-383
+(doi:10.1016/j.molcel.2017.04.008, PMID 28475872). Aporta tres cosas.
+
+1. **La familia Cas13a se divide en dos grupos funcionales que reconocen
+   conjuntos ortogonales de crRNA.** El repeat de un ortólogo no sirve para otro.
+   Tomar el repeat del genoma de *L. wadei*, que es el ortólogo que este ensayo
+   usa, era por tanto lo correcto, y no un detalle de pulcritud.
+2. **El procesamiento del pre-crRNA no es imprescindible para cortar ssRNA**
+   (*"Cas13a pre-crRNA processing is not essential for ssRNA cleavage"*). Un
+   crRNA maduro, que es lo que se encarga a síntesis, no necesita que la enzima
+   lo procese. Esto respalda usar el repeat maduro de 36 nt.
+3. **La advertencia:** esas distinciones funcionales *"could not be
+   bioinformatically predicted"*. Conviene ser preciso sobre a qué alcanza esto.
+   El trabajo compara **ortólogos distintos**, y ahí la predicción falla. Lo que
+   aquí se eligió fue entre **diez variantes del mismo array del mismo
+   organismo**, que es un problema distinto y mucho más acotado. Aun así, el
+   criterio de plegado con que se escogió entre ellas no tiene validación
+   experimental, y esa cita es la razón para no presentarlo como más de lo que
+   es.
+
 **Lo que sigue correspondiendo al equipo.** Confirmar contra el protocolo que ya
 tengan validado en el laboratorio, si lo hay, antes de encargar la síntesis. La
 recomendación de aquí está fundada en el genoma y en la estructura, no en datos
@@ -1391,3 +1413,62 @@ sostiene.
 **Lección de método.** El contraste se hizo porque la propia decisión que
 proponía el diseño anotó su punto débil en lugar de darlo por bueno. Conviene que
 las decisiones de este repositorio sigan declarando qué les falta comprobar.
+
+---
+
+## D34 — Cobertura por grupos de secuencia, no por clado
+
+**Estado:** resuelta — comprobación añadida (módulo 16) y superada
+
+**El problema que plantea la literatura.** El módulo 02 agrupa los aislados por
+clado y el 06 diseña sobre el conjunto completo, pero ninguno responde una
+pregunta que dos trabajos de 2020 plantean expresamente para *tcdB*: si el sitio
+de cada crRNA cubre la diversidad real del gen, que **no sigue la filogenia de la
+cepa**.
+
+Shen et al. (*Commun Biol* 3:347, doi:10.1038/s42003-020-1078-y, PMID 32620855)
+subtipifican TcdB sobre 3.269 genomas y concluyen que *"the distribution of TcdB
+subtypes was not completely aligned with the phylogeny of C. difficile"*, porque
+los genes *tcdB* *"not only frequently mutate, but also continuously transfer and
+exchange among C. difficile strains"*. Mansfield et al. (*PLoS Pathog*
+16:e1009181, doi:10.1371/journal.ppat.1009181, PMID 33370413), sobre 8.839
+genomas, describen que *"TcdB has diversified through extensive homologous
+recombination throughout its entire sequence"*, mientras que TcdA varía sobre
+todo en el número de repeticiones de su región C-terminal. Los mismos autores
+escriben que *"toxin sequence variation poses major challenges for the
+development of diagnostic assays"*, que es exactamente el riesgo que este
+pipeline tiene que descartar.
+
+**La consecuencia concreta.** Seleccionar genomas por clado no garantiza haber
+cubierto la diversidad de *tcdB*. Una cobertura global del 99 % podría esconder
+un grupo de secuencia entero sin el sitio.
+
+**Qué se añadió.** El módulo 16 agrupa los aislados por **identidad de
+nucleótidos del propio gen** —Jaccard de 21-meros ≥ 0,90, sin mirar la
+tipificación— y mide la cobertura del sitio dentro de cada grupo. Un grupo entero
+sin el sitio se avisa aunque sea pequeño, porque es un punto ciego y no un
+redondeo.
+
+**Resultado:**
+
+| Gen | Secuencias | Grupos | Grupos cubiertos por completo | Cobertura |
+|---|---|---|---|---|
+| *tpiA* | 329 | 13 | **13/13** | 100,0 % |
+| *tcdC* | 269 | 6 | **6/6** | 100,0 % |
+| *tcdA* | 242 | 4 | **4/4** | 100,0 % |
+| *cdtB* | 112 | 4 | **4/4** | 100,0 % |
+| *cdtA* | 111 | 3 | **3/3** | 100,0 % |
+| *tcdB* | 274 | 8 | 6/8 | 99,3 % |
+
+Ningún punto ciego. En *tcdB*, que es el gen que la literatura señala como más
+recombinante, los dos grupos que fallan son **secuencias únicas**, no linajes: 272
+de 274 llevan el sitio. *tpiA* se reparte en trece grupos y los cubre todos, lo
+que refuerza su papel como marcador de especie (D28).
+
+**Lo que este módulo no hace.** No reproduce ninguno de los dos esquemas de
+subtipos publicados, y conviene decir por qué. Son clasificaciones de
+**aminoácidos** y **no son intercambiables**: Shen define B1-B8 sobre 3.269
+genomas; Mansfield, B1-B12 sobre 8.839. Cualquier subtipo que se declare debe
+nombrar su esquema. Aquí se mide diversidad de **nucleótidos**, que es sobre lo
+que actúan el crRNA y los partidores, de modo que los grupos de este módulo no
+equivalen a subtipos y no deben presentarse como tales.
