@@ -53,6 +53,22 @@ def cargar(data: Path) -> List[dict]:
         f["cob_n"] = int(f["cobertura_0mm"].split("/")[0])
         f["cob_total"] = int(f["cobertura_0mm"].split("/")[1])
         f["act"] = float(f["actividad_esperada"])
+    # Accesibilidad del módulo 05: indicador auxiliar, no criterio principal.
+    # El modelo de ADAPT tiene respaldo experimental para Cas13a; la
+    # accesibilidad predicha por RNAplfold no lo tiene, y en estos datos son
+    # casi independientes (r = 0,14), así que aporta información pero no
+    # sustituye a nada. Se usa solo como último desempate (ver D24).
+    acc = {}
+    for f_ in (data / "05_accessibility").glob("*.windows.tsv"):
+        gen = f_.name.split(".")[0]
+        for r in csv.DictReader(open(f_), delimiter="\t"):
+            try:
+                acc[(gen, int(r["pos_inicio"]))] = float(r["prob_desapareado"])
+            except (ValueError, KeyError):
+                continue
+    for f in filas:
+        p_ = f["pos_ref_inicio"]
+        f["accesibilidad"] = acc.get((f["gene"], int(p_)), -1.0) if p_ else -1.0
     return filas
 
 
@@ -65,7 +81,8 @@ def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
                  if not (cfg_r["excluir_riesgo"] and f["veredicto"] == "RIESGO")
                  and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
         f_desc = aptos or cand        # si ninguno pasa, se informa igual
-        mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"], -f["act"]))[0]
+        mejor = sorted(f_desc, key=lambda f: (-f["cob_n"], -f["margen"], -f["act"],
+                                              -f["accesibilidad"]))[0]
         mejor["descartados"] = len(cand) - len(aptos)
         mejor["sin_apto"] = not aptos
         elegidos[gene] = mejor
@@ -235,13 +252,15 @@ def main() -> int:
 
     A("## Todos los candidatos evaluados")
     A("")
-    A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | Veredicto |")
-    A("|---|---|---|---|---|---|---|")
+    A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | "
+      "Accesibilidad | Veredicto |")
+    A("|---|---|---|---|---|---|---|---|")
     for f in sorted(filas, key=lambda x: (x["gene"], -x["cob_n"], -x["act"])):
         m = f["margen"] if f["margen"] >= 0 else "?"
         elegido = " **←**" if elegidos.get(f["gene"]) is f else ""
+        ac = f"{f['accesibilidad']:.4f}" if f["accesibilidad"] >= 0 else "?"
         A(f"| {f['gene']} | {f['rango']}{elegido} | {f['cobertura_0mm']} | {m} | "
-          f"{f['amplicones_espurios']} | {f['actividad_esperada']} | "
+          f"{f['amplicones_espurios']} | {f['actividad_esperada']} | {ac} | "
           f"{f['veredicto']} |")
     A("")
     A("## Antes de sintetizar")

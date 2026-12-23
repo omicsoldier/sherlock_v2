@@ -151,3 +151,67 @@ RT027 esto importa: si la señal resulta insuficiente, la alternativa es
 construir el discriminante sobre un sitio de *tcdB*, que se expresa mucho más,
 aunque allí no hay una diferencia de ribotipo tan limpia como el SNP de la
 posición 524 de *tcdC*. Es un riesgo que solo el piloto puede resolver.
+
+---
+
+## 6. Segunda vuelta: lo que quedaba sin verificar
+
+La primera vuelta dejó tres puntos marcados como no comprobados. Se comprobaron.
+
+### 6.1 El tamaño del amplicón: mi reparo era infundado
+
+En la primera vuelta señalé que los amplicones de 92 a 100 nt podían quedarse
+cortos, suponiendo un rango habitual de 100 a 200 nt. **Es al revés.** Según el
+artículo de PrimedRPA, en RPA *"the sequence for primers and a probe to bind
+should create as small an amplicon as possible"*, porque todo el DNA de la
+reacción que no es el blanco actúa como fondo (Higgins et al. 2019,
+doi:10.1093/bioinformatics/bty701). Los amplicones cortos del panel son
+entonces una virtud, no un defecto, y el de 166 nt de *cdtA* es el que más
+convendría acortar si hubiera que elegir.
+
+### 6.2 RPA tolera desajustes: D18 queda reforzada
+
+El mismo artículo lo dice sin rodeos: *"RPA is permissive to the presence of
+SNPs"*. Esto apuntala la decisión de no fiar la especificidad de especie a los
+partidores (D18) y justifica el filtro por margen del crRNA que introdujo D19.
+Un diseño cuyo crRNA no distingue *C. difficile* de *P. sordellii* y que depende
+de que los partidores no amplifiquen en esa especie descansa sobre una
+propiedad que la propia técnica no garantiza.
+
+### 6.3 La tipificación por similitud de tcdB es válida
+
+El módulo 02 asigna clado comparando k-meros de *tcdB*, que no es un método
+estándar: lo habitual sería MLST o ribotipado. Como todo el diseño discriminante
+depende de esa asignación, se contrastó contra tres marcadores independientes de
+RT027 —toxina binaria, *tcdC* de 680 nt por las dos deleciones, y el alelo del
+SNP discriminante:
+
+| Grupo | Toxina binaria | tcdC de 680 nt | Los tres a la vez |
+|---|---|---|---|
+| Clado 2 (n=67) | 98,5 % | 98,5 % | **97,0 %** |
+| El resto (n=262) | 17,6 % | 0 % | **0 %** |
+
+La concordancia es prácticamente total y la separación, limpia. La asignación
+por *tcdB* no sustituye a un ribotipado, pero para lo que se usa aquí —separar
+el grupo sobre el que se diseña el discriminante— está validada.
+
+---
+
+## 7. Una advertencia metodológica que conviene dejar escrita
+
+Al verificar el diseño discriminante por segunda vez, una comprobación hecha a
+mano dio un resultado alarmante: el alelo de RT027 aparecía en el 61 % de los
+aislados del resto, lo que habría invalidado el crRNA. **La comprobación estaba
+mal, no el diseño.**
+
+La causa: comparar la posición 524 de secuencias de distinta longitud. *tcdC*
+mide 680 nt en RT027 y 699 en el clado 1, de modo que la posición 524 de una no
+es la misma base que la 524 de la otra; hay 19 nt de desfase por las deleciones.
+Hecha por **contexto** —buscando la secuencia que rodea al sitio en lugar de
+contar posiciones— el resultado es el correcto: C en 66 de 67 del grupo y T en
+**202 de 202** del resto.
+
+El módulo 10 compara por contexto, que es lo que lo hace robusto. Quien revise
+este diseño debe hacerlo igual: **en un gen con indels, un índice absoluto no
+identifica la misma base en dos secuencias distintas**. Es el mismo error que
+produjo el hallazgo A6 del v1, en otra forma.

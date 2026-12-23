@@ -801,3 +801,44 @@ próximos del género —*Romboutsia*, *Paraclostridium*, *Terrisporobacter*,
 *Intestinibacter*, que son los que más 16S comparten con *C. difficile*— quedan
 fuera también ahí. Los cuatro están ya en la base de exclusión y el crRNA los
 descarta, pero son cuatro especies, no un catálogo.
+
+---
+
+## D24 — Qué hacer con la accesibilidad que calcula el módulo 05
+
+**Estado:** resuelta
+
+**El problema, que es el mismo A8 del v1.** El módulo 05 calcula con RNAplfold la
+probabilidad de que cada ventana esté desapareada, y esa información **no
+entraba en la selección final**: el módulo 09 ordenaba por cobertura, margen y
+actividad. Es exactamente el defecto que se le reprochó a la primera versión en
+el hallazgo A8, donde el ranking tenía un peso asignado a la accesibilidad que
+nunca se aplicaba. Calcular algo y no usarlo es lo mismo que no calcularlo, solo
+que más engañoso.
+
+**Lo que se midió antes de decidir.** Si la accesibilidad fuese redundante con el
+modelo de actividad de ADAPT, lo correcto sería dejar de calcularla. No lo es:
+
+> Correlación de Pearson entre accesibilidad y actividad predicha, sobre los 38
+> diseños: **r = 0,14**.
+
+Son casi independientes, de modo que la accesibilidad aporta información que la
+actividad no contiene.
+
+**Por qué aun así no es un criterio principal.** El modelo de actividad de ADAPT
+está entrenado con datos experimentales de Cas13a (Metsky et al. 2022,
+doi:10.1038/s41587-022-01213-5), mientras que la relación entre la accesibilidad
+predicha por RNAplfold y la actividad real de Cas13a no está establecida en la
+literatura consultada. Darle peso sería dar por válida una relación que no se ha
+comprobado.
+
+Hay además una razón numérica. Los valores van de 0,0000 a 0,0035, con mediana
+0,0001: la probabilidad de que 28 nucleótidos estén desapareados a la vez es
+ínfima en cualquier RNA plegado. Solo el orden relativo significa algo; la
+magnitud, no.
+
+**Decisión.** Se usa como **último desempate**, después de cobertura, margen y
+actividad, y se informa en la tabla de candidatos para que quede a la vista.
+Con los datos actuales no cambia el panel elegido, porque no hay empates en los
+tres primeros criterios. La diferencia con el v1 es que aquí es una decisión
+tomada y escrita, no un peso que se creía aplicado y no lo estaba.

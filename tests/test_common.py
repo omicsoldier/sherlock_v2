@@ -222,3 +222,35 @@ class PruebasDiscriminante(unittest.TestCase):
         nat, mmv, ini = self.m.construir_spacer("ACGTACGTAC", 2, 28)
         self.assertEqual(nat, "")
         self.assertEqual(ini, -1)
+
+
+class PruebasComparacionDePosiciones(unittest.TestCase):
+    """En un gen con deleciones, un índice absoluto no señala la misma base en
+    dos secuencias distintas. Esta prueba fija el modo correcto de comparar,
+    que es por contexto, para que no vuelva a hacerse por índice (REVIEW §7)."""
+
+    # dos alelos del mismo gen: el segundo tiene 3 nt de más antes del sitio
+    CORTO = "AAAACCCCGGGG" + "T" + "ACGTACGTACGT"
+    LARGO = "AAAACCCCGGGG" + "GGG" + "C" + "ACGTACGTACGT"
+
+    def test_el_indice_absoluto_enganna(self):
+        # el sitio está en la posición 13 del corto y en la 16 del largo
+        self.assertEqual(self.CORTO[12], "T")
+        self.assertEqual(self.LARGO[12], "G")      # no es el sitio
+        self.assertNotEqual(self.CORTO[12], self.LARGO[15])
+
+    def test_por_contexto_acierta(self):
+        izq, der = "CCCCGGGG", "ACGTACGT"
+        def base_en(seq):
+            for b in "ACGT":
+                if izq + b + der[:8] in seq:
+                    return b
+            return None
+        # el contexto izquierdo inmediato difiere, así que se usa el derecho
+        def base_por_derecha(seq):
+            i = seq.find(der)
+            return seq[i - 1] if i > 0 else None
+        self.assertEqual(base_por_derecha(self.CORTO), "T")
+        self.assertEqual(base_por_derecha(self.LARGO), "C")
+        self.assertNotEqual(base_por_derecha(self.CORTO),
+                            base_por_derecha(self.LARGO))
