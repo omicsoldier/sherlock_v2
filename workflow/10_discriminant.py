@@ -14,13 +14,13 @@ Es decir, el sitio discriminante va en la posición 3 del spacer y se añade a
 mano un segundo desajuste en la posición 5, que no corresponde a ninguno de los
 dos alelos naturales. Ese desajuste artificial desestabiliza el dúplex lo justo
 para que el alelo correcto (un desajuste en total) active la enzima y el
-incorrecto (dos) no. Ver D05 y D20.
+incorrecto (dos) no. Ver D05 y D40.
 
 Dos requisitos que el módulo impone y que el diseño pan-específico no tiene:
 
   - El sitio discriminante debe quedar en la región INTERIOR del amplicón. Si
     cae bajo la huella de un partidor, el amplicón lleva la secuencia del
-    partidor sintético y la diferencia desaparece (D21).
+    partidor sintético y la diferencia desaparece (D12).
   - El amplicón debe formarse en AMBOS grupos. Quien discrimina es el crRNA,
     no la amplificación: si los partidores solo funcionan en 027, un negativo
     no se distingue de un fallo de la reacción.

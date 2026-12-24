@@ -2713,3 +2713,59 @@ control was "pending a decision between 16S and rpoB". Both were settled long ag
 and states that the positivity threshold comes from the bench, not the computer.
 
 ---
+
+## D53 — The sequences gathered in one folder, and a repository review
+
+**Decision.** A new module collects the design's sequences and their annexes into
+`entrega/`, organised by subject rather than by the module that produced them.
+The folder is excluded from version control; the code that builds it is not.
+
+**The problem it solves.** The pipeline leaves what it produces in `data/NN_*/`,
+which is right for debugging and wrong for working. The oligos to order are in
+`09_report/`, the templates to transcribe in `12_controls/`, the sequences the
+design was made from in `03_cds/`, and their quality in `01_download/`. Whoever
+is going to order the synthesis, or repeat the design, has to know the pipeline's
+internal layout to find any of it. That is a reasonable thing to ask of whoever
+wrote the pipeline and not of whoever uses its output.
+
+**What goes in, and the one folder that matters most.** Six folders: the panel to
+order, every eligible candidate with its sequences, the synthetic templates, the
+design's source sequences, provenance, and the raw validation data. The one to
+start from for any re-analysis is `4_diseno/`: the validated CDS of each gene,
+one entry per isolate carrying it, with their alignments. The complete genomes
+are deliberately left out — 151 MB that module 01 re-downloads — because every
+step after extraction works on the CDS, not on the genomes.
+
+**Why it is not in the repository, and why that is not a loss.** It carries the
+panel's oligos, and this repository is public (D01). What is versioned is the
+module that builds it, so anyone with the pipeline can reconstruct the folder
+exactly; what is not versioned is the one thing the project does not publish. The
+inventory names every file, what it is for and which module produced it, and says
+so explicitly when a file is absent instead of leaving a silent gap.
+
+**What the review of the repository turned up.** Checked the linter over every
+module, ran the tests, compiled all 23, verified that every module `run_all.sh`
+names exists, that every file the README cites is real, that every decision cited
+anywhere exists, and that the README's figures match the data they describe.
+
+- **Two dangling references in the code.** `10_discriminant.py` cited D20 and
+  D21, which do not exist — the numbers left unused when the document was
+  reorganised. The content is in D05 and D40 for the Cas13a discrimination rule,
+  and in D12 for how each oligo is synthesised. Redirected. The document's note
+  explaining that D20 and D21 do not exist was right; two citations in the code
+  had simply been missed when the rest were fixed.
+- **One unused import** in the new module, and one `zip` over guides and their
+  positions in `06_design.py` without `strict=`: those two lists must be
+  pairwise, and if they ever stop being so the mismatch should fail loudly rather
+  than silently truncate.
+- **Everything else held.** All 31 tests pass, the figures in the README match
+  `cobertura.tsv`, `holdout.tsv` and `alternativas.tsv`, and no file or decision
+  cited in the documentation is missing.
+
+Two of the review's own alarms were false and are worth recording so they are not
+chased again: a grep for decision references reads `D63` out of the strain name
+`CD630Derm`, and the check for files cited in the README flags every output
+listed by its bare name in the per-module table, where the folder lives in the
+adjacent column.
+
+---

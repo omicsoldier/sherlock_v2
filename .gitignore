@@ -2,6 +2,9 @@
 data/
 results/
 work/
+# El paquete de secuencias para el banco: lleva los oligos del panel, asi que
+# tampoco se versiona. Lo reconstruye workflow/23_package.py (D53).
+entrega/
 *.fasta
 *.fna
 *.gff

@@ -116,7 +116,8 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
             lp_start = int(rec["left-primer-start"])
             rp_start = int(rec["right-primer-start"])
 
-            for gi, (guide, gpos) in enumerate(zip(guides, positions), 1):
+            for gi, (guide, gpos) in enumerate(
+                    zip(guides, positions, strict=True), 1):
                 # --- comprobación 1: la posición informada es la real ---
                 # La guía no tiene por qué coincidir con la referencia: ADAPT
                 # elige la variante que mejor cubre el conjunto, que puede ser
