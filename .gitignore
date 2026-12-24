@@ -11,6 +11,9 @@ sequences/
 *.gb
 *.zip
 *.tsv
+# El panel sí se publica desde D61: es una decisión del equipo, tomada sabiendo
+# que el repositorio es público y que git conserva el historial.
+!docs/panel/*.tsv
 *.pdf
 !docs/**/*.pdf
 !tests/fixtures/*.fasta

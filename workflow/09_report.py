@@ -304,9 +304,9 @@ def main() -> int:
     A("`*` eligible candidate · `#` flagged as risky by module 08")
     A("")
     # Marca de inicio y fin de las secuencias, para poder emitir una copia del
-    # informe sin ellas. El repositorio es público y el panel no se publica desde
-    # aquí (D01), así que la versión que va a docs/ lleva todas las cifras y
-    # ninguna secuencia (D52).
+    # informe sin ellas. El panel se publica aparte, en docs/panel/, donde las
+    # secuencias tienen su sitio y su contexto (D61); repetirlas dentro del
+    # informe solo haría más difícil mantener las dos copias de acuerdo.
     A("<!--SECUENCIAS-INICIO-->")
     A("## Sequences of the chosen candidate in each gene")
     A("")
@@ -440,7 +440,8 @@ def main() -> int:
       "the list at three hid that *tcdC* has no more than three while *cdtB* "
       "has ten. Order of preference follows the panel's own criterion: coverage "
       "at scale, specificity margin, repeat hairpin, primer composition. The "
-      "sequences are in `alternativas.tsv`, which is not published.")
+      "sequences are in [`../panel/alternatives.tsv`]"
+      "(../panel/alternatives.tsv).")
     A("")
     A("| Gene | Order | Rank | Design coverage | At scale | Margin | "
       "Amplicones espurios | Horquilla | Actividad | A tener en cuenta |")
@@ -579,13 +580,11 @@ def main() -> int:
             publico += [
                 "## Panel sequences",
                 "",
-                "Not reproduced here. This repository is public and the panel "
-                "is not published from it (D01): the sequences are in "
-                "`data/09_report/sintesis.tsv`, which module 09 writes when the "
-                "pipeline runs, together with the alternative candidates in "
-                "`alternativas.tsv`. What this report does carry in full are "
-                "the positions, the coverages, the margins and the reason "
-                "behind every decision.",
+                "Not repeated here, because they have a place of their own: "
+                "the oligos are published in [`../panel/`](../panel/), with "
+                "the alternatives for every gene beside them (D61). What this "
+                "report carries is the reasoning — positions, coverages, "
+                "margins, and why each candidate was kept or dropped.",
                 "",
             ]
             continue

@@ -252,10 +252,12 @@ files worth opening are these:
 | 25 | `docs/figures/` | nine figures in PDF and PNG, versioned |
 | 26 | `dominios.tsv` | UniProt domain boundaries per gene, in amino acids and in CDS nucleotides |
 | 27 | `docs/reports/full_report.md` | the long-form report, versioned |
+| 28 | `docs/panel/` | **the oligos themselves**, versioned: `oligos.tsv` to order from, `alternatives.tsv`, and a readable `README.md` |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
-`data/` is excluded from version control in full, because the panel's sequences
-are not published from this repository (see Data handling).
+`data/` is excluded from version control in full: it holds the downloaded
+genomes and every intermediate file, which the pipeline rebuilds. The panel
+itself is published, in `docs/panel/` (D61).
 
 ## If something fails
 
@@ -307,6 +309,7 @@ are not published from this repository (see Data handling).
 | `25_figures.py` | Publication-ready figures of each measured step, in PDF and PNG |
 | `26_domains.py` | Functional domains of each panel protein, from UniProt, converted to CDS coordinates |
 | `27_full_report.py` | The detailed report: the whole argument in order, citing the figure and the decision behind each claim |
+| `28_publish_panel.py` | Writes the panel's oligos into `docs/panel/`, as a TSV to order from and a readable document |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -507,10 +510,10 @@ sequences/   the sequences gathered for the bench — not versioned
 ```
 
 The split is by what the file is for, not by what produced it. `docs/` holds
-what a reader needs: the decision log, written by hand, and the reports and
-figures, regenerated from the data so they cannot drift from it. `data/` and
-`sequences/` stay out of version control because they carry the panel's
-sequences, which this project does not publish (D01).
+what a reader needs: the decision log, written by hand, and the panel, reports
+and figures, regenerated from the data so they cannot drift from it. `data/` and
+`sequences/` stay out of version control because they are gigabytes the pipeline
+can rebuild, not because of what they contain (D61).
 
 ## The strains, with their metadata
 
@@ -590,9 +593,8 @@ here, so the analysis can be reviewed without running anything:
   to be weak and what the bench still has to settle — citing the figure that
   shows each point and the decision that settled it.
 
-None of them contains sequences. The panel is not published from this repository
-(see Data handling); the oligos live in `data/09_report/sintesis.tsv`, which the
-pipeline writes locally.
+None of them lists the oligos in full; those have a place of their own, in
+[`docs/panel/`](docs/panel/), with the alternatives beside them (D61).
 
 ## Limitations
 
@@ -775,7 +777,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D60)
+  evidence and its citation (D01–D61)
 
 ---
 
@@ -938,9 +940,20 @@ et al. 2017.
 
 ## Data handling
 
-`data/` is not version-controlled. **Design sequences are not committed to this
-repository**, which is public: no oligos, no templates, no genomes, no project
-documents. Code and documentation only.
+**The panel is published**, in [`docs/panel/`](docs/panel/): the oligos as a TSV
+to order from, the alternatives for every gene, and a readable document with
+what each one is and how well it performs. That is a deliberate decision, taken
+knowing this repository is public and that git keeps history permanently — the
+design is out, and anyone can use it (D61).
+
+What is still not version-controlled is `data/`, which holds the downloaded
+genomes and every intermediate file: gigabytes that the pipeline rebuilds from
+NCBI, with the accessions and the download date recorded in the provenance
+manifest. `sequences/` is likewise local — it is a reorganised copy of material
+that is either published in `docs/panel/` or regenerable.
+
+No patient data, clinical records or project documents are in this repository,
+and none ever were.
 
 ## Citation
 

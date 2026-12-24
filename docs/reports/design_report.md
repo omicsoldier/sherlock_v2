@@ -81,7 +81,7 @@ Generated on 2026-12-24 by the sherlock_v2 pipeline. Every figure in this report
 
 ## Panel sequences
 
-Not reproduced here. This repository is public and the panel is not published from it (D01): the sequences are in `data/09_report/sintesis.tsv`, which module 09 writes when the pipeline runs, together with the alternative candidates in `alternativas.tsv`. What this report does carry in full are the positions, the coverages, the margins and the reason behind every decision.
+Not repeated here, because they have a place of their own: the oligos are published in [`../panel/`](../panel/), with the alternatives for every gene beside them (D61). What this report carries is the reasoning — positions, coverages, margins, and why each candidate was kept or dropped.
 
 ## The recommended panel
 
@@ -99,7 +99,7 @@ The project commits to 4 crRNA. In order of justification (D06):
 
 ## Eligible candidates per gene
 
-**Every** candidate that passes the hard filters is listed, not a fixed number: how many there are is itself a fact about the gene, and capping the list at three hid that *tcdC* has no more than three while *cdtB* has ten. Order of preference follows the panel's own criterion: coverage at scale, specificity margin, repeat hairpin, primer composition. The sequences are in `alternativas.tsv`, which is not published.
+**Every** candidate that passes the hard filters is listed, not a fixed number: how many there are is itself a fact about the gene, and capping the list at three hid that *tcdC* has no more than three while *cdtB* has ten. Order of preference follows the panel's own criterion: coverage at scale, specificity margin, repeat hairpin, primer composition. The sequences are in [`../panel/alternatives.tsv`](../panel/alternatives.tsv).
 
 | Gene | Order | Rank | Design coverage | At scale | Margin | Amplicones espurios | Horquilla | Actividad | A tener en cuenta |
 |---|---|---|---|---|---|---|---|---|---|

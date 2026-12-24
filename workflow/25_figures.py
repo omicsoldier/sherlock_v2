@@ -512,12 +512,11 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
 def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
     """Los haplotipos de cada sitio, con la base coloreada donde hay variación.
 
-    Las bases del sitio NO se dibujan todas: el sitio es lo que el crRNA
-    reconoce, y pintar sus 28 posiciones con un color por nucleótido publicaría
-    la secuencia del panel, que este repositorio no publica (D01). Lo que se
-    colorea son solo las posiciones donde los haplotipos difieren entre sí —una
-    o dos por gen—, que es además lo único que la figura tiene que enseñar
-    (D57).
+    Solo se colorean las posiciones donde los haplotipos difieren entre sí
+    —una o dos por gen—, que es lo único que la figura tiene que enseñar: el
+    resto del sitio es idéntico en todos los aislados, y el gris uniforme lo
+    dice mejor que 28 celdas de colores. La secuencia completa de cada oligo
+    está publicada en docs/panel/ (D57, D61).
     """
     sint = leer(data / "09_report" / "sintesis.tsv")
     ol = leer(data / "07_oligos" / "oligos.tsv")
@@ -605,8 +604,9 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
     guarda(fig, out, "fig8_site_haplotypes", hechas,
            "every haplotype of each chosen site, with the number of isolates "
            "carrying it. Four of the six sites have a single haplotype across "
-           "the whole set; only the positions where haplotypes differ are "
-           "coloured by nucleotide, so the site's sequence is not published")
+           "the whole set. Only the positions where haplotypes differ carry a "
+           "nucleotide colour: the rest is identical everywhere, and uniform "
+           "grey says that better than 28 coloured cells would")
 
 
 def fig_dominios(data: Path, out: Path, hechas: list, faltan: list) -> None:

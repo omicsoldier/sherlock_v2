@@ -11,6 +11,6 @@ None shows sequences: only positions and measurements. That is why this folder i
 - **fig5_crrna_folding** — the hairpin the enzyme recognises against the available spacer; points away from the green band are guides that may not load
 - **fig6_variation_per_gene** — polymorphic sites per 100 nt along each gene, with the crRNA site marked. The targets sit in the quiet stretches, and tcdB's variation is spread rather than clustered — which is why it has fewest eligible candidates
 - **fig7_candidates_per_gene** — how many designs each gene starts from and which filter the rest fall to. Explains why some genes have ten alternatives and others three
-- **fig8_site_haplotypes** — every haplotype of each chosen site, with the number of isolates carrying it. Four of the six sites have a single haplotype across the whole set; only the positions where haplotypes differ are coloured by nucleotide, so the site's sequence is not published
+- **fig8_site_haplotypes** — every haplotype of each chosen site, with the number of isolates carrying it. Four of the six sites have a single haplotype across the whole set. Only the positions where haplotypes differ carry a nucleotide colour: the rest is identical everywhere, and uniform grey says that better than 28 coloured cells would
 - **fig9_protein_domains** — UniProt's annotated regions for each protein, with every candidate and the panel's target on them. *tcdB*'s target sits in the CROPS repeats, the most variable part of the gene, which is why that channel has the lowest coverage
 

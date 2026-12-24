@@ -18,6 +18,11 @@ Full references are in the README's [References](../README.md) section.
 
 ## D01 — The spacer is the reverse complement of the transcript
 
+> **Superseded in part by D61.** This decision also established that no sequence
+> would be published from this repository. The team decided otherwise, and the
+> panel is now in [`docs/panel/`](panel/). What that decision was based on, and
+> what it costs, is in D61. Everything below about orientation stands.
+
 **Status:** confirmed
 
 **Context.** A crRNA consists of a 5' direct repeat followed by a 28 nt spacer.
@@ -3136,5 +3141,48 @@ sensitivity, specificity and limit of detection are experimental quantities, the
 positivity threshold comes from the bench (D25), crRNA interference is unmeasured
 in the literature (D44), and no computation can say whether the enzyme in the
 tube behaves as a model trained on Lassa virus predicts.
+
+---
+
+## D61 — The panel is published
+
+**Decision.** The oligos are now in the repository, in `docs/panel/`: a TSV to
+order from, the eligible alternatives for every gene, and a readable document
+saying what each oligo is and how well it performs. This reverses the part of
+D01 that kept every sequence out of version control.
+
+**Who decided, and on what basis.** The team, after being told plainly what it
+costs: this repository is public, git keeps history permanently, and a sequence
+committed once cannot be unpublished by deleting it later. That matters for
+novelty if a patent is intended, for priority if a paper is intended, and for
+who may use the design before its authors do. The decision was taken anyway, and
+it is a legitimate one — published oligo sequences are the norm in diagnostic
+papers, and a design nobody can obtain is a design nobody can check or build on.
+
+**What is published, and what is not.** The design: 24 oligos of the panel and
+every alternative candidate per gene, with coverage, margin and caveats beside
+each. Not published, and for a different reason: `data/`, which holds the
+downloaded genomes and the intermediate files — gigabytes the pipeline rebuilds
+from NCBI, with the accessions and the date in the provenance manifest. That
+exclusion was never about confidentiality and does not change.
+
+No patient data, clinical records or project documents are in this repository,
+and none ever were.
+
+**What had to change besides adding the files.** The claim that sequences are
+not published was written in seven places: the README's data-handling section
+and its layout description, three generated reports, the figure inventory, and
+the comment in module 09 explaining why the public report strips the sequence
+block. All of them now say where the panel is. The figure that colours only the
+positions where haplotypes differ keeps doing so — but for legibility, not
+confidentiality: the rest of the site is identical in every isolate, and uniform
+grey says that better than 28 coloured cells.
+
+**A note on what publishing does not change.** The panel is computational. It
+has not been validated at the bench, its limit of detection is unknown, and the
+caveats in the reports apply to anyone who picks it up — the direct repeat still
+carries one G more than any natural *L. wadei* repeat (D08), crRNA interference
+is unmeasured (D44), and the RT027 discriminant lowers its own signal by design
+(D40). Publishing a design makes it checkable; it does not make it validated.
 
 ---
