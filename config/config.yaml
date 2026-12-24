@@ -273,3 +273,10 @@ panel:
   # que con él llegaría a 111/111—, pero cada uno es un oligo más que pedir, así
   # que la lista se decide aquí y no se amplía sola (D48).
   coctel: [tcdA, tcdB, tcdC, cdtA, cdtB]   # gluD no admite respaldo dentro de su amplicón (D49)
+  # Segundo canal: gen -> rango de otro candidato del módulo 07, con sus propios
+  # partidores. Es más caro que un cóctel —tres oligos en vez de uno, y un
+  # segundo amplicón que compite en la misma reacción— y por eso solo se usa
+  # donde el cóctel no es posible. gluD es ese caso: ninguna ventana de su
+  # amplicón pasa a la vez margen, horquilla y sitio flanqueante (D50).
+  segundo_canal:
+    gluD: 3   # amplicón 1-93, separado 200 nt del que ya se amplifica (293-384)

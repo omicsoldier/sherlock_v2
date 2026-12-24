@@ -116,9 +116,12 @@ def main():
     # subestima el panel que de verdad se va a sintetizar: el cóctel existe
     # justo para alcanzar los aislados que el primer crRNA no toca, y el módulo
     # los contaba como fallos porque solo miraba las filas de tipo crRNA (D48).
+    # Incluye tanto el segundo crRNA del cóctel como el del segundo canal: los
+    # dos son parte del panel que se sintetiza, y lo que se quiere medir es lo
+    # que el panel detecta en conjunto (D48, D50).
     coctel_sitios: Dict[str, List[str]] = {}
     for r in csv.DictReader(open(f_sel), delimiter="\t"):
-        if r["tipo"] == "crrna_coctel":
+        if r["tipo"] in ("crrna_coctel", "crRNA_canal2"):
             cr = r["secuencia"].upper().replace("U", "T")
             dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
             spacer = cr[len(dr):] if cr.startswith(dr) else cr[-28:]

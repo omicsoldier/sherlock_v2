@@ -105,6 +105,18 @@ def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
             # que el sitio tal cual está en el genoma es su revcomp.
             spacer = seq[len(dr):] if seq.startswith(dr) else seq
             d["sitio"] = revcomp(spacer)
+        elif r.get("tipo") == "crRNA_canal2":
+            # Segundo canal: su propio amplicón y sus propios partidores, así
+            # que se mide como una sonda aparte del gen, no como cóctel. Sin
+            # esto el módulo volvería a medir un panel que no es el que se
+            # sintetiza, que es el error de D48 (D50).
+            spacer = seq[len(dr):] if seq.startswith(dr) else seq
+            sondas[f"{gen}:canal2"] = {"sitio": revcomp(spacer)}
+        elif r.get("tipo") == "partidor_fw_T7_canal2":
+            sondas.setdefault(f"{gen}:canal2", {})["partidor"] = (
+                seq.split(t7)[-1] if t7 in seq else seq)
+        elif r.get("tipo") == "partidor_rv_canal2":
+            sondas.setdefault(f"{gen}:canal2", {})["partidor_rv"] = seq
         elif r.get("tipo") == "crrna_coctel":
             # El segundo crRNA del cóctel, aparte. Se mide junto al primero para
             # saber qué añade de verdad a esta escala, sin mezclarlo con él: la

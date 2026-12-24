@@ -181,9 +181,27 @@ def main():
             continue
         elegidos[gen] = fila
 
+    # Segundo canal: tiene su propio amplicón y sus propios partidores, así que
+    # necesita su propio molde. Sin él, el piloto no puede comprobar ese canal, y
+    # un canal del panel sin control positivo es un canal que no se valida (D50).
+    base_de = {g: g for g in elegidos}
+    for r in csv.DictReader(open(f_sel), delimiter="\t"):
+        if r["tipo"] != "crRNA_canal2":
+            continue
+        gen = r["gen"]
+        crrna = r["secuencia"].upper().replace("U", "T")
+        fila = next((x for x in ol if x["gene"] == gen
+                     and x["spacer_dna"].upper() in crrna), None)
+        if fila:
+            clave = f"{gen}_b"
+            elegidos[clave] = fila
+            base_de[clave] = gen
+            log(f"{clave}: molde del segundo canal, amplicón "
+                f"{fila['amplicon_ref_inicio']}-{fila['amplicon_ref_fin']}")
+
     seqs_gen = {}
     for gen, r in elegidos.items():
-        f = data / "03_cds" / f"{gen}.fasta"
+        f = data / "03_cds" / f"{base_de.get(gen, gen)}.fasta"
         s = {n.split("|")[0]: v for n, v in read_fasta(f).items()}
         ref = s.get(ref_acc)
         if not ref:

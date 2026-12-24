@@ -460,6 +460,47 @@ def main() -> int:
             sint.append({"gen": gene, "tipo": "partidor_rv",
                          "nombre": f"{gene}_rv{i}", "secuencia": p,
                          "largo": len(p), "quimica": "DNA"})
+    # Segundo canal: otro candidato del mismo gen, con sus propios partidores.
+    # No es un cóctel —el cóctel comparte amplicón y cuesta un oligo— sino una
+    # segunda región que se amplifica aparte, tres oligos, para los genes donde
+    # dentro del amplicón no hay ninguna ventana viable. Se exige que el
+    # candidato pase los mismos filtros duros que el panel y que su amplicón no
+    # solape con el del primero: si solapara, compartiría la variante que
+    # rompería al primero y no sería respaldo (D50).
+    for gene, rango in (cfg.get("panel", {}).get("segundo_canal") or {}).items():
+        if gene not in elegidos:
+            continue
+        alt = next((f for f in filas if f["gene"] == gene
+                    and int(f["rango"]) == int(rango)), None)
+        if alt is None:
+            log(f"  AVISO: {gene} r{rango} no existe; no hay segundo canal")
+            continue
+        if alt["veredicto"] == "RIESGO" or (
+                0 <= alt["margen"] < cfg_r["min_margen_spacer"]):
+            log(f"  AVISO: {gene} r{rango} no pasa los filtros duros; "
+                f"no entra como segundo canal")
+            continue
+        p1 = elegidos[gene]
+        a1 = (int(p1["amplicon_ref_inicio"] or 0), int(p1["amplicon_ref_fin"] or 0))
+        a2 = (int(alt["amplicon_ref_inicio"] or 0), int(alt["amplicon_ref_fin"] or 0))
+        if a1[0] <= a2[1] and a2[0] <= a1[1]:
+            log(f"  AVISO: el amplicón de {gene} r{rango} solapa con el del "
+                f"panel; no entra como segundo canal")
+            continue
+        sint.append({"gen": gene, "tipo": "crRNA_canal2",
+                     "nombre": f"crRNA_{gene}_b", "secuencia": alt["crRNA"],
+                     "largo": alt["crRNA_largo"], "quimica": "RNA"})
+        for i, q in enumerate(alt["primer_fw_T7"].split(), 1):
+            sint.append({"gen": gene, "tipo": "partidor_fw_T7_canal2",
+                         "nombre": f"{gene}_b_fw{i}", "secuencia": q,
+                         "largo": len(q), "quimica": "DNA"})
+        for i, q in enumerate(alt["primer_rv"].split(), 1):
+            sint.append({"gen": gene, "tipo": "partidor_rv_canal2",
+                         "nombre": f"{gene}_b_rv{i}", "secuencia": q,
+                         "largo": len(q), "quimica": "DNA"})
+        log(f"  + segundo canal para {gene}: r{rango}, "
+            f"amplicón {a2[0]}-{a2[1]} (el del panel es {a1[0]}-{a1[1]})")
+
     # Segundo crRNA del cóctel, si el módulo 21 propuso alguno. Va en la lista
     # de síntesis porque es parte del panel: sin él, tcdB deja fuera los
     # aislados que su primer crRNA no alcanza. El módulo 21 corre después de

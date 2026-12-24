@@ -2494,3 +2494,99 @@ gone. Running the module caught it immediately. The linter finds candidates; onl
 execution confirms them.
 
 ---
+
+## D50 — A second channel for gluD, with primers of its own
+
+**Decision.** *gluD* gets a second crRNA after all, but not as a cocktail: as a
+**second channel**, in a different amplicon with its own primer pair. Three more
+oligos instead of one. The synthesis list goes to **27 oligos: 12 crRNA and 15
+primers**.
+
+**Why it could not be a cocktail.** D49 measured it: of the ten non-overlapping
+windows in *gluD*'s amplicon, none clears margin, hairpin and flanking site at
+once. The ones with an intact hairpin sit at margin 1 with PFS G; those reaching
+margin 3 deform the hairpin to 27/36 or 16/36. That is the tension D47 found in
+this gene — it is conserved outside the species as well as within it — and no
+choice of window inside that amplicon escapes it.
+
+**Which candidate, and why not the obvious one.** Module 06 offers five
+alternatives for *gluD*. Put through the panel's own filters:
+
+| Candidate | Design coverage | Margin | Spurious amplicons | Hairpin | At scale |
+|---|---|---|---|---|---|
+| r1 | 329/329 | 4 | 0 | **0.444** | 99.97 % |
+| **r3** | **329/329** | **3** | **0** | **1.000** | **99.90 %** |
+| r4 | 289/329 | 6 | 1 | 1.000 | 89.78 % |
+| r5 | 327/329 | 2 | 2 | 0.000 | 100.00 % |
+| r6 | 328/329 | 3 | 9 | 1.000 | 100.00 % |
+
+r1 is the one that looks best on paper — full coverage, margin 4, nothing
+spurious, the highest coverage at scale of the viable ones — and it is
+**discarded for its hairpin at 44 %, with six spacer bases paired against the
+repeat**. That is exactly the failure D47 corrected in *cdtA*: a deformed hairpin
+is a guide that may never load, and no other figure compensates for it. r5 and r6
+fail too, one on margin and the other with nine spurious amplicons in the family.
+What is left is **r3**, at the cost of a margin of 3, the panel's minimum.
+
+**That it is really a second channel, not a disguised cocktail.** Three
+measurements, because a backup that shares anything with the first one is not a
+backup:
+
+| | |
+|---|---|
+| Amplicons | 1-93 against the panel's 293-384: **200 nt apart, no overlap** |
+| Mismatches between the two spacers | **21 of 28** |
+| Spurious amplicons, 15 primers against 65 species | **0** |
+| Cross-amplification between channels | **0** |
+| Mismatches against any foreign gene | ≥ 7 |
+| Synthetic templates | 11, no failures, all primer sets mutually orthogonal |
+
+**What it buys at scale: nothing, and that is the finding.** Measured over the
+same 3,134 genomes, the second channel covers **99.90 %** (3,129 of 3,132) against
+the first channel's 99.97 % (3,131). More to the point, the genomes they miss
+overlap:
+
+| | |
+|---|---|
+| Genomes the first channel misses | 1 (`GCF_004314885.1`) |
+| Genomes the second channel misses | 3, **including that same one** |
+| Covered by the pair | 3,131 of 3,132 = **99.97 %** |
+
+The single genome the panel's crRNA does not reach is not reached by the second
+channel either, and the second adds two misses of its own. **The pair covers
+exactly what the first channel covered alone.** So this channel contributes no
+coverage whatsoever — unlike *tcdB*'s cocktail, which recovers twenty genomes for
+one oligo.
+
+**What it costs, stated plainly.** Three oligos rather than one, and a second
+region competing for enzyme and nucleotides in the same reaction. Competition
+between amplicons in a multiplex RPA is not something this pipeline can predict,
+and the pilot is what will say whether running the two *gluD* channels together
+costs sensitivity in either.
+
+**So the honest balance is this.** The second *gluD* channel is pure redundancy:
+its only value is that the species control keeps reporting if the first crRNA
+fails at the bench — a bad oligo batch, a site that folds up in the reaction, a
+variant none of the 3,134 genomes shows. That is a real risk for the one channel
+that tells the operator whether the sample contains *C. difficile* at all, and
+whether the whole result can be read. But it is insurance bought with three
+oligos and an unmeasured competition effect, and it is the worst cost-to-coverage
+ratio in the panel. Keeping it or dropping it is a laboratory decision; the
+config names it, and removing one line removes the three oligos.
+
+**Three measurement gaps this opened, and the same lesson as D48.** The second
+channel introduces a new row type in the synthesis list, and three modules did
+not know it existed, so once again **the panel being measured was not the panel
+being synthesised**:
+
+- Module 17 did not measure it, since it only recognised `crRNA` and
+  `crrna_coctel` rows.
+- Module 14 did not count it either.
+- Module 12 built no template for it — and a channel in the panel with no
+  positive control is a channel the pilot cannot validate.
+
+All three now read it. The lesson is the one already written in D48, and it
+repeated because adding a channel type is exactly the kind of change that leaves
+the measuring modules behind.
+
+---
