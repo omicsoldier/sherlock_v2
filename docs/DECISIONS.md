@@ -3228,3 +3228,53 @@ figures in the README fails on text split across two lines, and a grep for
 decision references reads `D63` out of the strain name `CD630Derm`.
 
 ---
+
+## D63 — Deep audit: three modules that crashed instead of explaining
+
+**Decision.** Modules 17, 19 and 21 now stop with a message when the panel is
+missing, as every other module already did. Two claims in the README were made
+precise.
+
+**What the audit checked.** Not a re-run of the usual tests, but the things
+nobody had looked at since the panel became public:
+
+- **The published oligos against their source.** All 24 match
+  `sintesis.tsv` exactly; every declared length matches its sequence; the
+  alphabet is right for each chemistry; every crRNA is repeat + 28 nt and its
+  reverse complement is present in the gene's CDS; the T7 promoter is on every
+  forward and no reverse; and every primer is locatable on its own gene in the
+  expected orientation.
+- **The templates, which had never been audited this way.** Each carries T7 and
+  its declared transcript length is right; each positive contains its own crRNA
+  site and both its primers; the allele negative differs from its positive by
+  **exactly one base**, which is the whole point of it; and no template would
+  amplify with another channel's primers.
+- **The decision log.** 60 decisions, D01 to D62, no duplicates, no dangling
+  citations. The gaps at D20 and D21 are the documented ones.
+- **A clean clone from GitHub**, which is the only way to see what a reader
+  actually receives.
+
+**What it found.** Three modules — the scale validation, the paralogue check and
+the cocktail — opened `sintesis.tsv` without checking it exists, so in a fresh
+clone they died with a traceback. Every other module says what is missing and
+which module to run. For someone cloning the repository and trying it out, a
+traceback reads as broken code rather than absent data, and that is the first
+impression the repository makes.
+
+**Two claims made precise.** The README said "39 unit tests"; 39 is the number
+with data present, and a fresh clone runs 31 because the eight coherence tests
+skip themselves when there is no panel. And the author's GitHub account was
+wrong, which D62 already records.
+
+**What held.** Everything else: the linter across 28 modules, every internal
+link in the README, the whole tail of the pipeline from module 09 to module 28
+run end to end, and the published panel still identical to its source after all
+of it.
+
+**A note on the audit's own false alarms**, now three times recorded: a grep for
+decision references reads `D63` out of `CD630Derm`; a check for figures in the
+README fails on text split across two lines; and a pattern looking for a status
+line misses D01, whose status sits below the note added by D61. None of the
+three is a defect, and each has cost time more than once.
+
+---

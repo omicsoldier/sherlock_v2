@@ -37,7 +37,7 @@ from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
-from common import log, revcomp
+from common import die, log, revcomp
 
 API = ("https://api.ncbi.nlm.nih.gov/datasets/v2alpha/genome/taxon/1496/"
        "dataset_report?filters.assembly_source=refseq&page_size=1000")
@@ -89,8 +89,10 @@ def de_calidad(g: dict) -> bool:
 def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
     """Del panel: por gen, el sitio del crRNA y un partidor, en DNA."""
     import csv
-    sint = list(csv.DictReader(
-        open(data / "09_report" / "sintesis.tsv"), delimiter="\t"))
+    f_sint = data / "09_report" / "sintesis.tsv"
+    if not f_sint.is_file():
+        die("falta data/09_report/sintesis.tsv: ejecuta antes el módulo 09")
+    sint = list(csv.DictReader(open(f_sint), delimiter="\t"))
     cfg = common.load_config()
     dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
     t7 = cfg["oligos"].get("t7_promoter", "TAATACGACTCACTATAG").upper()

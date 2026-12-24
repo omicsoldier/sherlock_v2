@@ -38,7 +38,7 @@ from typing import Dict, List, Set
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
-from common import log, read_fasta, revcomp
+from common import die, log, read_fasta, revcomp
 
 LARGO_SPACER = 28
 
@@ -88,8 +88,11 @@ def main() -> int:
 
     # El sitio y el amplicón que el panel usa para cada gen.
     panel: Dict[str, str] = {}
+    f_sint = data / "09_report" / "sintesis.tsv"
+    if not f_sint.is_file():
+        die("falta data/09_report/sintesis.tsv: ejecuta antes el módulo 09")
     for r in csv.DictReader(
-            open(data / "09_report" / "sintesis.tsv"), delimiter="\t"):
+            open(f_sint), delimiter="\t"):
         if r.get("tipo") == "crRNA":
             s = r["secuencia"].upper().replace("U", "T")
             panel[r["gen"]] = revcomp(s[len(dr):] if s.startswith(dr) else s)

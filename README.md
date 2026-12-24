@@ -360,7 +360,7 @@ strains without the CdtLoc — not detection failure.
 | RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
-| Unit tests | 39, all passing, including 8 that re-check the panel's scientific coherence against the decisions that justify it |
+| Unit tests | 39 with data present, all passing. Eight of them re-check the panel's scientific coherence against the decisions that justify it, and skip themselves in a fresh clone, where 31 run |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
 The 16S internal control was additionally checked against the NCBI curated
@@ -777,7 +777,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D62)
+  evidence and its citation (D01–D63)
 
 ---
 

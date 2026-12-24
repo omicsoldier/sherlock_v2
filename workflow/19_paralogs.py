@@ -40,7 +40,7 @@ from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
-from common import log, read_fasta, revcomp
+from common import die, log, read_fasta, revcomp
 
 # Identidad a partir de la cual dos secuencias se consideran emparentadas lo
 # bastante como para que convenga mirarlas. Por debajo de este valor, un crRNA
@@ -117,8 +117,11 @@ def main() -> int:
     log("\n¿Reconoce algún crRNA del panel una secuencia que no es su gen?")
     dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
     spacers: Dict[str, str] = {}
+    f_sint = data / "09_report" / "sintesis.tsv"
+    if not f_sint.is_file():
+        die("falta data/09_report/sintesis.tsv: ejecuta antes el módulo 09")
     for r_ in csv.DictReader(
-            open(data / "09_report" / "sintesis.tsv"), delimiter="\t"):
+            open(f_sint), delimiter="\t"):
         if r_.get("tipo") == "crRNA":
             s = r_["secuencia"].upper().replace("U", "T")
             spacers[r_["gen"]] = s[len(dr):] if s.startswith(dr) else s
