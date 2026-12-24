@@ -31,6 +31,7 @@ import argparse
 import csv
 import json
 import random
+from typing import Dict, List
 import subprocess
 import sys
 import urllib.parse
@@ -112,6 +113,22 @@ def main():
                   and x["spacer_dna"].upper() in cr), None)
         if d:
             panel[r["gen"]] = d
+    # Sitios del segundo crRNA, si el panel lleva cóctel. Sin esto la medida
+    # subestima el panel que de verdad se va a sintetizar: el cóctel existe
+    # justo para alcanzar los aislados que el primer crRNA no toca, y el módulo
+    # los contaba como fallos porque solo miraba las filas de tipo crRNA (D48).
+    coctel_sitios: Dict[str, List[str]] = {}
+    for r in csv.DictReader(open(f_sel), delimiter="\t"):
+        if r["tipo"] == "crrna_coctel":
+            cr = r["secuencia"].upper().replace("U", "T")
+            dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+            spacer = cr[len(dr):] if cr.startswith(dr) else cr[-28:]
+            coctel_sitios.setdefault(r["gen"], []).append(revcomp(spacer))
+    if coctel_sitios:
+        log("cóctel en el panel: "
+            + ", ".join(f"{g} (+{len(v)} crRNA)"
+                        for g, v in sorted(coctel_sitios.items())))
+
     if not panel:
         die("no se pudo emparejar el panel con sus diseños")
     log(f"panel a validar: {', '.join(sorted(panel))}")
@@ -162,12 +179,14 @@ def main():
         fws = [x.replace(cfg["oligos"]["t7_promoter"].upper(), "")
                for x in d["primer_fw_T7"].upper().split() if x]
         rvs = [x for x in d["primer_rv"].upper().split() if x]
-        n_sitio = n_amp = n_gen = 0
+        n_sitio = n_amp = n_gen = n_coctel = 0
         for f in fnas:
             seqs = read_fasta(f)
             todo = "".join(seqs.values()).upper()
             rc = revcomp(todo)
             hay_sitio = sitio in todo or sitio in rc
+            hay_coctel = hay_sitio or any(
+                x in todo or x in rc for x in coctel_sitios.get(gene, []))
             # Si el gen está presente se decide con anclas tomadas de OTRAS
             # partes del gen, nunca del propio sitio: usar un tramo del spacer
             # haría la medida circular, porque un sitio ausente arrastraría al
@@ -187,6 +206,7 @@ def main():
             n_sitio += hay_sitio
             n_amp += hay_amp
             n_gen += hay_gen
+            n_coctel += hay_coctel
         filas.append({
             "gene": gene, "ensamblados": len(fnas),
             "con_el_sitio": n_sitio,
@@ -194,7 +214,10 @@ def main():
             "con_el_gen": n_gen,
             "frac_sitio": f"{n_sitio / len(fnas):.3f}" if fnas else "0",
             "frac_sitio_entre_los_que_tienen_el_gen":
-                f"{min(1.0, n_sitio / n_gen):.3f}" if n_gen else "-"})
+                f"{min(1.0, n_sitio / n_gen):.3f}" if n_gen else "-",
+            "con_el_sitio_o_el_coctel": n_coctel,
+            "frac_con_coctel":
+                f"{min(1.0, n_coctel / n_gen):.3f}" if n_gen else "-"})
 
     f_out = out / "holdout.tsv"
     with open(f_out, "w", newline="") as fh:

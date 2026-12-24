@@ -103,6 +103,8 @@ def main() -> int:
         refs[f.stem] = (el or next(iter(sq.values()))).upper().replace("-", "")
 
     filas: List[dict] = []
+
+    oligos: List[dict] = []
     for gen in sorted(panel):
         if args.gen and gen != args.gen:
             continue
@@ -211,6 +213,16 @@ def main() -> int:
         log(f"  entre los dos sitios del cóctel: {entre} desajustes, "
             f"separados {sep} nt {'sin solape' if sep >= LARGO_SPACER else 'CON SOLAPE'}")
         log(f"  coste: un oligo más; comparte los partidores del panel\n")
+        # El oligo, aparte y con su secuencia, para que el módulo 09 pueda
+        # ponerlo en la lista de síntesis. Va bajo data/, que no se publica,
+        # igual que el resto del panel (D01, D48).
+        oligos.append({
+            "gen": gen, "tipo": "crrna_coctel",
+            "nombre": f"{gen}_crRNA_b",
+            "secuencia": (dr + revcomp(mejor["sitio"])).replace("T", "U"),
+            "largo": len(dr) + LARGO_SPACER,
+            "quimica": "RNA",
+        })
         filas.append({
             "gen": gen, "offset_en_amplicon": mejor["offset"],
             "cobertura_solo": f"{mejor['cobertura']}/{len(seqs)}",
@@ -221,6 +233,12 @@ def main() -> int:
             "desajustes_entre_los_dos": entre, "separacion_nt": sep,
         })
 
+    if oligos:
+        with open(out / "coctel_oligos.tsv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                               fieldnames=list(oligos[0].keys()))
+            w.writeheader()
+            w.writerows(oligos)
     if filas:
         with open(out / "coctel.tsv", "w", newline="") as fh:
             w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",

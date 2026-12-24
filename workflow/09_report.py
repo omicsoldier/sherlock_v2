@@ -135,7 +135,8 @@ def cargar(data: Path) -> List[dict]:
 
 
 def seleccionar(filas: List[dict], cfg_r: dict,
-                roles: Dict[str, str] | None = None) -> Dict[str, dict]:
+                roles: Dict[str, str] | None = None,
+                cfg: dict | None = None) -> Dict[str, dict]:
     """Un candidato por gen: filtros duros y después orden lexicográfico.
 
     Solo entran en el panel los genes cuyo rol lo pide —blanco o marcador de
@@ -143,6 +144,7 @@ def seleccionar(filas: List[dict], cfg_r: dict,
     comparar, pero no se piden a síntesis: es lo que distingue a gluD, que es el
     marcador, de tpiA, que lo fue hasta que la base de exclusión creció (D47).
     """
+    cfg = cfg or {}
     elegidos: Dict[str, dict] = {}
     for gene in sorted({f["gene"] for f in filas}):
         if roles and roles.get(gene) not in (None, "target", "species_marker"):
@@ -185,6 +187,18 @@ def seleccionar(filas: List[dict], cfg_r: dict,
                 -f["act"],
                 -f["accesibilidad"])
         mejor = sorted(f_desc, key=clave)[0]
+        # Un diseño fijado en el config gana al criterio, pero solo si sigue
+        # pasando los filtros duros: fijar a mano no es saltarse la
+        # especificidad, es desempatar entre candidatos que ya son aptos (D48).
+        fijo = (cfg.get("panel", {}).get("fijados") or {}).get(gene)
+        if fijo is not None:
+            elegido = [f for f in f_desc if int(f["rango"]) == int(fijo)]
+            if elegido:
+                mejor = elegido[0]
+                mejor["fijado"] = True
+            else:
+                log(f"  AVISO: {gene} r{fijo} está fijado en el config pero no "
+                    f"pasa los filtros; se usa el criterio automático")
         mejor["descartados"] = len(cand) - len(aptos)
         mejor["sin_apto"] = not aptos
         elegidos[gene] = mejor
@@ -216,7 +230,7 @@ def main() -> int:
 
     filas = cargar(data)
     log(f"Diseños integrados: {len(filas)}")
-    elegidos = seleccionar(filas, cfg_r, {g: (d.get("role") if isinstance(d, dict) else None) for g, d in cfg["genes"].items()})
+    elegidos = seleccionar(filas, cfg_r, {g: (d.get("role") if isinstance(d, dict) else None) for g, d in cfg["genes"].items()}, cfg)
 
     # largo de cada gen, desde la referencia alineada
     largos: Dict[str, int] = {}
@@ -445,6 +459,24 @@ def main() -> int:
             sint.append({"gen": gene, "tipo": "partidor_rv",
                          "nombre": f"{gene}_rv{i}", "secuencia": p,
                          "largo": len(p), "quimica": "DNA"})
+    # Segundo crRNA del cóctel, si el módulo 21 propuso alguno. Va en la lista
+    # de síntesis porque es parte del panel: sin él, tcdB deja fuera los
+    # aislados que su primer crRNA no alcanza. El módulo 21 corre después de
+    # este, así que la primera vez el fichero no existe todavía y el oligo
+    # entra en la pasada siguiente; run_all.sh ejecuta los dos en orden (D48).
+    coctel = data / "21_cocktail" / "coctel_oligos.tsv"
+    if coctel.exists():
+        ya = {(o["gen"], o.get("nombre")) for o in sint}
+        for o in csv.DictReader(open(coctel), delimiter="\t"):
+            # Solo si el gen sigue en el panel: un cóctel calculado para un
+            # diseño que ya no se usa no vale, porque el segundo sitio se eligió
+            # dentro del amplicón de aquel.
+            pedidos = cfg.get("panel", {}).get("coctel") or []
+            if (o["gen"] in elegidos and o["gen"] in pedidos
+                    and (o["gen"], o["nombre"]) not in ya):
+                sint.append({k: o.get(k, "") for k in sint[0].keys()})
+                log(f"  + crRNA de cóctel para {o['gen']} (módulo 21)")
+
     with open(out / "sintesis.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, delimiter="\t", fieldnames=list(sint[0].keys()))
         w.writeheader()

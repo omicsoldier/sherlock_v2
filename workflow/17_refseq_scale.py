@@ -105,6 +105,13 @@ def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
             # que el sitio tal cual está en el genoma es su revcomp.
             spacer = seq[len(dr):] if seq.startswith(dr) else seq
             d["sitio"] = revcomp(spacer)
+        elif r.get("tipo") == "crrna_coctel":
+            # El segundo crRNA del cóctel, aparte. Se mide junto al primero para
+            # saber qué añade de verdad a esta escala, sin mezclarlo con él: la
+            # cobertura del panel que se sintetiza es la de los dos juntos, pero
+            # conviene ver cuánto pone cada uno (D48).
+            spacer = seq[len(dr):] if seq.startswith(dr) else seq
+            d.setdefault("sitios_coctel", []).append(revcomp(spacer))
         elif r.get("tipo") == "partidor_fw_T7":
             d["partidor"] = seq.split(t7)[-1] if t7 in seq else seq
         elif r.get("tipo") == "partidor_rv":
@@ -202,6 +209,7 @@ def main() -> int:
     # denominador en lugar de contar como fallo (D38).
     presentes = {g: 0 for g in genes}
     acierta = {g: 0 for g in genes}
+    con_coctel = {g: 0 for g in genes}
     fallos: List[dict] = []
     hechos = 0
     por_gen: Dict[str, List[str]] = {}
@@ -235,6 +243,10 @@ def main() -> int:
             # Primero, por gen, si el gen está: lo decide la unión de todas
             # sus sondas, de modo que el denominador no dependa del diseño.
             sitio_de = {g: busca(texto, sondas[g]["sitio"]) for g in genes}
+            coctel_de = {
+                g: sitio_de[g] or any(
+                    busca(texto, x) for x in sondas[g].get("sitios_coctel", []))
+                for g in genes}
             votos_testigo = {
                 g: sum(1 for sitio in sitios if busca(texto, sitio))
                 for g, sitios in testigos.items()}
@@ -276,6 +288,8 @@ def main() -> int:
             for clave in genes:
                 if gen_esta[clave.split(":")[0]]:
                     presentes[clave] += 1
+                    if coctel_de[clave]:
+                        con_coctel[clave] += 1
                     if sitio_de[clave]:
                         acierta[clave] += 1
                     else:
@@ -288,21 +302,41 @@ def main() -> int:
         shutil.rmtree(tmp, ignore_errors=True)
 
     log(f"\nComprobados {hechos} genomas de RefSeq no usados antes.\n")
-    log(f"{'gen':<8}{'gen presente':>14}{'sitio intacto':>15}{'cobertura':>12}")
+    hay_coctel = any(sondas[g].get("sitios_coctel") for g in genes)
+    cab = f"{'gen':<8}{'gen presente':>14}{'sitio intacto':>15}{'cobertura':>12}"
+    log(cab + ("   con el cóctel" if hay_coctel else ""))
     filas = []
     for g in genes:
         p, a = presentes[g], acierta[g]
         cob = 100.0 * a / p if p else 0.0
-        log(f"{g:<8}{p:>14}{a:>15}{cob:>11.2f}%")
+        extra = ""
+        if sondas[g].get("sitios_coctel"):
+            c = con_coctel[g]
+            extra = f"   {c} ({100.0 * c / p if p else 0:.2f}%)"
+        log(f"{g:<8}{p:>14}{a:>15}{cob:>11.2f}%" + extra)
         filas.append({"gen": g, "genomas_con_el_gen": p,
                       "sitio_intacto": a, "cobertura_pct": round(cob, 2)})
     import csv as _csv
-    with open(out / "cobertura.tsv", "w", newline="") as fh:
+    # Las medidas se acumulan, no se reemplazan. Medir solo el panel borraba las
+    # de los demás candidatos, y entonces el módulo 09 se quedaba sin el dato de
+    # escala con que compara alternativas: volvía a decidir por la cobertura del
+    # conjunto de diseño y recuperaba los diseños que esa misma comparación había
+    # descartado. Cada clave se reescribe con la medida nueva y las que esta
+    # pasada no ha medido se conservan (D48).
+    previas = {}
+    cob = out / "cobertura.tsv"
+    if cob.exists():
+        for r in _csv.DictReader(open(cob), delimiter="\t"):
+            if r.get("gen"):
+                previas[r["gen"]] = r
+    for f in filas:
+        previas[f["gen"]] = f
+    with open(cob, "w", newline="") as fh:
         w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                             fieldnames=["gen", "genomas_con_el_gen",
                                         "sitio_intacto", "cobertura_pct"])
         w.writeheader()
-        w.writerows(filas)
+        w.writerows([previas[k] for k in sorted(previas)])
     if fallos:
         with open(out / "fallos.tsv", "w", newline="") as fh:
             w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",

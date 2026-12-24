@@ -260,3 +260,16 @@ panel:
     cdtA: 6
     tcdC: 7      # como blanco pan-específico aporta poco: no marca toxigenicidad
   comprometidos: 4
+  # Diseños fijados a mano, con su razón escrita. El criterio automático juzga
+  # cada candidato por separado y no puede ver si admite un segundo crRNA que
+  # rescate los aislados que el primero no alcanza: eso es una propiedad del
+  # par, no del diseño. Con tcdB la diferencia pesa más que el desajuste de
+  # margen que separa a los dos candidatos (D48).
+  fijados:
+    tcdB: 7   # r10 cubre un genoma más de 2.720, pero no admite cóctel; r7 sí,
+              # y con él la cobertura del conjunto de diseño llega a 274/274
+  # Genes cuyo segundo crRNA del módulo 21 entra en la lista de síntesis. El
+  # módulo propone uno siempre que encuentre ventana viable —también para cdtA,
+  # que con él llegaría a 111/111—, pero cada uno es un oligo más que pedir, así
+  # que la lista se decide aquí y no se amplía sola (D48).
+  coctel: [tcdB]

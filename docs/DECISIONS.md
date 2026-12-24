@@ -2347,3 +2347,68 @@ cambiarlo altera la lista de síntesis, así que se deja planteado y no se fuerz
 código, que sigue eligiendo por el criterio escrito. El criterio automático no puede
 ver la rescatabilidad: evalúa cada diseño por separado y el cóctel es una propiedad
 del par.
+
+## D48 — tcdB vuelve a r7 con su segundo crRNA, y el cóctel entra en la lista de síntesis
+
+**Decisión.** *tcdB* queda fijado en el diseño r7 y el segundo crRNA que el módulo 21
+propone para él pasa a formar parte del panel. La lista de síntesis sube de 19 a 20
+oligos: 7 crRNA y 13 partidores. El cóctel comparte los partidores del primero, así
+que el canal no cambia de química ni de amplicón.
+
+**Por qué, y qué cuesta.** El criterio corregido en D47 llevaba *tcdB* a r10, que gana
+a r7 por un desajuste de margen (4 frente a 3). A escala los separa **un genoma de
+2.720**, ruido; pero r10 falla un grupo de secuencia de 7 miembros donde r7 falla uno
+de 2, y sobre todo no admite rescate: la única ventana que alcanza a sus ocho
+huérfanos tiene la horquilla a 34/36 y PFS G, que LwaCas13a desfavorece. Con r7 el
+módulo 21 encuentra la ventana +91: cobertura conjunta **274/274**, margen 4,
+horquilla **36/36** intacta, PFS A, 22 desajustes respecto del primer sitio y 50 nt de
+separación sin solape, y 7 desajustes frente a *tcdA*, el gen ajeno más próximo.
+
+**Cómo se fija, para que siga siendo reproducible.** No se tocó el criterio: se añadió
+`panel.fijados` al config, que nombra el diseño y escribe la razón al lado. Un diseño
+fijado gana al orden automático **solo si sigue pasando los filtros duros** —fijar a
+mano desempata entre candidatos aptos, no se salta la especificidad—, y si no los
+pasa, el módulo avisa y usa el criterio. La razón de que esto no pueda resolverlo el
+orden automático es de fondo: evalúa cada candidato por separado y la rescatabilidad
+es una propiedad del par, no del diseño.
+
+**Qué cóctel entra se decide también en el config.** El módulo 21 propone un segundo
+crRNA siempre que encuentre ventana viable, y con el panel actual propone dos: el de
+*tcdB* y uno para *cdtA*, que llevaría ese canal de 110/111 a 111/111 con margen 9.
+Cada uno es un oligo más que pedir, así que `panel.coctel` nombra los que entran. Por
+ahora solo *tcdB*; el de *cdtA* queda propuesto y medido, sin pedirse.
+
+**Tres fallos de medición que esto destapó, los tres del mismo tipo: el panel que se
+mide no era el panel que se sintetiza.**
+
+- **La cobertura a escala se sobreescribía.** El módulo 17 reemplazaba su fichero en
+  cada pasada, así que medir solo el panel borraba las medidas de los demás
+  candidatos, y el módulo 09 se quedaba sin el dato con que compara alternativas:
+  volvía a decidir por la cobertura del conjunto de diseño y **recuperaba los diseños
+  que esa misma comparación había descartado** —*tcdA* volvía al r4 del 89,72 %—. Las
+  medidas se acumulan ahora, y cada clave se reescribe solo si la pasada la vuelve a
+  medir.
+- **El holdout no veía el cóctel.** Tomaba únicamente las filas de tipo `crRNA`, de
+  modo que el segundo crRNA no contaba y los aislados que existe para rescatar
+  seguían contando como fallos.
+- **La validación a escala tampoco lo veía.** Igual que el holdout.
+
+**Lo que el cóctel aporta de verdad, medido en los tres conjuntos.** En el de diseño
+completa la cobertura a 274/274, que es para lo que se eligió. En el conjunto
+independiente del módulo 14 **no rescata nada**: el único ensamblado que el primer
+crRNA de *tcdB* no alcanza se le escapa también al segundo, y la cifra se queda en
+0,992. A escala de RefSeq, en cambio, sí rescata: *tcdB* pasa de **98,64 %** con el
+primer crRNA a **99,38 %** con los dos, recuperando **20 de los 37 genomas** que el
+primero no alcanza. Esa es la cifra que decide la comparación con r10, que se queda en
+98,68 % y no admite segundo crRNA:
+
+| | r10 (criterio automático) | r7 + cóctel (fijado) |
+|---|---|---|
+| Cobertura a escala | 98,68 % | **99,38 %** |
+| Conjunto de diseño | 266/274 | **274/274** |
+| Grupos de secuencia | falla uno de 7 | falla uno de 2 |
+| Oligos | 19 | 20 |
+
+Medir el cóctel era necesario para saber esto: con el módulo 14 solo, la conclusión
+habría sido que no aporta nada, y con el conjunto de diseño solo, que lo completa al
+100 %. Ninguna de las dos describe bien lo que hace.

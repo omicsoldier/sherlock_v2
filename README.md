@@ -187,11 +187,14 @@ halts at the first failure.
 ## Panel
 
 Six targets, with *tcdB* as the primary toxigenicity marker and *gluD* as the
-species marker. Priority order and rationale in D06, D28 and D47.
+species marker. *tcdB* carries a second crRNA inside the same amplicon, sharing
+its primers, which raises that channel from 98.64% to 99.38% at RefSeq scale.
+Twenty oligos in total: 7 crRNA and 13 primers. Priority order and rationale in
+D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
 |---|---|---|
-| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 266/274 |
+| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 274/274 with the second crRNA |
 | *tcdA* | Recommended alongside *tcdB* by clinical literature | 242/242 |
 | *gluD* | Species marker; the GDH antigen used by clinical screening assays | 329/329 |
 | *tcdC* | Basis of the ribotype 027 discriminating crRNA | 269/269 |
@@ -213,10 +216,10 @@ strains without the CdtLoc — not detection failure.
 | Candidate designs passing all geometric checks | 46/46 |
 | Designs with specificity risk | 6, against a 65-species exclusion set |
 | Independent holdout assemblies | 150, none used in design |
-| Holdout detection of target site, given the gene | 1.000 for all six genes |
-| Synthetic templates | 9, no failures, primer sets mutually orthogonal |
-| Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 7 sequences (97.1%) |
-| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 47 total site failures across the panel |
+| Holdout detection of target site, given the gene | 1.000 for five genes, 0.992 for *tcdB* |
+| Synthetic templates | 10, no failures, primer sets mutually orthogonal |
+| Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 2 sequences (98.9%) |
+| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA, 28 once the *tcdB* cocktail is counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 31, all passing |
@@ -256,7 +259,7 @@ gene (D38).
 | *gluD* | 3,132 | 3,131 | 99.97% |
 | *tcdA* | 2,714 | 2,713 | 99.96% |
 | *tcdC* | 2,715 | 2,714 | 99.96% |
-| *tcdB* | 2,720 | 2,684 | 98.68% |
+| *tcdB* | 2,720 | 2,683 | 98.64% (99.38% with the cocktail) |
 
 Scale validation drove two rounds of change. It first replaced three designs,
 halving total failures from 94 to 47: at 329 genomes the *cdtB* design scored
@@ -392,7 +395,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D47)
+  evidence and its citation (D01–D48)
 
 ---
 
