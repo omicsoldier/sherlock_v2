@@ -134,10 +134,19 @@ def cargar(data: Path) -> List[dict]:
     return filas
 
 
-def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
-    """Un candidato por gen: filtros duros y después orden lexicográfico."""
+def seleccionar(filas: List[dict], cfg_r: dict,
+                roles: Dict[str, str] | None = None) -> Dict[str, dict]:
+    """Un candidato por gen: filtros duros y después orden lexicográfico.
+
+    Solo entran en el panel los genes cuyo rol lo pide —blanco o marcador de
+    especie—. Los de contexto se diseñan y se informan, porque sirven para
+    comparar, pero no se piden a síntesis: es lo que distingue a gluD, que es el
+    marcador, de tpiA, que lo fue hasta que la base de exclusión creció (D47).
+    """
     elegidos: Dict[str, dict] = {}
     for gene in sorted({f["gene"] for f in filas}):
+        if roles and roles.get(gene) not in (None, "target", "species_marker"):
+            continue
         cand = [f for f in filas if f["gene"] == gene]
         aptos = [f for f in cand
                  if not (cfg_r["excluir_riesgo"] and f["veredicto"] == "RIESGO")
@@ -150,13 +159,32 @@ def seleccionar(filas: List[dict], cfg_r: dict) -> Dict[str, dict]:
         # predicción mala puede no tener consecuencia; en cambio la
         # amplificación por RPA ocurre sin ninguna proteína que corrija un
         # partidor al 25 % de GC o con un tramo de seis bases iguales (D36).
-        mejor = sorted(f_desc, key=lambda f: (-f["escala_tramo"],
-                                              -f["cob_n"], -f["margen_sat"],
-                                              f["gc_bajo"], f["homopol"],
-                                              -f["margen"],
-                                              -f["plegado_ok"], -f["horquilla"],
-                                              -f["act"],
-                                              -f["accesibilidad"]))[0]
+        # Dónde entra la cobertura del conjunto de diseño. Se mide sobre 111 a
+        # 329 genomas, según el gen; la de escala, sobre 3.134. Cuando existe la
+        # segunda y empata, la primera ya no informa: en cdtA separaba r1 de r5
+        # por un solo genoma de 111 —a escala las dos cubren 705 de 705— y esa
+        # diferencia de nueve décimas de punto bastaba para preferir un margen
+        # de 3 sobre uno de 8. Así que con dato de escala cob_n pasa detrás del
+        # margen, y sin él sigue al frente, porque entonces es la única medida
+        # de cobertura que hay (D47).
+        con_escala = all(f["escala_tramo"] >= 0 for f in f_desc)
+        def clave(f: dict) -> tuple:
+            cobertura_chica = (-f["cob_n"],)
+            margen = (-f["margen_sat"],)
+            primero = margen + cobertura_chica if con_escala else cobertura_chica + margen
+            # La horquilla del repeat va por delante de la composición del
+            # partidor, como D26 dice y la tupla no cumplía: es lo que la enzima
+            # reconoce para cargar la guía, así que si se deforma no hay reacción
+            # que un GC cómodo pueda rescatar. Con el orden anterior cdtA elegía
+            # un diseño con la horquilla al 44 % y once bases del spacer pegadas
+            # al repeat, por tener los partidores mejor compuestos (D47).
+            return (-f["escala_tramo"],) + primero + (
+                -f["plegado_ok"], -f["horquilla"],
+                f["gc_bajo"], f["homopol"],
+                -f["margen"],
+                -f["act"],
+                -f["accesibilidad"])
+        mejor = sorted(f_desc, key=clave)[0]
         mejor["descartados"] = len(cand) - len(aptos)
         mejor["sin_apto"] = not aptos
         elegidos[gene] = mejor
@@ -188,7 +216,7 @@ def main() -> int:
 
     filas = cargar(data)
     log(f"Diseños integrados: {len(filas)}")
-    elegidos = seleccionar(filas, cfg_r)
+    elegidos = seleccionar(filas, cfg_r, {g: (d.get("role") if isinstance(d, dict) else None) for g, d in cfg["genes"].items()})
 
     # largo de cada gen, desde la referencia alineada
     largos: Dict[str, int] = {}

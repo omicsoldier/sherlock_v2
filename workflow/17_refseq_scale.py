@@ -174,7 +174,23 @@ def main() -> int:
                    if g in base and "partidor" in base[g] else {}),
             }
     genes = sorted(sondas)
-    log(f"sondas a medir: {len(genes)}\n")
+
+    # Testigos del denominador. Decidir si el gen está mirando solo las sondas
+    # que se miden deja el denominador a merced del propio diseño: midiendo el
+    # panel hay una sonda por gen, así que un genoma donde ese diseño falla sale
+    # del denominador en vez de contar como fallo, y el diseño que peor cubre es
+    # el que mejor porcentaje saca. Con tcdB la diferencia era de 36 genomas: el
+    # mismo diseño daba 100 % midiendo el panel y 98,68 % midiendo todos los
+    # candidatos, que es la cifra buena. Así que la presencia del gen la votan
+    # siempre todos los diseños del módulo 07, se midan o no (D47).
+    import csv as _c2
+    testigos: Dict[str, List[str]] = {}
+    for r in _c2.DictReader(
+            open(data / "07_oligos" / "oligos.tsv"), delimiter="\t"):
+        testigos.setdefault(r["gene"], []).append(
+            revcomp(r["spacer_dna"].upper()))
+    log(f"sondas a medir: {len(genes)}"
+        f" · testigos del denominador: {sum(len(v) for v in testigos.values())}\n")
 
     # presentes[sonda] = genomas donde el gen está; acierta[sonda] = y el sitio
     # también. Con --candidatos el denominador se toma en común por gen: el gen
@@ -219,6 +235,9 @@ def main() -> int:
             # Primero, por gen, si el gen está: lo decide la unión de todas
             # sus sondas, de modo que el denominador no dependa del diseño.
             sitio_de = {g: busca(texto, sondas[g]["sitio"]) for g in genes}
+            votos_testigo = {
+                g: sum(1 for sitio in sitios if busca(texto, sitio))
+                for g, sitios in testigos.items()}
             gen_esta = {}
             for g_base, claves in por_gen.items():
                 # Consenso por mayoría, no unión. La unión es frágil: basta un
@@ -228,7 +247,8 @@ def main() -> int:
                 # binaria solo está en una cuarta parte de las cepas, señal de
                 # que su sitio no es privativo del gen. La mayoría de las
                 # sondas del gen es robusta a ese caso (D38).
-                votos = sum(1 for k in claves if sitio_de[k])
+                votos = votos_testigo.get(g_base, 0)
+                n_testigos = len(testigos.get(g_base, claves))
                 if votos == 0:
                     # Un solo voto, no uno por candidato: todos los candidatos
                     # de un gen comparten el partidor del panel, de modo que
@@ -251,7 +271,7 @@ def main() -> int:
                 # dos diseños falla ahí. Un tercio sigue siendo robusto al caso
                 # contrario, el de un diseño cuyo sitio aparece fuera del gen,
                 # que por sí solo no alcanza el umbral (D38).
-                minimo = max(1, (len(claves) + 2) // 3)
+                minimo = max(1, (n_testigos + 2) // 3)
                 gen_esta[g_base] = votos >= minimo
             for clave in genes:
                 if gen_esta[clave.split(":")[0]]:

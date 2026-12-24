@@ -186,16 +186,16 @@ halts at the first failure.
 
 ## Panel
 
-Six targets, with *tcdB* as the primary toxigenicity marker and *tpiA* as the
-species marker. Priority order and rationale in D06 and D28.
+Six targets, with *tcdB* as the primary toxigenicity marker and *gluD* as the
+species marker. Priority order and rationale in D06, D28 and D47.
 
 | Target | Role | Coverage |
 |---|---|---|
-| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 271/274 |
+| *tcdB* | Primary marker; irreplaceable, since A⁻B⁺ isolates exist | 266/274 |
 | *tcdA* | Recommended alongside *tcdB* by clinical literature | 242/242 |
-| *tpiA* | Established species marker | 329/329 |
+| *gluD* | Species marker; the GDH antigen used by clinical screening assays | 329/329 |
 | *tcdC* | Basis of the ribotype 027 discriminating crRNA | 269/269 |
-| *cdtA* | Binary toxin, hypervirulence marker | 111/111 |
+| *cdtA* | Binary toxin, hypervirulence marker | 110/111 |
 | *cdtB* | Binary toxin, hypervirulence marker | 112/112 |
 
 Coverage is the number of assemblies carrying the target site among those that
@@ -210,13 +210,15 @@ strains without the CdtLoc — not detection failure.
 |---|---|
 | Assemblies used for design | 329 (312 filtered, 12 Chilean, 5 anchors) |
 | Assembly quality (CheckM + ANI, from NCBI) | median completeness 98.9%, contamination 0.4%; 15/329 below a standard filter, declared not removed (D35) |
-| Candidate designs passing all geometric checks | 40/40 |
-| Designs with specificity risk | 4, all *tcdB* vs *P. sordellii* |
+| Candidate designs passing all geometric checks | 46/46 |
+| Designs with specificity risk | 6, against a 65-species exclusion set |
 | Independent holdout assemblies | 150, none used in design |
-| Holdout detection of target site, given the gene | *tpiA* 1.000, *cdtA* 1.000, *cdtB* 1.000, *tcdA* 1.000, *tcdC* 1.000, *tcdB* 0.992 |
-| Synthetic templates | 10, no failures, primer sets mutually orthogonal |
-| Sequence-group coverage (module 16) | every gene covers all its groups; *tcdB* fails only on two singleton sequences |
-| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 22 total site failures across the panel |
+| Holdout detection of target site, given the gene | 1.000 for all six genes |
+| Synthetic templates | 9, no failures, primer sets mutually orthogonal |
+| Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 7 sequences (97.1%) |
+| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 47 total site failures across the panel |
+| In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species |
+| Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 31, all passing |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
@@ -224,7 +226,7 @@ The 16S internal control was additionally checked against the NCBI curated
 type-strain database (module 15). Three species out of 27,657 sequences carry
 the crRNA site together with both primers; two of them are not *C. difficile*.
 The control is therefore sound as a reaction control, and is **not** claimed to
-confirm species identity — that role is served by *tpiA* (D33).
+confirm species identity — that role is served by *gluD* (D33, D47).
 
 ---
 
@@ -250,11 +252,11 @@ gene (D38).
 | Gene | Genomes with the gene | Site intact | Coverage |
 |---|---|---|---|
 | *cdtA* | 705 | 705 | 100.00% |
-| *cdtB* | 708 | 708 | 100.00% |
-| *tpiA* | 3,125 | 3,125 | 100.00% |
+| *cdtB* | 710 | 707 | 99.58% |
+| *gluD* | 3,132 | 3,131 | 99.97% |
 | *tcdA* | 2,714 | 2,713 | 99.96% |
 | *tcdC* | 2,715 | 2,714 | 99.96% |
-| *tcdB* | 2,703 | 2,683 | 99.26% |
+| *tcdB* | 2,720 | 2,684 | 98.68% |
 
 Scale validation drove two rounds of change. It first replaced three designs,
 halving total failures from 94 to 47: at 329 genomes the *cdtB* design scored
@@ -300,15 +302,14 @@ effect (D38).
   the floor would leave much of the genome without primers. The affected
   primers are named in the output so the first suspect is known if one
   underperforms (D36).
-- **The species control is the panel's weak point, and it is now measured.**
-  Against the 65-species exclusion set, all nine spurious amplicons belong to
-  the *tpiA* control and all fall within Peptostreptococcaceae; the five
-  diagnostic channels have none. In *Romboutsia hominis* and *R. maritimum* the
-  control crRNA sits at **three mismatches** — two of them inside the
-  mismatch-hypersensitive seed region, which argues against cleavage, but close
-  enough that these two species are obligatory negative controls for the pilot.
-  This is inherent to using a housekeeping gene: it is conserved precisely among
-  relatives. Note that diagnosis does not hang on this channel (D45, D41).
+- **The species control was the panel's weak point; changing the gene removed
+  it.** Against the 65-species exclusion set, the former *tpiA* control produced
+  all nine spurious amplicons, every one of them inside Peptostreptococcaceae,
+  and in two species its crRNA sat at three mismatches. Replacing it with *gluD*
+  leaves **no spurious amplicon in any of the 65 species** and raises the worst
+  margin from 3 to 4. *Romboutsia hominis* and *R. maritimum* remain useful
+  negative controls for the pilot, but they are no longer a known weakness
+  (D45, D47).
 - No published threshold for primer-dimer free energy exists for RPA; the
   figures reported by module 18 are ranked and named, not filtered (D41).
 - The exclusion database covers 65 species, the whole of Peptostreptococcaceae included (D45). For the protein-coding targets this
@@ -391,7 +392,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D46)
+  evidence and its citation (D01–D47)
 
 ---
 
@@ -488,7 +489,23 @@ Verified in PubMed. Each entry notes where it is used.
   for toxigenic culture of *Clostridium difficile*. *J Clin Microbiol*
   2004;42:5710–5714.
   [doi:10.1128/JCM.42.12.5710-5714.2004](https://doi.org/10.1128/JCM.42.12.5710-5714.2004).
-  PMID 15583303. — Establishes *tpi* as a species-specific marker (D28).
+  PMID 15583303. — Establishes *tpi* as a species-specific marker, the original
+  basis for the *tpiA* control that D47 replaced with *gluD* (D28).
+- Kouhsari E, Douraghi M, Krutova M, et al. The rising threat of *Clostridium
+  difficile* infection: a multicenter study in Iran. Evaluation of a multiplex
+  real-time PCR targeting *gluD*, *tcdA*, *tcdB* and *cdtB* directly on stool.
+  *Clin Lab* 2019;65(4).
+  [doi:10.7754/Clin.Lab.2018.180735](https://doi.org/10.7754/Clin.Lab.2018.180735).
+  PMID 30969066. — Validates, on 250 patients, the exact gene combination of
+  this panel: 91.45 % sensitivity, 99.54 % specificity, 100 % analytical
+  specificity against enteric and non-*C. difficile* strains. The reason the
+  species control is *gluD* (D47).
+- Davies KA, Davis GL, Barbut F, et al. Diagnostic performance of the Vidas
+  *C. difficile* GDH assay as the first step of a two-stage algorithm.
+  *J Clin Microbiol* 2015;53:1840–1843.
+  [doi:10.1128/JCM.00649-15](https://doi.org/10.1128/JCM.00649-15).
+  PMID 25788549. — GDH, the product of *gluD*, as the screening step of the
+  recommended two-stage algorithms: sensitivity above 93 %, 95 % agreement (D47).
 - Kilic A, Alam MJ, Tisdel NL, et al. Multiplex real-time PCR method for
   simultaneous identification and toxigenic type characterization of
   *Clostridium difficile*. *Ann Lab Med* 2015;35:306–313.

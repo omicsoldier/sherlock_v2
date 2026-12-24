@@ -2202,3 +2202,148 @@ Los fallos totales del panel pasan de **47 a 22**. La atribución es separable
 porque solo *cdtB* cambió de diseño: la mejora de los demás es enteramente del
 criterio corregido. En *tcdB*, por ejemplo, el denominador baja de 2.718 a 2.703,
 que son los quince genomas que entraban por un partidor suelto.
+
+## D47 — El marcador de especie pasa de tpiA a gluD, y dos defectos del criterio de selección
+
+**Decisión.** El control de especie deja de ser *tpiA* y pasa a ser *gluD*, el gen de
+la glutamato deshidrogenasa. Al revisarlo se encontraron además dos errores en el
+orden con que el módulo 09 elige entre candidatos; corregirlos cambió el diseño
+elegido en cuatro de los seis genes del panel y mejoró la cobertura de todos ellos.
+
+**Por qué se revisó.** D45 dejó un cabo suelto: los nueve amplicones espurios que el
+módulo 18 encuentra al ampliar la base de exclusión a 65 especies eran **todos de
+tpiA**, y todos dentro de la propia familia Peptostreptococcaceae. En dos especies
+—*Romboutsia hominis* y *Faecalimicrobium dakarense*— el crRNA quedaba a solo tres
+desajustes. Como se escribió entonces: si el control de especie da señal con ellos,
+hay que cambiarlo de gen, no de ventana. D28 había justificado *tpiA* diciendo que
+«el crRNA conserva un margen de 6 desajustes frente a las especies de exclusión, de
+modo que la especificidad no se resiente». Esa premisa se midió contra 29 especies y
+dejó de sostenerse con 65.
+
+**Qué se comparó.** Se midieron cinco genes de copia única anotados en los
+ensamblados —*gluD*, *recA*, *gyrB*, *slpA* y el propio *tpiA*— por presencia en los
+329 genomas, número de ventanas de 28 nt idénticas en todos ellos y mejor margen
+frente a las 65 especies de exclusión:
+
+| Gen | Genomas | Ventanas idénticas | Mejor margen | Mediana |
+|---|---|---|---|---|
+| **gluD** | 327 anotados | **361** | **11** | 4 |
+| recA | 327 | 65 | 8 | 2 |
+| tpiA | 329 | 116 | 6 | 1 |
+| gyrB | 329 | 73 | 2 | 0 |
+| slpA | 327 | 0 | — | — |
+
+*slpA* queda descartado de entrada: no tiene una sola ventana de 28 nt idéntica en
+todos los genomas, lo que era de esperar porque es el gen que se usa para tipificar
+cepas, hipervariable por diseño. *gyrB* es el peor pese a estar anotado en los 329.
+
+**Los dos genomas sin anotación.** *gluD* figuraba en 327 de 329 GFF, dos menos que
+*tpiA*. No es ausencia del gen: en GCF_000152665.1 y GCF_001447175.1 los tres
+fragmentos del gen de referencia que se buscaron están presentes en el ensamblado.
+Es un fallo de anotación, no de contenido, y el módulo 03 extrae *gluD* de los 329
+con cero exclusiones. La única desventaja aparente de *gluD* no existía.
+
+**Respaldo clínico.** *gluD* codifica el antígeno GDH, que es el primer escalón de los
+algoritmos de dos etapas recomendados para diagnóstico de *C. difficile*: Davies et
+al. 2015 lo validan como test de cribado con sensibilidad por encima del 93 % y 95 %
+de concordancia (doi:10.1128/JCM.00649-15, PubMed PMID 25788549). Más pertinente
+todavía, Kouhsari et al. 2019 validan en heces una PCR múltiple en tiempo real con
+**exactamente el panel de este proyecto** —gluD, tcdA, tcdB y cdtB— sobre 250
+pacientes: 91,45 % de sensibilidad, 99,54 % de especificidad, y 100 % de
+especificidad analítica contra cepas entéricas y no-*C. difficile*
+(doi:10.7754/Clin.Lab.2018.180735, PubMed PMID 30969066). *tpiA* también está
+validado (Lemee 2004, Kilic 2015), así que el cambio no sustituye un marcador
+dudoso por otro: sustituye uno validado por otro validado que además mide mejor.
+
+**El resultado que cierra la pregunta.** Con *gluD* en el panel, el módulo 18 no
+encuentra **ningún** amplicón espurio en las 65 especies de exclusión, frente a los
+nueve de *tpiA*. En el conjunto independiente del módulo 14 cubre 150 de 150. A
+escala de RefSeq cubre el 99,97 %. *tpiA* se conserva en el config con rol de
+contexto: se sigue diseñando y midiendo, porque sirve de comparación, pero no entra
+en la lista de síntesis.
+
+**Primer defecto del criterio: la cobertura del conjunto pequeño desempataba antes
+que el margen.** La clave de orden empezaba por la cobertura a escala, y seguía por
+la cobertura en el conjunto de diseño antes que por el margen de especificidad. En
+*cdtA* eso separaba dos candidatos por **un solo genoma de 111** —uno cubría 110 y el
+otro 111— y bastaba para preferir un margen de 3 sobre uno de 8, cuando a escala los
+dos cubren 705 de 705. La diferencia de nueve décimas de punto en el conjunto chico
+era ruido; los cinco desajustes de holgura no. Ahora, cuando existe medida a escala y
+empata, la cobertura del conjunto de diseño pasa por detrás del margen; cuando no la
+hay, sigue al frente, porque entonces es la única medida de cobertura disponible.
+
+**Segundo defecto: el plegado del crRNA iba por detrás de la composición del
+partidor.** D26 dice que el plegado entra «por delante de la accesibilidad, pero por
+detrás de cobertura y margen», y el comentario del código lo repetía, pero en la
+tupla de orden quedó después del GC y del homopolímero de los partidores. La
+consecuencia se vio en *cdtA*: el criterio elegía un diseño con la horquilla del
+repeat deformada al 44 % y once bases del spacer apareadas contra el repeat, a cambio
+de unos partidores mejor compuestos. La horquilla es lo que la enzima reconoce para
+cargar la guía: si se deforma no hay reacción que un GC cómodo rescate, mientras que
+un partidor al 25 % de GC amplifica peor pero amplifica. El plegado pasa ahora por
+delante de la composición. Los seis crRNA del panel conservan la horquilla al 100 %.
+
+**Por qué los dos defectos aparecieron juntos.** Ninguno se veía con la base de 29
+especies, porque los márgenes eran más holgados y los empates, menos frecuentes.
+Ampliar la base a 65 especies apretó los márgenes, los empates se multiplicaron y el
+orden de desempate pasó a decidir de verdad. Los dos errores llevaban en el código
+desde D36 y D38 sin consecuencia visible.
+
+**Panel resultante.** Cambia el diseño elegido en *cdtA*, *gluD*, *tcdA* y *tcdB*;
+*cdtB* y *tcdC* se mantienen. En el conjunto independiente del módulo 14 los seis
+genes cubren ahora 1,000 —antes *tcdB* se quedaba en 0,992— y los seis superan el
+85 % que ADAPT pone como objetivo.
+
+**Tercer defecto, y el que más engañaba: el denominador de la validación a escala
+dependía del diseño que se estaba midiendo.** El módulo 17 decide si un gen está en
+un genoma por votación de las sondas del gen. Midiendo todos los candidatos hay diez
+por gen y el denominador sale común, que es lo que D38 buscaba. Pero midiendo solo el
+panel hay **una sola sonda por gen**, de modo que el gen se declaraba presente si ese
+mismo diseño lo encontraba: un genoma donde el diseño falla salía del denominador en
+lugar de contar como fallo, y el diseño que peor cubría era el que mejor porcentaje
+sacaba. Con *tcdB* la diferencia eran 36 genomas y el mismo diseño daba **100,00 %**
+midiendo el panel y **98,68 %** midiendo todos los candidatos. La segunda es la buena.
+Ahora la presencia del gen la votan siempre los 46 diseños del módulo 07, se midan o
+no, y las dos formas de medir dan la misma cifra.
+
+Esto obliga a rectificar las cifras publicadas antes: los 22 fallos que figuraban en
+el README se midieron con el denominador circular y el verdadero es **47**. El número
+sube porque la medida dejó de ocultar fallos, no porque el panel cubra menos.
+
+**Comparación con la misma vara.** Medidos los dos paneles con el denominador común,
+el cambio de criterio y de control deja:
+
+| Gen | Panel anterior | Panel nuevo | Diferencia |
+|---|---|---|---|
+| *cdtA* | 99,72 % | **100,00 %** | +0,28 |
+| *cdtB* | 99,58 % | 99,58 % | = |
+| control | *tpiA* 100,00 % | *gluD* 99,97 % | −0,03 |
+| *tcdA* | 89,72 % | **99,93 %** | **+10,21** |
+| *tcdB* | 97,94 % | **98,68 %** | +0,74 |
+| *tcdC* | 99,82 % | 99,82 % | = |
+
+La ganancia grande está en *tcdA*, donde el diseño anterior perdía diez puntos por
+haberse elegido con la cobertura del conjunto chico por delante del margen. El control
+cede tres centésimas de punto a cambio de pasar de nueve amplicones espurios a
+ninguno, que era el motivo de la revisión.
+
+**Un efecto colateral que queda abierto, y es decisión del laboratorio.** Con el
+criterio corregido *tcdB* pasa al diseño r10, que gana a r7 por un desajuste más de
+margen (4 frente a 3). El coste no es despreciable y conviene verlo junto:
+
+| | r7 | r10 (elegido) |
+|---|---|---|
+| Cobertura a escala | 98,64 % | 98,68 % |
+| Cobertura en el conjunto de diseño | 271/274 | 266/274 |
+| Grupos de secuencia (módulo 16) | 6/8; falla un grupo de 2 | 6/8; falla un grupo de **7** |
+| Segundo crRNA de rescate | **sí**: llega a 274/274 | no: la única ventana que alcanza a los ocho huérfanos tiene la horquilla a 34/36 y PFS G, que LwaCas13a desfavorece |
+
+A escala la diferencia entre los dos es de **un genoma de 2.720**, ruido; la diferencia
+en rescatabilidad es cualitativa. Con r7 el módulo 21 encontraba una ventana que
+completa la cobertura al 100 % compartiendo los mismos partidores, y con r10 no hay
+ninguna. La recomendación es **r7 más su segundo crRNA**, porque un canal que se
+completa con un oligo más vale más que un desajuste de holgura adicional; pero
+cambiarlo altera la lista de síntesis, así que se deja planteado y no se fuerza en el
+código, que sigue eligiendo por el criterio escrito. El criterio automático no puede
+ver la rescatabilidad: evalúa cada diseño por separado y el cóctel es una propiedad
+del par.

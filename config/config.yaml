@@ -72,12 +72,25 @@ typing:
 genes:
   tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"], descripcion: "toxina A, enterotoxina"}
   tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"], descripcion: "toxina B, citotoxina"}
-  tpiA:
+  # Candidato a marcador de especie: es el gen que usan los tests clínicos de
+  # cribado (el antígeno GDH) y el que Kouhsari et al. 2019 validaron en este
+  # mismo panel, junto a tcdA, tcdB y cdtB (D47).
+  gluD:
     role: species_marker
+    require_orf: true
+    product_aliases: ["glutamate dehydrogenase", "NAD-specific glutamate dehydrogenase",
+                      "NAD-dependent glutamate dehydrogenase"]
+    descripcion: "marcador de especie, antígeno GDH del cribado clínico"
+  # tpiA fue el marcador de especie hasta que la base de exclusión creció a 65
+  # especies: entonces resultó dar nueve amplicones espurios en la propia
+  # familia, mientras gluD no da ninguno. Se conserva como contexto, no en el
+  # panel (D47).
+  tpiA:
+    role: context
     require_orf: true
     product_aliases: ["triose-phosphate isomerase", "triosephosphate isomerase",
                       "triose phosphate isomerase"]
-    descripcion: "marcador de especie, gen housekeeping"
+    descripcion: "antiguo marcador de especie, housekeeping"
   tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"], descripcion: "regulador negativo del PaLoc"}
   tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"], descripcion: "factor sigma del PaLoc"}
   tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"], descripcion: "holina del PaLoc"}
@@ -93,7 +106,7 @@ genes:
 align:
   method: "--auto"
   reference: "GCF_015732555.1"   # R20291 (RT027)
-  genes: [tcdA, tcdB, tcdC, cdtA, cdtB, tpiA]
+  genes: [tcdA, tcdB, tcdC, cdtA, cdtB, tpiA, gluD]
 
 # Accesibilidad estructural (módulo 05), con RNAplfold.
 # window: tamaño de la ventana de plegamiento; span: distancia máxima entre
