@@ -2991,3 +2991,53 @@ every isolate in the set, and the two that are not vary at a single position
 each, in 1 of 111 and 3 of 274 isolates.
 
 ---
+
+## D58 — Protein domains, and the long-form report
+
+**Decision.** Two additions: the functional domains of each panel protein, taken
+from UniProt and drawn as a figure, and a third report that tells the whole
+argument in order.
+
+**Why domains.** The pipeline knew where each target falls in its gene but not
+what part of the protein that is, and for interpreting a design that matters. A
+target on TcdB's glucosyltransferase domain does not mean the same as one on the
+C-terminal repeats, which are the most variable part of the gene and the region
+the published subtyping schemes are built on.
+
+Module 26 asks UniProt for the annotated regions and converts them from amino
+acid to CDS nucleotide. It invents no boundaries: *gluD*, *tcdC* and *cdtA* have
+no annotated regions and are drawn flat, which is the honest result. The
+four-domain architecture of the large clostridial toxins is described in
+Albesa-Jové et al. 2010, *J Mol Biol* 396:1260-70
+(doi:10.1016/j.jmb.2010.01.012, PMID 20070948), which is what UniProt's
+annotation reflects.
+
+**What it showed, and it is worth knowing.** *tcdB*'s panel target sits at amino
+acid 2332 — **inside the CROPS receptor-binding repeats**. That is the
+structural reason behind a number already in the reports: *tcdB* has the lowest
+coverage of the panel, the most ragged variation profile and the fewest eligible
+candidates, and its target is in the part of the protein that varies most.
+
+Of its four eligible candidates, **two sit in the translocation region and two
+in CROPS**. The one the automatic criterion picked before D48 fixed the channel
+to r7 — r10 — is one of the translocation pair. So there is now a structural
+argument pointing at r10 and an empirical one pointing at r7 plus its cocktail,
+which covers 99.38 % at scale against r10's 98.68 %.
+
+**The measurement wins, and it is worth saying why.** A target in a conserved
+domain is an argument about where variation is *expected*; coverage over 3,134
+genomes is a measurement of where it *is*. Where the two disagree, the
+measurement decides. The domain fact is recorded because it explains the
+measurement rather than contradicting it — and because if the pilot shows *tcdB*
+behaving worse than its coverage predicts, this is the first place to look.
+
+**The long-form report.** The design report says what the panel is and the
+validation report says how well it holds up, but neither tells the story end to
+end: someone picking this up cold had to read both plus the decision log and
+assemble the argument themselves. Module 27 writes that argument once, in order
+— what the assay has to do, what was designed, how it was checked, what is known
+to be weak, what the bench must settle — citing the figure that shows each point
+and the decision that settled it. Like the others it computes nothing, reads the
+same files, and refuses to write when there is no panel to describe (D55).
+
+---

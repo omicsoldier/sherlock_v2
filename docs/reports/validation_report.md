@@ -53,6 +53,23 @@ Dimers: 91 oligo pairs evaluated with primer3. None is discarded — there is no
 
 Every crRNA measured against every target gene that is not its own: 54 pairs. The closest sits at **7 mismatches**, well above the threshold at which Cas13a cleaves, so each channel's signal means what the panel says it means (D42).
 
+## Where the targets fall in the protein (module 26)
+
+Domain boundaries as UniProt annotates them, converted from amino acid to CDS nucleotide. The four-domain architecture of the large clostridial toxins is described in Albesa-Jové et al. 2010, *J Mol Biol* 396:1260-70 (doi:10.1016/j.jmb.2010.01.012).
+
+| Gene | UniProt | Region | Amino acids | CDS nucleotides |
+|---|---|---|---|---|
+| *tcdA* | P16154 | Four-helical bundle | 1-90 | 1-270 |
+| *tcdA* | P16154 | Glucosyltransferase | 95-467 | 283-1401 |
+| *tcdA* | P16154 | Autoprocessing | 543-801 | 1627-2403 |
+| *tcdA* | P16154 | Translocation | 802-1497 | 2404-4491 |
+| *tcdA* | P16154 | Receptor-binding (CROPS) | 1832-2483 | 5494-7449 |
+| *tcdB* | P18177 | Four-helical bundle | 2-91 | 4-273 |
+| *tcdB* | P18177 | Glucosyltransferase | 96-468 | 286-1404 |
+| *tcdB* | P18177 | Autoprocessing | 544-799 | 1630-2397 |
+| *tcdB* | P18177 | Translocation | 800-1500 | 2398-4500 |
+| *tcdB* | P18177 | Receptor-binding (CROPS) | 1834-2366 | 5500-7098 |
+
 ## Provenance (module 20)
 
 Tool versions, accessions and download date, so the coverage figures can be reproduced or refuted (D43).

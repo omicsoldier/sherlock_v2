@@ -185,6 +185,28 @@ def main() -> int:
           "means what the panel says it means (D42).")
     A("")
 
+    # --- dominios (26) ---
+    A("## Where the targets fall in the protein (module 26)")
+    A("")
+    f = leer(data / "26_domains" / "dominios.tsv")
+    if not f:
+        A("Not retrieved: run module 26, which queries UniProt.")
+    else:
+        regs = [r for r in f if r["tipo"] == "Region"]
+        A("Domain boundaries as UniProt annotates them, converted from amino "
+          "acid to CDS nucleotide. The four-domain architecture of the large "
+          "clostridial toxins is described in Albesa-Jové et al. 2010, *J Mol "
+          "Biol* 396:1260-70 (doi:10.1016/j.jmb.2010.01.012).")
+        A("")
+        A("| Gene | UniProt | Region | Amino acids | CDS nucleotides |")
+        A("|---|---|---|---|---|")
+        for r in sorted(regs, key=lambda x: (x["gen"], int(x["aa_inicio"]))):
+            A(f"| *{r['gen']}* | {r['accession']} | "
+              f"{r['descripcion'].replace(' region', '')} | "
+              f"{r['aa_inicio']}-{r['aa_fin']} | "
+              f"{r['nt_inicio']}-{r['nt_fin']} |")
+    A("")
+
     # --- reproducibilidad (20) ---
     A("## Provenance (module 20)")
     A("")

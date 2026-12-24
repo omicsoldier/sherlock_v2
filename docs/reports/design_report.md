@@ -85,7 +85,7 @@ Not reproduced here. This repository is public and the panel is not published fr
 
 ## The recommended panel
 
-El proyecto compromete 4 crRNA. Por orden de justificación (ver D06):
+The project commits to 4 crRNA. In order of justification (D06):
 
 | # | Target | Role | Verification |
 |---|---|---|---|

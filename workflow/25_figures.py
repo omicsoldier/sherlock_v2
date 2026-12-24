@@ -609,6 +609,102 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
            "coloured by nucleotide, so the site's sequence is not published")
 
 
+def fig_dominios(data: Path, out: Path, hechas: list, faltan: list) -> None:
+    """Los dominios de cada proteína, con los candidatos sobre ellos."""
+    dom = leer(data / "26_domains" / "dominios.tsv")
+    if not dom:
+        faltan.append("dominios: ejecuta el módulo 26 (consulta UniProt)")
+        return
+    sint = leer(data / "09_report" / "sintesis.tsv")
+    ol = leer(data / "07_oligos" / "oligos.tsv")
+    # Solo las regiones funcionales: los dominios de familia (GT44, Peptidase)
+    # se solapan con ellas y dibujarlos duplicaría la misma barra.
+    regiones: dict = {}
+    for r in dom:
+        if r["tipo"] != "Region":
+            continue
+        regiones.setdefault(r["gen"], []).append(r)
+    genes = [g for g in sorted(regiones) if regiones[g]]
+    if not genes:
+        faltan.append("dominios: UniProt no anota regiones para estos genes")
+        return
+
+    # Una paleta por posición en la proteína, no por nombre: así el mismo
+    # dominio sale del mismo color en tcdA y en tcdB, que es lo que permite
+    # compararlos de un vistazo.
+    paleta = ["#4a7fb5", "#6aa84f", "#c9a227", "#b3412c", "#7b6ca8", "#4f9a94"]
+    fig, axes = plt.subplots(len(genes), 1,
+                             figsize=(7.0, 1.08 * len(genes) + 0.9))
+    axes = np.atleast_1d(axes)
+    for ax, g in zip(axes, genes, strict=True):
+        regs = sorted(regiones[g], key=lambda r: int(r["nt_inicio"]))
+        largo = max(int(r["largo_aa"]) for r in regs) * 3
+        ax.add_patch(Rectangle((0, -0.17), largo, 0.34, facecolor="#f0f2f4",
+                               edgecolor="none"))
+        for i, r in enumerate(regs):
+            a, b = int(r["nt_inicio"]), int(r["nt_fin"])
+            ax.add_patch(Rectangle((a, -0.26), b - a, 0.52,
+                                   facecolor=paleta[i % len(paleta)],
+                                   edgecolor="white", linewidth=0.7))
+            # Nombres cortos: la caja de un dominio no da para la frase entera
+            # de UniProt, y recortarla por longitud deja cosas como
+            # «Receptor-binding (CROP».
+            nombre = (r["descripcion"].replace(" region", "")
+                      .replace("Receptor-binding (CROPS)", "CROPS repeats")
+                      .replace("Four-helical bundle", "4-helix")
+                      .replace("Glucosyltransferase", "Glucosyltransf."))
+            if (b - a) / largo > 0.12:
+                ax.text((a + b) / 2, 0, nombre, ha="center", va="center",
+                        fontsize=6.6, color="white", weight="bold")
+            else:
+                ax.text((a + b) / 2, -0.42, nombre, ha="center", va="top",
+                        fontsize=6.2, color="#4a4f54")
+        # los candidatos, y el del panel aparte
+        elegido = next((x for x in sint if x["gen"] == g
+                        and x["tipo"] == "crRNA"), None)
+        nt_panel = None
+        if elegido:
+            cr = elegido["secuencia"].upper().replace("U", "T")
+            fila = next((x for x in ol if x["gene"] == g
+                         and x["spacer_dna"].upper() in cr), None)
+            if fila:
+                nt_panel = int(fila["pos_ref_inicio"])
+        for r in [x for x in ol if x["gene"] == g]:
+            try:
+                nt = int(r["pos_ref_inicio"])
+            except (ValueError, KeyError):
+                continue
+            if nt != nt_panel:
+                ax.plot([nt], [0.42], marker="|", markersize=6, color=GRIS,
+                        markeredgewidth=1.0, clip_on=False)
+        if nt_panel is not None:
+            ax.plot([nt_panel], [0.46], marker="v", markersize=6.5, color=ROJO,
+                    clip_on=False, zorder=5)
+        ax.set_xlim(-largo * 0.01, largo * 1.01)
+        ax.set_ylim(-0.75, 0.62)
+        ax.set_yticks([])
+        ax.set_ylabel(it(g), rotation=0, ha="right", va="center", labelpad=8,
+                      fontsize=9)
+        ax.grid(False)
+        ax.spines["left"].set_visible(False)
+        ax.set_xticks([0, largo // 2, largo])
+        ax.tick_params(axis="x", pad=1.5, labelsize=7)
+    axes[-1].set_xlabel("position in the CDS (nt)", labelpad=2)
+    axes[0].set_title("Functional domains, and where the targets fall",
+                      loc="left", pad=14)
+    axes[0].plot([], [], marker="|", color=GRIS, linestyle="none",
+                 label="candidate")
+    axes[0].plot([], [], marker="v", color=ROJO, linestyle="none",
+                 label="panel target")
+    axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout(h_pad=0.8)
+    guarda(fig, out, "fig9_protein_domains", hechas,
+           "UniProt's annotated regions for each protein, with every candidate "
+           "and the panel's target on them. *tcdB*'s target sits in the CROPS "
+           "repeats, the most variable part of the gene, which is why that "
+           "channel has the lowest coverage")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", type=Path, default=None)
@@ -639,6 +735,7 @@ def main() -> int:
     fig_candidatos(cfg, data, out, hechas, faltan)
     fig_snps(data, out, hechas, faltan)
     fig_haplotipos(data, out, hechas, faltan)
+    fig_dominios(data, out, hechas, faltan)
 
     L = ["# Figures", "",
          "Generated by `workflow/25_figures.py` from the same files the reports "

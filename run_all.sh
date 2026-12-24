@@ -20,8 +20,8 @@ MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
          06_design 07_oligos 08_specificity 09_report 10_discriminant
          11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes
          17_refseq_scale 18_amplicon_insilico 19_paralogs 21_cocktail 09_report
-         20_provenance 24_strain_metadata 22_public_report
-         25_figures 23_package)
+         20_provenance 24_strain_metadata 26_domains 22_public_report
+         27_full_report 25_figures 23_package)
 
 if [ $# -gt 0 ]; then
   pedidos=()

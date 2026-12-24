@@ -366,8 +366,8 @@ def main() -> int:
     if extra or pri:
         A("## The recommended panel")
         A("")
-        A(f"El proyecto compromete {n_comp} crRNA. Por orden de justificación "
-          f"(ver D06):")
+        A(f"The project commits to {n_comp} crRNA. In order of justification "
+          f"(D06):")
         A("")
         A("| # | Target | Role | Verification |")
         A("|---|---|---|---|")
