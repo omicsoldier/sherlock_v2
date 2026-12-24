@@ -207,7 +207,7 @@ def main() -> int:
             A(f"| Code commit | `{m['commit']}` |")
     A("")
 
-    out = repo_root() / "docs" / "validation_report.md"
+    out = repo_root() / "docs" / "reports" / "validation_report.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(L) + "\n")
     log(f"escrito en {out}")

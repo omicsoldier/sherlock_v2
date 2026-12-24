@@ -2769,3 +2769,63 @@ listed by its bare name in the per-module table, where the folder lives in the
 adjacent column.
 
 ---
+
+## D54 — Strain metadata, repository layout, and figures
+
+**Three changes**, each closing a gap that only shows when someone tries to use
+the repository rather than run it.
+
+**1. The strains were recorded as accessions, not as strains.** The pipeline kept
+each assembly's accession, its paths and its quality metrics, which is what it
+needs to work. But describing the set in a paper asks for something else: which
+strain, from which country and year, from which host, sequenced how and deposited
+by whom. All of it was in NCBI and none of it in the repository, so the strain
+table had to be rebuilt by hand. Module 24 now fetches it in one call per hundred
+accessions and cross-references it with the clade from module 02 and the quality
+from module 01.
+
+What it turned up about the set: 286 of 329 carry a strain name, 325 a country,
+320 a collection date spanning **1935 to 2026**, and 291 a host — 247 of them
+human, 24 dogs, and a handful of horses and pigs. The origins are South Korea
+(80), the USA (65), Germany (55), Indonesia (17), the UK and China (14 each),
+**Chile (12)** and Ghana (12).
+
+Two things that looked like inconsistencies and were not. The first summary
+reported seven Chilean assemblies where the project has twelve: NCBI writes the
+origin sometimes as `Chile` and sometimes as `Chile:Santiago`, so counting the
+whole string split one country into two rows. Fixed by counting on the part
+before the colon. The second: the set contains twelve contig-level assemblies
+although the pipeline says it excludes contigs — and those twelve **are** the
+twelve Chilean isolates, admitted deliberately because they are the population
+the assay is meant to run on. Excluding them would mean designing for
+*C. difficile* everywhere except where the assay will be used. The exception was
+real and documented nowhere; it is in the README now.
+
+**2. The layout mixed what is written with what is generated.** `docs/` held the
+decision log beside two reports the pipeline rewrites on every run, which invites
+editing a generated file by hand. Reports now live in `docs/reports/` and figures
+in `docs/figures/`, and the folder of gathered sequences was renamed from
+`entrega/` to `sequences/`, since the rest of the documentation is in English.
+
+**3. There were no figures.** The pipeline's numbers lived in tables, and a table
+of 46 rows does not show what a figure shows at once. Module 25 draws seven, from
+the same files the reports cite so that figure and text cannot disagree, in PDF
+for a journal and PNG at 300 dpi for a draft. The colours stay legible in
+greyscale, because many journals still print in black and white.
+
+The one worth looking at first is `fig4_coverage_vs_specificity`: every candidate
+placed by coverage and by margin, which makes D19's argument visible in one
+glance — there are designs with perfect coverage and margin zero, so no weighted
+sum can trade one against the other. And `fig7_candidates_per_gene` shows at a
+glance why some genes have ten alternatives and others three.
+
+**A bug the figures caught in their own code.** The gene bars in the target map
+came out 60 nt long for genes of 8 kb: the length was measured by reading the
+first line of the FASTA, and FASTA files wrap at 60-80 columns. It is the kind of
+error that only a drawing reveals — the number was never printed anywhere, so
+nothing else would have contradicted it. Fixed by reading the whole first record.
+
+Also fixed: the figures were drawn in Spanish while the rest of the documentation
+is in English, which would have made them unusable in a submission.
+
+---

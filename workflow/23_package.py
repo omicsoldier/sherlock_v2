@@ -49,7 +49,7 @@ def main() -> int:
     args = ap.parse_args()
     cfg = load_config(args.config)
     data = stage_dir(cfg, "")
-    raiz = args.destino or (repo_root() / "entrega")
+    raiz = args.destino or (repo_root() / "sequences")
     ref = cfg["align"]["reference"]
 
     if raiz.exists():

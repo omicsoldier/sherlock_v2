@@ -592,7 +592,7 @@ def main() -> int:
             continue
         if not dentro:
             publico.append(linea)
-    docs = repo_root() / "docs"
+    docs = repo_root() / "docs" / "reports"
     docs.mkdir(parents=True, exist_ok=True)
     (docs / "design_report.md").write_text("\n".join(publico))
     log(f"Informe publicable: {docs / 'design_report.md'}")
