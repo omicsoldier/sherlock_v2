@@ -117,7 +117,38 @@ Every candidate that passes the panel's hard filters, in the order the selection
 
 Primers for each alternative are in [alternatives.tsv](alternatives.tsv).
 
+## Synthetic templates for the pilot
+
+Double-stranded DNA with its own T7 promoter, to be transcribed in vitro. They are RNA and not DNA on purpose: a DNA control would enter the reaction **after** reverse transcription and leave the first step of the assay unvalidated (D25). Two of them are what decide whether the design works — the allele negative, identical to its positive but for the single discriminating base, and the species negative, built from the homologous region of *P. sordellii*.
+
+| Template | For | Length | Transcript | Verdict |
+|---|---|---|---|---|
+| `POS_cdtA` | cdtA | 171 nt | 142 nt | ok |
+| `POS_cdtB` | cdtB | 171 nt | 142 nt | ok |
+| `POS_gluD` | gluD | 171 nt | 142 nt | ok |
+| `POS_tcdA` | tcdA | 172 nt | 143 nt | ok |
+| `POS_tcdB` | tcdB | 202 nt | 173 nt | ok |
+| `POS_tcdC` | tcdC | 175 nt | 146 nt | ok |
+| `POS_tcdC_RT027` | tcdC_RT027 | 217 nt | 188 nt | ok |
+| `NEG_tcdC_noRT027` | tcdC_RT027 | 217 nt | 188 nt | ok |
+| `NEG_tcdB_sordellii` | tcdB | 351 nt | 322 nt | ok |
+| `POS_control_16S` | control_16S | 200 nt | 171 nt | ok |
+
+Sequences in [templates.tsv](templates.tsv). They do not fix the positivity threshold; they are what lets the pilot measure it.
+
+## The ribotype 027 discriminant
+
+ADAPT does not produce this one: it is built by hand, on the position-524 deletion, with the difference from the wild-type allele at spacer position 3 and a **synthetic mismatch at position 5** that matches neither natural variant (D05). One mismatch against its own allele, 2 against the other.
+
+Its mismatch sits in region 5-8, the HEPN nuclease switch, which is why it discriminates and also why it lowers the signal of its own target. If that signal is weak in the pilot, this position is the first thing to move (D40). Sequences in [rt027_discriminant.tsv](rt027_discriminant.tsv).
+
+## What it was designed on
+
+The 329 assemblies, with accession, strain, country, collection date, host, BioSample and clade, in [strains.tsv](strains.tsv). The genomes themselves are not in this repository: they are gigabytes that NCBI serves, and the accessions plus the download date in the provenance manifest are what makes the figures reproducible (D43).
+
 ## How to cite
 
-If you use this panel, cite the repository and the project it belongs to; both are in the main [README](../../README.md). The design is computational: it has not been validated at the bench, and the limit of detection, sensitivity and specificity are unknown until it is.
+If you use this panel, cite this repository — <https://github.com/omicsoldier/sherlock_v2> — and the project it belongs to; both are in the main [README](../../README.md), along with ADAPT and the SHERLOCK platform papers the design rests on.
+
+The design is computational. It has not been validated at the bench: the limit of detection, the sensitivity and the specificity are unknown until someone measures them, and the caveats in [../reports/design_report.md](../reports/design_report.md) apply to whoever picks it up.
 

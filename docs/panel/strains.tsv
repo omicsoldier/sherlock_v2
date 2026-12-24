@@ -1,0 +1,330 @@
+accession	cepa	organismo	pais	fecha_de_coleccion	huesped	biosample	bioproject	nivel_de_ensamblado	clado	subconjunto
+GCA_049907315.1	P12	Clostridioides difficile	Chile:Santiago	2019	Homo sapiens	SAMN48030546	PRJNA514245	Contig		chilean
+GCA_049907355.1	PUC_256	Clostridioides difficile	Chile:Santiago	2013	Homo sapiens	SAMN48030537	PRJNA514245	Contig		chilean
+GCA_049907385.1	ICC5	Clostridioides difficile	Chile:Santiago	2013	Homo sapiens	SAMN48030544	PRJNA514245	Contig		chilean
+GCA_049907415.1	PUC_606	Clostridioides difficile	Chile:Santiago	2019	Homo sapiens	SAMN48030543	PRJNA514245	Contig		chilean
+GCA_049907465.1	P8	Clostridioides difficile	Chile:Santiago	2019	Homo sapiens	SAMN48030545	PRJNA514245	Contig		chilean
+GCA_049907515.1	PUC_90	Clostridioides difficile	Chile:Santiago	2011	Homo sapiens	SAMN48030539	PRJNA514245	Contig		chilean
+GCA_049907605.1	PUC_75	Clostridioides difficile	Chile:Santiago	2012	Homo sapiens	SAMN48030540	PRJNA514245	Contig		chilean
+GCF_000003215.1		Clostridioides difficile QCD-66c26	Canada: Quebec		Homo sapiens	SAMN02470531	PRJNA20093	Chromosome		filtered
+GCF_000009205.2		Clostridioides difficile 630		1982		SAMEA1705932	PRJNA78	Complete Genome		filtered
+GCF_000027105.1	R20291	Clostridioides difficile R20291	United Kingdom			SAMEA3138243	PRJNA38039	Chromosome		filtered
+GCF_000085225.1	CD196	Clostridioides difficile CD196				SAMEA3138290	PRJNA38037	Complete Genome		filtered
+GCF_000152665.1	QCD-32g58	Clostridioides difficile QCD-32g58	Canada: Quebec			SAMN00627065	PRJNA16328	Chromosome		filtered
+GCF_000154625.1		Clostridioides difficile QCD-63q42	Canada: Quebec, Quebec City	2005	Homo sapiens	SAMN02470541	PRJNA21103	Chromosome		filtered
+GCF_000154645.1		Clostridioides difficile QCD-76w55	USA: Minnesota, Minneapolis	1988	Homo sapiens	SAMN02470539	PRJNA21105	Chromosome		filtered
+GCF_000154665.1		Clostridioides difficile QCD-97b34	Canada: Newfoundland, St. Johns	2004	Homo sapiens	SAMN02470532	PRJNA21107	Chromosome		filtered
+GCF_000154685.1		Clostridioides difficile QCD-37x79	Canada: Ontario, London	2005	Homo sapiens	SAMN02470533	PRJNA21109	Chromosome		filtered
+GCF_000155025.1	ATCC 43255	Clostridioides difficile ATCC 43255				SAMN02470534	PRJNA28559	Chromosome		filtered
+GCF_000155045.1	CIP 107932	Clostridioides difficile CIP 107932	France: Marne, Reims		Homo sapiens	SAMN02470535	PRJNA28561	Chromosome		filtered
+GCF_000155065.1	QCD-23m63	Clostridioides difficile QCD-23m63	Canada: Quebec, Montreal		Homo sapiens	SAMN02470540	PRJNA28557	Chromosome		filtered
+GCF_000210395.1	M68	Clostridioides difficile M68	Ireland	2006		SAMEA3138366	PRJNA42463	Chromosome		filtered
+GCF_000210415.1	CF5	Clostridioides difficile CF5	Belgium	1995		SAMEA3138367	PRJNA42465	Complete Genome		filtered
+GCF_000210435.1	M120	Clostridioides difficile M120	United Kingdom	2007		SAMEA3138368	PRJNA42467	Complete Genome		filtered
+GCF_000210455.1	2007855	Clostridioides difficile 2007855	USA	2007		SAMEA3138369	PRJNA42471	Complete Genome		filtered
+GCF_000211235.1	BI1	Clostridioides difficile BI1	USA	1988		SAMEA3138395	PRJNA42469	Complete Genome		filtered
+GCF_000270485.1	BI9	Clostridioides difficile BI9	USA	2001		SAMEA3138413	PRJNA42473	Chromosome		filtered
+GCF_000932055.2	630	Clostridioides difficile 630	Switzerland	1982	Homo sapiens	SAMN03344097	PRJNA275406	Complete Genome		filtered
+GCF_000953275.1	630Derm	Clostridioides difficile				SAMEA2780266	PRJEB7371	Complete Genome		anchors
+GCF_001077535.1	DSM 1296T	Clostridioides difficile ATCC 9689 = DSM 1296	United Kingdom: England	1935	Homo sapiens	SAMN03486969	PRJNA281308	Complete Genome		filtered
+GCF_001447175.1	Z31	Clostridioides difficile	Brazil	2009-02-01	Canis lupus familiaris	SAMN04271104	PRJNA302266	Complete Genome		filtered
+GCF_001577795.1		Clostridioides difficile	Canada: Ontario	2005	Homo sapiens	SAMN03332454	PRJNA274772	Complete Genome		filtered
+GCF_001984465.1	LEM1	Clostridioides difficile	USA	2015		SAMN06215603	PRJNA360826	Complete Genome		filtered
+GCF_002007885.1	BR81	Clostridioides difficile	South Korea	2016-04-01	Homo sapiens	SAMN06286529	PRJNA369458	Complete Genome		filtered
+GCF_002073735.2	FDAARGOS_267	Clostridioides difficile	USA:VA	missing	missing	SAMN04875593	PRJNA231221	Complete Genome		filtered
+GCF_002080065.1	630 delta erm	Clostridioides difficile	United Kingdom	2005	Homo sapiens	SAMN05285388	PRJNA326584	Complete Genome		filtered
+GCF_002234355.1	DH/NAP11/106/ST-42	Clostridioides difficile	USA: Chicago	2012-03-08	Homo sapiens	SAMN07339707	PRJNA393704	Complete Genome		filtered
+GCF_002812585.1	R0104a	Clostridioides difficile	USA: NY, Orange Regional Medical Center, adult med surg unit	2014-07-19	Homo sapiens	SAMN08104991	PRJNA420067	Complete Genome		filtered
+GCF_002812605.1	W0023a	Clostridioides difficile	USA: NY, Westchester Medical Center, adult oncology unit	2014-02-02	Homo sapiens	SAMN08104990	PRJNA420067	Complete Genome		filtered
+GCF_002812625.1	W0022a	Clostridioides difficile	USA: NY, Westchester Medical Center, peds med surg unit	2014-02-01	Homo sapiens	SAMN08104989	PRJNA420067	Complete Genome		filtered
+GCF_002812645.1	W0003a	Clostridioides difficile	USA: NY, Westchester Medical Center, adult oncology unit	2014-01-05	Homo sapiens	SAMN08104988	PRJNA420067	Complete Genome		filtered
+GCF_002945415.1	CD-10-00484	Clostridioides difficile	Germany	2010-09-18	Homo sapiens	SAMN08442145	PRJNA432093	Complete Genome		filtered
+GCF_002945515.1	CD-17-01474	Clostridioides difficile	Germany	2007	Homo sapiens	SAMN08442093	PRJNA432093	Complete Genome		filtered
+GCF_002945665.1	12-00008	Clostridioides difficile	Germany	2012-04-20	Homo sapiens	SAMN08443809	PRJNA432093	Complete Genome		filtered
+GCF_002945755.1	08-00495	Clostridioides difficile	Germany	2008-05-29	Homo sapiens	SAMN08443811	PRJNA432093	Complete Genome		filtered
+GCF_002945855.1	12-00011	Clostridioides difficile	Germany	2012-05-07	Homo sapiens	SAMN08443813	PRJNA432093	Complete Genome		filtered
+GCF_002945945.1	10-00071	Clostridioides difficile	Germany	2010-01-04	Homo sapiens	SAMN08443812	PRJNA432093	Complete Genome		filtered
+GCF_002946035.1	10-00078	Clostridioides difficile	Germany	2010-01-28	Homo sapiens	SAMN08443877	PRJNA432093	Complete Genome		filtered
+GCF_002946135.1	10-00253	Clostridioides difficile	Germany	2010-03-02	Homo sapiens	SAMN08443881	PRJNA432093	Complete Genome		filtered
+GCF_002946195.1	09-00072	Clostridioides difficile	Germany	1990	Homo sapiens	SAMN08443921	PRJNA432093	Complete Genome		filtered
+GCF_002946515.2	R1	Clostridioides difficile	Canada: Ontario	2005		SAMN08472502	PRJNA433218	Complete Genome		filtered
+GCF_002946535.2	R3	Clostridioides difficile	Canada: Ontario	2005		SAMN08472585	PRJNA433221	Complete Genome		filtered
+GCF_002946555.2	R2	Clostridioides difficile	Canada: Ontario	2005		SAMN08472503	PRJNA433219	Complete Genome		filtered
+GCF_002954015.1	AK	Clostridioides difficile	missing	missing	Homo sapiens	SAMN08474965	PRJNA433329	Chromosome		filtered
+GCF_003095675.1	CD161	Clostridioides difficile	China:Guangzhou,Guangdong	2013-08-24		SAMN08975018	PRJNA453128	Complete Genome		filtered
+GCF_003095695.1	CDT4	Clostridioides difficile	China:Guangzhou,Guangdong	2014-04-01		SAMN08974752	PRJNA453123	Complete Genome		filtered
+GCF_003313545.1	DSM 27638	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN03495888	PRJNA281716	Complete Genome		filtered
+GCF_003313565.1	DSM 27639	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN03495889	PRJNA281731	Complete Genome		anchors
+GCF_003313585.1	DSM 27640	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN03495890	PRJNA281732	Complete Genome		filtered
+GCF_003456975.1	DSM 102859	Clostridioides difficile	Germany	2015	Homo sapiens	SAMN06619921	PRJNA379775	Complete Genome		filtered
+GCF_003457015.1	DSM 102860	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN06619923	PRJNA379776	Complete Genome		filtered
+GCF_003457035.1	DSM 102978	Clostridioides difficile	Germany	2015	Homo sapiens	SAMN06368405	PRJNA376233	Complete Genome		filtered
+GCF_003481905.1	DSM 29688	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200625	PRJNA324334	Complete Genome		filtered
+GCF_003481965.1	DSM 29632	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188775	PRJNA323785	Complete Genome		filtered
+GCF_003482035.1	DSM 28196	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN03487125	PRJNA281315	Complete Genome		filtered
+GCF_003482065.1	DSM 28666	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN03487129	PRJNA281317	Complete Genome		filtered
+GCF_003482125.1	DSM 28669	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN03487133	PRJNA281321	Complete Genome		filtered
+GCF_003482165.1	DSM 29020	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN03487137	PRJNA281325	Complete Genome		filtered
+GCF_003482225.1	DSM 28670	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN03487134	PRJNA281322	Complete Genome		filtered
+GCF_003482255.1	DSM 29627	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188752	PRJNA323778	Complete Genome		filtered
+GCF_003482305.1	DSM 29629	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188758	PRJNA323780	Complete Genome		filtered
+GCF_003482325.1	DSM 29637	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188782	PRJNA323788	Complete Genome		filtered
+GCF_003482345.1	DSM 29745	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200826	PRJNA324342	Complete Genome		filtered
+GCF_003482365.1	DSM 29747	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200827	PRJNA324343	Complete Genome		filtered
+GCF_003490105.1	DSM 28668	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN03487131	PRJNA281319	Complete Genome		filtered
+GCF_003597775.1	020474	Clostridioides difficile	USA	2014	Homo sapiens	SAMN08832090	PRJNA448390	Chromosome		filtered
+GCF_003597795.1	020688	Clostridioides difficile	USA	2011	Homo sapiens	SAMN08833065	PRJNA448390	Chromosome		filtered
+GCF_003597815.1	020695	Clostridioides difficile	USA	2011	Homo sapiens	SAMN08833165	PRJNA448390	Chromosome		filtered
+GCF_003597835.1	020696	Clostridioides difficile	USA	2014	Homo sapiens	SAMN08833182	PRJNA448390	Chromosome		filtered
+GCF_003597855.1	020709	Clostridioides difficile	USA	2014	Homo sapiens	SAMN08833206	PRJNA448390	Chromosome		filtered
+GCF_003597875.1	020477	Clostridioides difficile	USA	2011	Homo sapiens	SAMN08832781	PRJNA448390	Chromosome		filtered
+GCF_003597895.1	020482	Clostridioides difficile	USA	2011	Homo sapiens	SAMN08832949	PRJNA448390	Chromosome		filtered
+GCF_003597915.1	020711	Clostridioides difficile	USA	2014	Homo sapiens	SAMN08833294	PRJNA448390	Chromosome		filtered
+GCF_003697205.1	CD10010	Clostridioides difficile	China:beijing	2015-12	Homo sapiens	SAMN10274208	PRJNA497978	Complete Genome		filtered
+GCF_003697225.1	12038	Clostridioides difficile	China: Beijing	2015-12	Homo sapiens	SAMN10274224	PRJNA497978	Complete Genome		filtered
+GCF_003697245.1	CD21062	Clostridioides difficile	China: Beijing	2015-12	Homo sapiens	SAMN10274251	PRJNA497978	Complete Genome		filtered
+GCF_008245165.1	Mta-79	Clostridioides difficile	USA: Houston, TX	2018-11-30	Homo sapiens	SAMN12370807	PRJNA556848	Complete Genome		filtered
+GCF_009362915.1	TW11	Clostridioides difficile	Taiwan	2011/2015	Sus scrofa domestica	SAMN12500617	PRJNA558841	Complete Genome		filtered
+GCF_009730495.1	FDAARGOS_723	Clostridioides difficile	USA:VA	missing	Homo sapiens	SAMN11056438	PRJNA231221	Complete Genome		filtered
+GCF_009867095.1	CBA7204	Clostridioides difficile	South Korea: Gwangju	2017-09-26	Homo sapiens	SAMN09039199	PRJNA451079	Complete Genome		filtered
+GCF_011045515.1	TW11-RT078	Clostridioides difficile	Taiwan	2015	pig	SAMN10829130	PRJNA517360	Chromosome		filtered
+GCF_014236775.1	DSM 105001	Clostridioides difficile	Germany: Goettingen	2015	Homo sapiens	SAMN08744682	PRJNA439324	Complete Genome		filtered
+GCF_015238635.1	ATCC 43255	Clostridioides difficile	USA:MA	2019		SAMN13293454	PRJNA278886	Complete Genome		filtered
+GCF_015351935.2	CDI-02	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029149	PRJNA577141	Complete Genome		filtered
+GCF_015351965.2	CDI-23	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029170	PRJNA577141	Complete Genome		filtered
+GCF_015352015.2	CDI-24	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029171	PRJNA577141	Complete Genome		filtered
+GCF_015352045.2	CDI-22	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029169	PRJNA577141	Complete Genome		filtered
+GCF_015352115.2	CDI-30	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029177	PRJNA577141	Complete Genome		filtered
+GCF_015352155.2	CDI-01	Clostridioides difficile	USA	2016	Homo sapiens	SAMN13029148	PRJNA577141	Complete Genome		filtered
+GCF_015732535.1	DSM 101085	Clostridioides difficile	Germany	2015	Homo sapiens	SAMN06298620	PRJNA371401	Complete Genome		filtered
+GCF_015732555.1	R20291	Clostridioides difficile R20291	United Kingdom	2006	Homo sapiens	SAMN09205946	PRJNA471285	Complete Genome		anchors
+GCF_016766955.1	M120	Clostridioides difficile	not applicable	not applicable	Homo sapiens	SAMN16927931	PRJNA680994	Complete Genome		filtered
+GCF_016766975.1	CD9701	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927927	PRJNA680994	Complete Genome		filtered
+GCF_016766995.1	CD9501	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927928	PRJNA680994	Complete Genome		filtered
+GCF_016767015.1	CD9301	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927925	PRJNA680994	Complete Genome		filtered
+GCF_016767035.1	CD9001	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927926	PRJNA680994	Complete Genome		filtered
+GCF_016767055.1	CD4401	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927929	PRJNA680994	Complete Genome		filtered
+GCF_016767095.1	CD1801	Clostridioides difficile	United Kingdom: Nottingham	2014		SAMN16927930	PRJNA680994	Complete Genome		filtered
+GCF_016767115.1	7009825	Clostridioides difficile	Netherlands	not applicable		SAMN16927934	PRJNA680994	Complete Genome		filtered
+GCF_016767135.1	2016	Clostridioides difficile	Ireland	not applicable		SAMN16927933	PRJNA680994	Complete Genome		filtered
+GCF_017592625.2	S0756_078	Clostridioides difficile	Belgium	2012	pigs	SAMN18395883	PRJNA716140	Complete Genome		filtered
+GCF_018255775.1	2015	Clostridioides difficile	USA: Michigan	2007-12-07	Homo sapiens	SAMN18882462	PRJNA725530	Complete Genome		filtered
+GCF_018603395.1	MT4854	Clostridioides difficile	USA: Houston, TX	2018-11-30	Homo sapiens	SAMN19317496	PRJNA732388	Complete Genome		filtered
+GCF_018603455.1	MHS-156	Clostridioides difficile	USA: Houston, TX	2018-11-30	Homo sapiens	SAMN19317495	PRJNA732388	Complete Genome		filtered
+GCF_018603475.1	MT5121	Clostridioides difficile	USA: Houston, TX	2018-11-30	Homo sapiens	SAMN19317498	PRJNA732388	Complete Genome		filtered
+GCF_018884605.1	Cd29	Clostridioides difficile	USA: Philadelphia, PA	2015-12-09	Homo sapiens	SAMN11021927	PRJNA524299	Complete Genome		filtered
+GCF_018884625.1	Cd28	Clostridioides difficile	USA: Philadelphia, PA	2018-02-20	Homo sapiens	SAMN11021926	PRJNA524299	Chromosome		filtered
+GCF_018884645.1	Cd24	Clostridioides difficile	USA: Philadelphia, PA	2017-12-31	Homo sapiens	SAMN11021922	PRJNA524299	Chromosome		filtered
+GCF_018884665.1	Cd23	Clostridioides difficile	USA: Philadelphia, PA	2017-12-28	Homo sapiens	SAMN11021921	PRJNA524299	Complete Genome		filtered
+GCF_018884685.1	Cd21	Clostridioides difficile	USA: Philadelphia, PA	2017-11-14	Homo sapiens	SAMN11021919	PRJNA524299	Chromosome		filtered
+GCF_018884705.1	Cd18	Clostridioides difficile	USA: Philadelphia, PA	2017-10-15	Homo sapiens	SAMN11021916	PRJNA524299	Complete Genome		filtered
+GCF_018884725.1	Cd17	Clostridioides difficile	USA: Philadelphia, PA	2017-08-16	Homo sapiens	SAMN11021915	PRJNA524299	Complete Genome		filtered
+GCF_018884745.1	Cd16	Clostridioides difficile	USA: Philadelphia, PA	2017-05-08	Homo sapiens	SAMN11021914	PRJNA524299	Complete Genome		filtered
+GCF_018884765.1	Cd14	Clostridioides difficile	USA: Philadelphia, PA	2017-02-12	Homo sapiens	SAMN11021912	PRJNA524299	Complete Genome		filtered
+GCF_018884785.1	Cd15	Clostridioides difficile	USA: Philadelphia, PA	2017-05-03	Homo sapiens	SAMN11021913	PRJNA524299	Chromosome		filtered
+GCF_018884805.1	Cd13	Clostridioides difficile	USA: Philadelphia, PA	2017-03-06	Homo sapiens	SAMN11021911	PRJNA524299	Chromosome		filtered
+GCF_018884825.1	Cd12	Clostridioides difficile	USA: Philadelphia, PA	2017-03-06	Homo sapiens	SAMN11021910	PRJNA524299	Complete Genome		filtered
+GCF_018884845.1	Cd11	Clostridioides difficile	USA: Philadelphia, PA	2017-01-01	Homo sapiens	SAMN11021909	PRJNA524299	Complete Genome		filtered
+GCF_018884865.1	Cd10	Clostridioides difficile	USA: Philadelphia, PA	2016-03-28	Homo sapiens	SAMN11021908	PRJNA524299	Complete Genome		filtered
+GCF_018884885.1	Cd9	Clostridioides difficile	USA: Philadelphia, PA	2016-07-27	Homo sapiens	SAMN11021907	PRJNA524299	Complete Genome		filtered
+GCF_018884905.1	Cd8	Clostridioides difficile	USA: Philadelphia, PA	2016-07-19	Homo sapiens	SAMN11021906	PRJNA524299	Complete Genome		filtered
+GCF_018884925.1	Cd7	Clostridioides difficile	USA: Philadelphia, PA	2016-04-24	Homo sapiens	SAMN11021905	PRJNA524299	Complete Genome		filtered
+GCF_018884945.1	Cd5	Clostridioides difficile	USA: Philadelphia, PA	2016-02-26	Homo sapiens	SAMN11021903	PRJNA524299	Complete Genome		filtered
+GCF_018884965.1	Cd6	Clostridioides difficile	USA: Philadelphia, PA	2016-04-08	Homo sapiens	SAMN11021904	PRJNA524299	Complete Genome		filtered
+GCF_018884985.1	Cd4	Clostridioides difficile	USA: Philadelphia, PA	2015-12-09	Homo sapiens	SAMN11021902	PRJNA524299	Chromosome		filtered
+GCF_018885005.1	Cd3	Clostridioides difficile	USA: Philadelphia, PA	2015-11-10	Homo sapiens	SAMN11021901	PRJNA524299	Chromosome		filtered
+GCF_018885025.1	Cd2	Clostridioides difficile	USA: Philadelphia, PA	2015-09-14	Homo sapiens	SAMN11021900	PRJNA524299	Chromosome		filtered
+GCF_018885045.1	Cd1	Clostridioides difficile	USA: Philadelphia, PA	2015-10-13	Homo sapiens	SAMN11021899	PRJNA524299	Complete Genome		filtered
+GCF_018885065.1	S-0352	Clostridioides difficile	Australia: Victoria	2014-09-12	Homo sapiens	SAMN19491760	PRJNA734443	Complete Genome		filtered
+GCF_018885085.1	S-0253	Clostridioides difficile	Australia: South Australia	2014-04-02	Homo sapiens	SAMN19491759	PRJNA734443	Complete Genome		filtered
+GCF_018885105.1	S-0942	Clostridioides difficile	Australia: South Australia	2016-09-09	Homo sapiens	SAMN19491761	PRJNA734443	Complete Genome		filtered
+GCF_019095765.1		Clostridioides difficile	Thailand	2018-07-17	Homo sapiens	SAMEA7490727	PRJNA679085	Complete Genome		filtered
+GCF_019931025.1	FDAARGOS_1469	Clostridioides difficile	Germany: Braunschweig	missing	missing	SAMN20888886	PRJNA231221	Complete Genome		filtered
+GCF_020097215.1	FDAARGOS_1528	Clostridioides difficile	Germany: Braunschweig	missing	missing	SAMN21402695	PRJNA231221	Complete Genome		filtered
+GCF_020341515.1	FDAARGOS_1525	Clostridioides difficile	Germany: Braunschweig	missing	missing	SAMN21402692	PRJNA231221	Chromosome		filtered
+GCF_021378415.1	CD196	Clostridioides difficile CD196	not applicable	not applicable	not applicable	SAMN15651946	PRJNA648941	Complete Genome		anchors
+GCF_022695655.1	CDB	Clostridioides difficile	China	2020-11-30	Homo sapiens	SAMN24220739	PRJNA790702	Complete Genome		filtered
+GCF_022845595.1	CE91-St50	Clostridioides difficile	Japan	2018-11-01	Homo sapiens	SAMD00389847	PRJDB11902	Complete Genome		filtered
+GCF_024399435.1	DSM 104452	Clostridioides difficile	Germany	2016		SAMN09096995	PRJNA470591	Complete Genome		filtered
+GCF_024496065.1	NT64	Clostridioides difficile	Australia: Northern Territory	2020-12	Equus	SAMN29677716	PRJNA858229	Chromosome		filtered
+GCF_024628745.1	UK 012	Clostridioides difficile	Australia	2020-10-01	Equus caballus	SAMN30090499	PRJNA865075	Chromosome		filtered
+GCF_024628765.1	ST963	Clostridioides difficile	Australia	2017	Equus caballus	SAMN30090546	PRJNA865080	Chromosome		filtered
+GCF_024919135.1	ST167	Clostridioides difficile	Australia	2020	Sarcophilus harrisii	SAMN30491199	PRJNA873196	Chromosome		filtered
+GCF_024919155.1	ST167	Clostridioides difficile	Australia	2020	Tiliqua rugosa	SAMN30491592	PRJNA873196	Chromosome		filtered
+GCF_024972115.1	SH	Clostridioides difficile	China: Shanghai	2018-05	Homo sapiens	SAMN20598405	PRJNA752438	Complete Genome		filtered
+GCF_024972275.1	CD099	Clostridioides difficile	China: Shanghai	2017-01	Homo sapiens	SAMN20598404	PRJNA752438	Complete Genome		filtered
+GCF_024972415.1	G89	Clostridioides difficile	China: Shanghai	2018-07	Homo sapiens	SAMN20598403	PRJNA752438	Complete Genome		filtered
+GCF_024972555.1	CD060	Clostridioides difficile	China: Shanghai	2016-11	Homo sapiens	SAMN20598402	PRJNA752438	Complete Genome		filtered
+GCF_025135955.1	DSM 104450	Clostridioides difficile	Germany	2016		SAMN07156301	PRJNA387531	Complete Genome		filtered
+GCF_025136135.1	DSM 104451	Clostridioides difficile	Germany	2016		SAMN07156305	PRJNA387533	Complete Genome		filtered
+GCF_025758145.1	R_cdtRstop8	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149533	PRJNA885086	Complete Genome		filtered
+GCF_025758165.1	R_cdtRstop4.2	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149532	PRJNA885086	Complete Genome		filtered
+GCF_025758185.1	R_cdtRmut6.1	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149534	PRJNA885086	Complete Genome		filtered
+GCF_025758205.1	R_phiCD75-3	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149538	PRJNA885086	Complete Genome		filtered
+GCF_025758225.1	R_cdtRKO8.1	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149531	PRJNA885086	Complete Genome		filtered
+GCF_025758245.1	R_cdtRKO10.3	Clostridioides difficile	USA: Chicago	not applicable	not applicable	SAMN31149530	PRJNA885086	Complete Genome		filtered
+GCF_027625435.1	R20291	Clostridioides difficile R20291	United Kingdom	2006	Homo sapiens	SAMN32411337	PRJNA530817	Complete Genome		filtered
+GCF_028743315.1	P4D3A1-1	Clostridioides difficile	USA	2019-11-01	Homo sapiens	SAMN33244141	PRJNA933630	Complete Genome		filtered
+GCF_030622475.1	MA_2	Clostridioides difficile	Germany: Emmenhausen	2019-11-07		SAMN35742120	PRJNA984014	Complete Genome		filtered
+GCF_031359815.1	M7404	Clostridioides difficile	Canada	2005	Homo sapiens	SAMN33402601	PRJNA937328	Complete Genome		filtered
+GCF_034270385.1	MA_1	Clostridioides difficile	Germany: Emmenhausen	2019-11-07		SAMN36692226	PRJNA997914	Complete Genome		filtered
+GCF_034271255.1	TS3_3	Clostridioides difficile	Germany: animal park Sababurg, Hofgeismar	2020-02-12		SAMN36692603	PRJNA997926	Complete Genome		filtered
+GCF_034272075.1	B1_2	Clostridioides difficile	Germany: Rosdorf	2020-07-20		SAMN36692584	PRJNA997923	Complete Genome		filtered
+GCF_034272815.1	J2_1	Clostridioides difficile	Germany: Witzenhausen	2020-06-01		SAMN36692536	PRJNA997922	Complete Genome		filtered
+GCF_034273595.1	SC083-01-01	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN36815486	PRJNA1001806	Complete Genome		filtered
+GCF_034274435.1	SC084-01-01	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN36815483	PRJNA1001805	Complete Genome		filtered
+GCF_036630125.1	cd221108_barcode08	Clostridioides difficile	New Zealand	2022	Homo sapiens	SAMN39127314	PRJNA1057299	Complete Genome		filtered
+GCF_037914975.1	Z1323HCD0085	Clostridioides difficile	South Korea	2023-04-17	Homo sapiens	SAMN40440859	PRJNA1087341	Complete Genome		filtered
+GCF_037914985.1	Z1323HCD0065	Clostridioides difficile	South Korea	2023-04-15	Homo sapiens	SAMN40440858	PRJNA1087341	Complete Genome		filtered
+GCF_037914995.1	Z1323HCD0047	Clostridioides difficile	South Korea	2023-04-13	Homo sapiens	SAMN40440857	PRJNA1087341	Complete Genome		filtered
+GCF_037915025.1	Z1323HCD0032	Clostridioides difficile	South Korea	2023-04-12	Homo sapiens	SAMN40440856	PRJNA1087341	Complete Genome		filtered
+GCF_037915205.1	Z1323HCD0021	Clostridioides difficile	South Korea	2023-04-11	Homo sapiens	SAMN40440855	PRJNA1087341	Complete Genome		filtered
+GCF_037915445.1	Z1323HCD0020	Clostridioides difficile	South Korea	2023-04-11	Homo sapiens	SAMN40440854	PRJNA1087341	Complete Genome		filtered
+GCF_037915725.1	Z1323HCD0018	Clostridioides difficile	South Korea	2023-04-11	Homo sapiens	SAMN40440853	PRJNA1087341	Complete Genome		filtered
+GCF_037916535.1	Z1322PCD0075	Clostridioides difficile	South Korea	2022-11-16	Dog	SAMN40440852	PRJNA1087341	Complete Genome		filtered
+GCF_037917245.1	Z1322PCD0071	Clostridioides difficile	South Korea	2022-11-09	Dog	SAMN40440851	PRJNA1087341	Complete Genome		filtered
+GCF_037917495.1	Z1322PCD0067	Clostridioides difficile	South Korea	2022-09-25	Dog	SAMN40440849	PRJNA1087341	Complete Genome		filtered
+GCF_037917855.1	Z1322PCD0066	Clostridioides difficile	South Korea	2022-09-05	Dog	SAMN40440848	PRJNA1087341	Complete Genome		filtered
+GCF_037918115.1	Z1322PCD0061	Clostridioides difficile	South Korea	2022-09-13	Dog	SAMN40440847	PRJNA1087341	Complete Genome		filtered
+GCF_037918385.1	Z1322PCD0060	Clostridioides difficile	South Korea	2022-11-24	Dog	SAMN40440846	PRJNA1087341	Complete Genome		filtered
+GCF_037918655.1	Z1322PCD0055	Clostridioides difficile	South Korea	2022-10-27	Dog	SAMN40440845	PRJNA1087341	Complete Genome		filtered
+GCF_037918925.1	Z1322PCD0052	Clostridioides difficile	South Korea	2022-10-18	Dog	SAMN40440844	PRJNA1087341	Complete Genome		filtered
+GCF_037919185.1	Z1322PCD0040	Clostridioides difficile	South Korea	2022-09-15	Dog	SAMN40440843	PRJNA1087341	Complete Genome		filtered
+GCF_037919485.1	Z1322PCD0039	Clostridioides difficile	South Korea	2022-09-15	Dog	SAMN40440842	PRJNA1087341	Complete Genome		filtered
+GCF_037919795.1	Z1322PCD0036	Clostridioides difficile	South Korea	2022-08-29	Dog	SAMN40440841	PRJNA1087341	Complete Genome		filtered
+GCF_037920055.1	Z1322PCD0033	Clostridioides difficile	South Korea	2022-08-08	Dog	SAMN40440840	PRJNA1087341	Complete Genome		filtered
+GCF_037920325.1	Z1322PCD0031	Clostridioides difficile	South Korea	2022-08-01	Dog	SAMN40440839	PRJNA1087341	Complete Genome		filtered
+GCF_037920665.1	Z1322PCD0028	Clostridioides difficile	South Korea	2022-07-01	Dog	SAMN40440838	PRJNA1087341	Complete Genome		filtered
+GCF_037920935.1	Z1322PCD0027	Clostridioides difficile	South Korea	2022-06-28	Dog	SAMN40440837	PRJNA1087341	Complete Genome		filtered
+GCF_037921315.1	Z1322PCD0025	Clostridioides difficile	South Korea	2022-06-25	Dog	SAMN40440836	PRJNA1087341	Complete Genome		filtered
+GCF_037921675.1	Z1322PCD0024	Clostridioides difficile	South Korea	2022-06-24	Dog	SAMN40440835	PRJNA1087341	Complete Genome		filtered
+GCF_037921775.1	Z1322PCD0023	Clostridioides difficile	South Korea	2022-06-24	Dog	SAMN40440834	PRJNA1087341	Complete Genome		filtered
+GCF_037922005.1	Z1322PCD0018	Clostridioides difficile	South Korea	2022-06-08	Dog	SAMN40440833	PRJNA1087341	Complete Genome		filtered
+GCF_037922655.1	Z1322PCD0012	Clostridioides difficile	South Korea	2022-05-25	Dog	SAMN40440832	PRJNA1087341	Complete Genome		filtered
+GCF_037923265.1	Z1322PCD0001	Clostridioides difficile	South Korea	2022-04-11	Dog	SAMN40440831	PRJNA1087341	Complete Genome		filtered
+GCF_037923795.1	Z1322HCD0116	Clostridioides difficile	South Korea	2022-09-16	Homo sapiens	SAMN40440830	PRJNA1087341	Complete Genome		filtered
+GCF_037924525.1	Z1322HCD0115	Clostridioides difficile	South Korea	2022-09-16	Homo sapiens	SAMN40440829	PRJNA1087341	Complete Genome		filtered
+GCF_037925435.1	Z1322HCD0107	Clostridioides difficile	South Korea	2022-09-08	Homo sapiens	SAMN40440828	PRJNA1087341	Complete Genome		filtered
+GCF_037926405.1	Z1322HCD0102	Clostridioides difficile	South Korea	2022-09-05	Homo sapiens	SAMN40440827	PRJNA1087341	Complete Genome		filtered
+GCF_037927465.1	Z1322HCD0097	Clostridioides difficile	South Korea	2022-09-02	Homo sapiens	SAMN40440826	PRJNA1087341	Complete Genome		filtered
+GCF_037928795.1	Z1322HCD0096	Clostridioides difficile	South Korea	2022-09-02	Homo sapiens	SAMN40440825	PRJNA1087341	Complete Genome		filtered
+GCF_037929155.1	Z1322HCD0094	Clostridioides difficile	South Korea	2022-08-31	Homo sapiens	SAMN40440824	PRJNA1087341	Complete Genome		filtered
+GCF_037929465.1	Z1322HCD0092	Clostridioides difficile	South Korea	2022-08-31	Homo sapiens	SAMN40440823	PRJNA1087341	Complete Genome		filtered
+GCF_037929775.1	Z1322HCD0087	Clostridioides difficile	South Korea	2022-08-30	Homo sapiens	SAMN40440822	PRJNA1087341	Complete Genome		filtered
+GCF_037930055.1	Z1322HCD0081	Clostridioides difficile	South Korea	2022-08-25	Homo sapiens	SAMN40440821	PRJNA1087341	Complete Genome		filtered
+GCF_037930425.1	Z1322HCD0073	Clostridioides difficile	South Korea	2022-08-24	Homo sapiens	SAMN40440820	PRJNA1087341	Complete Genome		filtered
+GCF_037931105.1	Z1322HCD0072	Clostridioides difficile	South Korea	2022-09-17	Homo sapiens	SAMN40440819	PRJNA1087341	Complete Genome		filtered
+GCF_037931695.1	Z1322HCD0068	Clostridioides difficile	South Korea	2022-08-19	Homo sapiens	SAMN40440818	PRJNA1087341	Complete Genome		filtered
+GCF_037932125.1	Z1322HCD0061	Clostridioides difficile	South Korea	2022-07-28	Homo sapiens	SAMN40440817	PRJNA1087341	Complete Genome		filtered
+GCF_037932505.1	Z1322HCD0045	Clostridioides difficile	South Korea	2022-08-02	Homo sapiens	SAMN40440816	PRJNA1087341	Complete Genome		filtered
+GCF_037932795.1	Z1322HCD0043	Clostridioides difficile	South Korea	2022-09-16	Homo sapiens	SAMN40440815	PRJNA1087341	Complete Genome		filtered
+GCF_037933165.1	Z1322HCD0041	Clostridioides difficile	South Korea	2022-08-03	Homo sapiens	SAMN40440814	PRJNA1087341	Complete Genome		filtered
+GCF_037933585.1	Z1322HCD0038	Clostridioides difficile	South Korea	2022-08-01	Homo sapiens	SAMN40440813	PRJNA1087341	Complete Genome		filtered
+GCF_037934445.1	Z1322HCD0033	Clostridioides difficile	South Korea	2022-08-01	Homo sapiens	SAMN40440812	PRJNA1087341	Complete Genome		filtered
+GCF_037935125.1	Z1322HCD0027	Clostridioides difficile	South Korea	2022-07-19	Homo sapiens	SAMN40440810	PRJNA1087341	Complete Genome		filtered
+GCF_037941005.1	Z1322HCD0031	Clostridioides difficile	South Korea	2022-07-30	Homo sapiens	SAMN40440811	PRJNA1087341	Complete Genome		filtered
+GCF_037941305.1	Z1322HCD0018	Clostridioides difficile	South Korea	2022-07-21	Homo sapiens	SAMN40440809	PRJNA1087341	Complete Genome		filtered
+GCF_037941545.1	Z1322HCD0006	Clostridioides difficile	South Korea	2022-07-12	Homo sapiens	SAMN40440808	PRJNA1087341	Complete Genome		filtered
+GCF_037941895.1	Z1322HCD0004	Clostridioides difficile	South Korea	2022-07-18	Homo sapiens	SAMN40440807	PRJNA1087341	Complete Genome		filtered
+GCF_037942165.1	Z1322HCD0002	Clostridioides difficile	South Korea	2022-07-18	Homo sapiens	SAMN40440806	PRJNA1087341	Complete Genome		filtered
+GCF_037943445.1	Z1322PCD0068	Clostridioides difficile	South Korea	2022-09-22	Dog	SAMN40440850	PRJNA1087341	Complete Genome		filtered
+GCF_040436335.1	ATCC 43600	Clostridioides difficile	Belgium	missing	Homo sapiens	SAMD00770387	PRJDB17993	Complete Genome		filtered
+GCF_042449905.1	WXL8	Clostridioides difficile	China:Guiyang	2021-01		SAMN37864968	PRJNA1029294	Complete Genome		filtered
+GCF_044324745.1	7cd	Clostridioides difficile	Turkey:Kayseri	2023	Dog	SAMN44307050	PRJNA1173519	Complete Genome		filtered
+GCF_046529275.1	630	Clostridioides difficile 630	Switzerland	1982	Homo sapiens	SAMN32955434	PRJNA929299	Chromosome		filtered
+GCF_047551115.1	500/12	Clostridioides difficile	Poland: Warsaw	2012	Homo sapiens	SAMN46524893	PRJNA1106246	Complete Genome		filtered
+GCF_047551895.1	CHK08	Clostridioides difficile	Poland: Gdansk	2024	Homo sapiens	SAMN46524918	PRJNA1106246	Complete Genome		filtered
+GCF_048684825.1	C1174	Clostridioides difficile	Czech Republic: Zlin	2014-09-04	Homo sapiens	SAMN40150295	PRJNA1081163	Complete Genome		filtered
+GCF_048684835.1	S3981	Clostridioides difficile	Slovakia: Banska Stiavnica	2018-04-30	Homo sapiens	SAMN40150310	PRJNA1081163	Complete Genome		filtered
+GCF_048684865.1	C562	Clostridioides difficile	Czech Republic: Pardubice	2014	Homo sapiens	SAMN40150290	PRJNA1081163	Complete Genome		filtered
+GCF_049201055.1	DSM 105802	Clostridioides difficile	Germany:Goettingen	2015-03-25	Homo sapiens	SAMN43558080	PRJNA1159099	Complete Genome		filtered
+GCF_049201105.1	DSM 105801	Clostridioides difficile	Germany:Goettingen	2015-03-25	Homo sapiens	SAMN43558079	PRJNA1159099	Complete Genome		filtered
+GCF_049201115.1	DSM 105800	Clostridioides difficile	Germany:Goettingen	2015-03-25	Homo sapiens	SAMN43558078	PRJNA1159099	Complete Genome		filtered
+GCF_049201125.1	DSM 29697	Clostridioides difficile	Indonesia:Medan	2014	Homo sapiens	SAMN43558077	PRJNA1159099	Complete Genome		filtered
+GCF_049201135.1	DSM 29696	Clostridioides difficile	Indonesia:Medan	2014	Homo sapiens	SAMN43558076	PRJNA1159099	Complete Genome		filtered
+GCF_049242515.1	DSM 29646	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05193401	PRJNA323976	Complete Genome		filtered
+GCF_049243065.1	DSM 29648	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05193403	PRJNA323977	Complete Genome		filtered
+GCF_049243115.1	DSM 29695	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05193409	PRJNA323983	Complete Genome		filtered
+GCF_049244555.1	DSM 100002	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188740	PRJNA323769	Complete Genome		filtered
+GCF_049244735.1	DSM 29628	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188756	PRJNA323779	Complete Genome		filtered
+GCF_049244745.1	DSM 29640	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188791	PRJNA323791	Complete Genome		filtered
+GCF_049244755.1	DSM 29630	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188773	PRJNA323782	Complete Genome		filtered
+GCF_049532765.1	DSM 29636	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188781	PRJNA323787	Complete Genome		filtered
+GCF_049532775.1	DSM 29650	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05193407	PRJNA323982	Complete Genome		filtered
+GCF_049532785.1	DSM 29753	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200835	PRJNA324346	Complete Genome		filtered
+GCF_049532795.1	DSM 29752	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200832	PRJNA324344	Complete Genome		filtered
+GCF_049673565.1	741	Clostridioides difficile	China: Yunnan	2024-11-08	Homo sapiens	SAMN47761636	PRJNA1245680	Complete Genome		filtered
+GCF_049673575.1	774	Clostridioides difficile	China: Yunnan	2024-11-26	Homo sapiens	SAMN47761751	PRJNA1245687	Complete Genome		filtered
+GCF_050917545.1	16338	Clostridioides difficile	China: Chongqing	2016-12-30	Homo sapiens	SAMN44481729	PRJNA1178797	Complete Genome		filtered
+GCF_051630995.1	7908	Clostridioides difficile	Poland: Bystra	2021-09-07	Homo sapiens	SAMN42149674	PRJNA1129291	Chromosome		filtered
+GCF_052441515.1	DSM 29018	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN03487136	PRJNA281324	Complete Genome		filtered
+GCF_052441905.1	DSM 29675	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200613	PRJNA324321	Complete Genome		filtered
+GCF_052441975.1	DSM 29680	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200618	PRJNA324326	Complete Genome		filtered
+GCF_052442255.1	DSM 100001	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188734	PRJNA323765	Complete Genome		filtered
+GCF_052442345.1	DSM 100004	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188745	PRJNA323774	Complete Genome		filtered
+GCF_052442795.1	DSM 100005	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188746	PRJNA323775	Complete Genome		filtered
+GCF_054790395.1	DSM 29089	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05180905	PRJNA323541	Complete Genome		filtered
+GCF_054790415.1	DSM 100009	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188749	PRJNA323777	Complete Genome		filtered
+GCF_054790425.1	DSM 29631	Clostridioides difficile	Indonesia	2014	Homo sapiens	SAMN05188774	PRJNA323783	Complete Genome		filtered
+GCF_054790435.1	DSM 100000	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188723	PRJNA323764	Complete Genome		filtered
+GCF_054790455.1	DSM 29094	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200609	PRJNA324318	Complete Genome		filtered
+GCF_054790585.1	DSM 29091	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200606	PRJNA324315	Complete Genome		filtered
+GCF_054790595.1	DSM 29685	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200621	PRJNA324330	Complete Genome		filtered
+GCF_054790605.1	DSM 29683	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200619	PRJNA324327	Complete Genome		filtered
+GCF_054790635.1	DSM 29093	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200608	PRJNA324317	Complete Genome		filtered
+GCF_054790645.1	DSM 29095	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200611	PRJNA324319	Complete Genome		filtered
+GCF_054790675.1	DSM 29678	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200616	PRJNA324324	Complete Genome		filtered
+GCF_054790685.1	DSM 29090	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200612	PRJNA324320	Complete Genome		filtered
+GCF_054790695.1	DSM 29679	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200617	PRJNA324325	Complete Genome		filtered
+GCF_054790705.1	DSM 29676	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200614	PRJNA324322	Complete Genome		filtered
+GCF_054790755.1	DSM 29677	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200615	PRJNA324323	Complete Genome		filtered
+GCF_054790925.1	DSM 100008	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188748	PRJNA323776	Complete Genome		filtered
+GCF_054790935.1	DSM 100003	Clostridioides difficile	Ghana	2014	Homo sapiens	SAMN05188744	PRJNA323773	Complete Genome		filtered
+GCF_054790945.1	DSM 29684	Clostridioides difficile	Germany	2014	Homo sapiens	SAMN05200620	PRJNA324328	Complete Genome		filtered
+GCF_054790975.1	DSM 29092	Clostridioides difficile	Germany	2013	Homo sapiens	SAMN05200607	PRJNA324316	Complete Genome		filtered
+GCF_055361285.1	5724	Clostridioides difficile	Czech Republic: Pilsen	2019-12-27	Homo sapiens	SAMN52391798	PRJNA1337935	Complete Genome		filtered
+GCF_055361295.1	5687	Clostridioides difficile	Czech Republic: Ceske Budejovice	2019-12-25	Homo sapiens	SAMN52391778	PRJNA1337935	Complete Genome		filtered
+GCF_055361325.1	5684	Clostridioides difficile	Czech Republic: Ostrava	2020-01-07	Homo sapiens	SAMN52391777	PRJNA1337935	Complete Genome		filtered
+GCF_055361365.1	5616	Clostridioides difficile	Czech Republic: Pribram	2019-12-17	Homo sapiens	SAMN52391775	PRJNA1337935	Complete Genome		filtered
+GCF_055361385.1	5401	Clostridioides difficile	Czech Republic: Havlickuv Brod	2019-11-01	Homo sapiens	SAMN52391773	PRJNA1337935	Complete Genome		filtered
+GCF_057587615.1	NCTC 12727	Clostridioides difficile	United Kingdom: London	1992	Homo sapiens	SAMN59701171	PRJNA1464271	Complete Genome		filtered
+GCF_059640515.1	S7274	Clostridioides difficile	USA: Philadelphia, PA	not applicable	Homo sapiens	SAMN56781311	PRJNA1445232	Complete Genome		filtered
+GCF_059640535.1	S6715	Clostridioides difficile	USA: Philadelphia, PA	not applicable	Homo sapiens	SAMN56781310	PRJNA1445232	Complete Genome		filtered
+GCF_059692945.1	PRB1128	Clostridioides difficile	Netherlands	2010-08	Sus scrofa domesticus	SAMN61250856	PRJNA1484656	Complete Genome		filtered
+GCF_060587895.1		Clostridioides difficile	South Korea: Seoul	2018-09-05	Homo sapiens	SAMN62377918	PRJNA1512160	Complete Genome		filtered
+GCF_060587915.1		Clostridioides difficile	South Korea: Seoul	2018-08-27	Homo sapiens	SAMN62377917	PRJNA1512160	Complete Genome		filtered
+GCF_060587935.1		Clostridioides difficile	South Korea: Seoul	2018-08-27	Homo sapiens	SAMN62377916	PRJNA1512160	Complete Genome		filtered
+GCF_060587955.1		Clostridioides difficile	South Korea: Seoul	2018-08-08	Homo sapiens	SAMN62377915	PRJNA1512160	Complete Genome		filtered
+GCF_060587975.1		Clostridioides difficile	South Korea: Seoul	2018-08-08	Homo sapiens	SAMN62377914	PRJNA1512160	Complete Genome		filtered
+GCF_060587995.1		Clostridioides difficile	South Korea: Seoul	2018-05-25	Homo sapiens	SAMN62377913	PRJNA1512160	Complete Genome		filtered
+GCF_060588015.1		Clostridioides difficile	South Korea: Seoul	2018-05-25	Homo sapiens	SAMN62377912	PRJNA1512160	Complete Genome		filtered
+GCF_060588035.1		Clostridioides difficile	South Korea: Seoul	2018-05-25	Homo sapiens	SAMN62377911	PRJNA1512160	Complete Genome		filtered
+GCF_060588055.1		Clostridioides difficile	South Korea: Seoul	2018-05-25	Homo sapiens	SAMN62377910	PRJNA1512160	Complete Genome		filtered
+GCF_060588075.1		Clostridioides difficile	South Korea: Seoul	2018-05-25	Homo sapiens	SAMN62377909	PRJNA1512160	Complete Genome		filtered
+GCF_060588095.1		Clostridioides difficile	South Korea: Seoul	2017-10-27	Homo sapiens	SAMN62377908	PRJNA1512160	Complete Genome		filtered
+GCF_060588115.1		Clostridioides difficile	South Korea: Seoul	2017-10-27	Homo sapiens	SAMN62377907	PRJNA1512160	Complete Genome		filtered
+GCF_060588135.1		Clostridioides difficile	South Korea: Seoul	2017-10-19	Homo sapiens	SAMN62377906	PRJNA1512160	Complete Genome		filtered
+GCF_060588155.1		Clostridioides difficile	South Korea: Seoul	2017-08-01	Homo sapiens	SAMN62377904	PRJNA1512160	Complete Genome		filtered
+GCF_060588175.1		Clostridioides difficile	South Korea: Seoul	2017-10-19	Homo sapiens	SAMN62377905	PRJNA1512160	Complete Genome		filtered
+GCF_060588195.1		Clostridioides difficile	South Korea: Seoul	2017-08-01	Homo sapiens	SAMN62377903	PRJNA1512160	Complete Genome		filtered
+GCF_060588215.1		Clostridioides difficile	South Korea: Seoul	2017-08-01	Homo sapiens	SAMN62377902	PRJNA1512160	Complete Genome		filtered
+GCF_060588235.1		Clostridioides difficile	South Korea: Seoul	2017-08-01	Homo sapiens	SAMN62377901	PRJNA1512160	Complete Genome		filtered
+GCF_060588255.1		Clostridioides difficile	South Korea: Seoul	2017-04-24	Homo sapiens	SAMN62377900	PRJNA1512160	Complete Genome		filtered
+GCF_060588275.1		Clostridioides difficile	South Korea: Seoul	2017-04-24	Homo sapiens	SAMN62377899	PRJNA1512160	Complete Genome		filtered
+GCF_060588295.1		Clostridioides difficile	South Korea: Seoul	2017-04-24	Homo sapiens	SAMN62377898	PRJNA1512160	Complete Genome		filtered
+GCF_060588315.1		Clostridioides difficile	South Korea: Seoul	2017-04-24	Homo sapiens	SAMN62377897	PRJNA1512160	Complete Genome		filtered
+GCF_060588335.1		Clostridioides difficile	South Korea: Seoul	2017-04-12	Homo sapiens	SAMN62377895	PRJNA1512160	Complete Genome		filtered
+GCF_060588345.1		Clostridioides difficile	South Korea: Seoul	2017-04-12	Homo sapiens	SAMN62377896	PRJNA1512160	Complete Genome		filtered
+GCF_062091075.1	KZ3001	Clostridioides difficile	Japan	2026	Homo sapiens	SAMD01950036	PRJDB42832	Complete Genome		filtered
+GCF_900744365.1		Clostridioides difficile	Chile	2011-14	Homo sapiens	SAMEA5418172	PRJEB31271	Contig		chilean
+GCF_900744445.1		Clostridioides difficile	Chile	2011-14	Homo sapiens	SAMEA5418173	PRJEB31271	Contig		chilean
+GCF_900744455.1		Clostridioides difficile	Chile	2011-14	Homo sapiens	SAMEA5418174	PRJEB31271	Contig		chilean
+GCF_900744495.1		Clostridioides difficile	Chile	2011-14	Homo sapiens	SAMEA5418175	PRJEB31271	Contig		chilean
+GCF_900744565.1		Clostridioides difficile	Chile	2011-14	Homo sapiens	SAMEA5418176	PRJEB31271	Contig		chilean
+GCF_902386365.1		Clostridioides difficile	USA			SAMEA5851873	PRJEB33885	Complete Genome		filtered
+GCF_945861085.1		Clostridioides difficile	Netherlands	2021-01-01	Homo sapiens	SAMEA110232939	PRJEB52887	Complete Genome		filtered
+GCF_945909465.1		Clostridioides difficile	Malta	2019-01-01	Homo sapiens	SAMEA110232940	PRJEB52887	Complete Genome		filtered
+GCF_945909635.1		Clostridioides difficile	Netherlands	2016-01-01	Homo sapiens	SAMEA110232938	PRJEB52887	Complete Genome		filtered
+GCF_951803555.1		Clostridioides difficile	Netherlands	2016-11	Homo sapiens	SAMEA113563167	PRJEB62683	Complete Genome		anchors
+GCF_963426535.1	L-TCD-01	Clostridioides difficile	Netherlands	2019	Homo sapiens	SAMEA114332805	PRJEB65717	Complete Genome		filtered
+GCF_963969235.1		Clostridioides difficile	United Kingdom	2021-09		SAMEA115286343	PRJEB72420	Chromosome		filtered

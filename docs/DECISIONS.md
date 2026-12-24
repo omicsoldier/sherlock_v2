@@ -3186,3 +3186,45 @@ is unmeasured (D44), and the RT027 discriminant lowers its own signal by design
 (D40). Publishing a design makes it checkable; it does not make it validated.
 
 ---
+
+## D62 — Everything publishable is published, and an integrity pass
+
+**Decision.** `docs/panel/` now carries the templates, the RT027 discriminant
+and the strain list alongside the oligos and the alternatives. Six files, which
+is everything a reader needs to order the assay or check the design.
+
+**What was added to what D61 published.**
+
+- **The 10 synthetic templates.** Without them the panel cannot be piloted: two
+  of them — the allele negative, identical to its positive but for the single
+  discriminating base, and the species negative, built from the homologous
+  region of *P. sordellii* — are what decide whether the design works at all
+  (D25).
+- **The RT027 discriminant.** ADAPT does not produce it; it is built by hand on
+  the position-117 deletion with a synthetic mismatch at spacer position 5
+  (D05). Publishing the panel without it would publish five channels of six.
+- **The 329 assemblies**, with accession, strain, country, collection date,
+  host, BioSample and clade. The genomes themselves stay out — gigabytes NCBI
+  serves — but the accessions are what make any figure here reproducible (D43).
+
+**On completeness, since it was asked.** Every eligible candidate of every gene
+is published: 10 for *cdtB*, 8 for *tcdA*, 5 for *cdtA*, 4 each for *gluD* and
+*tcdB*, 3 for *tcdC*. Checked against the specificity table rather than assumed:
+34 eligible designs, 34 published. *tpiA* has none, which is why it is not a
+channel (D47, D52).
+
+**The integrity pass.** Linter and tests across 28 modules; every module
+`run_all.sh` names exists and every module that exists is run; every file cited
+in the documentation resolves; and the figures in the README match the data they
+describe. Two things needed fixing:
+
+- A loop variable left unused when the conservation profile and the
+  polymorphism density were merged into one figure (D57).
+- The author's GitHub account was wrong in two places in the README — it reads
+  `omicsoldier`, which is also where this repository lives.
+
+Two alarms were false and are recorded so they are not chased again: a check for
+figures in the README fails on text split across two lines, and a grep for
+decision references reads `D63` out of the strain name `CD630Derm`.
+
+---

@@ -58,6 +58,9 @@ def main() -> int:
         log("no se toca docs/panel/")
         return 0
     alt = leer(data / "09_report" / "alternativas.tsv")
+    mol = leer(data / "12_controls" / "controles.tsv")
+    disc = leer(data / "10_discriminant" / "discriminant.tsv")
+    cep = leer(data / "24_strain_metadata" / "cepas.tsv")
     esc = {r["gen"]: r for r in leer(data / "17_refseq_scale" / "cobertura.tsv")
            if ":" not in r["gen"]}
 
@@ -143,14 +146,97 @@ def main() -> int:
           "[alternatives.tsv](alternatives.tsv).")
         A("")
 
+    if mol:
+        A("## Synthetic templates for the pilot")
+        A("")
+        A("Double-stranded DNA with its own T7 promoter, to be transcribed in "
+          "vitro. They are RNA and not DNA on purpose: a DNA control would "
+          "enter the reaction **after** reverse transcription and leave the "
+          "first step of the assay unvalidated (D25). Two of them are what "
+          "decide whether the design works — the allele negative, identical to "
+          "its positive but for the single discriminating base, and the "
+          "species negative, built from the homologous region of "
+          "*P. sordellii*.")
+        A("")
+        A("| Template | For | Length | Transcript | Verdict |")
+        A("|---|---|---|---|---|")
+        for r in mol:
+            A(f"| `{r['nombre']}` | {r.get('para', '')} | {r['largo']} nt | "
+              f"{r.get('transcrito_largo', '')} nt | {r.get('veredicto', '')} |")
+        A("")
+        A("Sequences in [templates.tsv](templates.tsv). They do not fix the "
+          "positivity threshold; they are what lets the pilot measure it.")
+        A("")
+    if disc:
+        d = disc[0]
+        A("## The ribotype 027 discriminant")
+        A("")
+        A(f"ADAPT does not produce this one: it is built by hand, on the "
+          f"position-{d.get('sitio', '?')} deletion, with the difference from "
+          f"the wild-type allele at spacer position 3 and a **synthetic "
+          f"mismatch at position 5** that matches neither natural variant "
+          f"(D05). One mismatch against its own allele, "
+          f"{d.get('desajustes_vs_otro_alelo', '?')} against the other.")
+        A("")
+        A("Its mismatch sits in region 5-8, the HEPN nuclease switch, which is "
+          "why it discriminates and also why it lowers the signal of its own "
+          "target. If that signal is weak in the pilot, this position is the "
+          "first thing to move (D40). Sequences in "
+          "[rt027_discriminant.tsv](rt027_discriminant.tsv).")
+        A("")
+    if cep:
+        A("## What it was designed on")
+        A("")
+        A(f"The {len(cep)} assemblies, with accession, strain, country, "
+          "collection date, host, BioSample and clade, in "
+          "[strains.tsv](strains.tsv). The genomes themselves are not in this "
+          "repository: they are gigabytes that NCBI serves, and the accessions "
+          "plus the download date in the provenance manifest are what makes "
+          "the figures reproducible (D43).")
+        A("")
+
     A("## How to cite")
     A("")
-    A("If you use this panel, cite the repository and the project it belongs "
-      "to; both are in the main [README](../../README.md). The design is "
-      "computational: it has not been validated at the bench, and the limit of "
-      "detection, sensitivity and specificity are unknown until it is.")
+    A("If you use this panel, cite this repository — "
+      "<https://github.com/omicsoldier/sherlock_v2> — and the project it "
+      "belongs to; both are in the main [README](../../README.md), along with "
+      "ADAPT and the SHERLOCK platform papers the design rests on.")
+    A("")
+    A("The design is computational. It has not been validated at the bench: "
+      "the limit of detection, the sensitivity and the specificity are unknown "
+      "until someone measures them, and the caveats in "
+      "[../reports/design_report.md](../reports/design_report.md) apply to "
+      "whoever picks it up.")
     A("")
     (out / "README.md").write_text("\n".join(L) + "\n")
+
+    if mol:
+        campos_mol = ["nombre", "tipo", "para", "largo", "gc",
+                      "transcrito_largo", "veredicto", "secuencia"]
+        with open(out / "templates.tsv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                               fieldnames=campos_mol)
+            w.writeheader()
+            w.writerows([{k: r.get(k, "") for k in campos_mol} for r in mol])
+    if disc:
+        campos_d = ["gen", "sitio", "base_grupo", "base_resto",
+                    "spacer_con_desajuste", "desajustes_vs_blanco",
+                    "desajustes_vs_otro_alelo", "amplicon_ini", "amplicon_fin",
+                    "primer_fw", "primer_rv", "pfs_1"]
+        with open(out / "rt027_discriminant.tsv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                               fieldnames=campos_d)
+            w.writeheader()
+            w.writerow({k: disc[0].get(k, "") for k in campos_d})
+    if cep:
+        campos_c = ["accession", "cepa", "organismo", "pais",
+                    "fecha_de_coleccion", "huesped", "biosample", "bioproject",
+                    "nivel_de_ensamblado", "clado", "subconjunto"]
+        with open(out / "strains.tsv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                               fieldnames=campos_c)
+            w.writeheader()
+            w.writerows([{k: r.get(k, "") for k in campos_c} for r in cep])
 
     if alt:
         campos_alt = list(alt[0].keys())
@@ -160,8 +246,9 @@ def main() -> int:
             w.writeheader()
             w.writerows(alt)
 
+    publicado = [f.name for f in sorted(out.iterdir()) if f.is_file()]
     log(f"publicados {len(sint)} oligos en {out}")
-    log("  oligos.tsv · README.md" + ("  · alternatives.tsv" if alt else ""))
+    log("  " + " · ".join(publicado))
     return 0
 
 

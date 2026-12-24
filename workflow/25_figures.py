@@ -460,7 +460,7 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
                          int(fila["pos_ref_inicio"]) + 28)
                 amplicon = (int(fila["amplicon_ref_inicio"]),
                             int(fila["amplicon_ref_fin"]))
-        datos.append((g, pos.max(), poli, ent, pos, sitio, amplicon))
+        datos.append((g, pos.max(), poli, pos, sitio, amplicon))
     if not datos:
         faltan.append("SNPs: faltan los `04_align/*.conservation.tsv`")
         return
@@ -468,7 +468,7 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
     fig, axes = plt.subplots(len(datos), 1,
                              figsize=(6.9, 0.78 * len(datos) + 0.7))
     axes = np.atleast_1d(axes)
-    for ax, (g, largo, poli, ent, pos, sitio, amplicon) in zip(
+    for ax, (g, largo, poli, pos, sitio, amplicon) in zip(
             axes, datos, strict=True):
         # Densidad de polimorfismos en ventanas de 100 nt: el rasgueado de
         # posiciones sueltas no deja ver dónde se acumulan, que es lo que

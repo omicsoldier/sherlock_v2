@@ -22,7 +22,7 @@ ADAPT's model, not from measurement.
 Doctoral Candidate — Doctorado en Informática Aplicada a Salud y Medio Ambiente
 Departamento de Informática y Computación, Facultad de Ingeniería
 Universidad Tecnológica Metropolitana (UTEM), Santiago, Chile
-[fcabezasme@utem.cl](mailto:fcabezasme@utem.cl) · ORCID: [0000-0002-3064-7089](https://orcid.org/0000-0002-3064-7089) · [github.com/fcabezasmera](https://github.com/fcabezasmera)
+[fcabezasme@utem.cl](mailto:fcabezasme@utem.cl) · ORCID: [0000-0002-3064-7089](https://orcid.org/0000-0002-3064-7089) · [github.com/omicsoldier](https://github.com/omicsoldier)
 
 **Ana Rosa Moya-Beltrán, Ph.D.** *(Thesis supervisor · Co-investigator)*
 Research Assistant Professor — Bioinformática y Microbiología Computacional
@@ -777,7 +777,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D61)
+  evidence and its citation (D01–D62)
 
 ---
 
@@ -938,15 +938,26 @@ et al. 2017.
 
 ---
 
+## What is published
+
+Everything needed to order the assay and to check the design is in
+[`docs/panel/`](docs/panel/):
+
+| File | Holds |
+|---|---|
+| `oligos.tsv` | the 24 oligos of the panel, ready to order |
+| `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
+| `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
+| `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |
+| `strains.tsv` | the 329 assemblies it was designed on: accession, strain, country, date, host, BioSample, clade |
+| `README.md` | all of it in readable form, one block per channel |
+
+That is a deliberate decision, taken knowing this repository is public and that
+git keeps history permanently — the design is out, and anyone can use it (D61).
+
 ## Data handling
 
-**The panel is published**, in [`docs/panel/`](docs/panel/): the oligos as a TSV
-to order from, the alternatives for every gene, and a readable document with
-what each one is and how well it performs. That is a deliberate decision, taken
-knowing this repository is public and that git keeps history permanently — the
-design is out, and anyone can use it (D61).
-
-What is still not version-controlled is `data/`, which holds the downloaded
+What is not version-controlled is `data/`, which holds the downloaded
 genomes and every intermediate file: gigabytes that the pipeline rebuilds from
 NCBI, with the accessions and the download date recorded in the provenance
 manifest. `sequences/` is likewise local — it is a reorganised copy of material
@@ -982,4 +993,4 @@ MIT License — see the `LICENSE` file.
 
 **Contact:** Fausto Sebastián Cabezas-Mera ·
 [fcabezasme@utem.cl](mailto:fcabezasme@utem.cl) ·
-[github.com/fcabezasmera](https://github.com/fcabezasmera)
+[github.com/omicsoldier](https://github.com/omicsoldier)
