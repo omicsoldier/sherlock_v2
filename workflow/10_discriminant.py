@@ -96,10 +96,6 @@ def rasgos_leski(posiciones: List[int]) -> Dict[str, object]:
     out["leski_tres_seguidos_en_semilla"] = "si" if seguidos else "no"
     return out
 
-def to_rna(s: str) -> str:
-    return s.upper().replace("T", "U")
-
-
 def cargar(data: Path, gene: str, grupo: str) -> Tuple[List[str], List[str], str]:
     """Separa las secuencias del gen en el grupo blanco y el resto."""
     fa = data / "03_cds" / f"{gene}.fasta"

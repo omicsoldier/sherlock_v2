@@ -357,7 +357,7 @@ strains without the CdtLoc — not detection failure.
 | RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
-| Unit tests | 31, all passing |
+| Unit tests | 39, all passing, including 8 that re-check the panel's scientific coherence against the decisions that justify it |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
 
 The 16S internal control was additionally checked against the NCBI curated
@@ -642,6 +642,34 @@ pipeline writes locally.
 
 ---
 
+## Against what the project committed to
+
+The funded project commits to *"multiplexación con 4 crRNAs"* aimed at the
+*tcdA*, *tcdB* and *cdtAB* transcripts and at the *tcdC* regulator, plus *"un
+crRNA como control interno de especie"*. Where each commitment stands, in
+silico:
+
+| Commitment | Status |
+|---|---|
+| crRNA for *tcdB* | **done** — in the panel, 271/274 in the design set, 99.38% at RefSeq scale with its second crRNA |
+| crRNA for *tcdA* | **done** — 242/242, 99.93% at scale |
+| crRNA for *cdtA*/*cdtB* | **done** — both channels, 100% and 99.58% at scale |
+| crRNA discriminating RT027 | **done** — built on the position-117 deletion with a synthetic mismatch at spacer position 5, verified against both alleles (D05, D10, D40) |
+| Internal species control | **done, on a different gene than proposed** — the project named 16S; the type-strain comparison showed its crRNA does not distinguish *Romboutsia hominis*, a human gut commensal, so species confirmation moved to *gluD* (D33, D47). 16S remains designed and measured as a reaction control |
+| RT-RPA primers with T7 | **done** — 13 primers, every forward carrying the promoter, every amplicon 92-149 nt |
+| Synthetic templates for the pilot | **done** — 10 templates including the allele negative and the species negative (D25) |
+
+**So the computational commitment is met, and then some**: six channels instead
+of four, each with a second crRNA where one qualified, validated on 3,134
+genomes the design never saw.
+
+What the project promises that **this repository cannot deliver** is equally
+worth stating. Sensitivity, specificity and limit of detection are experimental
+quantities; nothing here measures them. The positivity threshold comes from the
+bench (D25). Interference between co-incubated crRNA is unmeasured in the
+literature (D44). And the one thing a computer cannot check at all is whether
+the enzyme in the tube behaves as the model trained on Lassa virus says it will.
+
 ## What to run on a machine with more memory
 
 Everything here was built in a container with 4 cores, 15 GB of RAM and about
@@ -747,7 +775,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D58)
+  evidence and its citation (D01–D60)
 
 ---
 

@@ -3041,3 +3041,100 @@ and the decision that settled it. Like the others it computes nothing, reads the
 same files, and refuses to write when there is no panel to describe (D55).
 
 ---
+
+## D59 — tcdB stays in CROPS: the domain argument does not survive measurement
+
+**Decision.** *tcdB*'s target stays where it is, at r7 inside the CROPS repeats.
+The structural argument for moving it to the translocation region was reasonable
+and the data do not support it.
+
+**The argument that prompted this.** D58 found that *tcdB*'s target sits in the
+C-terminal repeats, the region published subtyping schemes are built on, and
+that two of its four eligible candidates sit in the translocation region
+instead. The inference was natural: a target in a region known for variation
+will age worse as new strains appear, so prefer the conserved region.
+
+**What the measurement says.** Variable sites per kilobase, over the 274 *tcdB*
+sequences in the design set:
+
+| Region of *tcdB* | SNP/kb |
+|---|---|
+| Glucosyltransferase | **215** |
+| Four-helical bundle | 152 |
+| **CROPS repeats** | **149** |
+| Autoprocessing | 128 |
+| Translocation | **122** |
+
+CROPS is **not** the most variable region of the gene at nucleotide level — the
+glucosyltransferase domain is, by a wide margin. The reputation of the repeats
+comes from protein-level subtyping and from length polymorphism in TcdA, not
+from nucleotide divergence in *tcdB*.
+
+And locally, around each candidate:
+
+| Window | r7 (CROPS) | r10 (translocation) | r3 (translocation) |
+|---|---|---|---|
+| ±200 nt | **147** | 170 | 110 |
+| ±500 nt | **138** | 160 | 128 |
+| ±1000 nt | **149** | 151 | 131 |
+
+r10 sits in a hot spot inside a cold region. Its neighbourhood is *more*
+variable than r7's at every window below a kilobase, which is the scale that
+matters for a 28 nt site inside a 123 nt amplicon.
+
+**So the recommendation stands on what was already measured**: r7 with its
+cocktail covers 99.38 % at RefSeq scale against r10's 98.68 %, and r10 admits no
+viable second crRNA (D48). The domain observation explains why *tcdB* is the
+hard gene — it varies everywhere, 16 % of its positions against 3-5 % in the
+rest — but it does not single out CROPS as the thing to avoid.
+
+**Worth keeping as a method note.** The domain hypothesis was plausible, cheap
+to state and wrong, and it would have cost coverage had it been applied without
+checking. Region-level reputation is not a substitute for measuring the
+nucleotides at the position in question.
+
+---
+
+## D60 — Scientific coherence as a standing test, and a cleanup
+
+**Decision.** The coherence review that was run by hand is now eight unit tests,
+two dead functions were removed, and the README states where the project's
+commitments stand.
+
+**Why the review had to become a test.** Each module checks what it has just
+computed, which catches errors at the moment they are made. Nothing checked that
+the panel **already written** still agrees with the decisions that justify it —
+and that is exactly what a change of criterion, a gene replacement or a config
+edit can break without any module looking again. This project changed the
+species gene, fixed a *tcdB* design by hand, added second crRNA and rewrote the
+selection order; any of those could have left the synthesis sheet inconsistent.
+
+Run by hand, all of it passed: every crRNA carries the config's direct repeat and
+measures repeat plus 28 nt; every spacer is the reverse complement of a target
+present in its CDS (D01); the T7 promoter is on every forward primer and on no
+reverse (D12); every site sits inside its amplicon without touching the primers
+(D02, D11); no channel is below the specificity minimum (D19); and there are no
+spurious amplicons (D41). It is now `tests/test_coherencia_panel.py`, and it
+skips itself when there is no panel, so a fresh clone does not fail on it.
+
+**The cleanup.** Two functions defined and never called: `longest` in module 02,
+left behind when the module changed criterion, and a local `to_rna` in module 10
+that duplicated one in module 07. Both removed, with the import each left
+orphaned. The linter reports nothing across 27 modules and 39 tests.
+
+**Where the project stands, stated plainly.** The funded project commits to four
+crRNA — *tcdA*, *tcdB*, *cdtAB*, *tcdC* — plus an internal species control. All
+of them are designed, with six channels rather than four, each carrying a second
+crRNA where one qualified, and validated on 3,134 genomes the design never saw.
+One commitment is met on a different gene than proposed: the control was to be
+16S, and the type-strain comparison showed its crRNA does not distinguish
+*Romboutsia hominis*, a human gut commensal, so species confirmation moved to
+*gluD* (D33, D47).
+
+What cannot be delivered from here is worth repeating in the same breath:
+sensitivity, specificity and limit of detection are experimental quantities, the
+positivity threshold comes from the bench (D25), crRNA interference is unmeasured
+in the literature (D44), and no computation can say whether the enzyme in the
+tube behaves as a model trained on Lassa virus predicts.
+
+---

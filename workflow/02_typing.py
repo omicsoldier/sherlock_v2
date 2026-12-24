@@ -22,7 +22,7 @@ import argparse
 import csv
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (Assembly, check_orf, die, find_assemblies, gene_profile,
@@ -37,11 +37,6 @@ def read_manifest(path: Path) -> List[dict]:
         die(f"Falta el manifiesto del módulo 01: {path}. Ejecútalo primero.")
     with open(path, newline="") as fh:
         return [r for r in csv.DictReader(fh, delimiter="\t") if r["status"] == "ok"]
-
-
-def longest(seqs: List[str]) -> Optional[str]:
-    """Cuando un gen aparece más de una vez, se usa la copia más larga."""
-    return max(seqs, key=len) if seqs else None
 
 
 def main() -> int:
