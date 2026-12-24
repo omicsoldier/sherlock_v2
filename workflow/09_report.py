@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import die, load_config, log, read_fasta, stage_dir
+from common import repo_root, die, load_config, log, read_fasta, stage_dir
 
 
 def cargar(data: Path) -> List[dict]:
@@ -301,6 +301,11 @@ def main() -> int:
     A("")
     A("`*` candidato apto · `#` marcado con riesgo por el módulo 08")
     A("")
+    # Marca de inicio y fin de las secuencias, para poder emitir una copia del
+    # informe sin ellas. El repositorio es público y el panel no se publica desde
+    # aquí (D01), así que la versión que va a docs/ lleva todas las cifras y
+    # ninguna secuencia (D52).
+    A("<!--SECUENCIAS-INICIO-->")
     A("## Secuencias del candidato elegido en cada gen")
     A("")
     for gene, f in elegidos.items():
@@ -326,6 +331,7 @@ def main() -> int:
         if f["veredicto"] == "RIESGO":
             A(f"> Riesgo señalado frente a: {f['riesgo_especies']}")
             A("")
+    A("<!--SECUENCIAS-FIN-->")
 
     # --- el panel recomendado, con el discriminante y el control ---
     pri = cfg.get("panel", {}).get("prioridad", {})
@@ -422,13 +428,16 @@ def main() -> int:
     # cuáles pedir si el primero no rinde, y en qué orden probarlos. El orden es
     # el mismo criterio con que se elige el panel, de modo que el primero de cada
     # gen es el que está en la lista de síntesis (D51).
-    n_alt = int(cfg_r.get("alternativas_por_gen", 3))
-    A(f"## Los {n_alt} mejores candidatos de cada gen")
+    n_alt = int(cfg_r.get("alternativas_por_gen", 0))
+    A("## Candidatos aptos de cada gen" if n_alt == 0
+      else f"## Los {n_alt} mejores candidatos de cada gen")
     A("")
-    A("Orden de preferencia según el criterio del panel: cobertura a escala, "
-      "margen de especificidad, horquilla del repeat, composición del partidor. "
-      "Solo se listan los que pasan los filtros duros. Las secuencias están en "
-      "`alternativas.tsv`, que no se publica.")
+    A("Se listan **todos** los que pasan los filtros duros, no un número fijo: "
+      "cuántos hay es en sí un dato del gen, y recortar la lista a tres escondía "
+      "que en *tcdC* no hay más de tres y que en *cdtB* hay diez. Orden de "
+      "preferencia según el criterio del panel: cobertura a escala, margen de "
+      "especificidad, horquilla del repeat, composición del partidor. Las "
+      "secuencias están en `alternativas.tsv`, que no se publica.")
     A("")
     A("| Gen | Orden | Rango | Cobertura diseño | A escala | Margen | "
       "Amplicones espurios | Horquilla | Actividad | A tener en cuenta |")
@@ -438,7 +447,9 @@ def main() -> int:
         aptos = [f for f in filas if f["gene"] == gene
                  and f["veredicto"] != "RIESGO"
                  and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
-        aptos = sorted(aptos, key=orden_de(aptos))[:n_alt]
+        aptos = sorted(aptos, key=orden_de(aptos))
+        if n_alt:
+            aptos = aptos[:n_alt]
         for i, f in enumerate(aptos, 1):
             esc = f.get("escala_pct")
             esc_txt = f"{esc:.2f} %" if isinstance(esc, float) else "—"
@@ -479,6 +490,31 @@ def main() -> int:
                 "partidor_rv": f["primer_rv"],
             })
     A("")
+    A("### Por qué no hay más candidatos en cada gen")
+    A("")
+    A("Un gen con pocos aptos no es un fallo del pipeline: es lo que ADAPT "
+      "encontró y lo que los filtros dejaron pasar. Esta tabla dice de dónde "
+      "sale cada número, para que no haya que deducirlo.")
+    A("")
+    A("| Gen | Candidatos de ADAPT | Aptos | Descartados por riesgo de "
+      "especificidad | Descartados por margen bajo |")
+    A("|---|---|---|---|---|")
+    for gene in sorted({f["gene"] for f in filas}):
+        cand_g = [f for f in filas if f["gene"] == gene]
+        riesgo = [f for f in cand_g if f["veredicto"] == "RIESGO"]
+        bajo = [f for f in cand_g if f["veredicto"] != "RIESGO"
+                and 0 <= f["margen"] < cfg_r["min_margen_spacer"]]
+        n_ap = len(cand_g) - len(riesgo) - len(bajo)
+        A(f"| {gene} | {len(cand_g)} | **{n_ap}** | {len(riesgo)} | {len(bajo)} |")
+    A("")
+    A("Los descartados por riesgo son los que el módulo 08 marca porque en "
+      "alguna especie de exclusión coinciden las dos capas: hay amplicón "
+      "espurio **y** el spacer lo reconoce. Los descartados por margen bajo "
+      f"quedan por debajo de {cfg_r['min_margen_spacer']} desajustes frente a "
+      "las 65 especies, que es el mínimo que el panel exige. Ninguno de los dos "
+      "grupos es rescatable afinando parámetros: son diseños que no distinguen "
+      "*C. difficile* de sus vecinos.")
+    A("")
     with open(out / "alternativas.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                            fieldnames=list(alternativas[0].keys()))
@@ -510,13 +546,56 @@ def main() -> int:
       "Afecta a todos los crRNA a la vez.")
     A("2. **tcdB (D18)**: la discriminación de especie en este gen no la aporta "
       "el crRNA sino los partidores. Conviene el candidato con margen.")
-    A("3. **tcdC (D05)**: el crRNA discriminante de RT027 aún no está diseñado; "
-      "requiere un desajuste sintético y no lo produce ADAPT.")
-    A("4. **Control interno (D04)**: pendiente de decidir entre 16S y rpoB.")
+    A("3. **tcdC (D05, D40)**: el crRNA discriminante de RT027 está diseñado y "
+      "verificado en el módulo 10, con el desajuste sintético en la posición 5 "
+      "que ADAPT no produce. Su desajuste cae en la región 5-8, el interruptor "
+      "de la nucleasa HEPN, así que rebaja también la señal de su propio "
+      "blanco: si en el piloto resulta débil, ese es el primer parámetro a "
+      "mover.")
+    A("4. **Control de especie (D47)**: es *gluD*, el antígeno GDH del cribado "
+      "clínico, no el 16S ni *tpiA*. Sin amplicones espurios en las 65 especies "
+      "de exclusión.")
+    A("5. **Controles negativos del piloto (D45)**: *Romboutsia hominis* y "
+      "*R. maritimum*, los dos parientes más próximos de la familia.")
+    A("6. **Umbral de positividad (D25)**: no sale del ordenador. Se fija "
+      "midiendo los moldes positivos frente a los negativos sin molde en el "
+      "propio piloto.")
     A("")
 
     md = "\n".join(L)
     (out / "report.md").write_text(md)
+
+    # Copia publicable: el mismo informe sin el bloque de secuencias. Va a
+    # docs/, que sí se versiona, para que el análisis completo —cifras, tablas,
+    # candidatos y motivos de descarte— pueda revisarse desde el repositorio sin
+    # que las secuencias del panel salgan de data/ (D01, D52).
+    publico = []
+    dentro = False
+    for linea in L:
+        if linea == "<!--SECUENCIAS-INICIO-->":
+            dentro = True
+            publico += [
+                "## Secuencias del panel",
+                "",
+                "No se reproducen aquí. Este repositorio es público y el panel "
+                "no se publica desde él (D01): las secuencias están en "
+                "`data/09_report/sintesis.tsv`, que genera el módulo 09 al "
+                "ejecutar el pipeline, junto con los candidatos alternativos en "
+                "`alternativas.tsv`. Lo que sí está completo en este informe son "
+                "las posiciones, las coberturas, los márgenes y los motivos de "
+                "cada decisión.",
+                "",
+            ]
+            continue
+        if linea == "<!--SECUENCIAS-FIN-->":
+            dentro = False
+            continue
+        if not dentro:
+            publico.append(linea)
+    docs = repo_root() / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    (docs / "design_report.md").write_text("\n".join(publico))
+    log(f"Informe publicable: {docs / 'design_report.md'}")
 
     # --- HTML, el mismo contenido, para compartir ---
     cuerpo = html.escape(md)

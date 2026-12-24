@@ -246,6 +246,7 @@ files worth opening are these:
 | 17 | `cobertura.tsv`, `fallos.tsv` | coverage over 3,134 RefSeq genomes, and every genome where the site changed |
 | 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 65 exclusion species; dimer ranking |
 | 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
+| 22 | `docs/validation_report.md` | every validation figure in one place, versioned in the repository |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
 `data/` is excluded from version control in full, because the panel's sequences
@@ -295,6 +296,7 @@ are not published from this repository (see Data handling).
 | `18_amplicon_insilico.py` | In silico amplification of primer *pairs* against the exclusion set; primer dimers |
 | `19_paralogs.py` | Paralogs of the target genes within the genome itself; cross-recognition between channels |
 | `20_provenance.py` | Reproducibility manifest: tool versions, accessions, download date, file digests |
+| `22_public_report.py` | Gathers the validation figures from the modules that measured them into `docs/validation_report.md`, with no sequences |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -340,8 +342,8 @@ strains without the CdtLoc — not detection failure.
 | Independent holdout assemblies | 150, none used in design |
 | Holdout detection of target site, given the gene | 1.000 for five genes, 0.992 for *tcdB* |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
-| Alternatives per gene | the three best, ranked by the same criterion as the panel, each with an explicit caveat (module 09) |
-| Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 2 sequences (98.9%) |
+| Alternatives per gene | **all** that pass the hard filters, ranked by the same criterion as the panel, each with an explicit caveat: 10 for *cdtB*, 8 for *tcdA*, 5 for *cdtA*, 4 for *gluD* and *tcdB*, 3 for *tcdC* (module 09) |
+| Sequence-group coverage (module 16) | *cdtB*, *gluD*, *tcdA* and *tcdC* cover every group. *tcdB*'s first crRNA misses a group of 7 and one singleton, and *cdtA*'s misses one sequence of a group of 38; both genes' second crRNA covers what the first leaves out |
 | RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
@@ -409,6 +411,59 @@ margin itself saturates at 5 mismatches: no published Cas13a activity model
 discriminates beyond four, so treating a margin of 9 as better than 8 would let
 surplus headroom outweigh a five-base homopolymer in a primer, which has a known
 effect (D38).
+
+## Candidates per gene
+
+The panel takes one design per gene, but the report lists **every candidate that
+passes the hard filters**, in the order the panel's own criterion ranks them,
+with the oligos in `data/09_report/alternativas.tsv`. How many there are is
+itself a fact about the gene, so the list is not capped:
+
+| Gene | ADAPT candidates | Eligible | Dropped for specificity risk | Dropped for low margin |
+|---|---|---|---|---|
+| *cdtB* | 10 | **10** | 0 | 0 |
+| *tcdA* | 10 | **8** | 0 | 2 |
+| *cdtA* | 5 | **5** | 0 | 0 |
+| *gluD* | 6 | **4** | 1 | 1 |
+| *tcdB* | 10 | **4** | 4 | 2 |
+| *tcdC* | 3 | **3** | 0 | 0 |
+| *tpiA* | 2 | **0** | 1 | 1 |
+
+Two rows explain decisions taken elsewhere in this document. *tcdB* loses four
+candidates to specificity risk because it is homologous to *tcsL* in
+*Paeniclostridium sordellii*, and the regions ADAPT picks for being conserved
+within *C. difficile* tend to be conserved between the two genes as well (D18).
+And *tpiA* has **no eligible candidate at all** against the 65-species exclusion
+set — one flagged as risky, one below the margin — which is why the species
+control is *gluD* (D47).
+
+Each row of the alternatives table carries a caveat column, because an
+alternative gets ordered by reading its own row rather than the rest of the
+report. It is not decoration: *tcdA*'s second-ranked candidate matches the first
+on coverage at scale and has **a hairpin at 0%**, and *cdtA*'s and *gluD*'s
+second options sit at 44% (D52).
+
+Where a gene has few candidates, that is what ADAPT found and what the filters
+let through — not a parameter waiting to be loosened. The discarded ones fail
+either because a primer pair amplifies in an exclusion species and the spacer
+recognises the product, or because the spacer sits closer than three mismatches
+to a neighbouring species. Neither is recoverable by tuning.
+
+## Published reports
+
+Two documents in `docs/` are generated by the pipeline and versioned here, so the
+analysis can be reviewed without running anything:
+
+- **`design_report.md`** — the full design report: panel, target map, every
+  candidate with its figures, why each was discarded, and what to settle before
+  synthesis.
+- **`validation_report.md`** — every validation figure gathered from the modules
+  that measured it: holdout, RefSeq scale, sequence groups, in silico
+  amplification, cross-recognition between channels, and provenance.
+
+Neither contains sequences. The panel is not published from this repository
+(see Data handling); the oligos live in `data/09_report/sintesis.tsv`, which the
+pipeline writes locally.
 
 ## Limitations
 
@@ -525,7 +580,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D51)
+  evidence and its citation (D01–D52)
 
 ---
 

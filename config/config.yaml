@@ -240,11 +240,13 @@ specificity:
 report:
   # Filtros duros: un diseño que no los pase no se recomienda, da igual su
   # actividad. Ver D19.
-  min_margen_spacer: 3
+  min_margen_spacer: 3        # desajustes mínimos frente a especies no blanco
   # Cuántos candidatos se listan por gen en el informe y en alternativas.tsv.
-  # El primero de cada gen es el que va al panel; los siguientes son lo que el
-  # banco puede pedir si el primero no rinde, en orden de preferencia (D51).
-  alternativas_por_gen: 3        # desajustes mínimos frente a especies no blanco
+  # Cero significa todos los aptos, que es lo que se usa: cuántos hay es un dato
+  # del gen y recortar la lista lo escondía. El primero de cada gen es el que va
+  # al panel; los demás son lo que el banco puede pedir si el primero no rinde,
+  # en orden de preferencia (D51, D52).
+  alternativas_por_gen: 0
   excluir_riesgo: true        # descarta los marcados RIESGO por el módulo 08
   # El orden es lexicográfico, no una suma de pesos: primero cobertura,
   # después margen de especificidad, y la actividad solo desempata. Para el
