@@ -181,8 +181,9 @@ def fig_loci(cfg, data: Path, out: Path, hechas: list, faltan: list) -> None:
     axes[0].legend(loc="upper right", ncol=3, bbox_to_anchor=(1.0, 1.55))
     fig.tight_layout(h_pad=1.6)
     guarda(fig, out, "fig2_toxin_loci", hechas,
-           "los dos loci de toxina con sus genes a escala y el blanco de cada "
-           "canal. Enseña que el panel cubre los dos loci y en qué orden están")
+           "the two toxin loci with their genes to scale and each channel's "
+           "target. Shows what the panel covers in each locus and what it "
+           "leaves out")
 
 
 def fig_conservacion_perfil(cfg, data: Path, out: Path, hechas: list,
@@ -265,9 +266,9 @@ def fig_conservacion_perfil(cfg, data: Path, out: Path, hechas: list,
     axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout(h_pad=0.55)
     guarda(fig, out, "fig3_conservation_profile", hechas,
-           "la conservación a lo largo de cada gen, con el amplicón sombreado "
-           "y el sitio del crRNA marcado. Enseña que los blancos caen en "
-           "mesetas conservadas y no en cualquier parte")
+           "conservation along each gene, with the amplicon shaded and the "
+           "crRNA site marked. Shows that the targets sit on conserved "
+           "plateaus rather than anywhere")
 
 
 def fig_cepas(data: Path, out: Path, hechas: list, faltan: list) -> None:
@@ -318,8 +319,8 @@ def fig_cepas(data: Path, out: Path, hechas: list, faltan: list) -> None:
                  ha="left", fontsize=10, weight="bold")
     fig.tight_layout(w_pad=2.0)
     guarda(fig, out, "fig1_strain_set", hechas,
-           "de dónde y de cuándo son las cepas sobre las que se diseñó; Chile "
-           "en rojo, que es la población objetivo del proyecto")
+           "where the strains come from and when they were isolated; Chile in "
+           "red, the project's target population")
 
 
 def fig_mapa_candidatos(data: Path, out: Path, hechas: list,
@@ -384,8 +385,8 @@ def fig_mapa_candidatos(data: Path, out: Path, hechas: list,
     ax.set_title("Where each candidate falls on its gene", loc="left")
     fig.tight_layout()
     guarda(fig, out, "fig4_target_map", hechas,
-           "la posición de cada candidato sobre su gen, con el del panel "
-           "destacado y el largo de cada gen anotado")
+           "where every candidate falls along its gene, with the panel's one "
+           "highlighted and each gene's length annotated")
 
 
 def fig_cobertura_margen(cfg, data: Path, out: Path, hechas: list,
@@ -431,9 +432,9 @@ def fig_cobertura_margen(cfg, data: Path, out: Path, hechas: list,
     ax.legend(loc="lower left", ncol=1)
     fig.tight_layout()
     guarda(fig, out, "fig5_coverage_vs_specificity", hechas,
-           "cada candidato situado por cobertura y por margen. La banda roja "
-           "es lo que el panel descarta: hay diseños de cobertura perfecta con "
-           "margen cero, de modo que no se pueden cambiar uno por otro")
+           "every candidate placed by coverage and by margin. The red band is "
+           "what the panel discards: there are designs with perfect coverage "
+           "at margin zero, so the two cannot be traded against each other")
 
 
 def fig_escala(data: Path, out: Path, hechas: list, faltan: list) -> None:
@@ -466,8 +467,8 @@ def fig_escala(data: Path, out: Path, hechas: list, faltan: list) -> None:
     ax.set_title("Coverage over 3,134 unseen RefSeq genomes", loc="left")
     fig.tight_layout()
     guarda(fig, out, "fig6_coverage_at_scale", hechas,
-           "la cobertura del panel medida fuera del conjunto de diseño, que es "
-           "la cifra defendible")
+           "panel coverage measured outside the design set, which is the "
+           "defensible figure")
 
 
 def fig_plegado(data: Path, out: Path, hechas: list, faltan: list) -> None:
@@ -501,8 +502,8 @@ def fig_plegado(data: Path, out: Path, hechas: list, faltan: list) -> None:
     ax.legend(loc="lower left")
     fig.tight_layout()
     guarda(fig, out, "fig7_crrna_folding", hechas,
-           "la horquilla que la enzima reconoce frente al spacer disponible; "
-           "los puntos lejos de la banda verde son guías que podrían no cargar")
+           "the hairpin the enzyme recognises against the available spacer; "
+           "points away from the green band are guides that may not load")
 
 
 def fig_candidatos(cfg, data: Path, out: Path, hechas: list,
@@ -541,8 +542,236 @@ def fig_candidatos(cfg, data: Path, out: Path, hechas: list,
     ax.set_title("How many candidates survive the filters", loc="left")
     fig.tight_layout()
     guarda(fig, out, "fig8_candidates_per_gene", hechas,
-           "de cuántos diseños parte cada gen y a qué filtro cae el resto. "
-           "Explica por qué unos genes tienen diez alternativas y otros tres")
+           "how many designs each gene starts from and which filter the rest "
+           "fall to. Explains why some genes have ten alternatives and "
+           "others three")
+
+
+def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
+    """Dónde están los polimorfismos de cada gen, y dónde no."""
+    sint = leer(data / "09_report" / "sintesis.tsv")
+    ol = leer(data / "07_oligos" / "oligos.tsv")
+    genes = sorted({r["gen"] for r in sint})
+    datos = []
+    for g in genes:
+        filas = [r for r in leer(data / "04_align" / f"{g}.conservation.tsv")
+                 if r.get("pos_ref", "").strip().isdigit()]
+        if not filas:
+            continue
+        pos = np.array([int(r["pos_ref"]) for r in filas])
+        ent = np.array([float(r["entropia_bits"] or 0) for r in filas])
+        poli = pos[ent > 0]
+        elegido = next((x for x in sint if x["gen"] == g
+                        and x["tipo"] == "crRNA"), None)
+        sitio = None
+        if elegido:
+            cr = elegido["secuencia"].upper().replace("U", "T")
+            fila = next((x for x in ol if x["gene"] == g
+                         and x["spacer_dna"].upper() in cr), None)
+            if fila:
+                sitio = (int(fila["pos_ref_inicio"]),
+                         int(fila["pos_ref_inicio"]) + 28)
+        datos.append((g, pos.max(), poli, ent, pos, sitio))
+    if not datos:
+        faltan.append("SNPs: faltan los `04_align/*.conservation.tsv`")
+        return
+
+    fig, axes = plt.subplots(len(datos), 1,
+                             figsize=(6.9, 0.78 * len(datos) + 0.7))
+    axes = np.atleast_1d(axes)
+    for ax, (g, largo, poli, ent, pos, sitio) in zip(axes, datos, strict=True):
+        # Densidad de polimorfismos en ventanas de 100 nt: el rasgueado de
+        # posiciones sueltas no deja ver dónde se acumulan, que es lo que
+        # importa para elegir dónde poner un blanco.
+        paso = 100
+        bordes = np.arange(0, largo + paso, paso)
+        dens, _ = np.histogram(poli, bins=bordes)
+        ax.bar(bordes[:-1], dens, width=paso * 0.92, align="edge",
+               color=AZUL, linewidth=0)
+        if sitio:
+            ax.axvspan(sitio[0], sitio[1], color=ROJO, alpha=0.75, lw=0,
+                       zorder=3)
+        pct = 100.0 * len(poli) / len(pos)
+        ax.text(0.008, 0.62, f"{it(g)}  ·  {pct:.0f} % polymorphic",
+                transform=ax.transAxes, fontsize=8, va="center")
+        ax.set_xlim(0, largo)
+        ax.set_ylim(0, max(dens.max(), 1) * 1.05)
+        ax.set_yticks([0, int(dens.max())])
+        ax.set_xticks([0, largo // 2, largo])
+        ax.grid(axis="x", visible=False)
+        ax.tick_params(axis="x", pad=1.5)
+    axes[-1].set_xlabel("position in the CDS (nt)", labelpad=2)
+    fig.supylabel("polymorphic sites per 100 nt", x=0.005, fontsize=8.5)
+    axes[0].set_title("Where the variation sits in each gene", loc="left",
+                      pad=13)
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO, alpha=0.75,
+                                label="crRNA site"))
+    axes[0].legend(loc="lower right", bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout(h_pad=0.45)
+    guarda(fig, out, "fig9_polymorphism_density", hechas,
+           "polymorphic sites per 100 nt along each gene, with the crRNA site "
+           "marked. The targets sit in the quiet stretches, and tcdB's "
+           "variation is spread rather than clustered — which is why it has "
+           "fewest eligible candidates")
+
+
+def fig_alineamiento(data: Path, out: Path, hechas: list, faltan: list) -> None:
+    """El alineamiento alrededor del sitio elegido, aislado a aislado."""
+    sint = leer(data / "09_report" / "sintesis.tsv")
+    ol = leer(data / "07_oligos" / "oligos.tsv")
+    genes = sorted({r["gen"] for r in sint})
+    paneles = []
+    for g in genes:
+        elegido = next((x for x in sint if x["gen"] == g
+                        and x["tipo"] == "crRNA"), None)
+        if not elegido:
+            continue
+        cr = elegido["secuencia"].upper().replace("U", "T")
+        fila = next((x for x in ol if x["gene"] == g
+                     and x["spacer_dna"].upper() in cr), None)
+        f_aln = data / "04_align" / f"{g}.aln.fasta"
+        if not (fila and f_aln.is_file()):
+            continue
+        # el alineamiento, en bruto
+        seqs, nombre, buf = [], None, []
+        for linea in f_aln.read_text().splitlines():
+            if linea.startswith(">"):
+                if nombre is not None:
+                    seqs.append("".join(buf))
+                nombre, buf = linea, []
+            else:
+                buf.append(linea.strip())
+        if nombre is not None:
+            seqs.append("".join(buf))
+        if not seqs:
+            continue
+        # La posición del sitio es una coordenada de la REFERENCIA, y el
+        # alineamiento lleva huecos: usarla para cortar columnas desplazaba el
+        # recuadro y pintaba como variable un sitio que no lo es. El fichero de
+        # conservación trae las dos coordenadas, así que se traduce una en otra
+        # (D56).
+        a_col = {}
+        for r in leer(data / "04_align" / f"{g}.conservation.tsv"):
+            if r.get("pos_ref", "").strip().isdigit():
+                a_col[int(r["pos_ref"])] = int(r["col"]) - 1
+        ini_ref = int(fila["pos_ref_inicio"])
+        ini = a_col.get(ini_ref)
+        if ini is None:
+            continue
+        fin = a_col.get(ini_ref + 27, ini + 27) + 1
+        flanco = 35
+        a, b = max(0, ini - flanco), min(len(seqs[0]), fin + flanco)
+        ref = seqs[0][a:b].upper()
+        m = np.zeros((len(seqs), b - a), dtype=np.int8)
+        for i, s_ in enumerate(seqs):
+            tramo = s_[a:b].upper()
+            for j, (x, y) in enumerate(zip(tramo, ref, strict=False)):
+                m[i, j] = 0 if x == y else (2 if x == "-" else 1)
+        paneles.append((g, m, ini - a, fin - ini))
+    if not paneles:
+        faltan.append("alineamiento: faltan los `04_align/*.aln.fasta`")
+        return
+
+    fig, axes = plt.subplots(len(paneles), 1,
+                             figsize=(6.9, 0.95 * len(paneles) + 0.75))
+    axes = np.atleast_1d(axes)
+    cmap = matplotlib.colors.ListedColormap(["#eef1f4", ROJO, "#c9ced4"])
+    for ax, (g, m, off, ancho) in zip(axes, paneles, strict=True):
+        ax.imshow(m, aspect="auto", cmap=cmap, vmin=0, vmax=2,
+                  interpolation="nearest")
+        ax.add_patch(Rectangle((off - 0.5, -0.5), ancho, m.shape[0],
+                               fill=False, edgecolor=AZUL, linewidth=1.3,
+                               zorder=4))
+        ax.set_yticks([])
+        ax.set_xticks([])
+        ax.set_ylabel(it(g), rotation=0, ha="right", va="center", labelpad=6,
+                      fontsize=8.5)
+        ax.text(1.004, 0.5, f"n={m.shape[0]}", transform=ax.transAxes,
+                fontsize=7, va="center", color="#6b7075")
+        ax.grid(False)
+        for lado in ("left", "bottom"):
+            ax.spines[lado].set_visible(False)
+    axes[-1].set_xlabel("alignment window: the crRNA site and 35 nt either side",
+                        labelpad=4)
+    axes[0].set_title("Every isolate across the chosen site", loc="left",
+                      pad=13)
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO,
+                                label="differs from the reference"))
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, fill=False, edgecolor=AZUL,
+                                label="crRNA site (28 nt)"))
+    axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout(h_pad=0.5)
+    guarda(fig, out, "fig10_alignment_at_the_site", hechas,
+           "every isolate across the chosen site and its flanks: each row is "
+           "an isolate, red marks a base differing from the reference. The "
+           "boxed 28 nt are almost clean, while the flanks are not — which is "
+           "the whole point of choosing that window")
+
+
+def fig_exclusion(data: Path, out: Path, hechas: list, faltan: list) -> None:
+    """Qué especie de exclusión queda más cerca de cada canal."""
+    esp = leer(data / "08_specificity" / "specificity.tsv")
+    sint = leer(data / "09_report" / "sintesis.tsv")
+    ol = leer(data / "07_oligos" / "oligos.tsv")
+    if not esp:
+        faltan.append("exclusión: falta `08_specificity/specificity.tsv`")
+        return
+    filas = []
+    for s_ in [x for x in sint if x["tipo"] == "crRNA"]:
+        g = s_["gen"]
+        cr = s_["secuencia"].upper().replace("U", "T")
+        fila = next((x for x in ol if x["gene"] == g
+                     and x["spacer_dna"].upper() in cr), None)
+        if not fila:
+            continue
+        e = next((x for x in esp if x["gene"] == g
+                  and x["rango"] == fila["rango"]), None)
+        if not e:
+            continue
+        try:
+            m = int(e["spacer_min_desajustes"])
+        except (ValueError, KeyError):
+            continue
+        # El módulo 08 solo nombra especies cuando el spacer se les acerca: por
+        # encima de cierto margen la lista viene vacía, y escribir «—» ahí
+        # sugiere un dato que falta cuando lo que pasa es que no hay vecino
+        # próximo que nombrar (D56).
+        especie = (e.get("spacer_especies") or "").split(";")[0].strip()
+        especie = especie.replace("_", " ")[:32]
+        filas.append((g, m, especie))
+    if not filas:
+        faltan.append("exclusión: no se pudo emparejar el panel con el módulo 08")
+        return
+    filas.sort(key=lambda r: r[1])
+    fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(filas) + 1.2))
+    y = np.arange(len(filas))
+    ax.barh(y, [r[1] for r in filas], color=AZUL, height=0.56)
+    ax.set_yticks(y)
+    ax.set_yticklabels([it(r[0]) for r in filas])
+    ax.invert_yaxis()
+    top = max(r[1] for r in filas)
+    ax.set_xlim(0, top * 1.55)
+    for i, (_, m, especie) in enumerate(filas):
+        ax.text(m + top * 0.03, i, str(m), va="center", fontsize=7.5,
+                weight="bold")
+        # El nombre en cursiva con `style`, no con mathtext: un nombre de
+        # especie lleva espacios, y escaparlos para mathtext es una fuente de
+        # errores a cambio de nada.
+        if especie:
+            ax.text(m + top * 0.09, i, especie, va="center", fontsize=7.5,
+                    style="italic")
+        else:
+            ax.text(m + top * 0.09, i, "no close relative", va="center",
+                    fontsize=7.5, color="#6b7075")
+    ax.set_xlabel("mismatches to the closest non-target species")
+    ax.grid(axis="y", visible=False)
+    ax.set_title("How far each channel sits from its nearest neighbour",
+                 loc="left")
+    fig.tight_layout()
+    guarda(fig, out, "fig11_nearest_exclusion_species", hechas,
+           "the margin of each panel crRNA and which exclusion species is the "
+           "closest one. Names the organism behind every margin instead of "
+           "leaving it as a number")
 
 
 def main() -> int:
@@ -575,6 +804,9 @@ def main() -> int:
     fig_escala(data, out, hechas, faltan)
     fig_plegado(data, out, hechas, faltan)
     fig_candidatos(cfg, data, out, hechas, faltan)
+    fig_snps(data, out, hechas, faltan)
+    fig_alineamiento(data, out, hechas, faltan)
+    fig_exclusion(data, out, hechas, faltan)
 
     L = ["# Figures", "",
          "Generated by `workflow/25_figures.py` from the same files the reports "

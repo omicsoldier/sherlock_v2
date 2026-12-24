@@ -2885,3 +2885,60 @@ general rule this leaves: a module that writes into version control must treat
 "I have nothing to write" as a reason to stop, not as a document to write.
 
 ---
+
+## D56 — Everything in English, and three figures that show the alignment itself
+
+**Decision.** The design report, the figure inventory and the gene descriptions
+in the config are now in English, which leaves no Spanish in anything the
+repository publishes. Three figures were added: polymorphism density, the
+alignment across each chosen site, and the nearest exclusion species per channel.
+
+**What was still in Spanish, and why it mattered.** The validation report had
+been written in English from the start, but the **design report** — the main
+document, the one with the panel, the candidates and the reasons — was generated
+entirely in Spanish, because the strings live in module 09 and the earlier
+translation pass covered documents, not code. The figure inventory and the gene
+descriptions in `config.yaml` were in the same position: Spanish text reaching an
+English document through a generator.
+
+**Two stale claims found while translating**, both in text that had been
+published for some time:
+
+- The coverage note said the margin was measured against **29 species**. It has
+  been 65 since D45. The figure is now read from the config rather than written
+  into the sentence, so it cannot go stale again.
+- The 16S control was still described as *"reaction control and species
+  confirmation"*. D33 withdrew the second role after the type-strain comparison
+  showed the crRNA does not distinguish *Romboutsia hominis*. It now says
+  reaction control, and names the decision that withdrew the rest.
+
+**The three new figures.** The first two answer questions the tables leave
+implicit, and they answer them in opposite directions:
+
+- **Polymorphism density** counts variable sites per 100 nt along each gene.
+  Side by side, *tcdB* is **16 % polymorphic** with peaks of 37 variable sites
+  per 100 nt, against 3-5 % for every other gene. That single picture is the
+  reason behind D52's table: a gene that varies everywhere offers fewer windows
+  that are both conserved and specific.
+- **The alignment at the site** is the raw data, one row per isolate, across the
+  chosen 28 nt and 35 nt of flank. The boxed sites are clean and the flanks are
+  not, which is the whole point of choosing that window. In *tcdC* the design
+  misses a polymorphic column by one nucleotide.
+- **The nearest exclusion species** replaces each margin with the name of the
+  organism behind it: *P. sordellii* at 3 mismatches for *tcdB*, and no close
+  relative at all for four of the six channels.
+
+**A bug the alignment figure found in its own drawing code.** The first version
+painted a variable column *inside* the *tcdC* site, which would have meant the
+269/269 coverage was wrong. Checked against the conservation table: all 28
+columns of that site are invariant. The error was in the figure — it cut the
+alignment using a **reference coordinate**, and the alignment carries gaps, so
+the box sat a few columns off. Both coordinates are in the conservation file, so
+one is now translated into the other.
+
+It is worth stating what that near-miss means in general: a figure drawn from
+the same data as a table can still contradict it, and when it does, the figure is
+the one to check first. Here the table was right. The value of drawing it was
+finding that out.
+
+---

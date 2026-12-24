@@ -70,8 +70,8 @@ typing:
 #               ancla antes de aceptarse (ver D09). Son términos genéricos:
 #               "ADP-ribosyltransferase family protein" no es cdtA.
 genes:
-  tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"], descripcion: "toxina A, enterotoxina"}
-  tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"], descripcion: "toxina B, citotoxina"}
+  tcdA:  {role: target,  require_orf: true,  product_aliases: ["toxin A", "enterotoxin"], descripcion: "toxin A, enterotoxin"}
+  tcdB:  {role: target,  require_orf: true,  product_aliases: ["toxin B", "cytotoxin"], descripcion: "toxin B, cytotoxin"}
   # Candidato a marcador de especie: es el gen que usan los tests clínicos de
   # cribado (el antígeno GDH) y el que Kouhsari et al. 2019 validaron en este
   # mismo panel, junto a tcdA, tcdB y cdtB (D47).
@@ -80,7 +80,7 @@ genes:
     require_orf: true
     product_aliases: ["glutamate dehydrogenase", "NAD-specific glutamate dehydrogenase",
                       "NAD-dependent glutamate dehydrogenase"]
-    descripcion: "marcador de especie, antígeno GDH del cribado clínico"
+    descripcion: "species marker, the GDH antigen of clinical screening"
   # tpiA fue el marcador de especie hasta que la base de exclusión creció a 65
   # especies: entonces resultó dar nueve amplicones espurios en la propia
   # familia, mientras gluD no da ninguno. Se conserva como contexto, no en el
@@ -90,13 +90,13 @@ genes:
     require_orf: true
     product_aliases: ["triose-phosphate isomerase", "triosephosphate isomerase",
                       "triose phosphate isomerase"]
-    descripcion: "antiguo marcador de especie, housekeeping"
-  tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"], descripcion: "regulador negativo del PaLoc"}
-  tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"], descripcion: "factor sigma del PaLoc"}
-  tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"], descripcion: "holina del PaLoc"}
-  cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"], descripcion: "toxina binaria, componente enzimático"}
-  cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"], descripcion: "toxina binaria, componente de unión"}
-  cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"], descripcion: "regulador del CdtLoc"}
+    descripcion: "former species marker, housekeeping"
+  tcdC:  {role: target,  require_orf: false, product_aliases: ["tcdC", "negative regulator"], descripcion: "negative regulator of the PaLoc"}
+  tcdR:  {role: context, require_orf: true,  product_aliases: ["tcdR", "sigma factor"], descripcion: "sigma factor of the PaLoc"}
+  tcdE:  {role: context, require_orf: true,  product_aliases: ["tcdE", "holin"], descripcion: "holin of the PaLoc"}
+  cdtA:  {role: target,  require_orf: true,  product_aliases: ["binary toxin A", "ADP-ribosyltransferase"], descripcion: "binary toxin, enzymatic component"}
+  cdtB:  {role: target,  require_orf: true,  product_aliases: ["binary toxin B", "binding component"], descripcion: "binary toxin, binding component"}
+  cdtR:  {role: context, require_orf: true,  product_aliases: ["cdtR", "response regulator"], descripcion: "regulator of the CdtLoc"}
 
 # Alineamiento y conservación (módulo 04).
 # La referencia fija el sistema de coordenadas: toda posición se informa como

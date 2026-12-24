@@ -229,9 +229,9 @@ def mapa(gene: str, filas: List[dict], largo: int, ancho: int = 64) -> List[str]
         marca = "#" if f["veredicto"] == "RIESGO" else "*"
         linea = [" "] * ancho
         linea[col] = marca
-        out.append(f"       {''.join(linea)}  rango {f['rango']:>2} "
-                   f"pos {ini:>5}  cob {f['cobertura_0mm']:>9}  "
-                   f"margen {f['margen'] if f['margen'] >= 0 else '?':>2}")
+        out.append(f"       {''.join(linea)}  rank {f['rango']:>2} "
+                   f"pos {ini:>5}  cov {f['cobertura_0mm']:>9}  "
+                   f"margin {f['margen'] if f['margen'] >= 0 else '?':>2}")
     return out
 
 
@@ -260,15 +260,15 @@ def main() -> int:
     hoy = date.today().isoformat()
     L: List[str] = []
     A = L.append
-    A("# Panel de crRNA para *Clostridioides difficile* toxigénico")
+    A("# crRNA panel for toxigenic *Clostridioides difficile*")
     A("")
-    A(f"Generado el {hoy} por el pipeline sherlock_v2. "
-      f"Cada cifra de este informe procede de una comprobación sobre los "
-      f"genomas descargados, no de una predicción sin verificar.")
+    A(f"Generated on {hoy} by the sherlock_v2 pipeline. Every figure in this "
+      f"report comes from a check against the downloaded genomes, not from an "
+      f"unverified prediction.")
     A("")
-    A("## Resumen: un candidato por gen")
+    A("## Summary: one candidate per gene")
     A("")
-    A("| Gen | Papel | Rango | Cobertura | Margen | Amplicón | Actividad |")
+    A("| Gene | Role | Rank | Coverage | Margin | Amplicon | Activity |")
     A("|---|---|---|---|---|---|---|")
     for gene, f in elegidos.items():
         g_cfg = cfg["genes"].get(gene, {})
@@ -278,18 +278,20 @@ def main() -> int:
           f"({f['cobertura_0mm_pct']} %) | {m} | {f['amplicon_largo']} nt | "
           f"{f['actividad_esperada']} |")
     A("")
-    A("**Cobertura**: aislados del conjunto en que el spacer aparece sin un solo "
-      "desajuste. **Margen**: desajustes mínimos frente a 29 especies no blanco; "
-      "cuanto más alto, mejor. Un margen de 0 significa que el crRNA no "
-      "distingue la especie por sí solo.")
+    n_excl = len(cfg.get("specificity", {}).get("exclusion_species") or [])
+    A(f"**Coverage**: isolates of the set in which the spacer appears without a "
+      f"single mismatch. **Margin**: minimum mismatches against the "
+      f"{n_excl} non-target species of the exclusion database; the higher the "
+      f"better. A margin of 0 means the crRNA does not tell the species apart "
+      f"on its own.")
     A("")
 
     for gene, f in elegidos.items():
         if f.get("sin_apto"):
-            A(f"> **Atención en {gene}**: ningún candidato pasa los filtros; "
-              f"se muestra el menos malo.")
+            A(f"> **Warning for {gene}**: no candidate passes the filters; "
+              f"the least bad one is shown.")
     A("")
-    A("## Mapa de los blancos sobre cada gen")
+    A("## Map of the targets along each gene")
     A("")
     A("```")
     for gene in elegidos:
@@ -299,17 +301,17 @@ def main() -> int:
         A("")
     A("```")
     A("")
-    A("`*` candidato apto · `#` marcado con riesgo por el módulo 08")
+    A("`*` eligible candidate · `#` flagged as risky by module 08")
     A("")
     # Marca de inicio y fin de las secuencias, para poder emitir una copia del
     # informe sin ellas. El repositorio es público y el panel no se publica desde
     # aquí (D01), así que la versión que va a docs/ lleva todas las cifras y
     # ninguna secuencia (D52).
     A("<!--SECUENCIAS-INICIO-->")
-    A("## Secuencias del candidato elegido en cada gen")
+    A("## Sequences of the chosen candidate in each gene")
     A("")
     for gene, f in elegidos.items():
-        A(f"### {gene} — rango {f['rango']}")
+        A(f"### {gene} — rank {f['rango']}")
         A("")
         A(f"Posición en la referencia: {f['pos_ref_inicio']} · "
           f"amplicón {f['amplicon_ref_inicio']}-{f['amplicon_ref_fin']} "
@@ -318,18 +320,18 @@ def main() -> int:
         A("```")
         A(f"crRNA ({f['crRNA_largo']} nt, RNA)")
         A(f"  {f['crRNA']}")
-        A(f"spacer ({len(f['spacer_dna'])} nt, el blanco es su complemento reverso)")
+        A(f"spacer ({len(f['spacer_dna'])} nt; the target is its reverse complement)")
         A(f"  {f['spacer_dna']}")
         for i, p in enumerate(f["primer_fw_T7"].split(), 1):
-            A(f"partidor forward {i} con T7 ({len(p)} nt)")
+            A(f"forward primer {i} with T7 ({len(p)} nt)")
             A(f"  {p}")
         for i, p in enumerate(f["primer_rv"].split(), 1):
-            A(f"partidor reverso {i} ({len(p)} nt)")
+            A(f"reverse primer {i} ({len(p)} nt)")
             A(f"  {p}")
         A("```")
         A("")
         if f["veredicto"] == "RIESGO":
-            A(f"> Riesgo señalado frente a: {f['riesgo_especies']}")
+            A(f"> Risk flagged against: {f['riesgo_especies']}")
             A("")
     A("<!--SECUENCIAS-FIN-->")
 
@@ -343,12 +345,13 @@ def main() -> int:
         if d:
             r = d[0]
             extra.append({
-                "nombre": "tcdC_RT027", "papel": "discrimina el ribotipo 027",
-                "cobertura": f"{r['amplicon_en_grupo']} del grupo, "
-                             f"{r['amplicon_en_resto']} del resto",
-                "nota": f"sitio en la posición {r['sitio']}, "
-                        f"{r['desajustes_vs_blanco']} desajuste frente a su alelo "
-                        f"y {r['desajustes_vs_otro_alelo']} frente al otro"})
+                "nombre": "tcdC_RT027", "papel": "discriminates ribotype 027",
+                "cobertura": f"{r['amplicon_en_grupo']} of the group, "
+                             f"{r['amplicon_en_resto']} of the rest",
+                "nota": f"site at position {r['sitio']}, "
+                        f"{r['desajustes_vs_blanco']} mismatch against its own "
+                        f"allele and {r['desajustes_vs_otro_alelo']} against "
+                        f"the other"})
     ctrl = data / "11_control" / "control_16S.tsv"
     if ctrl.exists():
         c = [x for x in csv.DictReader(open(ctrl), delimiter="\t") if x.get("primer_fw")]
@@ -356,17 +359,17 @@ def main() -> int:
             mejor = max(c, key=lambda x: int(x["genomas_completos"].split("/")[0]))
             extra.append({
                 "nombre": "control_16S",
-                "papel": "control de reacción y confirmación de especie",
-                "cobertura": f"{mejor['genomas_completos']} genomas",
-                "nota": f"partidores universales: {mejor['partidores_en_exclusion']}; "
-                        f"amplicón {mejor['amplicon_largo']} nt"})
+                "papel": "reaction control (species confirmation withdrawn, D33)",
+                "cobertura": f"{mejor['genomas_completos']} genomes",
+                "nota": f"universal primers: {mejor['partidores_en_exclusion']}; "
+                        f"amplicon {mejor['amplicon_largo']} nt"})
     if extra or pri:
-        A("## El panel recomendado")
+        A("## The recommended panel")
         A("")
         A(f"El proyecto compromete {n_comp} crRNA. Por orden de justificación "
           f"(ver D06):")
         A("")
-        A("| # | Blanco | Papel | Verificación |")
+        A("| # | Target | Role | Verification |")
         A("|---|---|---|---|")
         orden = sorted(pri.items(), key=lambda kv: kv[1])
         for nombre, n in orden:
@@ -377,11 +380,11 @@ def main() -> int:
                 f = elegidos[nombre]
                 papel = cfg["genes"].get(nombre, {}).get("descripcion", "")
                 fila = (f"| {n} | **{nombre}** | {papel} | {f['cobertura_0mm']} "
-                        f"aislados, margen {f['margen'] if f['margen'] >= 0 else '?'} |")
+                        f"isolates, margin {f['margen'] if f['margen'] >= 0 else '?'} |")
             else:
                 fila = f"| {n} | {nombre} | — | sin diseño |"
             if n > n_comp:
-                fila = fila.replace(f"**{nombre}**", f"{nombre} *(fuera de los {n_comp})*")
+                fila = fila.replace(f"**{nombre}**", f"{nombre} *(beyond the {n_comp})*")
             A(fila)
         A("")
 
@@ -406,20 +409,20 @@ def main() -> int:
                                                      -x["margen"]))[0]
             alternativas.append((gene, f, mejor_alt))
     if alternativas:
-        A("## Aviso: alternativas con mejor plegado")
+        A("## Note: alternatives that fold better")
         A("")
-        A("En estos genes el candidato elegido por cobertura deja la horquilla "
-          "del direct repeat deformada, y hay otro con plegado correcto y "
-          "cobertura casi igual. La cobertura manda en la selección porque el "
-          "plegado se predice sobre el crRNA libre, y en el ensayo va unido a "
-          "la proteína, que puede rehacerlo (D26). Decidir cuál sintetizar es "
-          "del laboratorio.")
+        A("In these genes the candidate chosen on coverage leaves the direct "
+          "repeat's hairpin deformed, and another one folds correctly with "
+          "almost the same coverage. Coverage rules the selection because "
+          "folding is predicted on the free crRNA, while in the assay it is "
+          "bound to the protein, which may restore it (D26). Which one to "
+          "synthesise is the laboratory's call.")
         A("")
-        A("| Gen | Elegido | Cobertura | Horquilla | Alternativa | Cobertura | Horquilla |")
+        A("| Gene | Chosen | Coverage | Hairpin | Alternative | Coverage | Hairpin |")
         A("|---|---|---|---|---|---|---|")
         for gene, f, alt in alternativas:
-            A(f"| {gene} | rango {f['rango']} | {f['cobertura_0mm']} | "
-              f"**{f['horquilla']*100:.0f} %** | rango {alt['rango']} | "
+            A(f"| {gene} | rank {f['rango']} | {f['cobertura_0mm']} | "
+              f"**{f['horquilla']*100:.0f} %** | rank {alt['rango']} | "
               f"{alt['cobertura_0mm']} | {alt['horquilla']*100:.0f} % |")
         A("")
 
@@ -429,17 +432,17 @@ def main() -> int:
     # el mismo criterio con que se elige el panel, de modo que el primero de cada
     # gen es el que está en la lista de síntesis (D51).
     n_alt = int(cfg_r.get("alternativas_por_gen", 0))
-    A("## Candidatos aptos de cada gen" if n_alt == 0
+    A("## Eligible candidates per gene" if n_alt == 0
       else f"## Los {n_alt} mejores candidatos de cada gen")
     A("")
-    A("Se listan **todos** los que pasan los filtros duros, no un número fijo: "
-      "cuántos hay es en sí un dato del gen, y recortar la lista a tres escondía "
-      "que en *tcdC* no hay más de tres y que en *cdtB* hay diez. Orden de "
-      "preferencia según el criterio del panel: cobertura a escala, margen de "
-      "especificidad, horquilla del repeat, composición del partidor. Las "
-      "secuencias están en `alternativas.tsv`, que no se publica.")
+    A("**Every** candidate that passes the hard filters is listed, not a fixed "
+      "number: how many there are is itself a fact about the gene, and capping "
+      "the list at three hid that *tcdC* has no more than three while *cdtB* "
+      "has ten. Order of preference follows the panel's own criterion: coverage "
+      "at scale, specificity margin, repeat hairpin, primer composition. The "
+      "sequences are in `alternativas.tsv`, which is not published.")
     A("")
-    A("| Gen | Orden | Rango | Cobertura diseño | A escala | Margen | "
+    A("| Gene | Order | Rank | Design coverage | At scale | Margin | "
       "Amplicones espurios | Horquilla | Actividad | A tener en cuenta |")
     A("|---|---|---|---|---|---|---|---|---|---|")
     alternativas = []
@@ -464,13 +467,13 @@ def main() -> int:
             # evitar (D51).
             avisos = []
             if 0 <= f["horquilla"] < 1.0:
-                avisos.append(f"horquilla al {f['horquilla']*100:.0f} %")
+                avisos.append(f"hairpin at {f['horquilla']*100:.0f} %")
             if f["margen"] == cfg_r["min_margen_spacer"]:
-                avisos.append("margen en el mínimo")
+                avisos.append("margin at the minimum")
             if f["gc_bajo"]:
-                avisos.append(f"{f['gc_bajo']} partidor(es) con GC bajo")
+                avisos.append(f"{f['gc_bajo']} primer(s) with low GC")
             if f["homopol"] >= 5:
-                avisos.append(f"homopolímero de {f['homopol']}")
+                avisos.append(f"homopolymer of {f['homopol']}")
             aviso = "; ".join(avisos) if avisos else "—"
             A(f"| {gene} | {i}º{marca} | {f['rango']} | {f['cobertura_0mm']} | "
               f"{esc_txt} | {m} | {f['amplicones_espurios']} | {hq} | "
@@ -490,14 +493,14 @@ def main() -> int:
                 "partidor_rv": f["primer_rv"],
             })
     A("")
-    A("### Por qué no hay más candidatos en cada gen")
+    A("### Why there are no more candidates in each gene")
     A("")
-    A("Un gen con pocos aptos no es un fallo del pipeline: es lo que ADAPT "
-      "encontró y lo que los filtros dejaron pasar. Esta tabla dice de dónde "
-      "sale cada número, para que no haya que deducirlo.")
+    A("A gene with few eligible candidates is not a pipeline failure: it is "
+      "what ADAPT found and what the filters let through. This table says where "
+      "each number comes from, so it does not have to be inferred.")
     A("")
-    A("| Gen | Candidatos de ADAPT | Aptos | Descartados por riesgo de "
-      "especificidad | Descartados por margen bajo |")
+    A("| Gene | ADAPT candidates | Eligible | Dropped for specificity "
+      "risk | Dropped for low margin |")
     A("|---|---|---|---|---|")
     for gene in sorted({f["gene"] for f in filas}):
         cand_g = [f for f in filas if f["gene"] == gene]
@@ -507,13 +510,13 @@ def main() -> int:
         n_ap = len(cand_g) - len(riesgo) - len(bajo)
         A(f"| {gene} | {len(cand_g)} | **{n_ap}** | {len(riesgo)} | {len(bajo)} |")
     A("")
-    A("Los descartados por riesgo son los que el módulo 08 marca porque en "
-      "alguna especie de exclusión coinciden las dos capas: hay amplicón "
-      "espurio **y** el spacer lo reconoce. Los descartados por margen bajo "
-      f"quedan por debajo de {cfg_r['min_margen_spacer']} desajustes frente a "
-      "las 65 especies, que es el mínimo que el panel exige. Ninguno de los dos "
-      "grupos es rescatable afinando parámetros: son diseños que no distinguen "
-      "*C. difficile* de sus vecinos.")
+    A(f"Those dropped for risk are the ones module 08 flags because both "
+      f"layers coincide in some exclusion species: there is a spurious amplicon "
+      f"**and** the spacer recognises it. Those dropped for low margin sit "
+      f"below {cfg_r['min_margen_spacer']} mismatches against the {n_excl} "
+      f"species, which is the minimum the panel requires. Neither group can be "
+      f"rescued by tuning parameters: they are designs that do not distinguish "
+      f"*C. difficile* from its neighbours.")
     A("")
     with open(out / "alternativas.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
@@ -521,10 +524,10 @@ def main() -> int:
         w.writeheader()
         w.writerows(alternativas)
 
-    A("## Todos los candidatos evaluados")
+    A("## Every candidate evaluated")
     A("")
-    A("| Gen | Rango | Cobertura | A escala | Margen | Amplicones espurios | "
-      "Actividad | Horquilla | Spacer libre | Accesibilidad | Veredicto |")
+    A("| Gene | Rank | Coverage | At scale | Margin | Spurious amplicons | "
+      "Activity | Hairpin | Spacer free | Accessibility | Verdict |")
     A("|---|---|---|---|---|---|---|---|---|---|---|")
     for f in sorted(filas, key=lambda x: (x["gene"], -x["cob_n"], -x["act"])):
         m = f["margen"] if f["margen"] >= 0 else "?"
@@ -539,27 +542,26 @@ def main() -> int:
           f"{f['amplicones_espurios']} | {f['actividad_esperada']} | {hq} | {sl} | "
           f"{ac} | {f['veredicto']} |")
     A("")
-    A("## Antes de sintetizar")
+    A("## Before ordering synthesis")
     A("")
-    A("1. **Direct repeat (D08)**: la secuencia en uso lleva una G de más en el "
-      "tramo poli-G respecto de las repeticiones naturales de *L. wadei*. "
-      "Afecta a todos los crRNA a la vez.")
-    A("2. **tcdB (D18)**: la discriminación de especie en este gen no la aporta "
-      "el crRNA sino los partidores. Conviene el candidato con margen.")
-    A("3. **tcdC (D05, D40)**: el crRNA discriminante de RT027 está diseñado y "
-      "verificado en el módulo 10, con el desajuste sintético en la posición 5 "
-      "que ADAPT no produce. Su desajuste cae en la región 5-8, el interruptor "
-      "de la nucleasa HEPN, así que rebaja también la señal de su propio "
-      "blanco: si en el piloto resulta débil, ese es el primer parámetro a "
-      "mover.")
-    A("4. **Control de especie (D47)**: es *gluD*, el antígeno GDH del cribado "
-      "clínico, no el 16S ni *tpiA*. Sin amplicones espurios en las 65 especies "
-      "de exclusión.")
-    A("5. **Controles negativos del piloto (D45)**: *Romboutsia hominis* y "
-      "*R. maritimum*, los dos parientes más próximos de la familia.")
-    A("6. **Umbral de positividad (D25)**: no sale del ordenador. Se fija "
-      "midiendo los moldes positivos frente a los negativos sin molde en el "
-      "propio piloto.")
+    A("1. **Direct repeat (D08)**: the sequence in use carries one G too many "
+      "in the poly-G stretch relative to the natural *L. wadei* repeats. It "
+      "affects every crRNA at once.")
+    A("2. **tcdB (D18)**: species discrimination in this gene comes from the "
+      "primers, not the crRNA. A candidate with margin is preferable.")
+    A("3. **tcdC (D05, D40)**: the RT027 discriminating crRNA is designed and "
+      "verified in module 10, with the synthetic mismatch at position 5 that "
+      "ADAPT does not produce. That mismatch falls in region 5-8, the HEPN "
+      "nuclease switch, so it also lowers the signal of its own target: if it "
+      "proves weak in the pilot, that is the first parameter to move.")
+    A(f"4. **Species control (D47)**: it is *gluD*, the GDH antigen used by "
+      f"clinical screening, not 16S and not *tpiA*. No spurious amplicon in "
+      f"any of the {n_excl} exclusion species.")
+    A("5. **Negative controls for the pilot (D45)**: *Romboutsia hominis* and "
+      "*R. maritimum*, the two closest relatives in the family.")
+    A("6. **Positivity threshold (D25)**: it does not come from the computer. "
+      "It is set by measuring the positive templates against the no-template "
+      "negatives in the pilot itself.")
     A("")
 
     md = "\n".join(L)
@@ -575,15 +577,15 @@ def main() -> int:
         if linea == "<!--SECUENCIAS-INICIO-->":
             dentro = True
             publico += [
-                "## Secuencias del panel",
+                "## Panel sequences",
                 "",
-                "No se reproducen aquí. Este repositorio es público y el panel "
-                "no se publica desde él (D01): las secuencias están en "
-                "`data/09_report/sintesis.tsv`, que genera el módulo 09 al "
-                "ejecutar el pipeline, junto con los candidatos alternativos en "
-                "`alternativas.tsv`. Lo que sí está completo en este informe son "
-                "las posiciones, las coberturas, los márgenes y los motivos de "
-                "cada decisión.",
+                "Not reproduced here. This repository is public and the panel "
+                "is not published from it (D01): the sequences are in "
+                "`data/09_report/sintesis.tsv`, which module 09 writes when the "
+                "pipeline runs, together with the alternative candidates in "
+                "`alternativas.tsv`. What this report does carry in full are "
+                "the positions, the coverages, the margins and the reason "
+                "behind every decision.",
                 "",
             ]
             continue
