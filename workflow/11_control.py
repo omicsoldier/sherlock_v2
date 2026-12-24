@@ -27,7 +27,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (die, extract, find_assemblies, load_config, log, read_fasta,

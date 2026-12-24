@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import os
 import shutil
 import subprocess
 import sys
@@ -100,7 +99,6 @@ def parse_targets(path: Path, aln: Dict[str, str], ref_row: str, gene: str,
                   guide_len: int) -> List[dict]:  # noqa: C901
     """Lee la salida de ADAPT y la traduce a oligos verificados."""
     mapping = alignment_to_reference(ref_row)
-    ref_seq = ref_row.replace("-", "")
     rows: List[dict] = []
 
     with open(path, newline="") as fh:

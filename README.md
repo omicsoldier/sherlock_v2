@@ -127,34 +127,149 @@ secondary structure.
 
 ---
 
+## Requirements
+
+Developed and run on Linux x86-64 with conda. Nothing in the pipeline is
+GPU-bound or architecture-specific, but the tool versions below are the ones the
+results were produced with (module 20 records them on every run).
+
+| | |
+|---|---|
+| CPU | 4 cores is enough; `threads` in `config/config.yaml` defaults to 8 and should match your machine |
+| RAM | 8 GB. The heaviest step is MAFFT on *tcdA*/*tcdB* (~8 kb × 270 sequences) |
+| Disk | **~4 GB free.** The finished `data/` tree is 2.7 GB, and module 17 needs room for transient downloads on top |
+| Network | NCBI (`*.ncbi.nlm.nih.gov`) for genomes and the 16S catalogue. Nothing else is fetched at run time |
+| Time | **About 3 hours** for a cold run on 8 threads; minutes for a re-run, since every module reuses what is already computed |
+
 ## Installation
+
+Two conda environments are needed. ADAPT pins dependencies that conflict with
+the rest, so it lives on its own and is invoked by path rather than activated.
+
+```bash
+git clone https://github.com/omicsoldier/sherlock_v2.git
+cd sherlock_v2
+```
 
 ```bash
 conda env create -f env/sherlock.yml
+```
+
+```bash
+conda env create -f env/adapt.yml
+```
+
+Module 06 finds ADAPT's `design.py` by itself: first on the `PATH`, then in
+`/opt/mm/envs/adapt/bin/` and `~/miniconda3/envs/adapt/bin/`. If your conda
+prefix is elsewhere, pass the path explicitly rather than moving anything:
+
+```bash
+conda env list   # read the adapt row, append /bin/design.py
+```
+
+```bash
+python3 workflow/06_design.py --adapt-bin /your/prefix/envs/adapt/bin/design.py
+```
+
+Then activate the main environment and check that everything the pipeline calls
+is reachable:
+
+```bash
 conda activate sherlock
 ```
 
-ADAPT runs in its own environment (`env/adapt.yml`) because of conflicting
-dependencies. Required external tools: MAFFT, BLAST+, ViennaRNA (RNAfold and
-RNAplfold), NCBI Datasets, seqkit. `barrnap` is optional and used only as a
-fallback for assemblies with unannotated rRNA.
+```bash
+for t in mafft RNAfold RNAplfold blastn datasets seqkit primer3_core; do printf '%-14s %s\n' "$t" "$(command -v $t || echo MISSING)"; done
+```
 
-## Usage
+`run_all.sh` performs that same check before it starts, so a missing tool stops
+the run immediately instead of an hour in. `barrnap` is optional: without it
+module 11 proceeds with the genomes that ship annotated rRNA and says so (D32).
+
+## Running
 
 ```bash
 ./run_all.sh
 ```
 
-To run selected stages:
+Modules can be run individually, by prefix, in any combination:
 
 ```bash
 ./run_all.sh 06_design 07_oligos 09_report
 ```
 
-`run_all.sh` verifies that the required tools are present before starting and
-halts at the first failure.
+Most modules take `--genes` to limit the work to one gene, which is the quickest
+way to try a change:
 
----
+```bash
+python3 workflow/04_align.py --genes gluD
+```
+
+Two things are worth knowing before the first run.
+
+**Module 09 runs twice, and that is deliberate.** Module 21 looks for each gene's
+second crRNA inside the amplicon the panel already amplifies, so it needs the
+panel module 09 selects; and module 09 puts the cocktails module 21 proposes into
+the synthesis list. `run_all.sh` therefore calls 09, then 21, then 09 again. The
+second pass takes seconds and re-measures nothing.
+
+**The selection criterion reads module 17's output.** Module 09 compares
+candidates by their coverage at RefSeq scale, which module 17 measures. On a
+first run that file does not exist yet, so the first panel is chosen without it
+and improves once module 17 has run. To have the criterion see every
+alternative — not only the chosen one — measure them all once:
+
+```bash
+python3 workflow/17_refseq_scale.py --candidatos
+```
+
+That takes about 45 minutes and is what lets module 09 rank by a figure measured
+over 3,134 genomes instead of 329. Measurements accumulate across runs, so this
+only has to be done when the candidate set changes (D48).
+
+## What each module leaves behind
+
+Every module writes to `data/<nn>_<name>/` and prints a summary to stderr. The
+files worth opening are these:
+
+| Module | Key output | What to look at |
+|---|---|---|
+| 01 | `calidad.tsv`, `manifest.tsv` | 15 of 329 assemblies fall below a common quality filter and are deliberately kept (D35) |
+| 03 | `<gene>.fasta`, report | exclusions per gene, split into pseudogene and wrong-product (D29) |
+| 04 | `summary.tsv` | identical columns and 28 nt windows identical across all strains |
+| 06 | `targets.tsv` | ADAPT candidates, 46 of them |
+| 07 | `oligos.tsv` | every candidate's oligos, coverage, GC, homopolymers |
+| 08 | `specificity.tsv` | spacer margin and spurious amplicons per candidate; `RIESGO` verdicts |
+| 09 | `report.md`, `report.html`, `sintesis.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet |
+| 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
+| 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
+| 17 | `cobertura.tsv`, `fallos.tsv` | coverage over 3,134 RefSeq genomes, and every genome where the site changed |
+| 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 65 exclusion species; dimer ranking |
+| 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
+| 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
+
+`data/` is excluded from version control in full, because the panel's sequences
+are not published from this repository (see Data handling).
+
+## If something fails
+
+- **A tool is missing.** `run_all.sh` names it and stops. Activate the
+  environment; if it is `primer3_core`, note that module 18's dimer analysis is
+  the only step that needs it.
+- **ADAPT is not found.** Module 06 looks for `design.py` on the `PATH` and in
+  the two usual conda prefixes, then stops with that message. Pass
+  `--adapt-bin /path/to/design.py`. Do not activate the `adapt` environment for
+  the whole run: it conflicts with the main one, which is why they are
+  separate.
+- **Module 06 looks hung.** It is not: designing on *tcdA* and *tcdB* (~8 kb
+  genes) is the slowest step in the pipeline. It prints progress per gene.
+- **`no space left on device` during module 17.** It downloads genomes in
+  batches and deletes each batch, but needs headroom. Lower `--lote` or free
+  space; `data/08_specificity` and `data/14_holdout` are safe to delete and are
+  rebuilt on demand.
+- **Coverage figures differ from the ones in this README.** Expected if the
+  download date differs: RefSeq grows. `data/20_provenance/manifiesto.json`
+  records the date and accessions these numbers come from (D43).
 
 ## Pipeline
 
@@ -180,18 +295,18 @@ halts at the first failure.
 | `18_amplicon_insilico.py` | In silico amplification of primer *pairs* against the exclusion set; primer dimers |
 | `19_paralogs.py` | Paralogs of the target genes within the genome itself; cross-recognition between channels |
 | `20_provenance.py` | Reproducibility manifest: tool versions, accessions, download date, file digests |
-| `21_cocktail.py` | Second crRNA for isolates the first misses, within the existing amplicon |
+| `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else |
 
 ---
 
 ## Panel
 
 Six targets, with *tcdB* as the primary toxigenicity marker and *gluD* as the
-species marker. *tcdB* and *cdtA* each carry a second crRNA inside the same
-amplicon, sharing its primers. For *tcdB* this raises the channel from 98.64% to
-99.38% at RefSeq scale; for *cdtA* it adds one assembly in the design set and
-nothing measurable beyond it, since the first crRNA already covers 100%.
-Twenty-one oligos in total: 8 crRNA and 13 primers. Priority order and rationale in
+species marker. Five of the six genes carry a second crRNA inside the same
+amplicon, sharing its primers: rescue where the first one leaves isolates
+uncovered, backup for the channel everywhere else. *gluD* is the exception — no
+window in its amplicon clears margin, hairpin and flanking site at once (D49).
+Twenty-four oligos in total: 11 crRNA and 13 primers. Priority order and rationale in
 D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
@@ -221,7 +336,7 @@ strains without the CdtLoc — not detection failure.
 | Holdout detection of target site, given the gene | 1.000 for five genes, 0.992 for *tcdB* |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
 | Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 2 sequences (98.9%) |
-| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA, 28 once the *tcdB* cocktail is counted |
+| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the five second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 31, all passing |
@@ -237,7 +352,7 @@ confirm species identity — that role is served by *gluD* (D33, D47).
 
 ## Scale validation
 
-The panel is validated against **3,207 RefSeq assemblies the pipeline had never
+The panel is validated against **3,134 RefSeq assemblies the pipeline had never
 seen** — ten times the design set — after filtering for assembly quality
 (completeness >= 95%, contamination <= 5%, ANI taxonomy check passed).
 Contig-level assemblies are excluded: 34,455 of the 38,624 public assemblies are
@@ -247,21 +362,28 @@ score an assembly defect as a design failure.
 Coverage separates the two reasons a genome yields no signal: the gene is absent
 (non-toxigenic strain, or no binary toxin locus), which is not a failure, from
 the gene being present with an altered target site, which is. Gene presence is
-called by consensus across the gene's candidate designs — at least one third of
-them — rather than by the design under test, so that every design is measured
-against the same denominator. Getting this wrong is easy and silent: three
-earlier formulations each produced plausible but false numbers, one of them
-crediting a design with 100% coverage that in fact ranks seventh of ten in its
-gene (D38).
+voted on by **all 46 candidate designs** of the gene, whether or not they are the
+ones being measured, so that the denominator never depends on the design under
+test — at least one third must find the gene, and a primer pair counts only when
+both primers are present.
+
+Getting this wrong is easy and silent, and it was got wrong four times. Three
+early formulations each produced plausible but false numbers, one crediting a
+design with 100% coverage that in fact ranks seventh of ten in its gene (D38,
+D39). A fourth survived longer: with one probe per gene, a genome where that
+design failed left the denominator instead of counting as a failure, so the
+design that covered worst scored best. Under it *tcdB* read 100.00% where the
+honest figure is 98.64%, and the panel's failures read 22 where they are 47
+(D46, D47). The figures below are measured with the independent denominator.
 
 | Gene | Genomes with the gene | Site intact | Coverage |
 |---|---|---|---|
 | *cdtA* | 705 | 705 | 100.00% |
 | *cdtB* | 710 | 707 | 99.58% |
 | *gluD* | 3,132 | 3,131 | 99.97% |
-| *tcdA* | 2,714 | 2,713 | 99.96% |
-| *tcdC* | 2,715 | 2,714 | 99.96% |
-| *tcdB* | 2,720 | 2,683 | 98.64% (99.38% with the cocktail) |
+| *tcdA* | 2,715 | 2,713 | 99.93% (**99.96%** with the second crRNA) |
+| *tcdC* | 2,719 | 2,714 | 99.82% (**99.89%** with the second crRNA) |
+| *tcdB* | 2,720 | 2,683 | 98.64% (**99.38%** with the second crRNA) |
 
 Scale validation drove two rounds of change. It first replaced three designs,
 halving total failures from 94 to 47: at 329 genomes the *cdtB* design scored
@@ -397,7 +519,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D48)
+  evidence and its citation (D01–D49)
 
 ---
 

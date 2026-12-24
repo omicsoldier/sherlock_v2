@@ -10,9 +10,17 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
+# El 09 aparece dos veces, y no es una errata. El módulo 21 busca el segundo
+# crRNA de cada gen dentro del amplicón que el panel ya amplifica, de modo que
+# necesita el panel que el 09 elige; y el 09 incorpora a la lista de síntesis
+# los cócteles que el 21 propone. Esa dependencia va en los dos sentidos, así
+# que el 09 se ejecuta antes de calcularlos y otra vez para recogerlos. La
+# segunda pasada es de segundos: no vuelve a medir nada (D48, D49).
 MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
          06_design 07_oligos 08_specificity 09_report 10_discriminant
-         11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes 17_refseq_scale)
+         11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes
+         17_refseq_scale 18_amplicon_insilico 19_paralogs 21_cocktail 09_report
+         20_provenance)
 
 if [ $# -gt 0 ]; then
   pedidos=()
@@ -27,7 +35,7 @@ fi
 # Comprueba las herramientas antes de empezar, no a mitad: un fallo en el
 # módulo 13 tras una hora de cómputo por falta de RNAfold es tiempo perdido.
 faltan=()
-for h in mafft RNAplfold RNAfold blastn datasets seqkit; do
+for h in mafft RNAplfold RNAfold blastn datasets seqkit primer3_core; do
   command -v "$h" >/dev/null 2>&1 || faltan+=("$h")
 done
 # barrnap es opcional: el módulo 11 lo usa de respaldo para los genomas sin

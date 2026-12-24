@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -33,7 +32,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import die, load_config, log, read_fasta, repo_root, revcomp, stage_dir
+from common import die, load_config, log, read_fasta, stage_dir
 
 API = "https://api.ncbi.nlm.nih.gov/datasets/v2alpha"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"

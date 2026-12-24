@@ -103,7 +103,6 @@ def main():
 
     # el panel elegido
     panel = {}
-    elegidos = {r["gen"] for r in csv.DictReader(open(f_sel), delimiter="\t")}
     ol = list(csv.DictReader(open(f_ol), delimiter="\t"))
     for r in csv.DictReader(open(f_sel), delimiter="\t"):
         if r["tipo"] != "crRNA":

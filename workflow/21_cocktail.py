@@ -34,7 +34,7 @@ import csv
 import subprocess
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Set
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
@@ -49,7 +49,7 @@ def plegado_repeat(dr: str, spacer: str, referencia: str) -> int:
     p = subprocess.run(["RNAfold", "--noPS"], input=cr,
                        capture_output=True, text=True)
     est = p.stdout.splitlines()[1].split()[0]
-    return sum(1 for a, b in zip(est[:len(dr)], referencia) if a == b)
+    return sum(1 for a, b in zip(est[:len(dr)], referencia, strict=True) if a == b)
 
 
 def min_desajustes(texto: str, sonda: str) -> int:
@@ -57,7 +57,7 @@ def min_desajustes(texto: str, sonda: str) -> int:
     mejor = L
     for h in (texto, revcomp(texto)):
         for i in range(len(h) - L + 1):
-            d = sum(1 for a, b in zip(h[i:i + L], sonda) if a != b)
+            d = sum(1 for a, b in zip(h[i:i + L], sonda, strict=True) if a != b)
             if d < mejor:
                 mejor = d
                 if d == 0:
@@ -119,9 +119,16 @@ def main() -> int:
         huerfanos = set(seqs) - cubiertos
         log(f"{gen}: {len(cubiertos)}/{len(seqs)} con el sitio del panel, "
             f"{len(huerfanos)} sin él")
-        if not huerfanos:
-            log("  cobertura completa: no hace falta un segundo crRNA\n")
-            continue
+        # Antes, con la cobertura completa el gen se saltaba. Pero un segundo
+        # crRNA no sirve solo para rescatar aislados: es el respaldo del canal.
+        # Si el primero falla en el banco —por una variante que el diseño no
+        # vio, por un lote de oligo malo o porque su sitio queda plegado en la
+        # reacción— un gen con un solo crRNA se queda sin señal y el canal no
+        # dice nada. Así que se busca para todos, y donde no hay huérfanos el
+        # candidato tiene que cubrir al menos tanto como el primero (D49).
+        respaldo = not huerfanos
+        if respaldo:
+            log("  cobertura completa: se busca un segundo crRNA de respaldo")
 
         # El amplicón vigente: el del candidato que el panel eligió.
         tgts = list(csv.DictReader(open(f_tgt), delimiter="\t"))
@@ -141,13 +148,24 @@ def main() -> int:
 
         # Ventanas del amplicón que alcanzan a los huérfanos.
         cands = []
+        pos_sitio = amp.find(sitio)
         for i in range(len(amp) - LARGO_SPACER + 1):
             w = amp[i:i + LARGO_SPACER]
-            alcanza = {k for k in huerfanos if w in seqs[k]}
-            if len(alcanza) < len(huerfanos):
+            # Nunca el propio sitio del panel ni una ventana que lo solape: un
+            # respaldo que comparte bases con el primero comparte también la
+            # variante que lo rompería, y deja de ser respaldo.
+            if pos_sitio >= 0 and abs(i - pos_sitio) < LARGO_SPACER:
                 continue
-            cands.append((i, w, {k for k, v in seqs.items() if w in v}))
-        log(f"  ventanas que alcanzan a los {len(huerfanos)}: {len(cands)}")
+            cw = {k for k, v in seqs.items() if w in v}
+            if respaldo:
+                if len(cw) < len(cubiertos):
+                    continue
+            else:
+                alcanza = {k for k in huerfanos if w in seqs[k]}
+                if len(alcanza) < len(huerfanos):
+                    continue
+            cands.append((i, w, cw))
+        log(f"  ventanas {'que cubren al menos tanto como el primero' if respaldo else f'que alcanzan a los {len(huerfanos)}'}: {len(cands)}")
         if not cands:
             log("  ninguna ventana del amplicón los alcanza: haría falta un "
                 "segundo amplicón, que este módulo no propone\n")
@@ -189,7 +207,19 @@ def main() -> int:
         if not viables:
             log("\n  Ninguna ventana pasa los filtros del panel. Las más "
                 "conservadas suelen fallar el margen, porque lo están también "
-                "fuera de la especie.\n")
+                "fuera de la especie.")
+            # Dentro del amplicón no hay respaldo, pero el gen puede tener otro
+            # candidato del módulo 07 con buen margen en otra parte. Ese sería un
+            # segundo canal de verdad, no un cóctel: necesita sus propios
+            # partidores, dos oligos más, así que se informa y no se propone.
+            otros = [t for t in tgts if sitio not in ref[int(t["target-start"]):
+                                                         int(t["target-end"])]]
+            if otros:
+                log(f"  hay {len(otros)} amplicones alternativos del módulo 06 "
+                    f"para este gen: un segundo crRNA tendría que ir en uno de "
+                    f"ellos, con su propio par de partidores (dos oligos más), "
+                    f"y eso ya no es un cóctel sino un segundo canal.")
+            log("")
             continue
 
         # Entre las viables, la que más añade; a igualdad, la de más margen.
@@ -212,7 +242,7 @@ def main() -> int:
             f"(el pipeline avisa por debajo de {alarma})")
         log(f"  entre los dos sitios del cóctel: {entre} desajustes, "
             f"separados {sep} nt {'sin solape' if sep >= LARGO_SPACER else 'CON SOLAPE'}")
-        log(f"  coste: un oligo más; comparte los partidores del panel\n")
+        log("  coste: un oligo más; comparte los partidores del panel\n")
         # El oligo, aparte y con su secuencia, para que el módulo 09 pueda
         # ponerlo en la lista de síntesis. Va bajo data/, que no se publica,
         # igual que el resto del panel (D01, D48).

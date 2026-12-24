@@ -41,8 +41,8 @@ import csv
 import sys
 from pathlib import Path
 
-from common import (die, find_assemblies, kmers, load_config, log,
-                    parse_gff, read_fasta, repo_root, revcomp, stage_dir,
+from common import (die, find_assemblies, load_config, log,
+                    read_fasta, revcomp, stage_dir,
                     write_fasta)
 
 # Promotor T7 para la transcripción in vitro del molde. Es el mismo que llevan
@@ -154,16 +154,12 @@ def main():
     partidores = {}
 
     # --- positivos de los crRNA del panel de toxinas ---
-    sel = {}
     f_sel = data / "09_report" / "sintesis.tsv"
     if not f_sel.exists():
         die("falta data/09_report/sintesis.tsv: ejecuta antes 09_report.py")
     ol = list(csv.DictReader(open(data / "07_oligos" / "oligos.tsv"),
                              delimiter="\t"))
     elegidos = {}
-    for r in csv.DictReader(open(data / "09_report" / "report.tsv"),
-                            delimiter="\t") if (data / "09_report" / "report.tsv").exists() else []:
-        pass
     # el panel elegido está en sintesis.tsv por nombre de gen
     genes_panel = sorted({r["gen"] for r in
                           csv.DictReader(open(f_sel), delimiter="\t")})
@@ -251,9 +247,12 @@ def main():
             if 0 <= idx < len(mol_neg) and mol_neg[idx] == r["base_grupo"].upper():
                 mol_neg[idx] = r["base_resto"].upper()
                 mol_neg = "".join(mol_neg)
-                tr_neg = transcrito(mol_neg, t7)
-                # debe diferir del positivo en exactamente una base
-                difs = sum(1 for x, y in zip(mol, mol_neg) if x != y)
+                # Debe diferir del positivo en exactamente una base. El zip va
+                # con strict: si los dos moldes no midieran lo mismo, el
+                # recuento se quedaría corto en silencio y un control negativo
+                # mal construido pasaría la comprobación (D49).
+                difs = sum(1 for x, y in zip(mol, mol_neg, strict=True)
+                           if x != y)
                 nota = "" if difs == 1 else f"difiere en {difs} bases, no en 1"
                 filas.append({
                     "nombre": "NEG_tcdC_noRT027", "tipo": "negativo_alelo",

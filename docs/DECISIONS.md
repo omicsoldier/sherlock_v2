@@ -1,736 +1,723 @@
-# Decisiones de diseño
+# Design decisions
 
-> Las decisiones que quedaban abiertas se resolvieron en la revisión científica
-> del 2026-12-23, con su fundamento.
+> The decisions still open were settled in the scientific review of 2026-12-23,
+> each with its rationale.
 
-Cada decisión registra el contexto, la evidencia que la sustenta y la referencia
-bibliográfica correspondiente. El estado indica si está confirmada por el equipo
-o si es una propuesta a la espera de revisión.
+Every decision records the context, the evidence behind it and the corresponding
+reference. The status says whether the team has confirmed it or whether it is a
+proposal awaiting review.
 
-Las referencias completas están en la sección References del
-[README](../README.md).
+Full references are in the README's [References](../README.md) section.
 
-> **Sobre la numeración.** No existen D20 ni D21: son números que quedaron sin
-> usar al reorganizar el documento, no decisiones retiradas. Las referencias que
-> apuntaban a ellos se corrigieron hacia donde el contenido está de verdad.
-
----
-
-## D01 — El spacer es el complemento reverso del transcrito
-
-**Estado:** confirmada
-
-**Contexto.** El crRNA se compone de un *direct repeat* en 5' seguido de un spacer
-de 28 nt. Para que la Cas13a corte, el spacer debe hibridar con el RNA blanco, es
-decir debe ser su complemento reverso.
-
-**Evidencia.** ADAPT entrega las guías en el mismo sentido que las secuencias de
-entrada. Su documentación lo advierte de forma explícita: *"Synthesized guide
-sequences should be reverse complements of the output sequences"*. Tomar
-la columna `target-sequences` y la usaba tal cual: los 32 diseños quedaron
-invertidos y ninguno habría hibridado con el mRNA.
-
-**Referencia.** Metsky et al. 2022, *Nat Biotechnol* 40:1123-1131,
-doi:10.1038/s41587-022-01213-5. Protocolo de síntesis del crRNA: Kellner et al.
-2019, *Nat Protoc*, doi:10.1038/s41596-019-0210-2.
-
-**Decisión.** El pipeline aplica el complemento reverso al salir de ADAPT, y una
-prueba automática verifica que cada spacer hibrida en antisentido contra el CDS
-de referencia. Un spacer en sentido es un error que detiene la ejecución.
+> **On the numbering.** There is no D20 or D21: those numbers were left unused
+> when the document was reorganised; they are not withdrawn decisions. The
+> cross-references that pointed at them were redirected to where the content
+> actually lives.
 
 ---
 
-## D02 — Las coordenadas que entrega ADAPT son absolutas
+## D01 — The spacer is the reverse complement of the transcript
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** En modo `sliding-window`, ADAPT informa la posición del blanco en
-la columna `target-sequence-positions`. Hay que saber si es relativa a la ventana
-o al alineamiento completo para ubicar el spacer dentro del amplicón RT-RPA.
+**Context.** A crRNA consists of a 5' direct repeat followed by a 28 nt spacer.
+For Cas13a to cleave, the spacer must hybridise with the target RNA, which means
+it must be its reverse complement.
 
-**Evidencia.** La posición es absoluta respecto del alineamiento de entrada. El
-sumarle el inicio de la ventana desplaza cada coordenada. Verificado de
-forma empírica: para el candidato de *tcdA* mejor rankeado, el spacer está en la
-posición 752 del CDS, pero sus partidores amplifican desde la 1243; la diferencia
-coincide exactamente con el inicio de la ventana. Con las coordenadas corregidas,
-con el desplazamiento, la mayoría de los diseños caerían fuera de su propio
-amplicón.
+**Evidence.** ADAPT reports guides in the same orientation as the input
+sequences. Its documentation says so explicitly: *"Synthesized guide sequences
+should be reverse complements of the output sequences"*. An earlier version of
+this pipeline took the `target-sequences` column and used it as it came: all 32
+designs ended up inverted, and none of them would have hybridised with the mRNA.
 
-**Decisión.** Las coordenadas se usan sin corrección. Una prueba comprueba que
-cada spacer queda contenido entre sus partidores y sin solaparlos.
+**Reference.** Metsky et al. 2022, *Nat Biotechnol* 40:1123-1131,
+doi:10.1038/s41587-022-01213-5. crRNA synthesis protocol: Kellner et al. 2019,
+*Nat Protoc*, doi:10.1038/s41596-019-0210-2.
 
----
-
-## D03 — Un solo crRNA pan-*tcdB*
-
-**Estado:** resuelta en la revisión del 2026-12-23: un solo crRNA pan-tcdB.
-Ver el README, sección 3
-
-**Contexto.** Cabe dividir *tcdB* en dos crRNA, uno por clado, con el argumento de que
-un crRNA único bajaría la sensibilidad a ≤86 %.
-
-**Evidencia.** Sobre las 277 secuencias de *tcdB* recuperadas, existen 244
-ventanas de 28 nt presentes en el 100 % de las cepas sin ninguna diferencia, de
-las cuales 119 cumplen además GC 25-65 %, sin homopolímeros de T y sin G inicial.
-La cobertura incluye las 11 cepas chilenas con *tcdB*. El bloque conservado más
-largo abarca 56 nt. La cifra del ≤86 % provenía de grupos mal clasificados
-(ver D07), de modo que la justificación para dividir no se sostiene.
-
-**Decisión propuesta.** Un crRNA pan-*tcdB*, elegido dentro del bloque más
-conservado. La diferenciación de RT027 no recae en *tcdB* sino en *cdtAB* y
-*tcdC*. Se sintetiza un segundo candidato de respaldo sin incluirlo en el
-multiplex.
+**Decision.** The pipeline reverse-complements ADAPT's output, and an automated
+test checks that every spacer hybridises antisense against the reference CDS. A
+sense-orientation spacer is an error that halts execution.
 
 ---
 
-## D04 — El control interno es 16S
+## D02 — The coordinates ADAPT reports are absolute
 
-**Estado:** resuelta en la revisión del 2026-12-23: 16S, por cumplir dos
-funciones a la vez (D23). Ver el README, sección 3
+**Status:** confirmed
 
-**Contexto.** El proyecto financiado define el control interno como rRNA 16S de
-*C. difficile*, con el fin de distinguir un negativo verdadero de un falso
-negativo por inhibidores de la matriz fecal. Una alternativa es *rpoB*
-aduciendo reactividad cruzada con la microbiota.
+**Context.** In `sliding-window` mode, ADAPT reports the target's position in the
+`target-sequence-positions` column. Knowing whether that position is relative to
+the window or to the whole alignment is what lets the spacer be placed inside the
+RT-RPA amplicon.
 
-**Evidencia.** Se midieron ambos genes con el mismo criterio, buscando ventanas
-de 28 nt presentes en todas las cepas de *C. difficile* y ausentes en 24 especies
-intestinales, incluidas las Peptostreptococcaceae más emparentadas
-(*Romboutsia*, *Paraclostridium*, *Terrisporobacter*, *Intestinibacter*):
+**Evidence.** The position is absolute with respect to the input alignment, so
+adding the window start shifts every coordinate. Verified empirically: for the
+top-ranked *tcdA* candidate the spacer sits at position 752 of the CDS while its
+primers amplify from 1243, and the difference matches the window start exactly.
+Had the coordinates been "corrected" by adding that offset, most designs would
+have fallen outside their own amplicon.
+
+**Decision.** Coordinates are used without correction. A test checks that every
+spacer lies between its primers without overlapping them.
+
+---
+
+## D03 — A single pan-*tcdB* crRNA
+
+**Status:** settled in the 2026-12-23 review: one pan-*tcdB* crRNA.
+See the README, section 3
+
+**Context.** *tcdB* could be split into two crRNA, one per clade, on the argument
+that a single crRNA would drop sensitivity to ≤86 %.
+
+**Evidence.** Across the 277 *tcdB* sequences retrieved there are 244 windows of
+28 nt present in 100 % of strains with no differences at all, of which 119 also
+satisfy GC 25-65 %, no T homopolymers and no leading G. That coverage includes
+the 11 Chilean strains carrying *tcdB*. The longest conserved block spans 56 nt.
+The ≤86 % figure came from misclassified groups (see D07), so the case for
+splitting does not hold.
+
+**Proposed decision.** A single pan-*tcdB* crRNA, chosen inside the most
+conserved block. Ribotype 027 discrimination does not rest on *tcdB* but on
+*cdtAB* and *tcdC*. A second backup candidate is synthesised without including
+it in the multiplex.
+
+---
+
+## D04 — The internal control is 16S
+
+**Status:** settled in the 2026-12-23 review: 16S, because it serves two purposes
+at once (D23). See the README, section 3
+
+**Context.** The funded project defines the internal control as *C. difficile*
+16S rRNA, so that a true negative can be told apart from a false negative caused
+by inhibitors in the faecal matrix. One alternative is *rpoB*, on the grounds of
+cross-reactivity with the microbiota.
+
+**Evidence.** Both genes were measured by the same criterion — 28 nt windows
+present in every *C. difficile* strain and absent from 24 gut species, including
+the most closely related Peptostreptococcaceae (*Romboutsia*,
+*Paraclostridium*, *Terrisporobacter*, *Intestinibacter*):
 
 | | 16S | rpoB |
 |---|---|---|
-| Genomas con el gen anotado | 316/329 | 289/329 |
-| Ventanas en el 100 % de las cepas | 1 191 | 710 |
-| Ausentes en las otras 24 especies | 309 | 623 |
-| Tras filtros de GC, poli-T y G inicial | 190 | 411 |
+| Genomes with the gene annotated | 316/329 | 289/329 |
+| Windows present in 100 % of strains | 1,191 | 710 |
+| Absent from the other 24 species | 309 | 623 |
+| After GC, poly-T and leading-G filters | 190 | 411 |
 
-*rpoB* ofrece más ventanas específicas, pero basta una y el 16S ofrece 190. El
-argumento que motivó el cambio es evitable eligiendo bien la región, no una
-propiedad inevitable del gen.
+*rpoB* offers more specific windows, but one is enough and 16S offers 190. The
+argument that motivated the change is avoidable by choosing the region well; it
+is not an unavoidable property of the gene.
 
-El criterio decisivo es la abundancia del molde. El rRNA 16S constituye del orden
-del 80 % del RNA total bacteriano, mientras que un mRNA como el de *rpoB* está en
-pocas copias por célula. Ante inhibición parcial —el escenario que el control debe
-detectar— el 16S conserva señal y *rpoB* puede perderla.
+The decisive criterion is template abundance. 16S rRNA makes up on the order of
+80 % of total bacterial RNA, whereas an mRNA such as *rpoB*'s is present in a few
+copies per cell. Under partial inhibition — the very scenario the control exists
+to detect — 16S keeps signal where *rpoB* may lose it.
 
-**Respaldo en la literatura.** El artículo original de SHERLOCK usa precisamente
-este gen para distinguir especies bacterianas: *"We targeted the 16S rRNA gene V3
-region, where conserved flanking regions allow universal RPA primers to be used
-across bacterial species and the variable internal region allows for
-differentiation of species"* (Gootenberg et al. 2017,
-doi:10.1126/science.aam9321). Con ese diseño discriminaron *E. coli* de
-*Pseudomonas aeruginosa* y clasificaron correctamente cinco patógenos con baja
-reactividad cruzada. Es decir, el 16S no solo sirve como control de inhibición:
-en esta misma plataforma ya se ha usado para identificar especie.
+**Support in the literature.** The original SHERLOCK paper uses precisely this
+gene to tell bacterial species apart: *"We targeted the 16S rRNA gene V3 region,
+where conserved flanking regions allow universal RPA primers to be used across
+bacterial species and the variable internal region allows for differentiation of
+species"* (Gootenberg et al. 2017, doi:10.1126/science.aam9321). With that design
+they discriminated *E. coli* from *Pseudomonas aeruginosa* and correctly
+classified five pathogens with low cross-reactivity. So 16S is not only an
+inhibition control: on this very platform it has already been used to identify
+species.
 
-**Decisión propuesta.** Volver al 16S, con dos condiciones: dirigir la guía a una
-región variable con flancos conservados, siguiendo ese diseño, y validar la
-ventana elegida contra el catálogo UHGG antes de sintetizar, ya que aquí solo se
-probaron 24 especies.
+**Proposed decision.** Return to 16S, with two conditions: aim the guide at a
+variable region with conserved flanks, following that design, and validate the
+chosen window against the UHGG catalogue before synthesis, since only 24 species
+were tested here.
 
 ---
 
-## D05 — *tcdC*: la deleción de la posición 117, con la diferencia en la semilla
+## D05 — *tcdC*: the position-117 deletion, with the difference in the seed
 
-**Estado:** resuelta: el diseño está hecho y verificado en el módulo 10, con la
-regla de Cas13a y no la de Cas13d que se había citado por error, y medido con los
-descriptores del modelo de LwaCas13a en D40
+**Status:** settled: the design is built and verified in module 10, using the
+Cas13a rule rather than the Cas13d one that had been cited by mistake, and
+measured with the LwaCas13a model descriptors in D40
 
-**Contexto.** RT027 presenta dos lesiones en *tcdC*: una deleción puntual en la
-posición 117 y una deleción de 18 nt. Hay que elegir cuál sirve para discriminar.
+**Context.** RT027 carries two lesions in *tcdC*: a single-base deletion at
+position 117 and an 18 nt deletion. One of them has to be chosen for
+discrimination.
 
-**Evidencia.** La deleción de 18 nt cae dentro de una repetición
-(`GCTGAAGAAGCTAAAAAAGCTGAAGAAGCT`): ninguna ventana de 28 nt sobre ella difiere en
-más de 2 bases respecto del alelo silvestre, por lo que no discrimina. La deleción
-de la posición 117 genera un corrimiento del marco de lectura que produce hasta 8
-diferencias en una ventana de 28 nt.
+**Evidence.** The 18 nt deletion falls inside a repeat
+(`GCTGAAGAAGCTAAAAAAGCTGAAGAAGCT`): no 28 nt window over it differs from the
+wild-type allele by more than 2 bases, so it does not discriminate. The
+position-117 deletion causes a frameshift that produces up to 8 differences
+within a 28 nt window.
 
-**Referencias.** Wolff et al. 2009 muestran que la deleción en la posición 117
-*"is well conserved in all PCR ribotype 027 isolates"* y la usan como blanco
-discriminante (doi:10.1007/s10096-009-0731-7).
+**References.** Wolff et al. 2009 show that the position-117 deletion *"is well
+conserved in all PCR ribotype 027 isolates"* and use it as a discriminating
+target (doi:10.1007/s10096-009-0731-7).
 
-**Corrección sobre dónde situar la diferencia.** Una versión anterior de esta
-decisión situaba la diferencia discriminante en las posiciones 15-21 del spacer,
-citando a Wessels et al. 2020 (doi:10.1038/s41587-020-0456-9). Esa cita no
-corresponde: ese trabajo caracteriza **Cas13d**, y la plataforma de este proyecto
-usa **LwCas13a**. La fuente correcta es el artículo original de SHERLOCK, que para
-LwCas13a establece lo contrario de una región semilla central:
+**Correction on where to place the difference.** An earlier version of this
+decision placed the discriminating difference at spacer positions 15-21, citing
+Wessels et al. 2020 (doi:10.1038/s41587-020-0456-9). That citation does not
+apply: that work characterises **Cas13d**, and this project's platform uses
+**LwCas13a**. The correct source is the original SHERLOCK paper, which for
+LwCas13a states the opposite of a central seed region:
 
 > "Cas13a detection achieves maximal specificity while maintaining on-target
 > sensitivity when a mutation is in position 3 of the spacer and the synthetic
 > mismatch is in position 5"
 > — Gootenberg et al. 2017, doi:10.1126/science.aam9321
 
-Es decir, la discriminación de una sola base en Cas13a no se consigue colocando
-la diferencia en el centro, sino cerca del extremo 5' del spacer **y añadiendo
-un segundo desajuste artificial** en la posición 5. Ese segundo desajuste
-desestabiliza el dúplex lo justo para que el alelo incorrecto no active la
-enzima, mientras el correcto sí.
+That is, single-base discrimination with Cas13a is not achieved by placing the
+difference in the centre, but near the spacer's 5' end **and adding a second,
+artificial mismatch** at position 5. That second mismatch destabilises the duplex
+just enough that the wrong allele fails to activate the enzyme while the right
+one still does.
 
-**Decisión propuesta (corregida).** Un crRNA dirigido al alelo RT027 en la
-posición 117, construido de modo que:
+**Proposed decision (corrected).** A crRNA aimed at the RT027 allele at position
+117, built so that:
 
-1. la diferencia respecto del alelo silvestre caiga en la **posición 3** del
-   spacer;
-2. se introduzca un **desajuste sintético en la posición 5**, que no
-   corresponde a ninguna de las dos variantes naturales.
+1. the difference from the wild-type allele falls at spacer **position 3**;
+2. a **synthetic mismatch at position 5** is introduced, matching neither of the
+   two natural variants.
 
-Esto no lo hace ADAPT: su modelo busca guías de máxima actividad, no pares
-discriminantes con desajuste añadido. Hay que construirlo y verificarlo aparte,
-comprobando contra los alelos reales de ambos grupos que el crRNA distingue.
-Señal positiva significa RT027.
+ADAPT does not do this: its model looks for maximum-activity guides, not
+discriminating pairs with an added mismatch. It has to be built and verified
+separately, checking against the real alleles of both groups that the crRNA
+tells them apart. A positive signal means RT027.
 
-**Comprobación posterior.** Al ejecutar el módulo 05 apareció una prueba
-independiente y más concluyente. Tomando R20291 (RT027) como referencia, las
-ventanas de 28 nt que abarcan la deleción de 18 nt resultaron estar presentes
-**literalmente** en el 100 % de las secuencias de *tcdC*, alelos silvestres
-incluidos. La causa es que la deleción ocurre dentro de una repetición en
-tándem: quitar una copia deja una secuencia que sigue contenida en la versión
-larga. Un crRNA diseñado sobre esa deleción daría señal en cepas no RT027.
-
-
+**Later check.** Running module 05 turned up an independent and more conclusive
+test. Taking R20291 (RT027) as the reference, the 28 nt windows spanning the
+18 nt deletion turned out to be present **literally** in 100 % of *tcdC*
+sequences, wild-type alleles included. The cause is that the deletion occurs
+inside a tandem repeat: removing one copy leaves a sequence that is still
+contained in the longer version. A crRNA designed over that deletion would give
+signal in non-RT027 strains.
 
 ---
 
-## D06 — Panel de cuatro crRNA más control interno
+## D06 — A panel of four crRNA plus the internal control
 
-**Estado:** resuelta en la revisión del 2026-12-23: tcdB, tcdA, control de
-16S y el discriminante de RT027. Ver el README, sección 3
+**Status:** settled in the 2026-12-23 review: *tcdB*, *tcdA*, the 16S control and
+the RT027 discriminant. See the README, section 3
 
-**Contexto.** Es fácil llegar a 9 blancos repartidos en dos reacciones, incluyendo
-*tpiA*, que el proyecto no contempla.
+**Context.** It is easy to end up with 9 targets split across two reactions,
+including *tpiA*, which the project does not call for.
 
-**Evidencia.** El proyecto financiado compromete *"multiplexación con 4 crRNAs"*
-dirigidos a los transcritos de *tcdA*, *tcdB* y *cdtAB* y al regulador *tcdC*, más
-*"un crRNA como control interno de especie (rRNA 16s C. difficile)"*.
+**Evidence.** The funded project commits to *"multiplexación con 4 crRNAs"*
+aimed at the *tcdA*, *tcdB* and *cdtAB* transcripts and at the *tcdC* regulator,
+plus *"un crRNA como control interno de especie (rRNA 16s C. difficile)"*.
 
-**Decisión propuesta.**
+**Proposed decision.**
 
-| crRNA | Blanco | Función |
+| crRNA | Target | Role |
 |---|---|---|
-| 1 | *tcdA* | Toxina A |
-| 2 | *tcdB* pan | Toxina B, todas las cepas |
-| 3 | *cdtA*/*cdtB* | Toxina binaria |
-| 4 | *tcdC* pos. 117 | Identifica RT027 |
-| CI | 16S | Inhibición y especie |
+| 1 | *tcdA* | Toxin A |
+| 2 | pan-*tcdB* | Toxin B, all strains |
+| 3 | *cdtA*/*cdtB* | Binary toxin |
+| 4 | *tcdC* pos. 117 | Identifies RT027 |
+| IC | 16S | Inhibition and species |
 
 ---
 
-## D07 — El clado se asigna por identidad de *tcdB*, no por presencia de toxina binaria
+## D07 — The clade is assigned by *tcdB* identity, not by presence of binary toxin
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** Una opción es agrupar las cepas según tengan o no toxina binaria y
-trataba ese grupo como si fuera el linaje RT027.
+**Context.** One option is to group strains by whether or not they carry binary
+toxin, treating that group as though it were the RT027 lineage.
 
-**Evidencia.** La toxina binaria no es exclusiva de RT027: RT078, de otro clado,
-también la porta. Al medir la similitud de *tcdB* (Jaccard de k-meros, k=21) contra
-R20291 (RT027) y CD630Derm (RT012), el grupo con toxina binaria resultó mezclado:
+**Evidence.** Binary toxin is not exclusive to RT027: RT078, from another clade,
+carries it too. Measuring *tcdB* similarity (k-mer Jaccard, k=21) against R20291
+(RT027) and CD630Derm (RT012), the binary-toxin group turned out to be mixed:
 
-| Grupo por toxina binaria | *tcdB* tipo RT027 | *tcdB* tipo 630 | *tcdB* divergente |
+| Group by binary toxin | RT027-type *tcdB* | 630-type *tcdB* | divergent *tcdB* |
 |---|---|---|---|
-| A (binaria +) | 66 | 0 | 43 |
+| A (binary +) | 66 | 0 | 43 |
 | B | 0 | 147 | 18 |
 | C | 1 | 2 | 0 |
 
-43 de 109 cepas del grupo "RT027" no lo eran. Todo diseño derivado de esa
-partición heredaba la contaminación.
+43 of the 109 strains in the "RT027" group were not RT027. Every design derived
+from that partition inherited the contamination.
 
-**Decisión.** La asignación de clado se hace por identidad de *tcdB* contra
-referencias ancla, y la presencia de toxina binaria se registra como un atributo
-aparte, no como criterio de agrupación.
+**Decision.** Clade assignment is done by *tcdB* identity against anchor
+references, and the presence of binary toxin is recorded as a separate attribute,
+not as a grouping criterion.
 
 ---
 
-## D08 — Secuencia del *direct repeat*
+## D08 — The *direct repeat* sequence
 
-**Estado:** **resuelta**. La corrección se aplicó y se midió su efecto; el
-`direct_repeat` de `config/config.yaml` ya es el que aquí se recomienda.
+**Status:** **settled**. The correction was applied and its effect measured; the
+`direct_repeat` in `config/config.yaml` is now the one recommended here.
 
-**Contexto.** El protocolo del proyecto emplea
-`GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, con dos G adicionales respecto de la
-secuencia del protocolo de referencia
-(`gauuuagacuaccccaaaaacgaagggg acuaaaac`, Kellner et al. 2019,
-doi:10.1038/s41596-019-0210-2). Esa variante coincide con la publicada por el
-grupo en Calderón et al. 2024 (doi:10.3390/microorganisms12020283).
+**Context.** The project protocol uses
+`GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, with two extra G relative to the
+reference protocol's sequence (`gauuuagacuaccccaaaaacgaagggg acuaaaac`, Kellner
+et al. 2019, doi:10.1038/s41596-019-0210-2). That variant matches the one
+published by the group in Calderón et al. 2024
+(doi:10.3390/microorganisms12020283).
 
-**Evidencia nueva.** La formulación del proyecto especifica el *direct repeat*
-de forma explícita: `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, de 40 nt. Otras
-variantes en circulación
-usaba uno de 41 nt, con una G de más en la posición 33. Es decir, los oligos del
-no coinciden con lo que el propio proyecto define.
+**New evidence.** The project proposal specifies the direct repeat explicitly as
+`GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC`, 40 nt long. Other variants in
+circulation run to 41 nt, with one G too many at position 33. In other words,
+the oligos in use do not match what the project itself defines.
 
-**Verificación en el genoma de *L. wadei*.** Como las tres versiones difieren
-entre sí, se fue a la fuente biológica: el locus CRISPR-Cas13a del que procede
-esta repetición. De los 23 ensamblados RefSeq de *Leptotrichia wadei*
-(taxón 157687), 11 llevan un array tipo VI-A junto a un gen Cas13a de 1155-1161
-aminoácidos. Las repeticiones miden **36 nt**, van separadas por espaciadores de
-31-32 nt y son idénticas entre sí dentro de cada array. Entre aislados hay diez
-variantes, que difieren en las posiciones 9, 10, 15, 20, 21, 22 y 27:
+**Verification in the *L. wadei* genome.** Since the three versions differ from
+one another, the biological source was consulted: the CRISPR-Cas13a locus this
+repeat comes from. Of the 23 RefSeq assemblies of *Leptotrichia wadei*
+(taxon 157687), 11 carry a type VI-A array alongside a Cas13a gene of 1,155-1,161
+amino acids. The repeats are **36 nt** long, separated by 31-32 nt spacers, and
+identical to one another within each array. Across isolates there are ten
+variants, differing at positions 9, 10, 15, 20, 21, 22 and 27:
 
-| Repetición | Veces |
+| Repeat | Times |
 |---|---|
 | `GATTTAGAGTACCCCAAAAATGAAGGGGACTAAAAC` | 11 |
 | `GATTTAGAGCACCCCAAAAGTGAAGGGGACTAAAAC` | 8 |
 | **`GATTTAGACTACCCCAAAAACGAAGGGGACTAAAAC`** | **4** |
 | `GATTTAGAGCACCCCAAAAATGAAGGGGACTAAAAC` | 4 |
 | `GATTTAGAGTACCCCAAAAATAAAGGGGACTAAAAC` | 4 |
-| (otras cinco) | 1-3 |
+| (five others) | 1-3 |
 
-El catálogo completo está en `config/lwadei_direct_repeats.txt`.
+The full catalogue is in `config/lwadei_direct_repeats.txt`.
 
-**Qué resuelve esto.** El núcleo de la secuencia del proyecto, una vez quitadas
-las G del extremo 5', es **una repetición natural auténtica**: la tercera más
-frecuente, presente en cuatro aislados. Las posiciones 9 y 21, donde difiere de
-la variante mayoritaria, son justamente dos de las siete que varían de forma
-natural. No es, por tanto, una secuencia inventada ni un ortólogo equivocado.
+**What this settles.** The core of the project's sequence, once the 5' G are
+removed, is **a genuine natural repeat**: the third most frequent one, present in
+four isolates. Positions 9 and 21, where it differs from the majority variant,
+are two of the seven that vary naturally. It is therefore neither an invented
+sequence nor the wrong orthologue.
 
-Lo que no cuadra es la longitud del tramo poli-G:
+What does not add up is the length of the poly-G stretch:
 
 ```
-natural  (36 nt)  GATTTAGACTACCCCAAAAACGAAGGGG ACTAAAAC     4 apariciones
-proyecto (37 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC     0 apariciones
-con 6 G  (38 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGGACTAAAAC    0 apariciones
+natural  (36 nt)  GATTTAGACTACCCCAAAAACGAAGGGG ACTAAAAC     4 occurrences
+project  (37 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC     0 occurrences
+with 6 G (38 nt)  GATTTAGACTACCCCAAAAACGAAGGGGGGACTAAAAC    0 occurrences
 ```
 
-Ninguna de las dos versiones en uso aparece en ningún aislado. El patrón —cada
-versión con una G más que la anterior, en un homopolímero— es el de un error de
-copia que se fue acumulando al transcribir la secuencia a mano.
+Neither version in use appears in any isolate. The pattern — each version with
+one more G than the last, inside a homopolymer — is that of a copying error that
+accumulated as the sequence was transcribed by hand.
 
-**Decisión propuesta.** Usar `GGG` seguido del núcleo natural de 36 nt, es decir
+**Proposed decision.** Use `GGG` followed by the natural 36 nt core, i.e.
 **39 nt**:
 
 ```
 GGGGAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC
 ```
 
-Las tres G iniciales se conservan porque favorecen la iniciación de la T7 si el
-crRNA se produce por transcripción in vitro; si se sintetiza químicamente son
-prescindibles, pero no estorban.
+The three leading G are kept because they help T7 initiation if the crRNA is made
+by in vitro transcription; if it is synthesised chemically they are dispensable,
+but harmless.
 
-**Lo que esta verificación no demuestra.** El *direct repeat* tiene que ser
-compatible con la proteína concreta que se use en el ensayo. Si se trabaja con
-LwaCas13a recombinante de una construcción publicada, la secuencia que manda es
-la de su material suplementario, que no se ha podido consultar aquí: el texto
-completo en PMC no incluye las tablas. El análisis genómico es evidencia fuerte
-e independiente de que sobra una G, pero **antes de sintetizar conviene
-contrastar con el suplementario de Kellner et al. 2019 o con el proveedor de la
-enzima**. Hay además un motivo técnico para corregirlo: un tramo de cinco o seis
-G seguidas complica la síntesis química del oligo y favorece estructuras
-G-cuádruplex.
+**What this verification does not prove.** The direct repeat has to be compatible
+with the particular protein used in the assay. If the work uses recombinant
+LwaCas13a from a published construct, the authoritative sequence is the one in
+its supplementary material, which could not be consulted here: the full text in
+PMC does not include the tables. The genomic analysis is strong, independent
+evidence that one G is surplus, but **before synthesis it is worth checking
+against the supplementary material of Kellner et al. 2019 or with the enzyme
+supplier**. There is also a technical reason to fix it: a run of five or six
+consecutive G complicates chemical synthesis of the oligo and favours
+G-quadruplex structures.
 
-**Mientras tanto.** El `config.yaml` conserva la secuencia del proyecto, por ser
-el documento de referencia, y el módulo 07 contrasta su núcleo con el catálogo y
-avisa en cada ejecución:
+**In the meantime.** The `config.yaml` kept the project's sequence, as the
+reference document, and module 07 compares its core against the catalogue and
+warns on every run:
 
 ```
-AVISO: el núcleo del direct repeat (37 nt) no coincide con ninguna
-repetición natural conocida.
-  en uso:    GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC
-  más común: GATTTAGAGTACCCCAAAAATGAAGGGGACTAAAAC  (36 nt)
-  revisa D08 antes de mandar a sintetizar.
+WARNING: the direct repeat core (37 nt) matches no known natural repeat.
+  in use:      GATTTAGACTACCCCAAAAACGAAGGGGGACTAAAAC
+  most common: GATTTAGAGTACCCCAAAAATGAAGGGGACTAAAAC  (36 nt)
+  review D08 before ordering synthesis.
 ```
 
-Cambiar la secuencia es decisión del equipo, no del pipeline: afecta a los cinco
-crRNA a la vez.
+Changing the sequence is the team's decision, not the pipeline's: it affects all
+five crRNA at once.
 
 ---
 
+### Resolution
 
-### Resolución
+Two things were missing: deciding how many G the 5' end carries, and measuring
+what effect each option has. Both are now settled.
 
-Faltaban dos cosas: decidir cuántas G lleva el extremo 5' y comprobar qué efecto
-tiene cada opción. Ambas están ya resueltas.
+**Where the 5' G come from: T7, not biology.** In the genome the repeat is not
+preceded by G: the contexts of the four occurrences of the core are `TTGGATGG`,
+`GATATAAA`, `TTCTACAT` and `TTTACCAG`. The G are added because the crRNA is made
+by in vitro transcription and T7 RNA polymerase initiates on a G. That is how the
+work characterising this enzyme describes it: the crRNA are ordered *"as DNA ...
+with an additional 5′ T7 promoter sequence"* and transcribed (Abudayyeh et al.
+2017, doi:10.1038/nature24049). The same work confirms the 28 nt spacer this
+design uses, *"shorter than the 29-30 nt length found in the native L. wadei
+CRISPR array"*.
 
-**De dónde salen las G del 5': del T7, no de la biología.** En el genoma, el
-repeat no va precedido de G: los contextos de las cuatro apariciones del núcleo
-son `TTGGATGG`, `GATATAAA`, `TTCTACAT` y `TTTACCAG`. Las G se añaden porque el
-crRNA se produce por transcripción *in vitro* y la T7 RNA polimerasa inicia en
-una G. Así lo describe el trabajo que caracterizó esta enzima: los crRNA se
-encargan *"as DNA ... with an additional 5′ T7 promoter sequence"* y se
-transcriben (Abudayyeh et al. 2017, doi:10.1038/nature24049). El mismo trabajo
-confirma el spacer de 28 nt que usa este diseño, *"shorter than the 29-30 nt
-length found in the native L. wadei CRISPR array"*.
+**How many G are advisable: as few as possible.** Measured with RNAfold over the
+six crRNA of the panel, taking the structure of the isolated repeat as reference:
 
-**Cuántas G convienen: las menos posibles.** Medido con RNAfold sobre los seis
-crRNA del panel, tomando como referencia la estructura del repeat aislado:
-
-| Prefijo | Horquilla conservada | Spacer libre |
+| Prefix | Hairpin conserved | Spacer free |
 |---|---|---|
-| ninguno | **91 %** | **71 %** |
-| una G | 90 % | 68 % |
-| dos G | 52 % | 52 % |
-| tres G | 59 % | 49 % |
-| cuatro G | 80 % | 57 % |
+| none | **91 %** | **71 %** |
+| one G | 90 % | 68 % |
+| two G | 52 % | 52 % |
+| three G | 59 % | 49 % |
+| four G | 80 % | 57 % |
 
-El prefijo de cuatro G que traía el protocolo era la peor de las opciones
-razonables. Y basta **una** G para transcribir: es la que la T7 pone en +1, y
-apenas cambia el plegado. Las demás se añaden por costumbre, para subir el
-rendimiento de la transcripción, a costa de la estructura.
+The four-G prefix the protocol carried was the worst of the reasonable options.
+And **one** G is enough to transcribe: it is the one T7 places at +1, and it
+barely changes the folding. The rest are added out of habit, to raise
+transcription yield, at the cost of structure.
 
-**Qué se puso en su lugar.** De las diez variantes del array se eligió la que
-mejor conserva la horquilla con los spacers del panel, sin prefijo:
+**What was put in its place.** Of the ten array variants, the one that best
+preserves the hairpin with the panel's spacers was chosen, with no prefix:
 
 ```
 GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC      36 nt
 ```
 
-No es la más frecuente en *L. wadei* —esa aparece once veces y rinde un 68 %—
-pero el criterio aquí es estructural y no de frecuencia: Cas13a reconoce la
-horquilla, y las diez variantes pertenecen al mismo array, de modo que la enzima
-procesa todas. Si el crRNA se transcribe en lugar de comprarse como RNA, se le
-antepone una sola G.
+It is not the most frequent in *L. wadei* — that one appears eleven times and
+yields 68 % — but the criterion here is structural rather than frequency-based:
+Cas13a recognises the hairpin, and the ten variants belong to the same array, so
+the enzyme processes all of them. If the crRNA is transcribed rather than bought
+as RNA, a single G is prefixed.
 
-**Efecto medido sobre los 40 diseños.** No es un cambio cosmético:
+**Effect measured over the 40 designs.** This is not a cosmetic change:
 
-| Medida | Antes | Después |
+| Measure | Before | After |
 |---|---|---|
-| Diseños con avisos de plegado | 31 | **16** |
-| Horquilla conservada al 100 % | 26 | **31** |
-| Veredicto «ok» | 9 | **24** |
-| Con apareamientos cruzados spacer-repeat | 30 | **14** |
-| Spacer entero accesible | 2 | **8** |
+| Designs with folding warnings | 31 | **16** |
+| Hairpin 100 % conserved | 26 | **31** |
+| Verdict "ok" | 9 | **24** |
+| With spacer-repeat cross-pairing | 30 | **14** |
+| Whole spacer accessible | 2 | **8** |
 
-Once diseños mejoran la horquilla y cuatro empeoran. El panel elegido no cambia:
-los mismos seis genes con las mismas coberturas.
+Eleven designs improve their hairpin and four get worse. The chosen panel does
+not change: the same six genes with the same coverages.
 
-**Una matización honesta sobre el alcance de esto.** RNAfold predice la
-estructura del RNA **libre**, y en la reacción el crRNA está unido a la proteína,
-que impone su propia conformación al repeat. Que el prefijo de cuatro G
-empeorara la predicción no significa que no funcionara: los protocolos
-publicados lo usan y detectan. El argumento de peso para cambiarlo no es el
-plegado sino el otro, el de secuencia: **la G de más no existe en ninguna de las
-diez variantes naturales**. El plegado solo sirvió para elegir entre las diez, y
-para decidir el prefijo.
+**An honest qualification about the scope of this.** RNAfold predicts the
+structure of **free** RNA, and in the reaction the crRNA is bound to the protein,
+which imposes its own conformation on the repeat. That the four-G prefix made the
+prediction worse does not mean it would not work: published protocols use it and
+do detect. The weighty argument for changing it is not the folding but the other
+one, the sequence: **the extra G exists in none of the ten natural variants**.
+Folding only served to choose among the ten, and to decide the prefix.
 
-**Respaldo posterior en la literatura, y una advertencia que viene con él.** Una
-revisión bibliográfica posterior localizó el trabajo que más directamente sostiene
-esta decisión: East-Seletsky et al. 2017, *Mol Cell* 66:373-383
-(doi:10.1016/j.molcel.2017.04.008, PMID 28475872). Aporta tres cosas.
+**Later support in the literature, and a caveat that comes with it.** A
+subsequent literature review located the work that most directly supports this
+decision: East-Seletsky et al. 2017, *Mol Cell* 66:373-383
+(doi:10.1016/j.molcel.2017.04.008, PMID 28475872). It contributes three things.
 
-1. **La familia Cas13a se divide en dos grupos funcionales que reconocen
-   conjuntos ortogonales de crRNA.** El repeat de un ortólogo no sirve para otro.
-   Tomar el repeat del genoma de *L. wadei*, que es el ortólogo que este ensayo
-   usa, era por tanto lo correcto, y no un detalle de pulcritud.
-2. **El procesamiento del pre-crRNA no es imprescindible para cortar ssRNA**
-   (*"Cas13a pre-crRNA processing is not essential for ssRNA cleavage"*). Un
-   crRNA maduro, que es lo que se encarga a síntesis, no necesita que la enzima
-   lo procese. Esto respalda usar el repeat maduro de 36 nt.
-3. **La advertencia:** esas distinciones funcionales *"could not be
-   bioinformatically predicted"*. Conviene ser preciso sobre a qué alcanza esto.
-   El trabajo compara **ortólogos distintos**, y ahí la predicción falla. Lo que
-   aquí se eligió fue entre **diez variantes del mismo array del mismo
-   organismo**, que es un problema distinto y mucho más acotado. Aun así, el
-   criterio de plegado con que se escogió entre ellas no tiene validación
-   experimental, y esa cita es la razón para no presentarlo como más de lo que
-   es.
+1. **The Cas13a family splits into two functional groups that recognise
+   orthogonal sets of crRNA.** One orthologue's repeat does not work for another.
+   Taking the repeat from the *L. wadei* genome, which is the orthologue this
+   assay uses, was therefore the right move, not a matter of tidiness.
+2. **Pre-crRNA processing is not essential for ssRNA cleavage** (*"Cas13a
+   pre-crRNA processing is not essential for ssRNA cleavage"*). A mature crRNA,
+   which is what is ordered for synthesis, does not need the enzyme to process
+   it. This supports using the mature 36 nt repeat.
+3. **The caveat:** those functional distinctions *"could not be
+   bioinformatically predicted"*. It is worth being precise about how far this
+   reaches. That work compares **different orthologues**, and prediction fails
+   there. What was chosen here was among **ten variants of the same array from
+   the same organism**, a different and far narrower problem. Even so, the
+   folding criterion used to choose among them has no experimental validation,
+   and that citation is the reason not to present it as more than it is.
 
-**Lo que sigue correspondiendo al equipo.** Confirmar contra el protocolo que ya
-tengan validado en el laboratorio, si lo hay, antes de encargar la síntesis. La
-recomendación de aquí está fundada en el genoma y en la estructura, no en datos
-de actividad propios.
-## D09 — Los genes hallados por alias de producto se validan por identidad
+**What still falls to the team.** Checking against whatever protocol they already
+have validated in the laboratory, if any, before ordering synthesis. The
+recommendation here rests on the genome and on structure, not on activity data of
+our own.
 
-**Estado:** confirmada
+---
 
-**Contexto.** Para localizar un gen en un GFF se puede usar el atributo `gene`,
-que es anotación curada, o buscar términos en el campo `product`. Lo segundo hace
-falta cuando el gen no lleva nombre, pero los términos son genéricos.
+## D09 — Genes found by product alias are validated by identity
 
-**Evidencia.** Al medir la contención de k-meros (k=21) de cada candidato contra
-las referencias ancla, la separación resultó total:
+**Status:** confirmed
 
-| Gen | Hallados por `gene` | Contención mínima | Hallados por alias | Contención máxima |
+**Context.** To locate a gene in a GFF one can use the `gene` attribute, which is
+curated annotation, or search for terms in the `product` field. The latter is
+needed when the gene carries no name, but the terms are generic.
+
+**Evidence.** Measuring k-mer containment (k=21) of each candidate against the
+anchor references, the separation turned out to be complete:
+
+| Gene | Found by `gene` | Minimum containment | Found by alias | Maximum containment |
 |---|---|---|---|---|
-| tcdA | 257 | 0,771 | 0 | — |
-| tcdB | 277 | 0,411 | 6 | 0,000 |
-| tcdC | 269 | 0,659 | 0 | — |
-| tcdR | 276 | 0,542 | 53 | 0,000 |
-| tcdE | 273 | 0,840 | 53 | 0,237 |
-| cdtA | 115 | 0,638 | 99 | 0,385 |
-| cdtB | 114 | 0,697 | 0 | — |
-| cdtR | 263 | 0,589 | 65 | 0,000 |
+| tcdA | 257 | 0.771 | 0 | — |
+| tcdB | 277 | 0.411 | 6 | 0.000 |
+| tcdC | 269 | 0.659 | 0 | — |
+| tcdR | 276 | 0.542 | 53 | 0.000 |
+| tcdE | 273 | 0.840 | 53 | 0.237 |
+| cdtA | 115 | 0.638 | 99 | 0.385 |
+| cdtB | 114 | 0.697 | 0 | — |
+| cdtR | 263 | 0.589 | 65 | 0.000 |
 
-Ningún candidato capturado por alias alcanzó el rango de los verdaderos: los
-alias no aportaron un solo gen legítimo y sí 276 falsos positivos. Los casos
-concretos lo explican: "ADP-ribosyltransferase family protein" no es *cdtA*,
-"DNA-binding response regulator" no es *cdtR* y "anti-sigma factor antagonist"
-no es *tcdR*. Sin este filtro, *cdtA* entraba al conjunto de diseño con 99
-secuencias ajenas sobre 210.
+No alias-captured candidate reached the range of the genuine ones: the aliases
+contributed not a single legitimate gene and did contribute 276 false positives.
+The specific cases explain it: "ADP-ribosyltransferase family protein" is not
+*cdtA*, "DNA-binding response regulator" is not *cdtR*, and "anti-sigma factor
+antagonist" is not *tcdR*. Without this filter, *cdtA* entered the design set
+with 99 foreign sequences out of 210.
 
-**Decisión.** Los alias se siguen consultando, porque un gen real sin nombre
-debe poder encontrarse, pero lo que hallan se acepta solo si su contención
-contra las referencias llega a 0,40. Los candidatos hallados por el atributo
-`gene` no se filtran: esa anotación es curada y un alelo divergente pero
-legítimo no debe perderse. El umbral queda holgado entre ambos grupos: 0,385 es
-el máximo de los falsos y 0,411 el mínimo de los verdaderos.
+**Decision.** Aliases are still consulted, because a real gene without a name
+must be findable, but what they find is accepted only if its containment against
+the references reaches 0.40. Candidates found through the `gene` attribute are
+not filtered: that annotation is curated and a divergent but legitimate allele
+must not be lost. The threshold sits comfortably between the two groups: 0.385 is
+the maximum among the false ones and 0.411 the minimum among the genuine.
 
-**Comprobación.** Entre los rechazados figura la propia referencia CD630Derm
-para *cdtA*, con contención 0,39. Es el resultado correcto: su locus CdtLoc está
-degradado y lo que el GFF anota no es *cdtA*.
-
----
-
-## D10 — La accesibilidad se calcula con plegamiento local, no sobre el gen entero
-
-**Estado:** confirmada
-
-**Contexto.** La Cas13a solo corta donde el RNA está accesible, de modo que
-conviene preferir blancos con baja estructura secundaria. Queda decidir sobre
-qué molécula se calcula esa estructura.
-
-**Evidencia.** En el ensayo la Cas13a no encuentra el mRNA completo: encuentra el
-transcrito del amplicón RT-RPA, de unos pocos cientos de nucleótidos. Plegar el
-gen entero predeciría apareamientos entre bases separadas por miles de
-nucleótidos, que no pueden existir en la molécula que se va a detectar. Es,
-además, el motivo por el que esto no contradice la objeción habitual al 16S
-(ver D04): lo que se pliega no es el rRNA dentro del ribosoma.
-
-**Referencia.** RNAplfold calcula las probabilidades de apareamiento local
-*"independent of the exact positions of the sequence window"* (Bernhart et al.
-2006, doi:10.1093/bioinformatics/btk014), que es la propiedad que hace falta
-cuando los límites exactos del amplicón todavía no están fijados.
-
-**Decisión.** El plegamiento se calcula con RNAplfold sobre una ventana del
-orden del amplicón (`accessibility.window`, 240 nt por omisión), y se informa la
-probabilidad de que el tramo de 28 nt completo esté desapareado. El valor se usa
-para ordenar candidatos, no como umbral: en un genoma con 29 % de GC las
-probabilidades absolutas son bajas en todo el gen, y lo informativo es la
-comparación entre ventanas del mismo blanco.
+**Check.** Among the rejected is the CD630Derm reference itself for *cdtA*, with
+containment 0.39. That is the right outcome: its CdtLoc is degraded and what the
+GFF annotates is not *cdtA*.
 
 ---
 
-## D11 — Partidores y guía se diseñan a la vez, no por separado
+## D10 — Accessibility is computed with local folding, not over the whole gene
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** ADAPT admite el modo `sliding-window`, que
-luego buscaba los partidores aparte. Nada garantizaba que la guía quedara dentro
-del amplicón, de modo que la mayoría de los diseños acabarían fuera.
+**Context.** Cas13a only cleaves where the RNA is accessible, so targets with low
+secondary structure are preferable. What remains is deciding which molecule that
+structure is computed on.
 
-**Evidencia.** ADAPT ofrece un segundo modo, `complete-targets`, que según su
-propia descripción busca *"primer pairs and guides between them"*, de modo que
-cada blanco contiene por construcción los partidores que acotan el amplicón y el
-conjunto de guías contenido en él. El problema desaparece en el diseño en lugar
-de tener que detectarse después.
+**Evidence.** In the assay Cas13a does not meet the complete mRNA: it meets the
+transcript of the RT-RPA amplicon, a few hundred nucleotides long. Folding the
+whole gene would predict pairings between bases thousands of nucleotides apart,
+which cannot exist in the molecule that is going to be detected. This is also why
+it does not contradict the usual objection to 16S (see D04): what is folded is
+not the rRNA inside the ribosome.
 
-**Referencia.** Metsky et al. 2022, doi:10.1038/s41587-022-01213-5.
+**Reference.** RNAplfold computes local pairing probabilities *"independent of
+the exact positions of the sequence window"* (Bernhart et al. 2006,
+doi:10.1093/bioinformatics/btk014), which is the property needed when the exact
+amplicon boundaries are not yet fixed.
 
-**Decisión.** Se usa `complete-targets`. El módulo 07 vuelve a comprobarlo de
-forma independiente, reconstruyendo el amplicón por búsqueda de los partidores
-sobre la referencia, sin reutilizar ninguna coordenada del módulo 06.
-
-**Consecuencia añadida.** `complete-targets` admite `--specific-against-fastas`,
-que permite exigir que una guía no reconozca un conjunto dado de secuencias. Es
-el mecanismo con el que se abordará el crRNA discriminante de *tcdC* (D05).
+**Decision.** Folding is computed with RNAplfold over a window on the order of
+the amplicon (`accessibility.window`, 240 nt by default), and the probability
+that the full 28 nt stretch is unpaired is reported. The value is used to rank
+candidates, not as a threshold: in a genome with 29 % GC the absolute
+probabilities are low across the whole gene, and what is informative is the
+comparison between windows of the same target.
 
 ---
 
-## D12 — ADAPT informa guías y partidores en el sentido del blanco
+## D11 — Primers and guide are designed together, not separately
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** Al construir los oligos hay que saber, para cada secuencia que
-ADAPT entrega, si se sintetiza tal cual o invertida.
+**Context.** ADAPT offers a `sliding-window` mode, which finds guides only; the
+primers then had to be sought separately. Nothing guaranteed the guide would fall
+inside the amplicon, so most designs would end up outside it.
 
-**Evidencia.** Las tres columnas relevantes se llaman `guide-target-sequences`,
-`left-primer-target-sequences` y `right-primer-target-sequences`: las tres dan la
-secuencia **del blanco**, no la del oligo. Comprobado sobre la referencia: el
-partidor izquierdo aparece tal cual en el CDS, y el derecho también aparece tal
-cual, no como complemento reverso. Por tanto:
+**Evidence.** ADAPT offers a second mode, `complete-targets`, which by its own
+description searches for *"primer pairs and guides between them"*, so that each
+target contains by construction the primers bounding the amplicon and the set of
+guides contained within it. The problem disappears at design time instead of
+having to be detected afterwards.
 
-| Oligo | Cómo se sintetiza |
+**Reference.** Metsky et al. 2022, doi:10.1038/s41587-022-01213-5.
+
+**Decision.** `complete-targets` is used. Module 07 checks it again
+independently, reconstructing the amplicon by searching for the primers over the
+reference, without reusing any coordinate from module 06.
+
+**Added consequence.** `complete-targets` accepts `--specific-against-fastas`,
+which makes it possible to require that a guide not recognise a given set of
+sequences. That is the mechanism for the *tcdC* discriminating crRNA (D05).
+
+---
+
+## D12 — ADAPT reports guides and primers in the target's orientation
+
+**Status:** confirmed
+
+**Context.** When building the oligos, one needs to know, for each sequence ADAPT
+delivers, whether it is synthesised as given or inverted.
+
+**Evidence.** The three relevant columns are called `guide-target-sequences`,
+`left-primer-target-sequences` and `right-primer-target-sequences`: all three
+give the sequence **of the target**, not of the oligo. Verified against the
+reference: the left primer appears as given in the CDS, and the right one also
+appears as given, not as a reverse complement. Therefore:
+
+| Oligo | How it is synthesised |
 |---|---|
-| Spacer del crRNA | complemento reverso de `guide-target-sequences` |
-| Partidor forward | `left-primer-target-sequences` tal cual, con el promotor T7 en 5' |
-| Partidor reverso | complemento reverso de `right-primer-target-sequences` |
+| crRNA spacer | reverse complement of `guide-target-sequences` |
+| Forward primer | `left-primer-target-sequences` as given, with the T7 promoter at 5' |
+| Reverse primer | reverse complement of `right-primer-target-sequences` |
 
-**Decisión.** Las tres conversiones son explícitas en el código y se verifican:
-el spacer debe hibridar con el transcrito y ambos partidores deben localizarse
-sobre la referencia en las orientaciones esperadas.
-
----
-
-## D13 — Las comprobaciones detienen el pipeline y se prueban con casos negativos
-
-**Estado:** confirmada
-
-**Contexto.** Un módulo de validación puede dar por buenos diseños inservibles
-si comprueba lo que no toca: por ejemplo, buscar el spacer en ambas hebras,
-con lo que la inversión le resultaba invisible, y comprobaba que los partidores
-amplificaran pero no que la guía quedara entre ellos.
-
-**Decisión.** Un fallo en cualquiera de las cuatro comprobaciones del módulo 07
-—hibridación, orientación, posición dentro del amplicón e hibridación con el
-transcrito simulado— detiene la ejecución con código de salida distinto de cero.
-No se emite como advertencia.
-
-**Comprobación.** Una verificación que nunca falla no verifica nada, así que se
-probó con diseños defectuosos construidos a propósito. Un spacer sin complementar
-se detecta con cuatro fallos y cobertura 0/269; un spacer desplazado
-fuera del amplicón se detecta con dos fallos y cobertura 66/269. En ambos casos
-el pipeline se detiene.
+**Decision.** All three conversions are explicit in the code and verified: the
+spacer must hybridise with the transcript and both primers must be locatable on
+the reference in the expected orientations.
 
 ---
 
-## D14 — La referencia fija las coordenadas; no es el blanco del diseño
+## D13 — The checks halt the pipeline, and they are tested with negative cases
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** El pipeline usa R20291 como referencia para expresar posiciones.
-Es tentador suponer además que las guías que ADAPT entrega coinciden con esa
-secuencia, y el módulo 06 lo daba por hecho en su primera versión.
+**Context.** A validation module can wave through unusable designs if it checks
+the wrong things: searching for the spacer on both strands, for instance, makes
+inversion invisible, and checking that the primers amplify says nothing about
+whether the guide lies between them.
 
-**Evidencia.** Al ejecutar el diseño sobre *tcdA* la comprobación se disparó en
-el octavo blanco. La guía resultó diferir de R20291 en una sola base:
+**Decision.** A failure in any of module 07's four checks — hybridisation,
+orientation, position inside the amplicon, and hybridisation with the simulated
+transcript — halts execution with a non-zero exit code. It is not emitted as a
+warning.
 
-La guía difería de R20291 en una sola base, la vigesimosegunda de las 28. La
-variante elegida está en 178 de 242 aislados y la de R20291 no: ADAPT había
-escogido la mayoritaria, que es lo correcto, porque su objetivo es cubrir el
-conjunto y no reproducir una secuencia arbitraria. La comprobación era
-demasiado estricta, no el diseño.
-
-La variante elegida está en 178 de 242 aislados y la de R20291 no: ADAPT había
-escogido la mayoritaria, que es lo correcto, porque su objetivo es cubrir el
-conjunto y no reproducir una secuencia arbitraria. La comprobación era demasiado
-estricta, no el diseño.
-
-**Decisión.** La referencia se usa solo para dar coordenadas comparables entre
-módulos. Las comprobaciones se hacen contra los aislados reales:
-
-- El módulo 06 exige que la guía aparezca en esa columna en **alguna** secuencia
-  del alineamiento, cuenta en cuántas y registra si coincide o no con la
-  referencia. Que no aparezca en ninguna sí sería un error de índices.
-- El módulo 07 elige una **secuencia testigo**, un aislado que lleve a la vez el
-  blanco de la guía y ambos partidores, y verifica orientación, amplicón y
-  transcrito sobre ella.
-
-**Consecuencia.** Conviene mirar la columna `igual_a_referencia` al revisar los
-diseños: un candidato que no coincide con R20291 no es sospechoso, pero sí
-conviene saberlo antes de comparar con trabajos que usen esa cepa.
+**Check.** A verification that never fails verifies nothing, so it was tested
+with deliberately broken designs. A spacer left uncomplemented is caught with
+four failures and coverage 0/269; a spacer shifted outside the amplicon is caught
+with two failures and coverage 66/269. In both cases the pipeline stops.
 
 ---
 
-## D15 — Un extremo puede necesitar varios partidores, y hay que sintetizarlos todos
+## D14 — The reference fixes coordinates; it is not the design's target
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** ADAPT informa los partidores en las columnas
-`left-primer-target-sequences` y `right-primer-target-sequences`. El módulo 06
-tomaba de cada una la primera secuencia, con `.split()[0]`, suponiendo que había
-una sola.
+**Context.** The pipeline uses R20291 as the reference for expressing positions.
+It is tempting to assume as well that the guides ADAPT delivers match that
+sequence, and module 06 took it for granted in its first version.
 
-**Evidencia.** Al verificar el panel completo, dos blancos de *tcdB* no pasaron:
-ningún aislado llevaba a la vez la guía y los partidores elegidos. La causa no
-era un defecto del diseño, sino que el campo contenía **dos** partidores:
+**Evidence.** Running the design over *tcdA*, the check tripped on the eighth
+target: the guide differed from R20291 by a single base, the twenty-second of the
+28. The chosen variant is present in 178 of 242 isolates and R20291's is not:
+ADAPT had picked the majority variant, which is the right thing to do, because
+its goal is to cover the set rather than to reproduce an arbitrary sequence. It
+was the check that was too strict, not the design.
+
+**Decision.** The reference is used only to give coordinates that are comparable
+across modules. The checks are made against the real isolates:
+
+- Module 06 requires the guide to appear in that column in **some** sequence of
+  the alignment, counts in how many, and records whether or not it matches the
+  reference. Appearing in none would indeed be an indexing error.
+- Module 07 picks a **witness sequence**, an isolate carrying both the guide's
+  target and both primers, and verifies orientation, amplicon and transcript
+  against it.
+
+**Consequence.** It is worth looking at the `igual_a_referencia` column when
+reviewing designs: a candidate that does not match R20291 is not suspect, but it
+is worth knowing before comparing with work that uses that strain.
+
+---
+
+## D15 — One end may need several primers, and all of them must be synthesised
+
+**Status:** confirmed
+
+**Context.** ADAPT reports primers in the `left-primer-target-sequences` and
+`right-primer-target-sequences` columns. Module 06 took the first sequence from
+each, with `.split()[0]`, assuming there was only one.
+
+**Evidence.** On verifying the complete panel, two *tcdB* targets failed: no
+isolate carried both the guide and the chosen primers at once. The cause was not
+a design flaw but that the field contained **two** primers:
 
 ```
 left-primer-num-primers        2
-left-primer-target-sequences   <32 nt, ver data/06_design/>
-                               <32 nt, ver data/06_design/>
+left-primer-target-sequences   <32 nt, see data/06_design/>
+                               <32 nt, see data/06_design/>
 ```
 
-Son dos oligos distintos, no un partidor degenerado con bases mixtas. ADAPT los
-propone porque en esa posición la población se reparte entre dos variantes, y
-cada partidor cubre una. Al quedarme con el primero descartaba la mitad de la
-cobertura prevista, y el partidor que conservaba no correspondía a los mismos
-aislados que la guía: de ahí que no coincidieran en ninguna secuencia.
+These are two distinct oligos, not one degenerate primer with mixed bases. ADAPT
+proposes them because at that position the population splits between two
+variants, and each primer covers one. Keeping only the first discarded half the
+intended coverage, and the primer that was kept did not correspond to the same
+isolates as the guide: hence they matched in no sequence at all.
 
-**Decisión.** Se conserva el conjunto completo. El módulo 06 guarda todos los
-partidores separados por `;` y registra cuántos hay por extremo; el módulo 07
-busca la combinación que aparece junto a la guía, verifica que **ningún**
-partidor del conjunto sea inútil —cada uno debe existir en algún aislado, o
-sería un oligo que no hibrida con nada— y emite todos, cada forward con su
-promotor T7.
+**Decision.** The complete set is kept. Module 06 stores every primer separated
+by `;` and records how many there are per end; module 07 looks for the
+combination that occurs alongside the guide, verifies that **no** primer in the
+set is useless — each must exist in some isolate, or it would be an oligo that
+hybridises with nothing — and emits them all, each forward with its T7 promoter.
 
-**Consecuencia práctica para la síntesis.** Un blanco con dos partidores forward
-y dos reversos son **cuatro oligos**, no dos, y se mezclan en la misma reacción.
-Hay que contarlo al presupuestar la síntesis. En el panel actual, 8 de 38
-diseños están en ese caso, 7 de ellos en *tcdB*, que es el gen más variable del
-conjunto (84,0 % de columnas idénticas frente a 91-97 % en los demás).
+**Practical consequence for synthesis.** A target with two forward primers and
+two reverse ones is **four oligos**, not two, and they are mixed in the same
+reaction. That has to be counted when budgeting synthesis. In the current panel,
+8 of 38 designs are in that situation, 7 of them in *tcdB*, which is the most
+variable gene in the set (84.0 % identical columns against 91-97 % in the
+others).
 
-**Comprobación añadida.** El módulo 07 informa `cobertura_amplicon`: en cuántos
-aislados la guía queda flanqueada por alguna combinación del conjunto. En los 38
-diseños coincide exactamente con la cobertura del spacer, lo que indica que el
-factor limitante es siempre la guía y nunca los partidores.
+**Added check.** Module 07 reports `cobertura_amplicon`: in how many isolates the
+guide is flanked by some combination from the set. Across the 38 designs it
+matches the spacer's coverage exactly, which indicates that the limiting factor
+is always the guide and never the primers.
 
 ---
 
-## D16 — Para *tcdB* el orden por actividad no es el criterio correcto
+## D16 — For *tcdB*, ranking by activity is not the right criterion
 
-**Estado:** resuelta por el criterio de D19, que ordena por cobertura y deja
-la actividad como desempate
+**Status:** settled by the criterion in D19, which ranks by coverage and leaves
+activity as a tie-breaker
 
-**Contexto.** El módulo 07 ordena los candidatos por actividad esperada, que es
-el objetivo que ADAPT maximiza. Para un blanco cuyo propósito es **cobertura
-pan-específica**, ese orden puede engañar.
+**Context.** Module 07 ranks candidates by expected activity, which is the
+objective ADAPT maximises. For a target whose purpose is **pan-specific
+coverage**, that ranking can mislead.
 
-**Evidencia.** En *tcdB* el candidato de mayor actividad no es el de mayor
-cobertura:
+**Evidence.** In *tcdB* the highest-activity candidate is not the one with the
+highest coverage:
 
-| Rango | Actividad | Cobertura | Amplicón |
+| Rank | Activity | Coverage | Amplicon |
 |---|---|---|---|
-| 5 | 3,613 | 257/274 (93,8 %) | 145 nt |
-| 9 | 3,418 | **273/274 (99,6 %)** | 119 nt |
+| 5 | 3.613 | 257/274 (93.8 %) | 145 nt |
+| 9 | 3.418 | **273/274 (99.6 %)** | 119 nt |
 
-El rango 9 deja fuera un solo aislado de 274, a cambio de un 5 % menos de
-actividad predicha. Para un ensayo que debe dar positivo en cualquier cepa
-toxigénica, perder 16 aislados de cobertura es peor que perder algo de señal.
+Rank 9 leaves out a single isolate of 274, in exchange for 5 % less predicted
+activity. For an assay that must be positive in any toxigenic strain, losing 16
+isolates of coverage is worse than losing some signal.
 
-**Decisión propuesta.** Para *tcdA*, *tcdB*, *cdtA* y *cdtB*, elegir por
-cobertura y usar la actividad solo para desempatar. Para el crRNA discriminante
-de *tcdC* (D05) el criterio es el contrario: ahí manda la especificidad.
-
----
-
-## D17 — La especificidad se evalúa en dos capas, no en una
-
-**Estado:** confirmada
-
-**Contexto.** La especificidad es el punto donde más fácil es engañarse: marcar
-un blanco como problemático en un informe no sirve de nada si eso no detiene el
-pipeline. El
-criterio era una sola pregunta: ¿se parece el crRNA a algo de otra especie?
-
-**Por qué una sola capa no basta.** Un falso positivo en SHERLOCK necesita dos
-cosas a la vez:
-
-1. que la pareja de partidores **amplifique** algo en la especie no blanco, y
-2. que el spacer **reconozca** ese amplicón.
-
-Si no hay amplicón no hay molde para la T7, y sin molde no hay RNA que el crRNA
-pueda reconocer, por muy parecido que sea. Evaluar solo el parecido del crRNA
-produce alarmas que no corresponden a falsos positivos reales, y —más grave—
-puede dar por buena una pareja de partidores que amplifica de más.
-
-**Decisión.** El módulo 08 evalúa las dos capas por separado contra una base de
-29 especies y solo declara riesgo cuando coinciden en la misma especie: hay
-amplicón espurio **y** el spacer lo reconoce.
-
-**Qué especies importan.** No las más abundantes del intestino, sino las que
-llevan homólogos de las mismas toxinas: *Paeniclostridium sordellii* (TcsL y
-TcsH, homólogas de TcdB y TcdA), *Clostridium perfringens* (toxina iota,
-homóloga de CDT) y *Clostridium novyi* (TcnA, homóloga de TcdA). La base las
-incluye en primer lugar.
-
-**Resultado.** De los 38 diseños, 4 quedan marcados con riesgo, todos de *tcdB*
-y todos frente a *P. sordellii*. Que el análisis señale justo la especie que
-lleva el homólogo de TcdB, y ninguna de las 25 especies de microbiota sin
-parentesco, indica que está midiendo lo que debe.
+**Proposed decision.** For *tcdA*, *tcdB*, *cdtA* and *cdtB*, choose by coverage
+and use activity only to break ties. For the *tcdC* discriminating crRNA (D05)
+the criterion is the opposite: there, specificity rules.
 
 ---
 
-## D18 — En *tcdA* y *tcdB* la especie no la distingue el crRNA, sino los partidores
+## D17 — Specificity is evaluated in two layers, not one
 
-**Estado:** resuelta por el criterio de D19, que filtra por margen antes de
-ordenar. El candidato elegido de tcdB tiene margen 3 en lugar de 0
+**Status:** confirmed
 
-**Evidencia.** Al medir el margen de cada spacer frente a la base de exclusión
-—el mínimo de desajustes contra cualquier especie no blanco— la diferencia entre
-genes es grande:
+**Context.** Specificity is where it is easiest to fool oneself: flagging a target
+as problematic in a report achieves nothing if that does not stop the pipeline.
+The earlier criterion came down to a single question: does the crRNA resemble
+something from another species?
 
-| Gen | Margen mínimo | Mediana |
+**Why one layer is not enough.** A false positive in SHERLOCK requires two things
+at once:
+
+1. that the primer pair **amplifies** something in the non-target species, and
+2. that the spacer **recognises** that amplicon.
+
+With no amplicon there is no template for T7, and with no template there is no
+RNA for the crRNA to recognise, however similar it may be. Evaluating only the
+crRNA's similarity produces alarms that correspond to no real false positive
+and — worse — can wave through a primer pair that over-amplifies.
+
+**Decision.** Module 08 evaluates both layers separately against a 29-species
+database and declares risk only when they coincide in the same species: there is
+a spurious amplicon **and** the spacer recognises it.
+
+**Which species matter.** Not the most abundant in the gut, but those carrying
+homologues of the same toxins: *Paeniclostridium sordellii* (TcsL and TcsH,
+homologues of TcdB and TcdA), *Clostridium perfringens* (iota toxin, homologue of
+CDT) and *Clostridium novyi* (TcnA, homologue of TcdA). The database lists them
+first.
+
+**Result.** Of the 38 designs, 4 are flagged as risky, all of them *tcdB* and all
+against *P. sordellii*. That the analysis points at precisely the species
+carrying the TcdB homologue, and at none of the 25 unrelated microbiota species,
+indicates it is measuring what it should.
+
+---
+
+## D18 — In *tcdA* and *tcdB* the species is told apart by the primers, not the crRNA
+
+**Status:** settled by the criterion in D19, which filters by margin before
+ranking. The chosen *tcdB* candidate has margin 3 instead of 0
+
+**Evidence.** Measuring each spacer's margin against the exclusion database — the
+minimum number of mismatches against any non-target species — the difference
+between genes is large:
+
+| Gene | Minimum margin | Median |
 |---|---|---|
 | tcdB | **0** | 2 |
 | tcdA | **2** | 5 |
@@ -738,801 +725,800 @@ genes es grande:
 | cdtA | 5 | 8 |
 | cdtB | 6 | 8 |
 
-Dos spacers de *tcdB* son **idénticos, 28 de 28 nt**, a secuencias de
-*P. sordellii*. Se comprobó buscándolos literalmente en su genoma, sin pasar por
-BLAST:
+Two *tcdB* spacers are **identical, 28 of 28 nt**, to sequences in
+*P. sordellii*. This was checked by searching for them literally in its genome,
+without going through BLAST: the spacers of ranks 1 and 5 appear **complete and
+exact** in the *P. sordellii* genome, all 28 nt without a single difference. The
+sequences are not reproduced here because this repository is public; they are in
+`data/07_oligos/oligos.tsv`, and the check is repeated by running module 08.
 
-Los spacers de los rangos 1 y 5 aparecen **completos y exactos** en el genoma de
-*P. sordellii*: los 28 nt sin una sola diferencia. Las secuencias no se
-reproducen aquí porque este repositorio es público; están en
-`data/07_oligos/oligos.tsv`, y la comprobación se repite ejecutando el módulo 08.
+Rank 5 is *tcdB*'s **highest-activity** candidate. Its crRNA does not distinguish
+*C. difficile* from *P. sordellii* at all: the only thing preventing a false
+positive is that its primers do not amplify in that species. That is
+single-layer protection, and RPA is known to tolerate mismatches (Piepenburg et
+al. 2006, doi:10.1371/journal.pbio.0040204).
 
-El rango 5 es el candidato **de mayor actividad** de *tcdB*. Su crRNA no
-distingue *C. difficile* de *P. sordellii* en absoluto: lo único que evita el
-falso positivo es que sus partidores no amplifican en esa especie. Es una
-protección de una sola capa, y RPA es conocida por tolerar desajustes
-(Piepenburg et al. 2006, doi:10.1371/journal.pbio.0040204).
+**Reading.** *tcdB* and *tcsL* are homologues, and the regions ADAPT picks for
+being conserved within *C. difficile* tend to be the ones conserved between the
+two genes as well. Maximising coverage and maximising species specificity pull in
+opposite directions in this gene.
 
-**Lectura.** *tcdB* y *tcsL* son homólogos, y las regiones que ADAPT elige por
-estar conservadas dentro de *C. difficile* tienden a ser también las conservadas
-entre ambos genes. Maximizar cobertura y maximizar especificidad de especie
-empujan en direcciones opuestas en este gen.
+**Proportion.** *P. sordellii* is not a usual gut inhabitant: it causes mainly
+soft-tissue infections and puerperal sepsis. The chance of meeting it in a faecal
+sample is low, so this does not invalidate the assay. But it is an avoidable risk
+at no cost: there are candidates with margin.
 
-**Proporción.** *P. sordellii* no es un habitante habitual del intestino: causa
-sobre todo infecciones de tejidos blandos y sepsis puerperal. La probabilidad de
-encontrarlo en una muestra fecal es baja, de modo que esto no invalida el
-ensayo. Pero es un riesgo evitable sin coste: hay candidatos con margen.
+**Proposed decision.** For *tcdB*, choose using all three criteria at once rather
+than by activity:
 
-**Decisión propuesta.** Para *tcdB*, elegir con los tres criterios a la vez en
-lugar de por actividad:
-
-| Rango | Actividad | Cobertura | Margen del spacer | Amplicones espurios |
+| Rank | Activity | Coverage | Spacer margin | Spurious amplicons |
 |---|---|---|---|---|
-| 5 | 3,613 | 257/274 | **0** | 0 |
-| 9 | 3,418 | 273/274 | 2 | **4** |
-| **10** | **3,456** | **266/274** | **4** | **0** |
-| 8 | 3,218 | 207/274 | 6 | 0 |
+| 5 | 3.613 | 257/274 | **0** | 0 |
+| 9 | 3.418 | 273/274 | 2 | **4** |
+| **10** | **3.456** | **266/274** | **4** | **0** |
+| 8 | 3.218 | 207/274 | 6 | 0 |
 
-**Corrección tras aplicar el criterio sistemático.** Arriba se proponía a mano
-el rango 10. Al integrar las tres medidas en el módulo 09 aparece un candidato
-mejor que se había pasado por alto, el rango 3: cubre **272 de 274** aislados,
-seis más que el rango 10, con margen 3 y ningún amplicón espurio. Es el que el
-pipeline elige.
+**Correction after applying the systematic criterion.** The above proposed rank
+10 by hand. Integrating the three measures in module 09 turns up a better
+candidate that had been overlooked, rank 3: it covers **272 of 274** isolates,
+six more than rank 10, with margin 3 and no spurious amplicon. That is the one
+the pipeline chooses.
 
-| Rango | Actividad | Cobertura | Margen | Amplicones |
+| Rank | Activity | Coverage | Margin | Amplicons |
 |---|---|---|---|---|
-| 5 | 3,613 | 257/274 | **0** | 0 |
-| 10 | 3,456 | 266/274 | 4 | 0 |
-| **3** | 3,173 | **272/274** | 3 | 0 |
+| 5 | 3.613 | 257/274 | **0** | 0 |
+| 10 | 3.456 | 266/274 | 4 | 0 |
+| **3** | 3.173 | **272/274** | 3 | 0 |
 
-Los tres son compromisos distintos y la diferencia no es trivial: el rango 3 da
-la mejor cobertura pero la actividad más baja de los tres, y su margen de 3 es
-el más justo del panel. **Esta es una elección que conviene que tome el equipo**,
-no el orden por defecto: si en el ensayo piloto la señal de *tcdB* resulta
-débil, el rango 10 es la alternativa, con seis aislados menos de cobertura y un
-9 % más de actividad predicha.
-
----
-
-## D19 — La selección es un orden lexicográfico, no una suma de pesos
-
-**Estado:** confirmada
-
-**Contexto.** Una forma habitual de ordenar candidatos es una suma ponderada cuyos pesos
-sumaban 0,80, y uno de los términos —la accesibilidad— no se usaba en absoluto
-se fijan a mano.
-
-**Por qué no se repite ese esquema.** Más allá del error aritmético, una suma de
-pesos tiene un defecto de fondo para este problema: permite que mucha actividad
-compense poca especificidad. Un candidato con margen 0 frente a *P. sordellii*
-puede acabar primero si su actividad predicha es alta, que es exactamente lo que
-pasaba con el rango 5 de *tcdB*. La especificidad no es una cualidad que se
-pueda compensar: o el ensayo distingue la especie, o no sirve.
-
-**Decisión.** Dos filtros duros y después un orden lexicográfico:
-
-1. Se descarta lo marcado con riesgo por el módulo 08.
-2. Se descarta lo que tenga margen menor que `min_margen_spacer` (hoy 3).
-3. De lo que queda: cobertura, luego margen, y la actividad solo desempata.
-
-Todo queda declarado en `config.yaml` bajo `report`, y el informe lista los 38
-candidatos con sus tres medidas, de modo que el equipo puede ver qué se descartó
-y por qué. Si ningún candidato de un gen pasa los filtros, el informe lo dice en
-lugar de callarlo.
-
-**Efecto medible.** El panel que resulta no es el que daría ordenar por
-actividad. En *tcdA* el candidato más activo tiene margen 2 y el elegido tiene
-margen **10**, con la misma cobertura del 100 %. En *tcdB*, margen 3 en lugar de
-0. Ordenar por actividad habría puesto en la hoja de síntesis dos crRNA que no
-distinguen *C. difficile* de *P. sordellii*.
+The three are different trade-offs and the difference is not trivial: rank 3
+gives the best coverage but the lowest activity of the three, and its margin of 3
+is the tightest in the panel. **This is a choice the team should make**, not the
+default ranking: if *tcdB*'s signal turns out weak in the pilot assay, rank 10 is
+the alternative, with six fewer isolates of coverage and 9 % more predicted
+activity.
 
 ---
 
-## D22 — El 16S tiene varias copias por genoma y no son idénticas
+## D19 — Selection is a lexicographic ordering, not a weighted sum
 
-**Estado:** confirmada
+**Status:** confirmed
 
-**Contexto.** Los genes anteriores son de copia única. El 16S no: en los 316
-ensamblados con el gen anotado hay **3515 copias**, doce en la mayoría de los
-genomas.
+**Context.** A common way to rank candidates is a weighted sum. The earlier one
+here was broken twice over: its weights added up to 0.80 rather than 1, and one
+of its terms — accessibility — was not used at all. The weights were set by hand.
 
-**Lo que se midió.** En **269 de 316** genomas las copias **no son todas
-idénticas**; hay casos con cinco copias y cinco variantes distintas. La
-consecuencia es tajante:
+**Why that scheme is not repeated.** Beyond the arithmetic error, a weighted sum
+has a deeper flaw for this problem: it lets plenty of activity compensate for
+poor specificity. A candidate with margin 0 against *P. sordellii* can come out
+on top if its predicted activity is high, which is exactly what happened with
+*tcdB*'s rank 5. Specificity is not a quality that can be traded off: either the
+assay distinguishes the species or it is useless.
 
-> De las 1447 ventanas de 28 nt de una copia de referencia, las que están
-> presentes en las 3515 copias son **cero**.
+**Decision.** Two hard filters and then a lexicographic ordering:
 
-Ninguna ventana de 28 nt del 16S está en todas las copias de todos los
-aislados. Esto invalida el modo en que se midió este gen en la primera
-exploración de D04, que contaba una sola copia por genoma y daba 1191 ventanas
-"al 100 %": esa cifra describía genomas, no copias.
+1. Anything flagged as risky by module 08 is discarded.
+2. Anything with a margin below `min_margen_spacer` (currently 3) is discarded.
+3. Of what remains: coverage, then margin, with activity only as a tie-breaker.
 
-**Por qué no es un impedimento.** Con doce copias, basta con que **alguna** lleve
-el blanco para que haya señal; de hecho la multicopia favorece la sensibilidad.
-El criterio correcto es por genoma, no por copia. Con él quedan 1163 ventanas,
-277 ausentes en las 29 especies de exclusión y 180 tras los filtros de oligo.
-Las mejores están en 3511 de las 3515 copias, un 99,9 %.
+All of it is declared in `config.yaml` under `report`, and the report lists all
+38 candidates with their three measures, so the team can see what was discarded
+and why. If no candidate for a gene passes the filters, the report says so
+instead of keeping quiet.
 
-**Lo que sí hay que comprobar, y es nuevo.** El sitio del crRNA y los partidores
-tienen que estar en **la misma copia**. Si están en copias distintas, lo que se
-amplifica no es lo que se reconoce. El módulo 11 lo verifica copia a copia y lo
-informa en `copias_completas`; sin esa comprobación el diseño parecería válido
-cuando podría no serlo.
+**Measurable effect.** The resulting panel is not the one activity-ranking would
+give. In *tcdA* the most active candidate has margin 2 and the chosen one has
+margin **10**, with the same 100 % coverage. In *tcdB*, margin 3 instead of 0.
+Ranking by activity would have put two crRNA on the synthesis sheet that do not
+distinguish *C. difficile* from *P. sordellii*.
 
 ---
 
-## D23 — El control del 16S: de dos funciones a una
+## D22 — 16S has several copies per genome, and they are not identical
 
-**Estado:** resuelta, con una de las dos funciones retirada tras verificarla (D33)
+**Status:** confirmed
 
-**El diseño.** Siguiendo a Gootenberg et al. 2017
-(doi:10.1126/science.aam9321), partidores en los flancos conservados y crRNA en
-la región variable. El mejor candidato queda en la **posición 104** del 16S, con
-un amplicón de 92 nt:
+**Context.** The genes above are single-copy. 16S is not: across the 316
+assemblies with the gene annotated there are **3,515 copies**, twelve in most
+genomes.
 
-| Medida | Resultado |
+**What was measured.** In **269 of 316** genomes the copies are **not all
+identical**; there are cases with five copies and five distinct variants. The
+consequence is blunt:
+
+> Of the 1,447 windows of 28 nt in a reference copy, the number present in all
+> 3,515 copies is **zero**.
+
+No 28 nt window of 16S is present in every copy of every isolate. This
+invalidates the way the gene was measured in D04's first exploration, which
+counted a single copy per genome and gave 1,191 windows "at 100 %": that figure
+described genomes, not copies.
+
+**Why it is not an obstacle.** With twelve copies, it is enough that **some**
+copy carries the target for there to be signal; in fact multicopy helps
+sensitivity. The right criterion is per genome, not per copy. Under it, 1,163
+windows remain, 277 of them absent from the 29 exclusion species and 180 after
+the oligo filters. The best ones are present in 3,511 of the 3,515 copies, 99.9 %.
+
+**What does have to be checked, and is new.** The crRNA site and the primers must
+lie in **the same copy**. If they lie in different copies, what gets amplified is
+not what gets recognised. Module 11 verifies this copy by copy and reports it in
+`copias_completas`; without that check the design would look valid when it might
+not be.
+
+---
+
+## D23 — The 16S control: from two roles to one
+
+**Status:** settled, with one of the two roles withdrawn after verification (D33)
+
+**The design.** Following Gootenberg et al. 2017
+(doi:10.1126/science.aam9321), primers in the conserved flanks and crRNA in the
+variable region. The best candidate sits at **position 104** of 16S, with a 92 nt
+amplicon:
+
+| Measure | Result |
 |---|---|
-| Genomas con una copia completa (crRNA y ambos partidores) | **315/316** |
-| Copias completas | 3424/3515 (97,4 %) |
-| crRNA presente en especies de exclusión | no |
-| Partidores presentes en especies de exclusión | **sí** |
+| Genomes with one complete copy (crRNA and both primers) | **315/316** |
+| Complete copies | 3,424/3,515 (97.4 %) |
+| crRNA present in exclusion species | no |
+| Primers present in exclusion species | **yes** |
 
-**Por qué esa última fila es lo interesante.** Que los partidores aparezcan
-también en las otras 29 especies no es un defecto: es lo que convierte este
-blanco en dos controles en uno.
+**Why that last row is the interesting one.** That the primers also appear in the
+other 29 species is not a defect: it is what turns this target into two controls
+in one.
 
-1. **Control de la reacción.** Los partidores son universales, así que
-   amplifican el 16S de cualquier bacteria de la muestra. Una muestra fecal
-   siempre lleva bacterias: si no hay amplificación, la reacción falló o hay
-   inhibición, y eso se distingue de un negativo verdadero.
-2. **Confirmación de especie.** El crRNA solo reconoce el 16S de
-   *C. difficile*, de modo que da señal cuando la especie está presente, lleve
-   o no las toxinas.
+1. **Reaction control.** The primers are universal, so they amplify the 16S of
+   any bacterium in the sample. A faecal sample always carries bacteria: if there
+   is no amplification, the reaction failed or there is inhibition, and that can
+   be told apart from a true negative.
+2. **Species confirmation.** The crRNA recognises only *C. difficile* 16S, so it
+   gives signal when the species is present, whether or not it carries the
+   toxins.
 
-**Valor clínico de la segunda función.** Permite separar tres situaciones que
-sin ella se confunden: no hay *C. difficile*; lo hay pero no es toxigénico; y lo
-hay y expresa toxinas. Un panel que solo mire las toxinas no distingue la
-primera de la segunda.
+**Clinical value of the second role.** It separates three situations that are
+otherwise conflated: there is no *C. difficile*; there is, but it is not
+toxigenic; and there is, and it expresses toxins. A panel that looks only at the
+toxins cannot tell the first from the second.
 
-**Lo que faltaba por verificar, y ya está verificado: la segunda función no se
-sostiene.** Esta decisión anticipaba que 29 especies de exclusión eran pocas para
-un gen tan conservado, y nombraba los géneros a comprobar: *Romboutsia*,
-*Paraclostridium*, *Terrisporobacter*, *Intestinibacter*. Contrastado con las
-27.657 secuencias de cepas tipo de NCBI (módulo 15), **el crRNA no es exclusivo
-de *C. difficile***: dos especies más llevan el sitio y ambos partidores, y una de
-ellas es *Romboutsia hominis*, exactamente el género que esta decisión señalaba.
-El detalle está en D33.
+**What remained to be verified, and now is: the second role does not hold.** This
+decision anticipated that 29 exclusion species were too few for so conserved a
+gene, and named the genera to check: *Romboutsia*, *Paraclostridium*,
+*Terrisporobacter*, *Intestinibacter*. Checked against the 27,657 type-strain
+sequences from NCBI (module 15), **the crRNA is not exclusive to
+*C. difficile***: two further species carry the site and both primers, and one of
+them is *Romboutsia hominis*, exactly the genus this decision pointed at. The
+detail is in D33.
 
-**Qué queda en pie y qué no.** La primera función —control de la reacción— se
-confirma y es sólida: el partidor directo es exacto en 8567 especies de 1491
-géneros, de modo que amplifica el 16S de cualquier bacteria de la muestra. La
-segunda —confirmación de especie— **se retira**: no puede defenderse que el
-crRNA del 16S confirme *C. difficile*. Esa función la cumple **tpiA** (D28), que
-es marcador de especie validado para esto (Lemee et al. 2004,
-doi:10.1128/JCM.42.12.5710-5714.2004) y que en este conjunto cubre 329 de 329
-genomas y 150 de 150 ensamblados de validación.
-
----
-
-## D24 — Qué hacer con la accesibilidad que calcula el módulo 05
-
-**Estado:** resuelta
-
-**El problema.** El módulo 05 calcula con RNAplfold la
-probabilidad de que cada ventana esté desapareada, y esa información **no
-entraba en la selección final**: el módulo 09 ordenaba por cobertura, margen y
-actividad. Es exactamente el defecto que se le reprochó a la primera versión en
-un fallo fácil de cometer: dejar en el código un término que se cree aplicado y
-no lo está. Calcular algo y no usarlo es lo mismo que no calcularlo, solo que
-más engañoso.
-
-**Lo que se midió antes de decidir.** Si la accesibilidad fuese redundante con el
-modelo de actividad de ADAPT, lo correcto sería dejar de calcularla. No lo es:
-
-> Correlación de Pearson entre accesibilidad y actividad predicha, sobre los 38
-> diseños: **r = 0,14**.
-
-Son casi independientes, de modo que la accesibilidad aporta información que la
-actividad no contiene.
-
-**Por qué aun así no es un criterio principal.** El modelo de actividad de ADAPT
-está entrenado con datos experimentales de Cas13a (Metsky et al. 2022,
-doi:10.1038/s41587-022-01213-5), mientras que la relación entre la accesibilidad
-predicha por RNAplfold y la actividad real de Cas13a no está establecida en la
-literatura consultada. Darle peso sería dar por válida una relación que no se ha
-comprobado.
-
-Hay además una razón numérica. Los valores van de 0,0000 a 0,0035, con mediana
-0,0001: la probabilidad de que 28 nucleótidos estén desapareados a la vez es
-ínfima en cualquier RNA plegado. Solo el orden relativo significa algo; la
-magnitud, no.
-
-**Decisión.** Se usa como **último desempate**, después de cobertura, margen y
-actividad, y se informa en la tabla de candidatos para que quede a la vista.
-Con los datos actuales no cambia el panel elegido, porque no hay empates en los
-tres primeros criterios. Lo que importa es que sea una decisión tomada y
-escrita, no un peso que se cree aplicado y no lo está.
+**What stands and what does not.** The first role — reaction control — is
+confirmed and solid: the forward primer is exact in 8,567 species from 1,491
+genera, so it amplifies the 16S of any bacterium in the sample. The second —
+species confirmation — **is withdrawn**: it cannot be maintained that the 16S
+crRNA confirms *C. difficile*. That role is filled by **tpiA** (D28), a species
+marker validated for this purpose (Lemee et al. 2004,
+doi:10.1128/JCM.42.12.5710-5714.2004), which in this set covers 329 of 329
+genomes and 150 of 150 validation assemblies.
 
 ---
 
+## D24 — What to do with the accessibility module 05 computes
 
-### Nota añadida: la accesibilidad no tiene validación experimental
+**Status:** settled
 
-Una revisión bibliográfica posterior buscó el respaldo de este criterio y el
-resultado conviene dejarlo escrito sin suavizarlo: **ningún estudio publicado
-relaciona RNAplfold, ni ninguna otra medida de accesibilidad, con la tasa de
-corte de Cas13a ni con el límite de detección de un ensayo.** La idea de evitar
-estructura en el blanco circula como asentada, pero su origen rastreable es una
-frase heurística y texto de patente, no un experimento.
+**The problem.** Module 05 uses RNAplfold to compute the probability that each
+window is unpaired, and that information **was not entering the final
+selection**: module 09 ranked by coverage, margin and activity. It is exactly the
+flaw held against the first version, and an easy mistake to make: leaving a term
+in the code that one believes is applied and is not. Computing something and not
+using it is the same as not computing it, only more deceptive.
 
-Hay además un dato que viene del propio ADAPT y que pesa: al entrenar sobre
-19.209 pares guía-blanco de LwaCas13a, el modelo que mejor funcionó fue una red
-convolucional **sobre la secuencia cruda**, que superó a los nueve modelos
-probados, incluidos los que llevaban rasgos construidos a mano. El modelo de
-ADAPT **no usa estructura como entrada**
-(doi:10.1038/s41587-022-01213-5).
+**What was measured before deciding.** If accessibility were redundant with
+ADAPT's activity model, the right move would be to stop computing it. It is not:
 
-Esto no obliga a quitar la accesibilidad del pipeline, pero sí a no presentarla
-como más de lo que es. Queda como está —último desempate, por detrás de todo lo
-demás— y etiquetada como **no validada**. La correlación de 0,137 que se midió
-aquí entre accesibilidad y actividad predicha concuerda con esa lectura: son casi
-independientes.
-## D25 — Qué moldes sintéticos hacen falta y de qué tipo
+> Pearson correlation between accessibility and predicted activity, over the 38
+> designs: **r = 0.14**.
 
-**Estado:** resuelta
+They are nearly independent, so accessibility carries information that activity
+does not contain.
 
-**Por qué son RNA y no DNA.** El molde se construye como DNA de doble hebra con
-su propio promotor T7, para transcribirlo in vitro y obtener RNA. Un control de
-DNA entraría en la reacción **después** de la retrotranscripción y dejaría sin
-validar justamente el primer paso del ensayo, que es el que distingue este
-diseño de un NAAT convencional. El control tiene que recorrer el mismo camino
-que recorrerá la muestra.
+**Why it is still not a principal criterion.** ADAPT's activity model is trained
+on experimental Cas13a data (Metsky et al. 2022,
+doi:10.1038/s41587-022-01213-5), whereas the relationship between
+RNAplfold-predicted accessibility and real Cas13a activity is not established in
+the literature consulted. Giving it weight would mean treating an unverified
+relationship as settled.
 
-**Los nueve moldes.**
+There is also a numerical reason. The values run from 0.0000 to 0.0035, with
+median 0.0001: the probability that 28 nucleotides are unpaired simultaneously is
+minute in any folded RNA. Only the relative ordering means anything; the
+magnitude does not.
 
-| Molde | Para qué sirve |
+**Decision.** It is used as the **last tie-breaker**, after coverage, margin and
+activity, and it is reported in the candidate table so that it stays in view.
+With the current data it does not change the chosen panel, because there are no
+ties in the first three criteria. What matters is that it is a decision taken and
+written down, not a weight believed to be applied and not applied.
+
+---
+
+### Added note: accessibility has no experimental validation
+
+A later literature review looked for support for this criterion, and the result
+is worth writing down unsoftened: **no published study relates RNAplfold, or any
+other accessibility measure, to Cas13a's cleavage rate or to an assay's limit of
+detection.** The idea of avoiding structure in the target circulates as settled,
+but its traceable origin is a heuristic sentence and patent text, not an
+experiment.
+
+There is also a datum from ADAPT itself that carries weight: trained on 19,209
+LwaCas13a guide-target pairs, the best-performing model was a convolutional
+network **over the raw sequence**, which beat all nine models tested, including
+those carrying hand-built features. ADAPT's model **does not use structure as an
+input** (doi:10.1038/s41587-022-01213-5).
+
+This does not force accessibility out of the pipeline, but it does forbid
+presenting it as more than it is. It stays as it is — last tie-breaker, behind
+everything else — and labelled **not validated**. The correlation of 0.137
+measured here between accessibility and predicted activity agrees with that
+reading: they are nearly independent.
+
+---
+
+## D25 — Which synthetic templates are needed, and of what kind
+
+**Status:** settled
+
+**Why they are RNA and not DNA.** The template is built as double-stranded DNA
+with its own T7 promoter, to be transcribed in vitro into RNA. A DNA control
+would enter the reaction **after** reverse transcription and would leave exactly
+the first step of the assay unvalidated — the step that distinguishes this design
+from a conventional NAAT. The control has to travel the same path the sample
+will.
+
+**The nine templates.**
+
+| Template | What it is for |
 |---|---|
-| Cinco positivos, uno por crRNA de toxina | que cada crRNA dé señal |
-| Positivo del control de 16S | que el control interno funcione |
-| Positivo del alelo RT027 | que el discriminante dé señal con su ribotipo |
-| **Negativo de alelo** | que el discriminante **no** la dé con el otro alelo |
-| **Negativo de especie** | que el panel no responda a *P. sordellii* |
+| Five positives, one per toxin crRNA | that each crRNA gives signal |
+| 16S control positive | that the internal control works |
+| RT027 allele positive | that the discriminant gives signal with its ribotype |
+| **Allele negative** | that the discriminant does **not** give signal with the other allele |
+| **Species negative** | that the panel does not respond to *P. sordellii* |
 
-Los dos negativos son los que deciden si el diseño sirve. El de alelo es el
-único que demuestra que el crRNA discriminante distingue el ribotipo en lugar
-de limitarse a detectar *tcdC*: es el mismo molde con **una sola base** cambiada
-en el sitio discriminante. El de especie ataca el riesgo que encontró el módulo
-08: la región homóloga de *P. sordellii*, con un 86,6 % de identidad frente al
-amplicón de *tcdB*, localizada con BLAST. Como el crRNA de *tcdB* no separa las
-dos especies por sí solo (D18) y RPA tolera desajustes (Higgins et al. 2019,
-doi:10.1093/bioinformatics/bty701), que los partidores no amplifiquen ahí es una
-predicción del pipeline, no un hecho: este molde es lo que la pone a prueba.
+The two negatives are what decide whether the design works. The allele negative
+is the only one that demonstrates the discriminating crRNA tells the ribotype
+apart rather than merely detecting *tcdC*: it is the same template with **a
+single base** changed at the discriminating site. The species negative attacks
+the risk module 08 found: the homologous region of *P. sordellii*, at 86.6 %
+identity against the *tcdB* amplicon, located with BLAST. Since the *tcdB* crRNA
+does not separate the two species on its own (D18) and RPA tolerates mismatches
+(Higgins et al. 2019, doi:10.1093/bioinformatics/bty701), the claim that the
+primers do not amplify there is a prediction of the pipeline, not a fact: this
+template is what puts it to the test.
 
-**El flanco de 25 nt** a cada lado del amplicón es secuencia genómica real, no
-relleno. La recombinasa de RPA invade el dúplex para colocar el partidor, de
-modo que un partidor que empieza en el extremo exacto del molde tiene menos
-sitio donde hacerlo.
+**The 25 nt flank** on either side of the amplicon is real genomic sequence, not
+filler. The RPA recombinase invades the duplex to place the primer, so a primer
+starting at the exact end of the template has less room to do so.
 
-**Lo que se verifica sobre el molde ya construido**, y no sobre coordenadas:
-las huellas de ambos partidores están completas; el sitio del crRNA está en el
-transcrito; **el spacer complementa al transcrito y no al molde**, que es el
-error que invalida un diseño entero sin dar ninguna señal; y ningún par de
-partidores amplifica un
-molde ajeno, porque si dos controles se amplifican cruzadamente una
-contaminación entre tubos pasa por señal legítima. Los nueve moldes pasan las
-cuatro y la comprobación de ortogonalidad.
+**What is verified on the finished template**, rather than on coordinates: the
+footprints of both primers are complete; the crRNA site is in the transcript;
+**the spacer complements the transcript and not the template**, which is the
+error that invalidates an entire design without giving any signal; and no primer
+pair amplifies a foreign template, because if two controls cross-amplify then
+cross-tube contamination passes for legitimate signal. All nine templates pass
+the four checks and the orthogonality check.
 
-**La prueba negativa.** Un verificador que nunca falla no verifica nada, así que
-se le dieron cuatro moldes rotos a propósito: sin promotor, con el cuerpo
-invertido, truncado sobre la huella de un partidor, y con el sitio del crRNA
-borrado. **Los cuatro se detectan**, y el invertido produce el aviso exacto de
-inversión. Queda en `tests/prueba_negativa_12.py`.
+**The negative test.** A verifier that never fails verifies nothing, so it was
+given four deliberately broken templates: without a promoter, with the body
+inverted, truncated over a primer footprint, and with the crRNA site deleted.
+**All four are caught**, and the inverted one produces the exact inversion
+warning. It lives in `tests/prueba_negativa_12.py`.
 
-**Un detalle que salió al construirlos.** El molde del control de 16S se tomó de
-CD630Derm y no del genoma de referencia del proyecto, porque el filtro del
-módulo no localizaba la copia en este último. (Una versión anterior de esta nota
-decía que a la referencia le faltaba el 16S; es falso, sí lo tiene: ver D31.) No afecta al diseño, porque lo que se
-sintetiza es la ventana conservada y no el genoma, pero conviene saberlo si
-alguien intenta reproducir ese molde desde la referencia y no lo encuentra.
+**A detail that came up while building them.** The 16S control template was taken
+from CD630Derm rather than from the project's reference genome, because the
+module's filter did not locate the copy in the latter. (An earlier version of
+this note said the reference lacked 16S; that is false, it does have it: see
+D31.) It does not affect the design, because what gets synthesised is the
+conserved window and not the genome, but it is worth knowing if anyone tries to
+reproduce that template from the reference and cannot find it.
 
-**Lo que estos moldes todavía no resuelven.** El umbral de positividad. Qué
-señal de fluorescencia cuenta como positiva, con cuántas réplicas y con qué
-tiempo de lectura, no se decide en el ordenador: sale de medir los positivos
-frente a los negativos sin molde en el propio piloto. Los moldes son la
-condición para fijar ese umbral, no el umbral.
-
----
-
-## D26 — Falta comprobar que el crRNA se pliegue bien
-
-**Estado:** resuelta, con módulo nuevo (13)
-
-**Lo que no se miraba.** El crRNA no es una secuencia cualquiera: el direct
-repeat forma una horquilla que la enzima reconoce para cargar la guía, y el
-spacer tiene que quedar disponible para aparearse con la diana. Si al unir ambos
-el spacer se aparea con el repeat, el crRNA puede no cargarse o no reconocer su
-blanco, por perfecto que sea el spacer sobre el papel. **Ningún módulo lo
-comprobaba.** El módulo 05 mide la accesibilidad del RNA *diana*, que es otra
-pregunta: allí se mira si el sitio del transcrito está libre; aquí, si la propia
-guía está bien formada.
-
-**Cómo se mide**, con RNAfold (Lorenz et al. 2011,
-doi:10.1186/1748-7188-6-26): se pliega el repeat solo para tener su estructura
-de referencia, se pliega el crRNA completo, y se compara **posición a posición**
-cuáles de las bases apareadas del repeat siguen apareadas con la misma pareja.
-Además se cuentan las bases del spacer que quedan libres y las que se aparean
-con el repeat.
-
-**Que el criterio separa candidatos se vio en el primer gen al que se aplicó.**
-En *tpiA*, el candidato de **mejor cobertura (329/329)** deja la horquilla del
-repeat **completamente deformada**, con 9 bases del spacer apareadas al repeat y
-solo el 39 % del spacer libre; el de 326/329 la conserva intacta. Sin esta
-comprobación se habría elegido el primero por cobertura.
-
-**Hasta dónde llega esta predicción, y hasta dónde no.** RNAfold pliega el
-crRNA **libre en solución**, y en el ensayo el crRNA va unido a la proteína, que
-estabiliza la horquilla y puede rehacer un plegado desfavorable. Por eso esto
-**no descarta** un candidato: avisa. Tiene, eso sí, una diferencia con la
-accesibilidad de D24: aquí hay un mecanismo concreto y conocido detrás —la
-horquilla es el elemento que la enzima reconoce—, no solo una correlación sin
-comprobar. Se informa como aviso y entra en la selección por delante de la
-accesibilidad, pero por detrás de cobertura y margen.
+**What these templates still do not settle.** The positivity threshold. What
+fluorescence signal counts as positive, with how many replicates and at what read
+time, is not decided on a computer: it comes from measuring the positives against
+the no-template negatives in the pilot itself. The templates are the
+precondition for fixing that threshold, not the threshold.
 
 ---
 
-## D27 — Los partidores tienen poco GC, y no puede ser de otro modo
+## D26 — The crRNA's folding needed checking
 
-**Estado:** resuelta, es información para el banco
+**Status:** settled, with a new module (13)
 
-**El hallazgo.** Cinco de los diez partidores del panel están **por debajo del
-30 % de GC**, y el más bajo llega al 21,9 %. El límite inferior configurado es
-0,20, cuando lo que suele recomendarse para RPA es 30-70 %.
+**What was not being looked at.** A crRNA is not just any sequence: the direct
+repeat forms a hairpin that the enzyme recognises in order to load the guide, and
+the spacer has to stay available to pair with the target. If joining the two
+makes the spacer pair with the repeat, the crRNA may fail to load or fail to
+recognise its target, however perfect the spacer looks on paper. **No module was
+checking this.** Module 05 measures the accessibility of the *target* RNA, which
+is a different question: there one looks at whether the site in the transcript is
+free; here, at whether the guide itself is well formed.
 
-**Por qué no es un descuido.** Medido sobre los propios datos:
+**How it is measured**, with RNAfold (Lorenz et al. 2011,
+doi:10.1186/1748-7188-6-26): the repeat alone is folded to obtain its reference
+structure, the complete crRNA is folded, and **position by position** it is
+compared which of the repeat's paired bases remain paired with the same partner.
+In addition, the spacer bases left free and those pairing with the repeat are
+counted.
+
+**That the criterion separates candidates was clear in the first gene it was
+applied to.** In *tpiA*, the candidate with the **best coverage (329/329)**
+leaves the repeat's hairpin **completely deformed**, with 9 spacer bases paired
+to the repeat and only 39 % of the spacer free; the 326/329 one keeps it intact.
+Without this check the first would have been chosen on coverage.
+
+**How far this prediction reaches, and how far it does not.** RNAfold folds the
+crRNA **free in solution**, and in the assay the crRNA is bound to the protein,
+which stabilises the hairpin and may rescue an unfavourable fold. That is why
+this **does not discard** a candidate: it warns. It does differ from D24's
+accessibility in one respect: here there is a concrete, known mechanism behind it
+— the hairpin is the element the enzyme recognises — not just an unverified
+correlation. It is reported as a warning and enters selection ahead of
+accessibility, but behind coverage and margin.
+
+---
+
+## D27 — The primers have low GC, and it cannot be otherwise
+
+**Status:** settled; it is information for the bench
+
+**The finding.** Five of the panel's ten primers are **below 30 % GC**, and the
+lowest reaches 21.9 %. The configured lower bound is 0.20, where the usual
+recommendation for RPA is 30-70 %.
+
+**Why this is not an oversight.** Measured on the data itself:
 
 | | GC |
 |---|---|
-| Genoma completo de R20291 | **28,9 %** |
-| Conjunto de los genes blanco | **28,0 %** |
-| *tcdA* | 27,3 % |
+| Complete R20291 genome | **28.9 %** |
+| The target genes as a set | **28.0 %** |
+| *tcdA* | 27.3 % |
 
-*C. difficile* es un organismo AT-rico. Exigir partidores al 30-70 % de GC sobre
-un genoma al 28,9 % dejaría fuera la mayor parte del gen, y en las regiones más
-conservadas probablemente no habría ninguno. Un partidor al 25 % de GC **está en
-línea con el organismo**, no fuera de norma.
+*C. difficile* is an AT-rich organism. Demanding primers at 30-70 % GC over a
+genome at 28.9 % would rule out most of the gene, and in the most conserved
+regions there would probably be none at all. A primer at 25 % GC **is in line
+with the organism**, not out of norm.
 
-**Lo que esto implica para el piloto**, que es la parte accionable: los
-partidores quedan en el extremo bajo del rango habitual para RPA, de modo que si
-el rendimiento de amplificación resulta pobre, la causa más probable no es el
-diseño sino la composición, y lo que hay que ajustar es la temperatura de
-reacción o la concentración de partidor, no buscar otras secuencias. Conviene
-que el laboratorio lo sepa de antemano para no descartar un diseño correcto.
+**What this implies for the pilot**, which is the actionable part: the primers
+sit at the low end of the usual range for RPA, so if amplification yield turns
+out poor, the most likely cause is composition rather than design, and what needs
+adjusting is the reaction temperature or the primer concentration — not a search
+for other sequences. The laboratory should know this in advance so as not to
+discard a sound design.
 
 ---
 
-## D28 — Incluir *tpiA* como marcador de especie
+## D28 — Include *tpiA* as the species marker
 
-**Estado:** resuelta, recomendada e incorporada al panel
+**Status:** settled, recommended and incorporated into the panel. Superseded by
+D47, which replaces *tpiA* with *gluD*
 
-**Por qué se plantea.** El control de especie estaba resuelto con el 16S (D04,
-D23), pero *tpi* es **el marcador de especie establecido** para *C. difficile*
-en diagnóstico molecular, no una alternativa cualquiera:
+**Why it was raised.** The species control was settled with 16S (D04, D23), but
+*tpi* is **the established species marker** for *C. difficile* in molecular
+diagnostics, not just any alternative:
 
-- Lemee et al. 2004 (doi:10.1128/JCM.42.12.5710-5714.2004) diseñan una PCR
-  múltiple sobre *tpi* como *"species-specific internal fragment"* junto a
-  *tcdA* y *tcdB*, validada con 72 cepas de *C. difficile* y 11 especies de
-  *Clostridium*. Es, cláusula por cláusula, el mismo panel que este proyecto.
-- Kilic et al. 2015 (doi:10.3343/alm.2015.35.3.306) lo llevan a PCR múltiple en
-  tiempo real con *tpi*, *cdtA*, *tcdA* y *tcdB*, con 95,6 % de sensibilidad y
-  98,6 % de especificidad frente a cultivo toxigénico.
+- Lemee et al. 2004 (doi:10.1128/JCM.42.12.5710-5714.2004) design a multiplex PCR
+  over *tpi* as a *"species-specific internal fragment"* alongside *tcdA* and
+  *tcdB*, validated with 72 *C. difficile* strains and 11 *Clostridium* species.
+  It is, clause by clause, the same panel as this project's.
+- Kilic et al. 2015 (doi:10.3343/alm.2015.35.3.306) take it to real-time
+  multiplex PCR with *tpi*, *cdtA*, *tcdA* and *tcdB*, at 95.6 % sensitivity and
+  98.6 % specificity against toxigenic culture.
 
-**Lo que se midió aquí.**
+**What was measured here.**
 
-| Medida | Resultado |
+| Measure | Result |
 |---|---|
-| Aislados con *tpiA* anotado y validado | **329 / 329** |
-| Excluidos por identidad o por ORF | **0** |
-| Columnas idénticas en el alineamiento | 92,1 % |
-| Ventanas de 28 nt idénticas en los 329 | 116 |
-| Cobertura del candidato elegido | **329 / 329** |
-| Margen frente a las 29 especies de exclusión | **6** |
+| Isolates with *tpiA* annotated and validated | **329 / 329** |
+| Excluded by identity or by ORF | **0** |
+| Identical columns in the alignment | 92.1 % |
+| Windows of 28 nt identical across all 329 | 116 |
+| Coverage of the chosen candidate | **329 / 329** |
+| Margin against the 29 exclusion species | **6** |
 
-Es **el único gen del panel presente en los 329 aislados sin una sola
-exclusión**, que es justo lo que se espera de un marcador de especie. Y aunque
-sea un gen housekeeping —presente en muchas bacterias— el crRNA conserva un
-margen de 6 desajustes frente a las especies de exclusión, de modo que la
-especificidad no se resiente.
+It is **the only gene in the panel present in all 329 isolates with not a single
+exclusion**, which is exactly what one expects of a species marker. And although
+it is a housekeeping gene — present in many bacteria — the crRNA keeps a margin
+of 6 mismatches against the exclusion species, so specificity does not suffer.
 
-**Qué aporta sobre el 16S.** Las dos ventajas que decidieron la recomendación:
+> **Caveat added later.** That last claim held against 29 exclusion species. With
+> 65 it does not: the margin drops to 3 and the *tpiA* control turned out to
+> produce nine spurious amplicons, all within Peptostreptococcaceae. That is what
+> led to replacing it with *gluD* in D47.
 
-1. **Es de copia única.** Se libra por completo del problema de D22: no hay 12
-   copias por genoma, ni 269 de 316 aislados con copias distintas entre sí, ni
-   que comprobar que crRNA y partidores caigan en la misma copia.
-2. **Está validado como marcador de especie** en dos estudios clínicos
-   independientes, mientras que el uso del 16S para esto es una adaptación del
-   artículo de SHERLOCK, correcta pero no específica de *C. difficile*.
+**What it adds over 16S.** The two advantages that decided the recommendation:
 
-**Lo que el 16S hace y *tpiA* no.** Los partidores del 16S son universales, así
-que amplifican cualquier bacteria de la muestra y delatan una inhibición total
-(D23). *tpiA* no puede hacer eso: si da negativo, no distingue «no hay
-*C. difficile*» de «la reacción falló».
+1. **It is single-copy.** It escapes D22's problem entirely: no 12 copies per
+   genome, no 269 of 316 isolates with copies differing from one another, and
+   nothing to check about crRNA and primers landing in the same copy.
+2. **It is validated as a species marker** in two independent clinical studies,
+   whereas using 16S for this is an adaptation of the SHERLOCK paper — correct,
+   but not specific to *C. difficile*.
 
-**Recomendación.** *tpiA* **entra en el panel como el marcador de especie**, y el
-16S se mantiene como control de inhibición si el presupuesto admite un crRNA
-más. Si hubiera que elegir solo uno, *tpiA*: confirmar la especie con el
-marcador establecido pesa más que detectar una inhibición total, que además es
-el caso menos frecuente frente a la inhibición parcial, que ninguno de los dos
-detecta. Para la inhibición, lo metodológicamente correcto no es un gen de la
-muestra sino un control externo añadido a ella, y eso queda fuera del diseño
-computacional.
+**What 16S does and *tpiA* does not.** The 16S primers are universal, so they
+amplify any bacterium in the sample and reveal total inhibition (D23). *tpiA*
+cannot do that: if it reads negative, it does not distinguish "there is no
+*C. difficile*" from "the reaction failed".
+
+**Recommendation.** *tpiA* **enters the panel as the species marker**, and 16S is
+kept as an inhibition control if the budget allows one more crRNA. If only one
+could be chosen, *tpiA*: confirming the species with the established marker
+outweighs detecting total inhibition, which is in any case rarer than partial
+inhibition, which neither of them detects. For inhibition, the methodologically
+correct answer is not a gene from the sample but an external control added to it,
+and that falls outside computational design.
 
 ---
 
-## D29 — Un pseudogén no es un gen distinto, y el informe debe decirlo
+## D29 — A pseudogene is not a different gene, and the report should say so
 
-**Estado:** resuelta
+**Status:** settled
 
-**Lo que se veía.** El informe del módulo 03 marcaba 82 aislados de *cdtA* como
-«descartado por identidad (0,39)», justo por debajo del umbral de 0,40. Que
-ochenta y pico casos caigan todos al borde del umbral no parece casualidad, y la
-primera lectura es que el filtro está perdiendo genes válidos por tres
-centésimas.
+**What was visible.** Module 03's report flagged 82 *cdtA* isolates as "discarded
+by identity (0.39)", just below the 0.40 threshold. Eighty-odd cases all landing
+right at the threshold does not look like coincidence, and the first reading is
+that the filter is losing valid genes by three hundredths.
 
-**Lo que son en realidad.** Miden **526 nt frente a los 1392** del *cdtA*
-completo, y comparten el 45 % de sus k-meros. No son otro gen: son **el mismo
-gen degenerado**. Uno de ellos es CD630, un RT012 sin toxina binaria funcional.
-Está descrito: hay cepas que llevan *"cdtAB pseudogenes"*, y aquellas en las que
-ni siquiera eso queda tienen el CdtLoc entero sustituido por una secuencia
-conservada de 68 pb (Carter et al. 2007, doi:10.1128/JB.00731-07).
+**What they really are.** They measure **526 nt against the 1,392** of complete
+*cdtA*, and share 45 % of its k-mers. They are not another gene: they are **the
+same gene, degenerate**. One of them is CD630, an RT012 without functional binary
+toxin. It is described in the literature: some strains carry *"cdtAB
+pseudogenes"*, and those in which not even that remains have the whole CdtLoc
+replaced by a conserved 68 bp sequence (Carter et al. 2007,
+doi:10.1128/JB.00731-07).
 
-**El filtro acierta, el mensaje engaña.** Descartar un pseudogén truncado es
-exactamente lo que debe hacer: incluirlo metería un fragmento en el alineamiento
-y falsearía la conservación. Pero llamarlo «descartado por identidad» hace
-pensar que se perdió algo recuperable.
+**The filter is right; the message misleads.** Discarding a truncated pseudogene
+is exactly what it should do: including it would put a fragment in the alignment
+and falsify conservation. But calling it "discarded by identity" suggests
+something recoverable was lost.
 
-**Lo que se cambió.** El informe ahora distingue dos situaciones, por la
-longitud relativa a la referencia y la identidad:
+**What was changed.** The report now distinguishes two situations, by length
+relative to the reference and by identity:
 
-| Caso | Mensaje | *cdtA* |
+| Case | Message | *cdtA* |
 |---|---|---|
-| Corto y con homología | «fragmento del gen, probable pseudogén» | **84** |
-| Longitud normal, sin homología | «otro gen con el mismo producto anotado» | **15** |
+| Short and with homology | "gene fragment, probable pseudogene" | **84** |
+| Normal length, no homology | "another gene with the same annotated product" | **15** |
 
-Los 15 del segundo grupo tienen identidad 0,00 y longitudes de 1305 a 1419 nt:
-son ADP-ribosiltransferasas distintas a las que la anotación dio el mismo
-producto. Ese grupo sí justifica por sí solo el filtro de identidad.
+The 15 in the second group have identity 0.00 and lengths from 1,305 to 1,419 nt:
+they are different ADP-ribosyltransferases that annotation gave the same product.
+That group alone justifies the identity filter.
 
 ---
 
-## D30 — Validar el panel en genomas que el diseño no vio
+## D30 — Validate the panel on genomes the design never saw
 
-**Estado:** resuelta, con módulo nuevo (14)
+**Status:** settled, with a new module (14)
 
-**El problema.** Toda la cobertura del informe se mide sobre los mismos 329
-ensamblados con los que se diseñó el panel. No es un error —la conservación se
-mide donde se mide— pero deja una pregunta sin responder: si las ventanas se
-eligieron **por** estar conservadas en ese conjunto, ¿lo seguirán estando en
-aislados que el diseño no vio? Medir el acierto sobre los datos con que se
-ajustó algo lo sobreestima siempre.
+**The problem.** All the coverage in the report is measured over the same 329
+assemblies the panel was designed on. That is not an error — conservation is
+measured where it is measured — but it leaves a question unanswered: if the
+windows were chosen **because** they are conserved in that set, will they stay
+conserved in isolates the design never saw? Measuring accuracy on the data
+something was fitted to always overestimates it.
 
-**Qué se puede usar.** El módulo 01 descarta los ensamblados de nivel scaffold y
-contig, con razón: un gen de 8 kb puede estar partido entre contigs y dar un CDS
-truncado. Pero para preguntar si una ventana de **28 nt** está presente no hace
-falta que el gen esté completo. Esos miles de ensamblados descartados sirven
-justo para eso.
+**What can be used.** Module 01 discards scaffold- and contig-level assemblies,
+and rightly so: an 8 kb gene can be split across contigs and yield a truncated
+CDS. But asking whether a **28 nt** window is present does not require the gene
+to be complete. Those thousands of discarded assemblies are good for exactly
+that.
 
-**El resultado**, sobre 150 ensamblados tomados al azar entre los que el diseño
-no usó:
+**The result**, over 150 assemblies drawn at random from those the design did not
+use:
 
-| Gen | Con el sitio | Con el amplicón | Entre los que llevan el gen |
+| Gene | With the site | With the amplicon | Among those carrying the gene |
 |---|---|---|---|
-| ***tpiA*** | **150/150** | **150** | **1,000** |
-| *cdtA* | 40/150 | 40 | **1,000** |
-| *cdtB* | 40/150 | 40 | **1,000** |
-| *tcdA* | 128/150 | 126 | **1,000** |
-| *tcdC* | 128/150 | 126 | **1,000** |
-| *tcdB* | 127/150 | **127** | 0,992 |
+| ***tpiA*** | **150/150** | **150** | **1.000** |
+| *cdtA* | 40/150 | 40 | **1.000** |
+| *cdtB* | 40/150 | 40 | **1.000** |
+| *tcdA* | 128/150 | 126 | **1.000** |
+| *tcdC* | 128/150 | 126 | **1.000** |
+| *tcdB* | 127/150 | **127** | 0.992 |
 
-Lo que sostiene: **la cobertura se mantiene fuera del conjunto de diseño**. Entre
-los aislados que llevan cada gen, el sitio está en el 99,2 % al 100 %. *tpiA*
-aparece en **los 150**, lo que confirma de forma independiente su valor como
-marcador de especie (D28).
+What this supports: **coverage holds up outside the design set**. Among the
+isolates carrying each gene, the site is present in 99.2 % to 100 %. *tpiA*
+appears in **all 150**, which independently confirms its value as a species
+marker (D28).
 
-> **Corrección de una cifra y de su explicación.** La primera medición daba
-> **0,360** para *cdtA* y **0,977** para *tcdB*, y esta decisión llegó a explicar
-> el 0,360 por el pseudogén truncado de D29: las anclas caerían dentro del
-> fragmento y contarían como evidencia del gen, mientras que el sitio del crRNA
-> ya no existiría. La explicación era plausible y **era falsa**. La causa real
-> eran dos defectos del módulo, no la biología: una de las cuatro anclas de
-> *cdtA* aparece en 111 de los 150 ensamblados cuando el gen está en 40, de modo
-> que por sí sola metía 71 genomas sin el gen en el denominador; y el amplicón de
-> *tcdB* se contaba sobre un separador equivocado, lo que lo dejaba en 0 de 150
-> cuando está en 127. Corregidos —se exige el sitio o **dos** anclas, y se lee el
-> separador que el módulo 07 escribe de verdad—, las cifras son las de la tabla.
-> Se deja escrito porque una explicación biológica convincente fue durante un
-> tiempo la razón por la que no se buscó el fallo (D39).
+> **Correction of a figure and of its explanation.** The first measurement gave
+> **0.360** for *cdtA* and **0.977** for *tcdB*, and this decision went so far as
+> to explain the 0.360 by D29's truncated pseudogene: the anchors would fall
+> inside the fragment and count as evidence of the gene, while the crRNA site
+> would no longer exist. The explanation was plausible and **it was false**. The
+> real cause was two defects in the module, not biology: one of *cdtA*'s four
+> anchors appears in 111 of the 150 assemblies when the gene is present in 40, so
+> on its own it put 71 genomes without the gene into the denominator; and
+> *tcdB*'s amplicon was counted using the wrong separator, which left it at 0 of
+> 150 when it is present in 127. Once fixed — the site or **two** anchors are
+> required, and the separator module 07 actually writes is the one read — the
+> figures are those in the table. This is written down because a convincing
+> biological explanation was, for a while, the reason the bug went unlooked-for
+> (D39).
 
-**Lo que esta validación no puede decir.** Un sitio ausente en un ensamblado
-fragmentado puede faltar de verdad o caer en un hueco, así que cada cifra es un
-**suelo**, no una medida exacta. Por eso se informa la fracción entre los
-aislados con evidencia del gen, que es la que no depende de lo completo que esté
-el ensamblado.
+**What this validation cannot say.** A site absent from a fragmented assembly may
+genuinely be missing or may fall in a gap, so each figure is a **floor**, not an
+exact measure. That is why the fraction among isolates with evidence of the gene
+is reported: it is the one that does not depend on how complete the assembly is.
 
-**Un detalle metodológico que costó dos intentos.** La primera versión decidía si
-el gen estaba presente buscando un tramo del propio spacer, lo que es circular:
-un sitio ausente arrastra al ancla y el gen parece faltar siempre que falta el
-sitio. La segunda usó anclas fijas de 30 nt del CDS, y tampoco sirve en un gen
-variable como *tcdB*, con solo el 84 % de columnas idénticas: dio una fracción
-de 6,25, imposible por definición, que delató el error. La versión final acepta
-cualquier evidencia del gen —ancla, sitio o huella de partidor—, con lo que la
-fracción no puede pasar de 1 por construcción.
+**A methodological detail that took two attempts.** The first version decided
+whether the gene was present by searching for a stretch of the spacer itself,
+which is circular: an absent site drags the anchor with it and the gene appears
+to be missing whenever the site is. The second used fixed 30 nt anchors from the
+CDS, which also fails in a variable gene like *tcdB*, with only 84 % identical
+columns: it gave a fraction of 6.25, impossible by definition, which gave the
+error away. The final version accepts any evidence of the gene — anchor, site or
+primer footprint — so that the fraction cannot exceed 1 by construction.
 
 ---
 
-## D31 — ¿Reanotar con Bakta?
+## D31 — Re-annotate with Bakta?
 
-**Estado:** resuelta — **no**, y la medición es la razón
+**Status:** settled — **no**, and the measurement is the reason
 
-**La pregunta.** El pipeline depende de la anotación que traen los ensamblados
-(PGAP para RefSeq, la del autor para GenBank), y hay bastantes genes que figuran
-como «no anotado»: 72 en *tcdA*, 60 en *tcdC*, 115 en *cdtA*, 215 en *cdtB*. Una
-reanotación uniforme con Bakta (Schwengers et al. 2021,
-doi:10.1099/mgen.0.000685) —que es independiente de taxón y, según sus autores,
-*"outperforms other tools in terms of functional annotations"*— podría recuperar
-genes que la anotación original perdió, y de paso dar nomenclatura consistente.
+**The question.** The pipeline depends on the annotation shipped with the
+assemblies (PGAP for RefSeq, the submitter's for GenBank), and a fair number of
+genes appear as "not annotated": 72 in *tcdA*, 60 in *tcdC*, 115 in *cdtA*, 215
+in *cdtB*. A uniform re-annotation with Bakta (Schwengers et al. 2021,
+doi:10.1099/mgen.0.000685) — which is taxon-independent and, according to its
+authors, *"outperforms other tools in terms of functional annotations"* — might
+recover genes the original annotation missed, and give consistent nomenclature
+along the way.
 
-**Cómo se decidió.** No por opinión: comprobando si esos genes están realmente en
-la secuencia. Si están y no figuran, la anotación es el problema y reanotar
-ayudaría; si no están, la anotación acierta y reanotar solo añadiría una
-dependencia pesada.
+**How it was decided.** Not by opinion, but by checking whether those genes are
+really in the sequence. If they are there and not listed, annotation is the
+problem and re-annotating would help; if they are not there, annotation is right
+and re-annotating would only add a heavy dependency.
 
-**Primera medición, con sondas internas.** Parecía prometedor: en *tcdA*, 6 de 12
-aislados con el gen «no anotado» tenían secuencia interna del gen. Las sondas se
-comprobaron antes contra los parálogos para descartar un artefacto —*tcdA* y
-*tcdB* comparten solo 12 k-meros de 21 nt, el 0,17 %, de modo que a nivel de
-nucleótido no se confunden.
+**First measurement, with internal probes.** It looked promising: in *tcdA*, 6 of
+12 isolates with the gene "not annotated" carried internal sequence of the gene.
+The probes were checked beforehand against the paralogues to rule out an
+artefact — *tcdA* and *tcdB* share only 12 k-mers of 21 nt, 0.17 %, so at
+nucleotide level they are not confusable.
 
-**Segunda medición, y la que decide: buscar también los extremos.** Un gen que
-aparece por dentro pero cuyos extremos no se localizan **no está completo**. Al
-exigir los dos extremos, de 125 casos probados solo **2** dieron un ORF completo.
+**Second measurement, and the decisive one: look for the ends too.** A gene that
+shows up internally but whose ends cannot be located **is not complete**.
+Requiring both ends, of 125 cases tested only **2** yielded a complete ORF.
 
-**La comprobación más concreta, sobre las cepas chilenas**, que son las que más
-importan a este proyecto. Siete de las doce vienen de GenBank, con anotación
-menos uniforme, y entre ellas suman 13 genes del panel sin anotar:
+**The most concrete check, on the Chilean strains**, which matter most to this
+project. Seven of the twelve come from GenBank, with less uniform annotation, and
+between them they account for 13 unannotated panel genes:
 
-| Veredicto | Casos |
+| Verdict | Cases |
 |---|---|
-| **Ausente de verdad** (0/3 sondas internas, 0/2 extremos) | **12** |
-| Presente y completo, fallo de anotación real | **1** |
+| **Genuinely absent** (0/3 internal probes, 0/2 ends) | **12** |
+| Present and complete, a real annotation failure | **1** |
 
-Una de ellas, GCA_049907385.1, no tiene **ninguno** de los cinco genes de toxina
-en su secuencia: es una cepa no toxigénica, que es biología, no un fallo de
-anotación.
+One of them, GCA_049907385.1, has **none** of the five toxin genes in its
+sequence: it is a non-toxigenic strain, which is biology, not an annotation
+failure.
 
-**Decisión.** Bakta no mejoraría el diseño. Los genes que faltan, faltan: la
-anotación está acertando, y reanotar produciría los mismos resultados tras
-instalar la herramienta y descargar su base de datos. Un gen recuperable de
-trece en las cepas chilenas, y dos de ciento veinticinco en la muestra global,
-no justifican esa dependencia. Además, el módulo 03 ya valida por identidad de
-secuencia, de modo que la anotación es solo el mecanismo de búsqueda, no el
-criterio de inclusión.
+**Decision.** Bakta would not improve the design. The genes that are missing are
+missing: annotation is getting it right, and re-annotating would produce the same
+results after installing the tool and downloading its database. One recoverable
+gene out of thirteen in the Chilean strains, and two out of a hundred and
+twenty-five in the global sample, do not justify that dependency. Besides, module
+03 already validates by sequence identity, so annotation is only the search
+mechanism, not the inclusion criterion.
 
-**Dónde sí habría ganancia, y qué conviene en su lugar.** En los rRNA: de los 13
-genomas sin 16S anotado, **11 de 12 comprobados sí lo tienen en la secuencia**, y
-siete de ellos son los chilenos de GenBank. Ahí la anotación falla de verdad.
-Pero para eso no hace falta Bakta: le bastaría a `barrnap`, que es lo que Bakta
-usa internamente para rRNA y pesa una fracción. No se ha añadido porque el
-módulo 11 funciona con los 316 genomas que sí lo traen y su criterio es por
-genoma, no por copia (D22); queda anotado por si en algún momento interesa
-recuperar esos trece.
+**Where there would be a gain, and what to do instead.** In the rRNA: of the 13
+genomes without annotated 16S, **11 of 12 checked do have it in the sequence**,
+and seven of those are the Chilean GenBank strains. There, annotation genuinely
+fails. But Bakta is not needed for that: `barrnap` would do, which is what Bakta
+uses internally for rRNA and weighs a fraction. It was not added because module
+11 works with the 316 genomes that do carry it and its criterion is per genome,
+not per copy (D22); it is noted here in case recovering those thirteen ever
+becomes of interest.
 
-**Corrección.** Una nota anterior de D25 decía que el genoma de referencia del
-proyecto no tenía 16S anotado. **Es falso: sí lo tiene.** El molde del control se
-tomó de CD630Derm por otra razón, un filtro del módulo 12 que no encontraba la
-copia, no porque a la referencia le faltara el gen.
+**Correction.** An earlier note in D25 said the project's reference genome had no
+annotated 16S. **That is false: it does have it.** The control template was taken
+from CD630Derm for a different reason — a module 12 filter that failed to find
+the copy — not because the reference lacked the gene.
 
 ---
 
-## D32 — barrnap para los genomas sin 16S anotado: qué aportó y qué no
+## D32 — barrnap for the genomes without annotated 16S: what it added and what it did not
 
-**Estado:** resuelta, con el resultado medido
+**Status:** settled, with the result measured
 
-**El punto de partida.** D31 dejó anotado que la anotación sí falla en los rRNA:
-de 13 genomas sin 16S anotado, 11 de 12 comprobados lo tienen en la secuencia, y
-siete son aislados chilenos depositados en GenBank. Se añadió `barrnap`, que
-localiza rRNA con los modelos de covarianza de Rfam y es lo que los anotadores
-completos usan para esto.
+**Starting point.** D31 noted that annotation does fail for the rRNA: of 13
+genomes without annotated 16S, 11 of 12 checked have it in the sequence, and
+seven are Chilean isolates deposited in GenBank. `barrnap` was added, which
+locates rRNA using Rfam covariance models and is what full annotators use for
+this.
 
-**El resultado, dicho sin adornos: barrnap no rescató ninguna copia.** Al
-ejecutarlo sobre los genomas sin anotación, lo que encuentra en ellos son trozos
-de 500 a 700 nt, no copias de 1500. La razón es del ensamblado, no de la
-herramienta: en un ensamblado fragmentado las repeticiones de rRNA colapsan y el
-16S queda partido entre contigs. El filtro de longitud los descarta, y hace bien.
+**The result, plainly: barrnap rescued no copy at all.** Run over the genomes
+without annotation, what it finds in them are stretches of 500 to 700 nt, not
+copies of 1,500. The reason lies with the assembly, not the tool: in a fragmented
+assembly the rRNA repeats collapse and the 16S ends up split across contigs. The
+length filter discards them, and rightly so.
 
-**Lo que sí recuperó cuatro genomas fue otra cosa: el umbral.** Midiendo las
-3547 copias anotadas del conjunto —mediana 1503 nt, el 98,9 % entre 1450 y
-1550— se vio que el límite inferior de 1400 dejaba fuera copias legítimas de
-**1398 y 1399 nt**, recortadas uno o dos nucleótidos por la predicción. Bajarlo a
-1350 las admite sin dar entrada a los fragmentos reales, que en los casos vistos
-no pasan de 1186 nt.
+**What did recover four genomes was something else: the threshold.** Measuring the
+3,547 annotated copies in the set — median 1,503 nt, 98.9 % between 1,450 and
+1,550 — showed that the lower bound of 1,400 was excluding legitimate copies of
+**1,398 and 1,399 nt**, clipped by one or two nucleotides by the prediction.
+Lowering it to 1,350 admits them without letting in the real fragments, which in
+the cases seen do not exceed 1,186 nt.
 
-| | Genomas con copia completa |
+| | Genomes with a complete copy |
 |---|---|
-| Antes | 316 / 329 |
-| Con el umbral a 1350 | **320 / 329** |
-| Aportación de barrnap | **0** |
+| Before | 316 / 329 |
+| With the threshold at 1,350 | **320 / 329** |
+| barrnap's contribution | **0** |
 
-**Dónde barrnap sí resultó útil, aunque no fuera para lo que se añadió.** Los
-fragmentos que descarta el diseño sirven para responder una pregunta distinta:
-¿está el sitio del crRNA en esos aislados? Para eso no hace falta la copia
-entera. De los 9 genomas sin copia completa, **el sitio está presente en 8**:
+**Where barrnap did prove useful, though not for what it was added for.** The
+fragments the design discards serve to answer a different question: is the crRNA
+site present in those isolates? That does not need the whole copy. Of the 9
+genomes without a complete copy, **the site is present in 8**:
 
-> **Cobertura efectiva del sitio: 328 de 329 genomas.**
+> **Effective site coverage: 328 of 329 genomes.**
 
-El amplicón completo no se confirma en ninguno de esos 8, pero no porque falte:
-los contigs están cortados justo donde van los partidores. Es una limitación del
-ensamblado, no del diseño.
+The complete amplicon is not confirmed in any of those 8, but not because it is
+missing: the contigs are cut exactly where the primers go. That is a limitation
+of the assembly, not of the design.
 
-**Decisión.** Se mantiene `barrnap` como respaldo, por dos razones: hace esa
-verificación, que mejora la cifra de cobertura que se puede defender, y servirá
-para ensamblados futuros que estén mejor cerrados pero sin anotar. Es opcional:
-si no está instalado, el módulo lo dice y sigue con los genomas anotados.
+**Decision.** `barrnap` is kept as a fallback, for two reasons: it performs that
+verification, which improves the coverage figure that can be defended, and it
+will be useful for future assemblies that are better closed but unannotated. It
+is optional: if it is not installed, the module says so and carries on with the
+annotated genomes.
 
-**Conviene no confundir las dos cifras.** 320 de 329 es el conjunto sobre el que
-se mide la conservación, que es lo que debe usarse para diseñar. 328 de 329 es la
-cobertura del sitio, que es lo que importa para saber a cuántos aislados
-detectaría el control. La primera es más conservadora a propósito.
+**The two figures should not be confused.** 320 of 329 is the set over which
+conservation is measured, which is what should be used for design. 328 of 329 is
+the site's coverage, which is what matters for knowing how many isolates the
+control would detect. The first is deliberately more conservative.
 
 ---
 
-## D33 — El control del 16S contrastado con el catálogo de cepas tipo
+## D33 — The 16S control checked against the type-strain catalogue
 
-**Estado:** resuelta — cierra la brecha que D23 dejaba abierta, con un resultado
-que obliga a corregirla
+**Status:** settled — it closes the gap D23 left open, with a result that forces
+a correction to it
 
-**Por qué hacía falta.** El control interno se diseñó sobre el 16S y se validó
-contra 29 especies de exclusión. Para el gen más conservado de la bacteria eso es
-poco: 29 especies no dicen nada sobre las miles que viven en un intestino. D23
-dejó anotado que antes de sintetizar había que contrastarlo con un catálogo
-amplio.
+**Why it was needed.** The internal control was designed on 16S and validated
+against 29 exclusion species. For the bacterium's most conserved gene that is too
+few: 29 species say nothing about the thousands that live in a gut. D23 noted
+that before synthesis it had to be checked against a broad catalogue.
 
-**Con qué se contrastó.** `16S_ribosomal_RNA` de NCBI, la base curada de
-secuencias de 16S de cepas tipo de bacterias y arqueas: **27.657 secuencias**. Se
-eligió esta y no un catálogo metagenómico porque está curada por cepa tipo, es
-decir, cada entrada tiene una identificación taxonómica fiable, que es lo que
-hace falta para nombrar a los que den señal. Queda automatizado en el módulo 15.
+**What it was checked against.** NCBI's `16S_ribosomal_RNA`, the curated database
+of 16S sequences from bacterial and archaeal type strains: **27,657 sequences**.
+This was chosen over a metagenomic catalogue because it is curated by type
+strain — each entry has a reliable taxonomic identification, which is what is
+needed to name whatever gives signal. It is automated in module 15.
 
-**La pregunta correcta.** No cuántas especies comparten *algún* tramo —en un gen
-así siempre serán miles— sino cuántas llevan **a la vez** el sitio del crRNA y
-los dos partidores, que son las únicas que podrían dar señal completa.
+**The right question.** Not how many species share *some* stretch — in a gene like
+this it will always be thousands — but how many carry **at once** the crRNA site
+and both primers, which are the only ones that could give full signal.
 
-| Elemento | Especies con alineamiento parcial | Con coincidencia exacta |
+| Element | Species with partial alignment | With exact match |
 |---|---|---|
-| Sitio del crRNA (28 nt) | 3447 | **5** |
-| Partidor directo | 20720 | **8567** |
-| Partidor reverso | 2253 | **7** |
+| crRNA site (28 nt) | 3,447 | **5** |
+| Forward primer | 20,720 | **8,567** |
+| Reverse primer | 2,253 | **7** |
 
-**El resultado que importa: tres especies llevan los tres elementos.**
+**The result that matters: three species carry all three elements.**
 
-> *Clostridioides difficile*, ***Asaccharospora irregularis*** y
+> *Clostridioides difficile*, ***Asaccharospora irregularis*** and
 > ***Romboutsia hominis***.
 
-Admitiendo un desajuste en cualquiera de los tres, se suman *Intestinibacter
-bartlettii*, *Peptacetobacter hiranonis* y *Peptacetobacter hominis*: **seis en
-total**. Todas son Peptostreptococcaceae, la familia de *C. difficile*, lo que
-era de esperar y confirma que el resultado no es un artefacto.
+Allowing one mismatch in any of the three adds *Intestinibacter bartlettii*,
+*Peptacetobacter hiranonis* and *Peptacetobacter hominis*: **six in total**. All
+are Peptostreptococcaceae, *C. difficile*'s own family, which was to be expected
+and confirms the result is not an artefact.
 
-**Por qué esto importa clínicamente.** *Romboutsia hominis* no es una bacteria
-ambiental cualquiera: es *"the first human gut-derived representative of the
-genus Romboutsia, isolated from ileostoma effluent"* (Gerritsen et al. 2018,
-doi:10.1099/ijsem.0.003012). Vive en el intestino humano, que es justo la muestra
-donde se busca *C. difficile*. Un crRNA que no la distingue no puede presentarse
-como confirmación de especie.
+**Why this matters clinically.** *Romboutsia hominis* is not just any
+environmental bacterium: it is *"the first human gut-derived representative of
+the genus Romboutsia, isolated from ileostoma effluent"* (Gerritsen et al. 2018,
+doi:10.1099/ijsem.0.003012). It lives in the human gut, which is precisely the
+sample where *C. difficile* is sought. A crRNA that does not distinguish it
+cannot be presented as species confirmation.
 
-**Consecuencia sobre el diseño.** Ninguna sobre el control en sí: sigue siendo
-válido y necesario como **control de la reacción**, y para esa función el
-resultado es inmejorable —el partidor directo cubre 8567 especies de 1491
-géneros, así que cualquier muestra fecal dará señal y una ausencia significa
-fallo de extracción o inhibición, no un negativo verdadero. Lo que se retira es
-la **segunda función** que D23 le atribuía.
+**Consequence for the design.** None for the control itself: it remains valid and
+necessary as a **reaction control**, and for that role the result could not be
+better — the forward primer covers 8,567 species from 1,491 genera, so any faecal
+sample will give signal and an absence means extraction failure or inhibition,
+not a true negative. What is withdrawn is the **second role** D23 attributed to
+it.
 
-**Y por qué eso no abre un hueco.** Porque la confirmación de especie ya está
-cubierta, y mejor, por **tpiA** (D28): un gen de copia única, marcador validado
-para este fin (Lemee et al. 2004, doi:10.1128/JCM.42.12.5710-5714.2004), con
-cobertura de 329/329 en el conjunto de diseño y 150/150 en la validación
-independiente. La función no se pierde; cambia de blanco a uno que sí la
-sostiene.
+**And why that leaves no gap.** Because species confirmation is already covered,
+and better, by **tpiA** (D28): a single-copy gene, a marker validated for this
+purpose (Lemee et al. 2004, doi:10.1128/JCM.42.12.5710-5714.2004), with coverage
+of 329/329 in the design set and 150/150 in the independent validation. The role
+is not lost; it moves to a target that can sustain it.
 
-**Lección de método.** El contraste se hizo porque la propia decisión que
-proponía el diseño anotó su punto débil en lugar de darlo por bueno. Conviene que
-las decisiones de este repositorio sigan declarando qué les falta comprobar.
+**Methodological lesson.** The check was carried out because the very decision
+proposing the design wrote down its weak point instead of assuming it was sound.
+The decisions in this repository should go on declaring what they have left to
+verify.
 
 ---
 
-## D34 — Cobertura por grupos de secuencia, no por clado
+## D34 — Coverage by sequence group, not by clade
 
-**Estado:** resuelta — comprobación añadida (módulo 16) y superada
+**Status:** settled — check added (module 16) and passed
 
-**El problema que plantea la literatura.** El módulo 02 agrupa los aislados por
-clado y el 06 diseña sobre el conjunto completo, pero ninguno responde una
-pregunta que dos trabajos de 2020 plantean expresamente para *tcdB*: si el sitio
-de cada crRNA cubre la diversidad real del gen, que **no sigue la filogenia de la
-cepa**.
+**The problem the literature raises.** Module 02 groups isolates by clade and
+module 06 designs over the complete set, but neither answers a question that two
+2020 papers raise expressly for *tcdB*: whether each crRNA's site covers the
+gene's real diversity, which **does not follow the strain's phylogeny**.
 
 Shen et al. (*Commun Biol* 3:347, doi:10.1038/s42003-020-1078-y, PMID 32620855)
-subtipifican TcdB sobre 3.269 genomas y concluyen que *"the distribution of TcdB
-subtypes was not completely aligned with the phylogeny of C. difficile"*, porque
-los genes *tcdB* *"not only frequently mutate, but also continuously transfer and
+subtype TcdB across 3,269 genomes and conclude that *"the distribution of TcdB
+subtypes was not completely aligned with the phylogeny of C. difficile"*, because
+*tcdB* genes *"not only frequently mutate, but also continuously transfer and
 exchange among C. difficile strains"*. Mansfield et al. (*PLoS Pathog*
-16:e1009181, doi:10.1371/journal.ppat.1009181, PMID 33370413), sobre 8.839
-genomas, describen que *"TcdB has diversified through extensive homologous
-recombination throughout its entire sequence"*, mientras que TcdA varía sobre
-todo en el número de repeticiones de su región C-terminal. Los mismos autores
-escriben que *"toxin sequence variation poses major challenges for the
-development of diagnostic assays"*, que es exactamente el riesgo que este
-pipeline tiene que descartar.
+16:e1009181, doi:10.1371/journal.ppat.1009181, PMID 33370413), over 8,839
+genomes, describe how *"TcdB has diversified through extensive homologous
+recombination throughout its entire sequence"*, whereas TcdA varies mainly in the
+number of repeats in its C-terminal region. The same authors write that *"toxin
+sequence variation poses major challenges for the development of diagnostic
+assays"*, which is exactly the risk this pipeline has to rule out.
 
-**La consecuencia concreta.** Seleccionar genomas por clado no garantiza haber
-cubierto la diversidad de *tcdB*. Una cobertura global del 99 % podría esconder
-un grupo de secuencia entero sin el sitio.
+**The concrete consequence.** Selecting genomes by clade does not guarantee that
+*tcdB*'s diversity has been covered. A global coverage of 99 % could hide an
+entire sequence group without the site.
 
-**Qué se añadió.** El módulo 16 agrupa los aislados por **identidad de
-nucleótidos del propio gen** —Jaccard de 21-meros ≥ 0,90, sin mirar la
-tipificación— y mide la cobertura del sitio dentro de cada grupo. Un grupo entero
-sin el sitio se avisa aunque sea pequeño, porque es un punto ciego y no un
-redondeo.
+**What was added.** Module 16 groups isolates by **nucleotide identity of the
+gene itself** — 21-mer Jaccard ≥ 0.90, without looking at the typing — and
+measures the site's coverage within each group. A whole group without the site is
+flagged however small it is, because it is a blind spot and not a rounding error.
 
-**Resultado:**
+**Result:**
 
-| Gen | Secuencias | Grupos | Grupos cubiertos por completo | Cobertura |
+| Gene | Sequences | Groups | Groups fully covered | Coverage |
 |---|---|---|---|---|
-| *tpiA* | 329 | 13 | **13/13** | 100,0 % |
-| *tcdC* | 269 | 6 | **6/6** | 100,0 % |
-| *tcdA* | 242 | 4 | **4/4** | 100,0 % |
-| *cdtB* | 112 | 4 | **4/4** | 100,0 % |
-| *cdtA* | 111 | 3 | **3/3** | 100,0 % |
-| *tcdB* | 274 | 8 | 6/8 | 99,3 % |
+| *tpiA* | 329 | 13 | **13/13** | 100.0 % |
+| *tcdC* | 269 | 6 | **6/6** | 100.0 % |
+| *tcdA* | 242 | 4 | **4/4** | 100.0 % |
+| *cdtB* | 112 | 4 | **4/4** | 100.0 % |
+| *cdtA* | 111 | 3 | **3/3** | 100.0 % |
+| *tcdB* | 274 | 8 | 6/8 | 99.3 % |
 
-Ningún punto ciego. En *tcdB*, que es el gen que la literatura señala como más
-recombinante, los dos grupos que fallan son **secuencias únicas**, no linajes: 272
-de 274 llevan el sitio. *tpiA* se reparte en trece grupos y los cubre todos, lo
-que refuerza su papel como marcador de especie (D28).
+No blind spots. In *tcdB*, the gene the literature singles out as the most
+recombinant, the two groups that fail are **singleton sequences**, not lineages:
+272 of 274 carry the site. *tpiA* spreads across thirteen groups and covers them
+all, which reinforces its role as species marker (D28).
 
-**Lo que este módulo no hace.** No reproduce ninguno de los dos esquemas de
-subtipos publicados, y conviene decir por qué. Son clasificaciones de
-**aminoácidos** y **no son intercambiables**: Shen define B1-B8 sobre 3.269
-genomas; Mansfield, B1-B12 sobre 8.839. Cualquier subtipo que se declare debe
-nombrar su esquema. Aquí se mide diversidad de **nucleótidos**, que es sobre lo
-que actúan el crRNA y los partidores, de modo que los grupos de este módulo no
-equivalen a subtipos y no deben presentarse como tales.
+**What this module does not do.** It does not reproduce either of the two
+published subtyping schemes, and it is worth saying why. They are **amino acid**
+classifications and **they are not interchangeable**: Shen defines B1-B8 over
+3,269 genomes; Mansfield, B1-B12 over 8,839. Any subtype declared must name its
+scheme. Here **nucleotide** diversity is measured, which is what the crRNA and the
+primers act on, so this module's groups are not equivalent to subtypes and must
+not be presented as such.
 
 ---
 
-## D35 — Calidad de los ensamblados: se audita, no se recorta
+## D35 — Assembly quality: audited, not trimmed
 
-**Estado:** resuelta — auditoría añadida al módulo 01, conjunto intacto
+**Status:** settled — audit added to module 01, set left intact
 
-**Qué se añadió y por qué.** NCBI Datasets publica, por ensamblado y sin coste
-alguno, dos métricas que hasta ahora el pipeline ignoraba: `checkm_info`
-—completeness y contamination, calculadas con CheckM v1.2.4 usando el conjunto de
-marcadores de la propia especie— y
-`average_nucleotide_identity.taxonomy_check_status`, que indica si la
-identificación taxonómica del ensamblado concuerda con su ANI frente a los
-genomas tipo. Se consultan ahora en el módulo 01 y se guardan en
-`calidad.tsv`. No hace falta instalar CheckM para tenerlas.
+**What was added and why.** NCBI Datasets publishes, per assembly and at no cost,
+two metrics the pipeline had been ignoring: `checkm_info` — completeness and
+contamination, computed with CheckM v1.2.4 using the species' own marker set —
+and `average_nucleotide_identity.taxonomy_check_status`, which says whether the
+assembly's taxonomic identification agrees with its ANI against the type genomes.
+They are now consulted in module 01 and stored in `calidad.tsv`. CheckM does not
+need to be installed to have them.
 
-**Lo que dicen del conjunto.** De los 329 ensamblados, **15 no pasarían un filtro
-habitual** (completeness < 95 %, contamination > 5 % o ANI distinto de `OK`).
-Entre ellos, cuatro tienen la comprobación taxonómica por ANI en **`Failed`**, lo
-que significa que su identificación como *C. difficile* es dudosa, y uno baja a
-**84,2 % de completeness**. La mediana del conjunto, en cambio, es buena:
-completeness 98,89 % y contamination 0,40 %.
+**What they say about the set.** Of the 329 assemblies, **15 would not pass a
+common filter** (completeness < 95 %, contamination > 5 %, or ANI other than
+`OK`). Among them, four have the ANI taxonomy check at **`Failed`**, meaning
+their identification as *C. difficile* is doubtful, and one drops to **84.2 %
+completeness**. The set's median, by contrast, is good: completeness 98.89 % and
+contamination 0.40 %.
 
-**La decisión: no se recorta el conjunto.** La razón no es comodidad, es que se
-midió el efecto y no hay ninguno:
+**The decision: the set is not trimmed.** The reason is not convenience; it is
+that the effect was measured and there is none:
 
-| Gen | Con los 329 | Excluyendo los dudosos |
+| Gene | With all 329 | Excluding the doubtful ones |
 |---|---|---|
 | *tpiA* | 329/329 | 316/316 |
 | *tcdC* | 269/269 | 264/264 |
@@ -1541,564 +1527,573 @@ midió el efecto y no hay ninguno:
 | *cdtA* | 111/111 | 108/108 |
 | *tcdB* | 272/274 | 266/267 |
 
-Ninguna cobertura cambia de forma apreciable. Y hay un argumento de fondo:
-recortar el conjunto **mejoraría las cifras sin hacerlas más ciertas**, porque
-reduce el denominador. Un ensamblado incompleto que *sí* lleva el sitio del
-crRNA es evidencia perfectamente válida de que ese sitio existe en esa cepa; la
-incompletitud solo puede hacer perder sitios, no inventarlos. Mantener el
-conjunto es, por tanto, el criterio conservador.
+No coverage changes appreciably. And there is a deeper argument: trimming the set
+**would improve the figures without making them truer**, because it shrinks the
+denominator. An incomplete assembly that *does* carry the crRNA site is perfectly
+valid evidence that the site exists in that strain; incompleteness can only lose
+sites, not invent them. Keeping the set is therefore the conservative choice.
 
-**Un detalle que la auditoría sí explica.** De los dos ensamblados de *tcdB* que
-no llevan el sitio del crRNA, **uno —`GCF_945861085.1`— es precisamente uno de
-los cuatro con ANI en `Failed`**. Es decir, parte del único fallo de cobertura
-del panel probablemente no es variación biológica de *C. difficile* sino un
-problema del ensamblado o de su identificación. La cifra honesta sigue siendo
-272/274, pero ahora se sabe qué hay detrás de los dos.
+**A detail the audit does explain.** Of the two *tcdB* assemblies lacking the
+crRNA site, **one — `GCF_945861085.1` — is precisely one of the four with ANI
+`Failed`**. In other words, part of the panel's single coverage failure is
+probably not biological variation in *C. difficile* but a problem with the
+assembly or its identification. The honest figure is still 272/274, but now it is
+known what lies behind the two.
 
-**Qué queda declarado.** Las métricas se publican en `calidad.tsv` para que quien
-revise el diseño pueda aplicar el filtro que prefiera y ver por sí mismo que las
-conclusiones no dependen de esa elección. Eso es preferible a tomar la decisión
-por él sin decírselo.
+**What is left declared.** The metrics are published in `calidad.tsv` so that
+whoever reviews the design can apply whatever filter they prefer and see for
+themselves that the conclusions do not depend on that choice. That is preferable
+to making the decision for them without saying so.
 
 ---
 
-## D36 — Composición de los partidores en un genoma al 28,9 % de GC
+## D36 — Primer composition in a genome at 28.9 % GC
 
-**Estado:** resuelta — se mide y se avisa; el panel no cambia, y se explica por
-qué
+**Status:** settled — measured and flagged; the panel does not change, and why is
+explained
 
-**El punto de partida.** Una revisión bibliográfica señaló dos cosas sobre los
-partidores de RPA en este organismo. La primera: **no existe fuente primaria que
-explique por qué la RPA falla en moldes ricos en AT**; las reglas que circulan
-—GC del 30 al 60 %, evitar por debajo del 30 %— son material de fabricante, no
-resultado publicado. La segunda, que sí es verificable y más útil: **ninguna de
-las herramientas de diseño de partidores RPA al uso filtra homopolímeros por
-defecto**, y en un genoma al 28,9 % de GC los tramos poli-A y poli-T son
-frecuentes.
+**Starting point.** A literature review pointed out two things about RPA primers
+in this organism. First: **there is no primary source explaining why RPA fails on
+AT-rich templates**; the rules in circulation — GC from 30 to 60 %, avoid below
+30 % — are manufacturer material, not published results. Second, which is
+verifiable and more useful: **none of the RPA primer design tools in common use
+filters homopolymers by default**, and in a genome at 28.9 % GC poly-A and poly-T
+stretches are frequent.
 
-**Qué hay en el panel.** Medido sobre la parte que hibrida, sin contar el
-promotor T7:
+**What is in the panel.** Measured over the hybridising part, not counting the T7
+promoter:
 
-| | Panel | Los 40 diseños |
+| | Panel | All 40 designs |
 |---|---|---|
-| Partidores por debajo del 30 % de GC | **4 de 12** | 35 de 40 diseños |
-| Con un homopolímero de 5 bases o más | **3 de 12** | 15 de 40 diseños |
-| Homopolímero más largo | 6 nt | — |
+| Primers below 30 % GC | **4 of 12** | 35 of 40 designs |
+| With a homopolymer of 5 bases or more | **3 of 12** | 15 of 40 designs |
+| Longest homopolymer | 6 nt | — |
 
-El partidor más expuesto es `cdtA_rv1`: 25,0 % de GC **y** un tramo de seis bases
-iguales.
+The most exposed primer is `cdtA_rv1`: 25.0 % GC **and** a run of six identical
+bases.
 
-**Por qué no se usa como filtro.** El umbral del pipeline ya era `[0.2, 0.7]`,
-más permisivo que el de los fabricantes (0,30) y que el del propio ADAPT (0,35).
-Subirlo al 30 % dejaría sin partidores a buena parte de un genoma que está al
-28,9 %: sería exigir al diseño una composición que el organismo no tiene. Lo que
-se hizo fue medirlo, avisarlo y usarlo como desempate.
+**Why it is not used as a filter.** The pipeline's threshold was already
+`[0.2, 0.7]`, more permissive than the manufacturers' (0.30) and than ADAPT's own
+(0.35). Raising it to 30 % would leave much of a genome that sits at 28.9 %
+without primers: it would demand of the design a composition the organism does
+not have. What was done instead was to measure it, warn about it and use it as a
+tie-breaker.
 
-**Dónde va el desempate, y por qué ahí.** Por delante del plegado del crRNA, lo
-que puede parecer contraintuitivo y tiene una razón concreta: el plegado predicho
-corresponde al **RNA libre**, y la enzima impone su propia conformación al repeat
-al unirlo, de modo que una predicción mala puede no tener consecuencia alguna. La
-amplificación por RPA, en cambio, ocurre **sin ninguna proteína que corrija** un
-partidor al 25 % de GC o con seis bases iguales seguidas. Y por detrás de
-cobertura y margen, que es lo que decide el resultado.
+**Where the tie-breaker goes, and why there.** Ahead of crRNA folding, which may
+look counter-intuitive and has a concrete reason: the predicted folding
+corresponds to **free RNA**, and the enzyme imposes its own conformation on the
+repeat when it binds it, so a poor prediction may have no consequence at all. RPA
+amplification, by contrast, happens **with no protein to correct** a primer at
+25 % GC or with six identical bases in a row. And behind coverage and margin,
+which are what decide the outcome.
 
-**El panel no cambia, y el motivo es el correcto.** Existen alternativas de
-composición perfecta, pero todas pierden en un criterio superior:
+> **Later correction (D47).** That ordering was right against folding as D24
+> treats it, but it had been placed ahead of the repeat's hairpin as well, which
+> is a different matter: the hairpin is the element the enzyme recognises to load
+> the guide. Folding now goes ahead of composition.
 
-| Gen | Elegido | Alternativa mejor compuesta | Por qué pierde |
+**The panel does not change, and for the right reason.** Alternatives with
+perfect composition exist, but every one of them loses on a higher criterion:
+
+| Gene | Chosen | Better-composed alternative | Why it loses |
 |---|---|---|---|
-| *cdtA* | r2: 111/111, margen 8 | r4: 0 GC bajos, homopolímero 4 | 110/111: un genoma menos |
-| *cdtB* | r1: 112/112, margen 10 | r7: composición perfecta | margen 6 frente a 10 |
-| *tcdA* | r3: 242/242, margen 10 | r8 | 178/242 |
-| *tcdB* | r3: 272/274, margen 3 | r2 | 74/274 |
-| *tcdC*, *tpiA* | — | ninguna | — |
+| *cdtA* | r2: 111/111, margin 8 | r4: no low GC, homopolymer 4 | 110/111: one genome fewer |
+| *cdtB* | r1: 112/112, margin 10 | r7: perfect composition | margin 6 against 10 |
+| *tcdA* | r3: 242/242, margin 10 | r8 | 178/242 |
+| *tcdB* | r3: 272/274, margin 3 | r2 | 74/274 |
+| *tcdC*, *tpiA* | — | none | — |
 
-Sacrificar cobertura o margen de especificidad por la composición de un partidor
-sería un mal negocio, y el orden de criterios lo impide. El caso de *cdtA* es el
-único discutible: se acepta un homopolímero de seis bases a cambio de **un solo
-genoma** de cobertura. Queda anotado por si el laboratorio prefiere la otra
-opción, que es una decisión legítima.
+Trading coverage or specificity margin for a primer's composition would be a poor
+bargain, and the ordering of criteria prevents it. *cdtA* is the only arguable
+case: a six-base homopolymer is accepted in exchange for **a single genome** of
+coverage. It is noted here in case the laboratory prefers the other option, which
+is a legitimate decision.
 
-**Lo que esto aporta, siendo exactos.** No un panel distinto, sino que quien
-encargue los oligos sepa de antemano cuáles son los cuatro partidores que caen
-por debajo de la recomendación del fabricante y cuál lleva el tramo largo. Si
-alguno falla en el piloto, el primer sospechoso ya está señalado y no habrá que
-buscarlo.
+**What this contributes, to be exact.** Not a different panel, but that whoever
+orders the oligos knows in advance which four primers fall below the
+manufacturer's recommendation and which one carries the long run. If any of them
+fails in the pilot, the first suspect is already identified and will not have to
+be hunted for.
+
+---
+
+## D37 — If UHGG is ever used as the exclusion database, it has to be pruned
+
+**Status:** noted in advance; does not affect the current pipeline
+
+**Why this is written now.** The current exclusion database is 29 hand-picked
+species, listed under `exclusion_species` in the configuration file, and an
+obvious improvement is to replace it with a human gut microbiota catalogue. The
+natural candidate is **UHGG**, from MGnify: version 2.0.2 offers 4,744 species
+representatives, a manageable size. Before doing that, one thing has to be known
+that is not obvious.
+
+**The trap.** **UHGG contains *Clostridioides difficile***. There are two
+clusters:
+
+- `MGYG000002369` — *s__Clostridioides difficile*, 377 genomes
+- `MGYG000002370` — *s__Clostridioides difficile_A*, the second species GTDB
+  splits the taxon into
+
+Using it as-is as an exclusion database would make **every** guide in the panel
+look non-specific, because they would be hitting their own target. The failure
+would not raise an error: it would give a clean, wrong result, which is the worst
+kind of failure. **Both** clusters have to be removed, not just the first.
+
+**What else is worth doing.** Exclusion should **vary by target gene**, because
+the dangerous organisms are not the same ones:
+
+- For the toxin genes, what matters are the carriers of homologues of the large
+  clostridial toxins — *Paeniclostridium sordellii* (TcsL, TcsH), *Clostridium
+  perfringens* (iota toxin), *Clostridium novyi* (TcnA) — which are
+  taxonomically distant but carry the closest nucleotide homologues. All three
+  are already in the current database, and module 08 detects precisely
+  *P. sordellii* against *tcdB*, confirming that the current panel points where
+  it should.
+- For ribosomal targets the taxonomic neighbours rule, and for that module 15
+  already uses NCBI's 27,657 type strains, a better instrument than UHGG.
+
+**Current status.** No migration has been made. The 29-species database covers
+the two categories the literature points to and the panel passes its checks. This
+decision exists so that, the day it is expanded, the pruning is not forgotten.
 
 ---
 
-## D37 — Si algún día se usa UHGG como base de exclusión, hay que podarla
+## D38 — Validation against all of RefSeq: three measurement errors and a better panel
 
-**Estado:** anotada por adelantado; no afecta al pipeline actual
+**Status:** applied — module 17; the panel changes in three genes and its failures
+are halved
 
-**Por qué se escribe esto ahora.** La base de exclusión actual son 29 especies
-elegidas a mano, listadas en `exclusion_species` del fichero de configuración, y
-una mejora evidente es sustituirla por un catálogo de
-microbiota intestinal humana. El candidato natural es **UHGG**, de MGnify: la
-versión 2.0.2 ofrece 4.744 representantes de especie, que es un tamaño manejable.
-Antes de hacerlo hay que saber una cosa que no es obvia.
+**Starting point.** The pipeline designed on 329 genomes and validated on 150
+more. Of the species' 38,624 public assemblies it was using 1 %.
 
-**La trampa.** **UHGG contiene *Clostridioides difficile***. Hay dos clústeres:
+**Which set, and why not all 38,624.** Of those, **34,455 are contigs**:
+fragmented surveillance assemblies in which a gene can be split across two.
+Counting them as design failures would attribute an assembly defect to the crRNA.
+The right set is **RefSeq**: 3,547 curated assemblies, of which **3,514 pass** the
+quality filter (completeness ≥ 95 %, contamination ≤ 5 %, ANI taxonomy check
+correct). Discounting those already used leaves **3,207 new genomes**, ten times
+the design set.
 
-- `MGYG000002369` — *s__Clostridioides difficile*, 377 genomas
-- `MGYG000002370` — *s__Clostridioides difficile_A*, la segunda especie en que
-  GTDB divide el taxón
+**The measurement needs no annotation** — searching for the site on both strands
+is enough — but it does need a correct denominator, and that is where the
+difficulty lay. A genome may give no signal because **the gene is not there** —
+non-toxigenic strain, or no binary locus — which is not a failure, or because
+**the gene is there and the site has changed**, which is. Separating the two
+properly took three attempts, and it is worth writing down why, because all three
+versions gave plausible results and two were false.
 
-Usarla tal cual como base de exclusión haría que **todas** las guías del panel
-parecieran inespecíficas, porque estarían acertando sobre su propio blanco. El
-fallo no daría error: daría un resultado limpio y equivocado, que es la peor
-clase de fallo. Hay que eliminar **los dos** clústeres, no solo el primero.
+**Error 1: each design measured against its own denominator.** The first version
+took the gene to be present if the design being measured found its site or its
+primer. That way each design is measured against a different denominator, and the
+one favoured is precisely the one that recognises fewest genomes, because the
+ones it misses do not enter its denominator instead of counting as failures.
+Under that method *cdtB* r6 gave **100.00 %** and looked like the gene's best.
+With a common denominator it has four failures and there are six better designs.
 
-**Lo que además conviene hacer.** La exclusión debería **cambiar según el gen
-blanco**, porque los organismos peligrosos no son los mismos:
+**Error 2: union of probes.** The second version took the gene to be present if
+**any** design of the gene found it. One design whose site appears outside the
+gene is then enough to inflate every other design's denominator, and with *cdtB*
+that happens: its r10 design hits in 92 % of genomes when binary toxin is present
+in a quarter of strains. Result: coverages of 31 % in correct designs.
 
-- Para los genes de toxina, los que importan son los portadores de homólogos de
-  las toxinas clostridiales grandes —*Paeniclostridium sordellii* (TcsL, TcsH),
-  *Clostridium perfringens* (toxina iota), *Clostridium novyi* (TcnA)—, que son
-  taxonómicamente lejanos pero llevan los homólogos de nucleótido más próximos.
-  Los tres están ya en la base actual, y el módulo 08 detecta precisamente a
-  *P. sordellii* frente a *tcdB*, lo que confirma que el panel actual apunta
-  donde debe.
-- Para blancos ribosómicos mandan los vecinos taxonómicos, y para eso el módulo
-  15 ya usa las 27.657 cepas tipo de NCBI, que es mejor instrumento que UHGG.
+**Error 3: the majority rule, and a primer counted ten times.** The third version
+required a majority of the probes, with two defects. With two candidates,
+"majority" amounts to unanimity, which is why *tpiA* — housekeeping, present in
+almost every strain — came out absent in 291 genomes. And the fallback to the
+primer when no site appears counted **one vote per candidate**, when all
+candidates of a gene share the panel's primer: ten votes at once, enough to
+declare present a gene for which not a single site appears. That inflated *cdtB*'s
+denominator by 65 genomes. It was checked by downloading them: **65 of 67 have no
+*cdtA* or *cdtB* site at all**, that is, they do not carry the binary locus.
 
-**Estado actual.** No se ha migrado. La base de 29 especies cubre las dos
-categorías que la literatura señala y el panel pasa sus comprobaciones. Esta
-decisión existe para que, el día que se amplíe, la poda no se olvide.
+**The criterion that remained.** The gene is present if **at least a third** of
+the gene's probes find it, never fewer than one, and the fallback to the primer
+counts **once**. It is robust at both extremes: it neither demands unanimity with
+few candidates nor lets one anomalous design decide for the rest. The check that
+it works is that *cdtA* and *cdtB*, which sit in the same locus, now give almost
+equal denominators — 725 and 730 — where before they differed by 70.
 
----
-## D38 — Validación contra todo RefSeq: tres errores de medida y un panel mejor
+**The resulting panel, and what changes:**
 
-**Estado:** aplicada — módulo 17; el panel cambia en tres genes y sus fallos se
-reducen a la mitad
-
-**El punto de partida.** El pipeline diseñaba sobre 329 genomas y validaba sobre
-150 más. De los 38.624 ensamblados públicos de la especie estaba usando el 1 %.
-
-**Qué conjunto, y por qué no los 38.624.** De esos, **34.455 son contigs**:
-ensamblados de vigilancia fragmentados, en los que un gen puede quedar partido
-entre dos. Contarlos como fallo del diseño sería atribuir al crRNA un defecto del
-ensamblado. El conjunto correcto es **RefSeq**: 3.547 ensamblados curados, de los
-que **3.514 pasan** el filtro de calidad (completitud ≥ 95 %, contaminación
-≤ 5 %, verificación taxonómica por ANI correcta). Descontando los ya usados
-quedan **3.207 genomas nuevos**, diez veces el conjunto de diseño.
-
-**La medición no necesita anotación**, basta buscar el sitio en las dos hebras,
-pero sí necesita un denominador correcto, y ahí estuvo la dificultad. Un genoma
-puede no dar señal porque **el gen no está** —cepa no toxigénica, o sin el locus
-binario—, que no es un fallo, o porque **el gen está y el sitio cambió**, que sí
-lo es. Separarlos bien costó tres intentos, y conviene dejar escrito por qué,
-porque las tres versiones daban resultados plausibles y dos eran falsas.
-
-**Error 1: cada diseño medido contra su propio denominador.** La primera versión
-daba por presente el gen si el diseño que se estaba midiendo encontraba su sitio
-o su partidor. Así cada diseño se mide contra un denominador distinto, y sale
-favorecido precisamente el que menos genomas reconoce, porque los que no
-reconoce no entran en su denominador en lugar de contar como fallo. Con ese
-método *cdtB* r6 daba **100,00 %** y parecía el mejor del gen. Con denominador
-común tiene cuatro fallos y hay seis diseños mejores.
-
-**Error 2: unión de sondas.** La segunda versión tomaba el gen por presente si
-**cualquier** diseño del gen lo encontraba. Basta entonces un diseño cuyo sitio
-aparezca fuera del gen para inflar el denominador de todos los demás, y con
-*cdtB* ocurre: su diseño r10 acierta en el 92 % de los genomas cuando la toxina
-binaria está en una cuarta parte de las cepas. Resultado: coberturas del 31 % en
-diseños correctos.
-
-**Error 3: la mayoría, y un partidor contado diez veces.** La tercera versión
-pedía mayoría de las sondas, con dos defectos. Con dos candidatos, «mayoría»
-equivale a unanimidad, y por eso *tpiA* —housekeeping, presente en casi todas las
-cepas— salía ausente en 291 genomas. Y el recurso al partidor cuando ningún sitio
-aparece contaba **un voto por candidato**, cuando todos los candidatos de un gen
-comparten el partidor del panel: diez votos de golpe, suficientes para declarar
-presente un gen del que no aparece ni un solo sitio. Eso inflaba el denominador
-de *cdtB* en 65 genomas. Se comprobó descargándolos: **65 de 67 no tienen ningún
-sitio de *cdtA* ni de *cdtB***, es decir, no llevan el locus binario.
-
-**El criterio que quedó.** El gen está si lo encuentran **al menos un tercio** de
-las sondas del gen, nunca menos de una, y el recurso al partidor cuenta **una
-vez**. Es robusto a los dos extremos: ni exige unanimidad con pocos candidatos,
-ni deja que un diseño anómalo decida por los demás. La comprobación de que
-funciona es que *cdtA* y *cdtB*, que van en el mismo locus, dan ahora
-denominadores casi iguales —725 y 730— cuando antes diferían en 70.
-
-**El panel resultante, y lo que cambia:**
-
-| Gen | Antes | Fallos | Horquilla | | Ahora | Fallos | Horquilla | Margen |
+| Gene | Before | Failures | Hairpin | | Now | Failures | Hairpin | Margin |
 |---|---|---|---|---|---|---|---|---|
-| *cdtA* | r2 | 2 | 0,444 | → | **r5** | **0** | **1,000** | 5 |
-| *cdtB* | r1 | 27 | 1,000 | → | **r7** | **2** | 1,000 | 6 |
-| *tcdB* | r3 | 58 | 1,000 | → | **r7** | **38** | 1,000 | 3 |
-| *tcdA* | r3 | 2 | 1,000 | = | r3 | 2 | 1,000 | 10 |
-| *tcdC* | r2 | 5 | 1,000 | = | r2 | 5 | 1,000 | 8 |
-| *tpiA* | r1 | 0 | 1,000 | = | r1 | 0 | 1,000 | 6 |
+| *cdtA* | r2 | 2 | 0.444 | → | **r5** | **0** | **1.000** | 5 |
+| *cdtB* | r1 | 27 | 1.000 | → | **r7** | **2** | 1.000 | 6 |
+| *tcdB* | r3 | 58 | 1.000 | → | **r7** | **38** | 1.000 | 3 |
+| *tcdA* | r3 | 2 | 1.000 | = | r3 | 2 | 1.000 | 10 |
+| *tcdC* | r2 | 5 | 1.000 | = | r2 | 5 | 1.000 | 8 |
+| *tpiA* | r1 | 0 | 1.000 | = | r1 | 0 | 1.000 | 6 |
 
-**Los fallos del panel pasan de 94 a 47**, y las seis horquillas quedan intactas,
-cuando antes la de *cdtA* estaba degradada a 0,444.
+**The panel's failures drop from 94 to 47**, and all six hairpins are intact,
+where *cdtA*'s had been degraded to 0.444.
 
-**Un ajuste del criterio de selección, con fundamento.** La cobertura a escala
-entra por delante de todo lo demás, en tramos de medio punto para que una
-diferencia de uno o dos genomas no sacrifique especificidad. Y el margen de
-especificidad se **satura en 5**: por encima de cuatro o cinco desajustes ningún
-modelo publicado de Cas13a distingue nada —Gootenberg demuestra discriminación
-con dos, uno sintético y uno natural, y el modelo de Leski se entrena sobre cero
-a cuatro—, de modo que un margen de 9 no es mejor que uno de 8 en ningún sentido
-medible. Tratarlos como distintos hacía que una unidad de holgura sobrante
-pesara más que un homopolímero de cinco bases en un partidor, que sí tiene efecto
-conocido. Con la saturación, *cdtB* elige r7, el único diseño del gen con
-composición de partidores impecable: ninguno por debajo del 30 % de GC y ningún
-tramo de más de tres bases iguales.
+**An adjustment to the selection criterion, with reasons.** Coverage at scale
+enters ahead of everything else, in half-point bands so that a difference of one
+or two genomes does not sacrifice specificity. And the specificity margin
+**saturates at 5**: above four or five mismatches no published Cas13a model
+distinguishes anything — Gootenberg demonstrates discrimination with two, one
+synthetic and one natural, and Leski's model is trained over zero to four — so a
+margin of 9 is not better than one of 8 in any measurable sense. Treating them as
+different made one surplus unit of slack weigh more than a five-base homopolymer
+in a primer, which does have a known effect. With saturation, *cdtB* picks r7,
+the only design of the gene with impeccable primer composition: none below 30 %
+GC and no run of more than three identical bases.
 
-**Un fallo del pipeline que esto destapó.** Al entrar en el panel un diseño con
-**dos variantes de partidor reverso** —que difieren en un nucleótido, porque la
-población tiene las dos—, el módulo 12 declaró inválido el molde sintético de
-*tcdB*. No lo era: el molde se construye de una cepa, que lleva una de las dos, y
-el módulo comprobaba siempre la primera. Ahora exige que **alguna** esté
-completa. El fallo llevaba ahí desde el principio, sin manifestarse porque ningún
-diseño del panel anterior tenía más de una variante.
+**A pipeline bug this uncovered.** When a design with **two reverse primer
+variants** entered the panel — differing by one nucleotide, because the
+population carries both — module 12 declared *tcdB*'s synthetic template invalid.
+It was not: the template is built from one strain, which carries one of the two,
+and the module always checked the first. It now requires that **some** variant be
+complete. The bug had been there from the start, without showing itself because
+no design in the earlier panel had more than one variant.
 
-**Estado.** 6 crRNA de 64 nt, todos con la repetición directa; 13 partidores
-—uno más, por la segunda variante de *tcdB*—; 10 moldes sin fallos; 31 pruebas en
-verde.
-
+**Status.** 6 crRNA of 64 nt, all with the direct repeat; 13 primers — one more,
+because of *tcdB*'s second variant; 10 templates with no failures; 31 tests
+green.
 
 ---
 
-## D39 — Un mismo error, tres veces: una sonda no basta como evidencia
+## D39 — The same error three times: one probe is not evidence enough
 
-**Estado:** corregido en los módulos 12, 14 y 17
+**Status:** fixed in modules 12, 14 and 17
 
-**El patrón.** Al llevar la validación a escala apareció tres veces el mismo
-error, con tres disfraces, y conviene dejarlo escrito porque es fácil de repetir
-y no da ningún síntoma: **decidir un hecho biológico con una sola sonda**.
+**The pattern.** Taking validation to scale turned up the same error three times
+in three disguises, and it is worth writing down because it is easy to repeat and
+gives no symptom: **deciding a biological fact with a single probe**.
 
-| Dónde | Qué se decidía con una sonda | Qué salía mal |
+| Where | What was decided with one probe | What went wrong |
 |---|---|---|
-| Módulo 12 | si el molde sintético contiene el partidor | declaraba inválido un molde correcto, porque comprobaba solo la primera de las dos variantes del partidor y la cepa del molde lleva la otra |
-| Módulo 14 | si un ensamblado lleva el gen | una de las cuatro anclas de *cdtA* aparece en 111 de los 150 ensamblados cuando el gen está en 40, y por sí sola metía 71 genomas sin el gen en el denominador: la cifra caía de 1,000 a 0,36 |
-| Módulo 17 | si un genoma lleva el gen | el recurso al partidor contaba un voto por cada candidato cuando todos comparten el mismo, y diez votos de golpe daban por presente un gen del que no aparece ni un solo sitio: 65 genomas sin locus binario contados como fallos de *cdtB* |
+| Module 12 | whether the synthetic template contains the primer | it declared a correct template invalid, because it checked only the first of the primer's two variants and the template's strain carries the other |
+| Module 14 | whether an assembly carries the gene | one of *cdtA*'s four anchors appears in 111 of the 150 assemblies when the gene is present in 40, and on its own it put 71 genomes without the gene into the denominator: the figure fell from 1.000 to 0.36 |
+| Module 17 | whether a genome carries the gene | the fallback to the primer counted one vote per candidate when they all share the same one, and ten votes at once declared present a gene for which not a single site appears: 65 genomes without the binary locus counted as *cdtB* failures |
 
-**Por qué no se ve.** En los tres casos el resultado es plausible. Un molde que
-«falla» una comprobación, una cobertura de 0,36 en un gen accesorio, un gen
-accesorio presente en más cepas de lo esperado: ninguna de las tres cifras grita
-que algo va mal. La primera versión de la medida a escala llegó incluso a dar
-**100,00 %** a un diseño que, medido bien, es el séptimo de diez de su gen.
+**Why it is invisible.** In all three cases the result is plausible. A template
+that "fails" a check, a coverage of 0.36 in an accessory gene, an accessory gene
+present in more strains than expected: none of the three figures shouts that
+something is wrong. The first version of the measurement at scale even gave
+**100.00 %** to a design that, measured properly, is seventh of ten in its gene.
 
-**La regla que queda.** Donde se decide si algo está presente, se exige
-**concurrencia**: dos anclas en el módulo 14, un tercio de las sondas en el 17,
-cualquiera de las variantes en el 12. Y los oligos del propio diseño no sirven
-como evidencia de que el gen está, porque un tramo de 30 nt puede aparecer fuera
-de su gen y porque hace la medida circular.
+**The rule that remains.** Wherever presence is decided, **concurrence** is
+required: two anchors in module 14, a third of the probes in module 17, any of
+the variants in module 12. And the design's own oligos do not count as evidence
+that the gene is there, because a 30 nt stretch can appear outside its gene and
+because it makes the measurement circular.
 
-**Cómo se comprueba que ahora está bien.** Tres contrastes, ninguno de ellos
-basado en la propia medida:
+**How it is checked that it is now right.** Three contrasts, none of them based on
+the measurement itself:
 
-- *cdtA* y *cdtB* van en el mismo locus, de modo que sus denominadores deben ser
-  casi iguales: lo son, 725 y 730, cuando antes diferían en setenta.
-- La toxina binaria debe aparecer en torno a una cuarta parte de las cepas: sale
-  en el 23 % de los ensamblados de RefSeq y en 40 de los 150 del holdout.
-- *tpiA* es housekeeping y debe estar en prácticamente todos: 3.198 de 3.207.
+- *cdtA* and *cdtB* sit in the same locus, so their denominators should be almost
+  equal: they are, 725 and 730, where before they differed by seventy.
+- Binary toxin should appear in roughly a quarter of strains: it comes out in
+  23 % of the RefSeq assemblies and in 40 of the 150 in the holdout.
+- *tpiA* is housekeeping and should be in practically all of them: 3,198 of
+  3,207.
 
-**Efecto sobre las cifras publicadas.** El holdout pasa a 1,000 en cinco de los
-seis genes y 0,992 en *tcdB*, y el amplicón de *tcdB* pasa de encontrarse en 0 de
-los 150 ensamblados a encontrarse en 127, que era el mismo error del separador
-corregido en el módulo 12.
+**Effect on the published figures.** The holdout becomes 1.000 in five of the six
+genes and 0.992 in *tcdB*, and *tcdB*'s amplicon goes from being found in 0 of the
+150 assemblies to being found in 127 — the same separator bug fixed in module 12.
 
 ---
 
-## D40 — El crRNA discriminante, medido con el segundo modelo de LwaCas13a
+## D40 — The discriminating crRNA, measured with the second LwaCas13a model
 
-**Estado:** aplicada — el módulo 10 reporta los descriptores; el diseño no cambia
+**Status:** applied — module 10 reports the descriptors; the design does not
+change
 
-**Por qué este modelo y no otro.** Solo existen dos modelos de actividad
-entrenados sobre **LwaCas13a**, que es la enzima de este ensayo: el de ADAPT, que
-el pipeline ya usa para diseñar, y el de Leski et al. 2023, un clasificador
-RuleFit de 95 % de exactitud y AUC 0,97 sobre actividad colateral
-(doi:10.1038/s41598-023-33494-4, PMID 37081092). Todo lo demás que circula
-—cas13design, TIGER, DeepCas13— está entrenado sobre **RfxCas13d**, que es otro
-ortólogo, y no sirve aquí.
+**Why this model and not another.** Only two activity models trained on
+**LwaCas13a**, the enzyme in this assay, exist: ADAPT's, which the pipeline
+already uses for design, and Leski et al. 2023's, a RuleFit classifier with 95 %
+accuracy and AUC 0.97 over collateral activity (doi:10.1038/s41598-023-33494-4,
+PMID 37081092). Everything else in circulation — cas13design, TIGER, DeepCas13 —
+is trained on **RfxCas13d**, a different orthologue, and does not apply here.
 
-**Qué mide ese modelo.** Según el trabajo, los descriptores que más pesan en que
-un par guía-blanco dé señal son, por orden: el **número de desajustes**; el
-**rango intercuartílico de sus posiciones**, donde 14 significa reparto uniforme
-a lo largo del spacer y apartarse de 14 significa que están agrupados; la
-**posición del desajuste más cercano al extremo 5'**; y la **identidad del
-nucleótido en el primer sitio flanqueante del protoespaciador**.
+**What that model measures.** According to the paper, the descriptors that weigh
+most on whether a guide-target pair gives signal are, in order: the **number of
+mismatches**; the **interquartile range of their positions**, where 14 means an
+even spread along the spacer and departing from 14 means they are clustered; the
+**position of the mismatch closest to the 5' end**; and the **identity of the
+nucleotide at the first protospacer flanking site**.
 
-**El crRNA discriminante de *tcdC*, medido así:**
+**The *tcdC* discriminating crRNA, measured this way:**
 
-| | Frente a su propio alelo (RT027) | Frente al otro alelo |
+| | Against its own allele (RT027) | Against the other allele |
 |---|---|---|
-| Desajustes | 1, el sintético | 2 |
-| Posición del más 5' | 5 | 3 |
-| Distancia entre extremos | — | 2 |
-| IQR | — | **1,0**, frente a 14 |
+| Mismatches | 1, the synthetic one | 2 |
+| Position of the most 5' one | 5 | 3 |
+| Distance between extremes | — | 2 |
+| IQR | — | **1.0**, against 14 |
 | PFS #1 | A | A |
 
-El PFS es favorable: LwaCas13a prefiere que ese nucleótido no sea G. Y no hay
-tres desajustes seguidos en la región semilla, configuración con la que, en ese
-trabajo, **ningún par dio señal positiva**.
+The PFS is favourable: LwaCas13a prefers that nucleotide not to be G. And there
+are no three consecutive mismatches in the seed region, a configuration with
+which, in that work, **no pair gave positive signal**.
 
-**El hallazgo que importa.** El trabajo sitúa las regiones del spacer que más
-pesan, y una de ellas es la **5-8**, que identifica como *"the HEPN-nuclease
-switch 5-8 region responsible for inducing collateral RNase activity"*. El
-desajuste sintético de este diseño está en la **posición 5**, es decir, dentro de
-ese interruptor.
+**The finding that matters.** The paper locates the spacer regions that weigh
+most, and one of them is **5-8**, which it identifies as *"the HEPN-nuclease
+switch 5-8 region responsible for inducing collateral RNase activity"*. This
+design's synthetic mismatch is at **position 5**, that is, inside that switch.
 
-Eso no contradice la regla de Gootenberg que lo puso ahí (D10): la explica. La
-posición 5 funciona para discriminar precisamente porque toca el mecanismo que
-genera la señal, de modo que un desajuste la rebaja y dos la suprimen. Pero tiene
-una consecuencia que conviene tener escrita antes del experimento: **el diseño
-rebaja también la señal de su propio blanco**, no solo la del alelo que quiere
-excluir. Cuánto, no lo dice ningún cálculo. Si en el piloto la señal del RT027
-resulta demasiado baja, el primer parámetro que conviene mover es la posición del
-desajuste sintético, hacia fuera de la región 5-8 y sin entrar en la semilla
-central 8-16.
+That does not contradict the Gootenberg rule that put it there (D10): it explains
+it. Position 5 works for discrimination precisely because it touches the
+mechanism that generates the signal, so that one mismatch lowers it and two
+suppress it. But it has a consequence worth writing down before the experiment:
+**the design also lowers the signal of its own target**, not only that of the
+allele it means to exclude. By how much, no calculation says. If RT027's signal
+turns out too low in the pilot, the first parameter worth moving is the position
+of the synthetic mismatch, outwards from region 5-8 and without entering the
+central seed 8-16.
 
-**Lo que no se hace, y por qué.** No se predice actividad con este modelo. Está
-entrenado sobre un virus —Lassa—, igual que el de ADAPT, y no se publica en forma
-directamente utilizable. Lo que el módulo hace es dejar escritos los descriptores
-con los que se mediría y avisar de en qué regiones críticas caen los desajustes,
-que es información accionable sin fingir una predicción que no se tiene.
-
----
-
-## D41 — Amplificación in silico: lo que el análisis oligo a oligo no ve
-
-**Estado:** aplicada — módulo 18; aparece un amplicón inespecífico real y se
-demuestra que no daría señal
-
-**El hueco.** El módulo 08 comprueba que **cada oligo por separado** no se
-parezca a nada de la base de exclusión, y el panel lo pasaba. Pero una RPA no
-amplifica por un oligo: amplifica cuando **dos** caen en el mismo molde,
-enfrentados y a una distancia que la polimerasa recorre. Dos oligos que
-individualmente parecen inocuos pueden formar entre ellos un amplicón en un
-organismo que no es el blanco, y esa comprobación no estaba.
-
-**Por qué no se usa isPcr.** Es la herramienta habitual —la emplea PathoGD, por
-ejemplo— y no está disponible en los canales de conda de este entorno, pero el
-motivo de fondo es otro: **isPcr simula una PCR**. Exige coincidencia casi exacta
-en el extremo 3' porque es lo que la Taq necesita para extender. La RPA trabaja
-con recombinasa, tolera más desajustes y no depende de esa coincidencia terminal,
-de modo que isPcr daría una respuesta optimista. El módulo usa BLAST con umbral
-laxo —80 % de identidad sobre al menos tres cuartos del oligo— e impone después
-las condiciones geométricas, que es lo que la reacción exige de verdad:
-orientación convergente y menos de 1.000 nt entre los dos sitios, el límite que
-el fichero de configuración ya fijaba para amplicones espurios.
-
-**Lo que encuentra.** De los 13 partidores del panel, 21 sitios en 12 secuencias
-de la base de exclusión, y **un amplicón posible**: los dos partidores del
-marcador de especie amplificarían 92 nt en *Romboutsia ilealis* con un 96,9 % de
-identidad. Ese organismo está en la base de exclusión precisamente por ser un
-comensal intestinal, y el módulo 08 no lo detectaba porque ninguno de los dos
-oligos, por separado, pasa su umbral.
-
-**Por qué no invalida el panel, y cómo se comprueba.** Un falso positivo necesita
-que fallen **las dos capas**: que la RPA amplifique y que el crRNA reconozca lo
-amplificado. El módulo mide la segunda, en vez de suponerla: el sitio del crRNA
-tiene **5 desajustes** en ese organismo, repartidos a lo largo de las 28
-posiciones y no agrupados en un extremo. Con cinco desajustes Cas13a no corta
-—la discriminación descrita por Gootenberg opera con uno o dos, y el modelo de
-Leski se entrena sobre cero a cuatro—, de modo que **la reacción amplificaría sin
-dar señal**.
-
-Lo que sí implica, y queda anotado para el piloto: si *R. ilealis* es abundante
-en una muestra fecal, **consumiría partidores del control de especie** sin
-producir señal, lo que puede rebajar su sensibilidad justo en las muestras más
-cargadas. Es un efecto de competencia, no de especificidad, y se detecta en el
-piloto comparando la señal del control entre muestras.
-
-**Dímeros.** Se evalúan los 91 pares de oligos del panel con primer3, el oligo
-consigo mismo incluido. El más estable es un partidor consigo mismo, con ΔG de
-−9,68 kcal/mol y Tm de 32,6 °C. **No se descarta ninguno**: las reglas de ΔG que
-circulan son de PCR y no hay umbral validado para RPA, que trabaja a 37-42 °C con
-proteínas de unión a hebra simple que alteran por completo el equilibrio. Lo que
-el módulo hace es ordenarlos y nombrar los más estables, para que el laboratorio
-sepa cuál mirar primero si una reacción da señal sin molde.
+**What is not done, and why.** Activity is not predicted with this model. It is
+trained on a virus — Lassa — just as ADAPT's is, and it is not published in
+directly usable form. What the module does is write down the descriptors it would
+be measured with and warn which critical regions the mismatches fall in, which is
+actionable information without faking a prediction we do not have.
 
 ---
 
-## D42 — Parálogos: la pregunta de pangenoma que este panel necesitaba
+## D41 — In silico amplification: what oligo-by-oligo analysis does not see
 
-**Estado:** aplicada — módulo 19; se mide en vez de instalar un pangenoma entero
+**Status:** applied — module 18; a real non-specific amplicon appears and is shown
+not to give signal
 
-**El hueco.** Todo el análisis de especificidad miraba **hacia fuera**: los oligos
-contra otras especies (módulo 08) y los pares de partidores contra ellas (módulo
-18, D41). Faltaba mirar hacia dentro. Si *C. difficile* lleva en su propio genoma
-un parálogo de un gen blanco, un crRNA podría reconocer las dos copias, y entonces
-la señal de ese canal ya no significa lo que el panel dice.
+**The gap.** Module 08 checks that **each oligo separately** resembles nothing in
+the exclusion database, and the panel passed. But an RPA does not amplify from
+one oligo: it amplifies when **two** land on the same template, facing each other
+and at a distance the polymerase can cover. Two oligos that individually look
+harmless can form an amplicon between them in a non-target organism, and that
+check was missing.
 
-La pregunta no era ociosa. *tcdA* y *tcdB* son parálogos reconocidos: las dos son
-glucosiltransferasas grandes de la misma familia y comparten arquitectura de
-dominios. Y *cdtA* y *cdtB* son los dos componentes de una toxina binaria con
-homólogos descritos en otras especies de *Clostridium*.
+**Why isPcr is not used.** It is the usual tool — PathoGD uses it, for example —
+and it is not available in this environment's conda channels, but the underlying
+reason is different: **isPcr simulates a PCR**. It requires near-exact matching at
+the 3' end because that is what Taq needs in order to extend. RPA works with a
+recombinase, tolerates more mismatches and does not depend on that terminal
+match, so isPcr would give an optimistic answer. The module uses BLAST with a lax
+threshold — 80 % identity over at least three quarters of the oligo — and then
+imposes the geometric conditions, which is what the reaction really requires:
+convergent orientation and fewer than 1,000 nt between the two sites, the limit
+the configuration file already set for spurious amplicons.
 
-**Por qué no se instaló Panaroo ni PPanGGOLiN.** Panaroo no está en los canales de
-conda de este entorno; PPanGGOLiN sí. Pero el motivo de fondo es que lo que
-aportarían aquí no compensa lo que cuestan. Ambos exigen **reanotar el conjunto
-entero** y devuelven una clasificación —persistente, concha, nube— que este
-pipeline ya tiene medida directamente y con más genomas: el marcador de especie
-aparece en 329 de 329 genomas del diseño y en 3.198 de 3.198 de la validación a
-escala (D38), y los genes de toxina en los subconjuntos que la biología predice.
-Lo que esas herramientas añadirían sobre eso es precisamente la detección de
-parálogos, y eso se mide sobre las secuencias sin anotación intermedia. Se hace
-así, y queda dicho que la clasificación del pangenoma se obtuvo por otra vía.
+**What it finds.** Of the panel's 13 primers, 21 sites in 12 sequences of the
+exclusion database, and **one possible amplicon**: the species marker's two
+primers would amplify 92 nt in *Romboutsia ilealis* at 96.9 % identity. That
+organism is in the exclusion database precisely for being a gut commensal, and
+module 08 did not detect it because neither oligo, on its own, passes its
+threshold.
 
-**Primer resultado, y es el inesperado.** Ningún par de genes blanco alcanza el
-70 % de identidad de nucleótido sobre 100 nt o más —tampoco *tcdA* con *tcdB*.
-Son parálogos a nivel de proteína y de arquitectura de dominios, pero a nivel de
-nucleótido han divergido lo bastante como para que un BLAST permisivo no los
-empareje. Para un ensayo que trabaja sobre RNA, que es lo que aquí importa, esa
-divergencia es la que cuenta.
+**Why it does not invalidate the panel, and how that is checked.** A false
+positive requires **both layers** to fail: the RPA must amplify and the crRNA must
+recognise what was amplified. The module measures the second rather than assuming
+it: the crRNA site has **5 mismatches** in that organism, spread along the 28
+positions rather than clustered at one end. With five mismatches Cas13a does not
+cleave — the discrimination Gootenberg describes operates with one or two, and
+Leski's model is trained over zero to four — so **the reaction would amplify
+without giving signal**.
 
-**Segundo resultado, el que decide.** Lo que importa no es si los genes se
-parecen, sino si **algún crRNA del panel reconoce un gen que no es el suyo**. Se
-miden los 48 pares posibles de crRNA contra gen ajeno:
+What it does imply, noted for the pilot: if *R. ilealis* is abundant in a faecal
+sample, **it would consume species-control primers** without producing signal,
+which can lower that control's sensitivity in exactly the most heavily loaded
+samples. It is a competition effect, not a specificity one, and it shows up in
+the pilot by comparing the control's signal across samples.
 
-| crRNA | gen mirado | Desajustes mínimos |
+**Dimers.** All 91 oligo pairs in the panel are evaluated with primer3, including
+each oligo with itself. The most stable is a primer with itself, at ΔG
+−9.68 kcal/mol and Tm 32.6 °C. **None is discarded**: the ΔG rules in circulation
+are from PCR, and there is no validated threshold for RPA, which works at
+37-42 °C with single-strand binding proteins that change the equilibrium
+entirely. What the module does is rank them and name the most stable, so the
+laboratory knows which to look at first if a reaction gives signal without
+template.
+
+---
+
+## D42 — Paralogues: the pangenome question this panel actually needed
+
+**Status:** applied — module 19; measured rather than installing a whole
+pangenome pipeline
+
+**The gap.** All the specificity analysis looked **outwards**: the oligos against
+other species (module 08) and the primer pairs against them (module 18, D41).
+Looking inwards was missing. If *C. difficile* carries a paralogue of a target
+gene in its own genome, a crRNA could recognise both copies, and then that
+channel's signal no longer means what the panel says it means.
+
+The question was not idle. *tcdA* and *tcdB* are recognised paralogues: both are
+large glucosyltransferases of the same family and share domain architecture. And
+*cdtA* and *cdtB* are the two components of a binary toxin with homologues
+described in other *Clostridium* species.
+
+**Why neither Panaroo nor PPanGGOLiN was installed.** Panaroo is not in this
+environment's conda channels; PPanGGOLiN is. But the underlying reason is that
+what they would contribute here does not repay what they cost. Both require
+**re-annotating the whole set** and return a classification — persistent, shell,
+cloud — that this pipeline already has measured directly and over more genomes:
+the species marker appears in 329 of 329 design genomes and in 3,198 of 3,198 in
+the validation at scale (D38), and the toxin genes in the subsets biology
+predicts. What those tools would add on top of that is precisely paralogue
+detection, and that is measured over the sequences with no annotation in between.
+So it is done that way, and it is stated that the pangenome classification was
+obtained by other means.
+
+**First result, and it is the unexpected one.** No pair of target genes reaches
+70 % nucleotide identity over 100 nt or more — not even *tcdA* with *tcdB*. They
+are paralogues at the protein and domain-architecture level, but at nucleotide
+level they have diverged enough that a permissive BLAST does not pair them. For
+an assay that works on RNA, which is what matters here, that divergence is the
+one that counts.
+
+**Second result, the decisive one.** What matters is not whether the genes
+resemble each other, but whether **any crRNA in the panel recognises a gene that
+is not its own**. All 48 possible crRNA-against-foreign-gene pairs are measured:
+
+| crRNA | gene examined | Minimum mismatches |
 |---|---|---|
 | *tcdB* | *cdtB* | 7 |
 | *tcdC* | *cdtB* | 8 |
 | *tcdC* | *tcdE* | 8 |
 
-El mínimo sobre los 48 pares es de **7 desajustes**. El pipeline exige 3 frente a
-otras especies (`min_margen_spacer`) y avisa por debajo de 5
-(`max_mismatches_spacer`), de modo que 7 queda holgadamente por encima de ambos
-umbrales. Con esa distancia Cas13a no corta: **la señal de cada canal significa lo
-que el panel dice que significa.**
+The minimum across the 48 pairs is **7 mismatches**. The pipeline requires 3
+against other species (`min_margen_spacer`) and warns below 5
+(`max_mismatches_spacer`), so 7 sits comfortably above both thresholds. At that
+distance Cas13a does not cleave: **each channel's signal means what the panel
+says it means.**
 
-**Nota sobre los umbrales.** La primera versión de este módulo avisaba por debajo
-de 8, un número que no salía de ninguna parte: lo había elegido yo. Con él, el par
-*tcdB*/*cdtB* disparaba una alarma falsa. Los umbrales se leen ahora del fichero
-de configuración, que es donde el resto del pipeline los tiene, y no se vuelven a
-escribir a mano en cada módulo.
+**Note on the thresholds.** This module's first version warned below 8, a number
+that came from nowhere: it had simply been chosen. With it, the *tcdB*/*cdtB*
+pair triggered a false alarm. The thresholds are now read from the configuration
+file, where the rest of the pipeline keeps them, and are no longer written by
+hand in each module.
 
 ---
 
-## D43 — Reproducibilidad: versiones, accesiones, fecha y una métrica comparable
+## D43 — Reproducibility: versions, accessions, date and a comparable metric
 
-**Estado:** aplicada — módulo 20, y la métrica de ADAPT añadida al módulo 14
+**Status:** applied — module 20, and ADAPT's metric added to module 14
 
-**Lo que faltaba para que otro pueda repetir esto.** Un diseño in silico no es
-reproducible por tener el código publicado. Hacen falta tres cosas más, y ninguna
-estaba escrita: las **versiones exactas** de las herramientas que lo produjeron,
-la lista de **accesiones** sobre las que se calculó, y la **fecha** en que se
-descargaron, porque las bases públicas crecen y el mismo comando, mañana, no
-devuelve el mismo conjunto. Sin la fecha, la cifra de cobertura no se puede
-reproducir ni refutar.
+**What was missing for someone else to repeat this.** An in silico design is not
+reproducible merely because the code is published. Three more things are needed,
+and none was written down: the **exact versions** of the tools that produced it,
+the list of **accessions** it was computed over, and the **date** they were
+downloaded, because public databases grow and the same command, tomorrow, does
+not return the same set. Without the date, the coverage figure can neither be
+reproduced nor refuted.
 
-El módulo 20 escribe las tres, más la huella SHA-256 de los ficheros que definen
-el resultado y el commit del código, con aviso si hay cambios sin confirmar:
+Module 20 writes all three, plus the SHA-256 fingerprint of the files that define
+the result and the code's commit, with a warning if there are uncommitted
+changes:
 
 | | |
 |---|---|
-| ADAPT | v1.6.0 (en su propio entorno, D06) |
+| ADAPT | v1.6.0 (in its own environment, D06) |
 | MAFFT | 7.526 |
 | BLAST+ | 2.17.0+ |
 | ViennaRNA (RNAfold, RNAplfold) | 2.8.0 |
 | primer3 | 2.6.1 (core), 2.4.0 (python) |
 | seqkit / datasets / barrnap | 2.14.0 / 18.44.1 / 1.10.5 |
 | Biopython | 1.88 |
-| Genomas | 329 accesiones, descargadas hasta 2026-12-23 |
+| Genomes | 329 accessions, downloaded up to 2026-12-23 |
 
-No sustituye a un contenedor ni a un depósito con DOI: los prepara. Lo que
-escribe es exactamente lo que hay que archivar o citar.
+It does not replace a container or a DOI-bearing deposit: it prepares them. What
+it writes is exactly what has to be archived or cited.
 
-**Una métrica que se pueda comparar.** El pipeline medía su cobertura con un
-criterio propio. ADAPT, que es la herramienta que diseñó las guías, reporta la
-suya como **fracción de genomas detectados con un objetivo del 85 % o más**
-(Metsky 2022). El módulo 14 contrasta ahora las dos, de modo que la cifra del
-holdout sea legible para quien conozca ADAPT y no solo para quien lea este
-repositorio: **los 6 de 6 genes alcanzan ese objetivo** en los 150 ensamblados
-independientes, con el más bajo en 0,992.
+**A metric that can be compared.** The pipeline measured its coverage with a
+criterion of its own. ADAPT, the tool that designed the guides, reports its own
+as the **fraction of genomes detected at an objective of 85 % or more** (Metsky
+2022). Module 14 now reports both, so that the holdout figure is legible to
+someone who knows ADAPT and not only to someone who reads this repository: **all
+6 of 6 genes reach that objective** across the 150 independent assemblies, with
+the lowest at 0.992.
 
-**Lo que esto no arregla.** Las versiones quedan registradas, no fijadas: el
-módulo las lee, no las impone. Fijarlas de verdad exige un contenedor o un
-fichero de entorno resuelto, y eso es trabajo de empaquetado, no de diseño.
+**What this does not fix.** The versions are recorded, not pinned: the module
+reads them, it does not impose them. Pinning them properly requires a container
+or a resolved environment file, and that is packaging work, not design work.
 
 ---
 
-## D44 — Un segundo crRNA para *tcdB*, dentro del amplicón que ya se amplifica
+## D44 — A second crRNA for *tcdB*, inside the amplicon already being amplified
 
-**Estado:** propuesta, con los filtros del panel pasados; integrarla al panel es
-decisión del laboratorio
+**Status:** proposed, with the panel's filters passed; integrating it into the
+panel is the laboratory's decision. Settled in D48, which fixes *tcdB* at r7 and
+puts the cocktail into the synthesis list
 
-**El hueco.** Tres aislados de 274 no llevan el sitio de *tcdB* del panel, y son
-los que mantienen su cobertura en 98,9 % mientras los otros cinco genes están en
-100 %. Pertenecen a dos grupos de subtipo que el módulo 16 ya señalaba.
+**The gap.** Three isolates of 274 do not carry the panel's *tcdB* site, and they
+are what keeps its coverage at 98.9 % while the other five genes are at 100 %.
+They belong to two subtype groups module 16 had already flagged.
 
-**Por qué un cóctel definido y no una base degenerada.** No existe ninguna
-evaluación publicada de posiciones degeneradas en crRNA de Cas13a. Una posición
-degenerada en un oligo sintetizado es físicamente una mezcla con estequiometría
-descontrolada y sin predicción de actividad por miembro, de modo que el miembro
-más débil fija el límite de detección sin que se sepa cuál es. Dos oligos
-separados tienen cada uno su actividad y su cobertura conocidas.
+**Why a defined cocktail and not a degenerate base.** There is no published
+evaluation of degenerate positions in Cas13a crRNA. A degenerate position in a
+synthesised oligo is physically a mixture with uncontrolled stoichiometry and no
+per-member activity prediction, so the weakest member sets the limit of detection
+without anyone knowing which it is. Two separate oligos each have their own known
+activity and coverage.
 
-**La restricción que se impuso, y por qué.** El módulo busca el segundo sitio
-**solo dentro del amplicón que el panel ya amplifica**. Un segundo crRNA en otra
-región del gen existe —el candidato r10 de ADAPT, en 4213-4362, también alcanza a
-los tres— pero exigiría **dos partidores propios y una segunda región a
-amplificar en la misma reacción**, con competencia entre amplicones de por medio.
-Eso es una decisión distinta, y no se toma aquí.
+**The restriction imposed, and why.** The module looks for the second site **only
+inside the amplicon the panel already amplifies**. A second crRNA elsewhere in
+the gene does exist — ADAPT's r10 candidate, at 4213-4362, also reaches all
+three — but it would require **two primers of its own and a second region to
+amplify in the same reaction**, with competition between amplicons into the
+bargain. That is a different decision, and it is not taken here.
 
-**La trampa, que es la parte instructiva.** De las 11 ventanas del amplicón que
-alcanzan a los tres huérfanos, **tres cubren los 274 aislados**, que es cobertura
-perfecta. Las tres tienen **margen de especificidad 0**: están conservadas
-también fuera de la especie, que es justamente por qué están tan conservadas
-dentro. Si el criterio hubiera sido la cobertura, se habría elegido un sitio que
-no distingue *C. difficile* de sus vecinos.
+**The trap, which is the instructive part.** Of the 11 windows in the amplicon
+that reach all three orphans, **three cover all 274 isolates**, which is perfect
+coverage. All three have **specificity margin 0**: they are conserved outside the
+species too, which is precisely why they are so conserved within it. Had the
+criterion been coverage, a site would have been chosen that does not distinguish
+*C. difficile* from its neighbours.
 
-**El resultado.** De las 11 ventanas, nueve se descartan: seis por margen 0, dos
-por alterar la horquilla del repeat, una por tener G en el sitio flanqueante, que
-es el nucleótido que LwaCas13a peor tolera. Queda el sitio **+91 del amplicón**:
+**The result.** Of the 11 windows, nine are discarded: six for margin 0, two for
+disturbing the repeat's hairpin, one for having G at the flanking site, the
+nucleotide LwaCas13a tolerates worst. What remains is site **+91 of the
+amplicon**:
 
-| | Valor |
+| | Value |
 |---|---|
-| Cobertura por sí solo | 273/274 |
-| **Cobertura del cóctel con el crRNA actual** | **274/274** |
-| Margen de especificidad | 4 (el panel exige 3) |
-| Horquilla del repeat | **intacta, 36/36** |
-| Sitio flanqueante #1 | A (favorable: no es G) |
-| Desajustes frente al gen más próximo del panel | 7 (*tcdA*) |
-| Desajustes frente al otro sitio del cóctel | 22 |
-| Separación entre los dos sitios | 50 nt, sin solape |
-| Coste | **un oligo**; comparte los partidores del panel |
+| Coverage on its own | 273/274 |
+| **Cocktail coverage with the current crRNA** | **274/274** |
+| Specificity margin | 4 (the panel requires 3) |
+| Repeat hairpin | **intact, 36/36** |
+| Flanking site #1 | A (favourable: not G) |
+| Mismatches against the panel's nearest gene | 7 (*tcdA*) |
+| Mismatches against the cocktail's other site | 22 |
+| Separation between the two sites | 50 nt, no overlap |
+| Cost | **one oligo**; it shares the panel's primers |
 
-**Lo que no se ha hecho.** No se ha integrado al fichero de síntesis. La
-interferencia entre crRNA coincubados en una reacción de Cas13a **no está medida
-en ningún estudio publicado** —competencia por la proteína, cinética de
-agotamiento del reporter—, de modo que el cóctel gana cobertura in silico a cambio
-de una incógnita experimental. Dos crRNA que comparten amplicón y están separados
-50 nt es la configuración menos arriesgada posible, pero la decisión de
-sintetizarlo es del laboratorio, no del pipeline.
+**What has not been done.** It has not been integrated into the synthesis file.
+Interference between crRNA co-incubated in a Cas13a reaction **is not measured in
+any published study** — competition for the protein, reporter depletion
+kinetics — so the cocktail gains in silico coverage in exchange for an
+experimental unknown. Two crRNA sharing an amplicon and 50 nt apart is the least
+risky configuration available, but the decision to synthesise it belongs to the
+laboratory, not the pipeline.
 
 ---
 
-## D45 — La familia entera en la base de exclusión, y lo que destapó
+## D45 — The whole family in the exclusion database, and what it uncovered
 
-**Estado:** aplicada — 29 especies pasan a 65; el panel no cambia, pero el
-control de especie tiene ahora un riesgo medido
+**Status:** applied — 29 species become 65; the panel does not change, but the
+species control now carries a measured risk
 
-**Por qué la familia y no un catálogo de microbiota.** El plan era ampliar la
-base de exclusión con un catálogo intestinal, UHGG o HumGut. Sus servidores no
-están permitidos desde este entorno, y `nt_prok` son **120 GB** frente a los 45 GB
-libres (metadata de NCBI consultada en vivo: 8.990.813 secuencias, 43 volúmenes,
-2026-12-07). Pero había una opción mejor para el riesgo que de verdad importa:
-**Peptostreptococcaceae**, la familia de *C. difficile*. Un pariente próximo se
-parece en secuencia mucho más que un organismo intestinal cualquiera, y la lista
-anterior solo recogía cinco de ellos. NCBI sirve 41 especies de referencia; 37 no
-estaban. La base pasa de 29 a **65 especies**.
+**Why the family and not a microbiota catalogue.** The plan was to expand the
+exclusion database with a gut catalogue, UHGG or HumGut. Their servers are not
+allowed from this environment, and `nt_prok` is **120 GB** against 45 GB free
+(NCBI metadata queried live: 8,990,813 sequences, 43 volumes, 2026-12-07). But
+there was a better option for the risk that really matters:
+**Peptostreptococcaceae**, *C. difficile*'s own family. A close relative
+resembles it in sequence far more than any gut organism, and the earlier list
+held only five of them. NCBI serves 41 reference species; 37 were missing. The
+database goes from 29 to **65 species**.
 
-**Lo que no cambió.** Ninguna de las 37 especies nuevas pone en riesgo los cinco
-canales que deciden el diagnóstico. Los genes de toxina son privativos de
-*C. difficile*, y eso se confirma ahora contra sus parientes más cercanos:
-**cero amplicones espurios** para *tcdA*, *tcdB*, *tcdC*, *cdtA* y *cdtB*.
+**What did not change.** None of the 37 new species puts at risk the five
+channels that decide the diagnosis. The toxin genes are exclusive to
+*C. difficile*, and that is now confirmed against its closest relatives: **zero
+spurious amplicons** for *tcdA*, *tcdB*, *tcdC*, *cdtA* and *cdtB*.
 
-**Lo que sí cambió, y es el hallazgo.** El crRNA del **control de especie** pasa a
-`RIESGO`. Los nueve amplicones espurios que el módulo 18 encuentra con la base
-ampliada son **todos suyos**, y todos en la familia:
+**What did change, and it is the finding.** The **species control**'s crRNA moves
+to `RISK`. The nine spurious amplicons module 18 finds with the expanded database
+are **all its own**, and all within the family:
 
-| Organismo | Desajustes del crRNA |
+| Organism | crRNA mismatches |
 |---|---|
 | *Romboutsia maritimum* | **3** |
 | *Romboutsia hominis* | **3** |
@@ -2110,321 +2105,392 @@ ampliada son **todos suyos**, y todos en la familia:
 | *Romboutsia weinsteinii* | 6 |
 | *Tepidibacter mesophilus* | 7 |
 
-Era previsible y es inherente: *tpiA* es un gen housekeeping, y un housekeeping
-está conservado precisamente entre parientes. Lo que antes era una suposición
-ahora es una medida.
+It was foreseeable and it is inherent: *tpiA* is a housekeeping gene, and a
+housekeeping gene is conserved precisely among relatives. What used to be an
+assumption is now a measurement.
 
-**Los dos casos de 3 desajustes, con los descriptores de D40.** En *R. hominis*
-los desajustes caen en las posiciones 11, 14 y 23, con IQR 6,0. Dos de los tres
-están dentro de la **semilla central 8-16**, que Leski et al. describen como
-hipersensible a desajustes, lo que juega a favor: son las posiciones que más
-penalizan el corte. Pero el modelo de ese trabajo se entrena sobre 0-4 desajustes
-y clasifica con 95 % de exactitud, lo que significa que **algunos pares con tres
-desajustes sí dan señal**. No se predice el resultado: se deja medido.
+**The two cases at 3 mismatches, with D40's descriptors.** In *R. hominis* the
+mismatches fall at positions 11, 14 and 23, with IQR 6.0. Two of the three are
+inside the **central seed 8-16**, which Leski et al. describe as hypersensitive
+to mismatches, and that works in our favour: those are the positions that
+penalise cleavage most. But that work's model is trained over 0-4 mismatches and
+classifies with 95 % accuracy, which means **some pairs with three mismatches do
+give signal**. The outcome is not predicted: it is left measured.
 
-**Por qué no se cambia el diseño.** *tpiA* solo tiene dos candidatos, y ninguno
-cumple las dos condiciones. El del panel cubre **329/329** con margen de spacer 3,
-pero amplifica en nueve parientes. El otro no amplifica en ninguno, pero pierde
-tres genomas y su spacer queda a **un solo desajuste** de 26 especies, de modo que
-confía toda la especificidad a que los partidores nunca fallen. Entre un riesgo
-acotado a dos especies, con los desajustes en la región que peor los tolera, y
-uno repartido sobre 26 que depende de una sola capa, se mantiene el primero.
+**Why the design is not changed.** *tpiA* has only two candidates, and neither
+meets both conditions. The panel's covers **329/329** with spacer margin 3, but
+amplifies in nine relatives. The other amplifies in none, but loses three genomes
+and its spacer sits at **a single mismatch** from 26 species, so it entrusts all
+specificity to the primers never failing. Between a risk confined to two species,
+with the mismatches in the region that tolerates them worst, and one spread over
+26 that depends on a single layer, the first is kept.
 
-**Lo accionable.** *Romboutsia hominis* y *Romboutsia maritimum* son los dos
-**controles negativos obligados del piloto**. Si el control de especie da señal
-con ellos, hay que cambiarlo de gen, no de ventana. Y conviene recordar que el
-diagnóstico no cuelga de este canal: un control positivo con los cinco canales de
-toxina negativos se informa como ausencia de *C. difficile* toxigénico, que es la
-conclusión correcta aunque el control haya reaccionado con un pariente.
+> **Settled in D47.** This dilemma was resolved by changing the gene rather than
+> the window: *gluD* has no spurious amplicon in any of the 65 species.
+
+**The actionable part.** *Romboutsia hominis* and *Romboutsia maritimum* are the
+two **obligatory negative controls for the pilot**. If the species control gives
+signal with them, the gene has to change, not the window. And it is worth
+remembering that the diagnosis does not hang on this channel: a positive control
+with all five toxin channels negative is reported as absence of toxigenic
+*C. difficile*, which is the right conclusion even if the control reacted with a
+relative.
 
 ---
 
-## D46 — Un partidor no hace un amplicón: el mismo error, por cuarta vez
+## D46 — One primer does not make an amplicon: the same error, a fourth time
 
-**Estado:** corregido; el panel cambia de diseño en *cdtB* y la cobertura a
-escala mejora en todos los genes
+**Status:** fixed; the panel changes design in *cdtB* and coverage at scale
+improves in every gene
 
-**Cómo apareció.** Al ampliar la base de exclusión (D45) los márgenes de
-especificidad cambiaron, y el criterio de selección —cobertura, luego margen,
-luego actividad (D19)— eligió para *cdtB* un candidato distinto: el que antes
-tenía margen 6 bajó a 4 con las 36 especies nuevas, y otro con **margen 8** pasó
-a encabezar, con la misma cobertura de 112/112 y la horquilla igual de intacta.
-El panel cambió un crRNA y dos partidores.
+**How it surfaced.** Expanding the exclusion database (D45) changed the
+specificity margins, and the selection criterion — coverage, then margin, then
+activity (D19) — chose a different candidate for *cdtB*: the one that had margin
+6 dropped to 4 with the 36 new species, and another with **margin 8** moved to
+the top, with the same 112/112 coverage and an equally intact hairpin. The panel
+changed one crRNA and two primers.
 
-Revalidando a escala, *cdtB* se desplomó a **29,91 %**. Pero el numerador no
-había caído: 708 genomas con el sitio, frente a los 705 de *cdtA*. Lo que había
-crecido era el denominador, de 730 a **2.367**.
+Revalidating at scale, *cdtB* collapsed to **29.91 %**. But the numerator had not
+fallen: 708 genomes with the site, against *cdtA*'s 705. What had grown was the
+denominator, from 730 to **2,367**.
 
-**El contraste que lo delató** es el mismo que D38 dejó establecido: *cdtA* y
-*cdtB* son los dos componentes del mismo locus binario, de modo que **un genoma
-que lleva uno lleva el otro**. *cdtA* medía 705 con cero fallos; *cdtB* afirmaba
-tener el gen en 1.662 genomas más. Imposible.
+**The contrast that gave it away** is the one D38 established: *cdtA* and *cdtB*
+are the two components of the same binary locus, so **a genome carrying one
+carries the other**. *cdtA* measured 705 with zero failures; *cdtB* claimed to
+have the gene in 1,662 more genomes. Impossible.
 
-**La causa.** Se descargaron cuatro de los genomas señalados como fallo y se
-miraron uno a uno: ninguno tiene el sitio de *cdtA*, ni el de *cdtB*, ni los
-partidores de *cdtA*. Lo único que tienen es **uno de los dos partidores de
-*cdtB***. El módulo los contaba como «el gen está» por esa sola coincidencia, y
-los metía en el denominador como fallos del diseño.
+**The cause.** Four of the genomes flagged as failures were downloaded and
+examined one by one: none has the *cdtA* site, nor the *cdtB* site, nor *cdtA*'s
+primers. The only thing they have is **one of *cdtB*'s two primers**. The module
+counted them as "the gene is present" on that single match, and put them in the
+denominator as design failures.
 
-El fallo estaba en dos sitios del código, y es el mismo de siempre:
+The bug was in two places in the code, and it is the usual one:
 
-1. Al leer el panel solo se guardaba el partidor **forward** (`partidor_fw_T7`);
-   el reverso no se leía nunca.
-2. El respaldo preguntaba con `any(...)` por los partidores guardados, es decir,
-   **bastaba uno**.
+1. Reading the panel, only the **forward** primer was stored (`partidor_fw_T7`);
+   the reverse one was never read.
+2. The fallback asked with `any(...)` about the stored primers, that is, **one
+   was enough**.
 
-Sin los dos partidores no hay amplicón. Corregido: se leen ambos y se exigen
-ambos. (Con un centinela, además, porque un partidor ausente deja una cadena
-vacía y `"" in texto` es siempre cierto, lo que habría dejado el fallo abierto
-por otra vía.)
+Without both primers there is no amplicon. Fixed: both are read and both are
+required. (With a sentinel, too, because an absent primer leaves an empty string
+and `"" in text` is always true, which would have left the bug open by another
+route.)
 
-**Esta es la cuarta vez.** D39 ya recogía tres apariciones del mismo error en
-tres módulos: una sonda, un ancla, un partidor contado por candidato. Ahora, un
-partidor de dos. En las cuatro, la cifra resultante era verosímil y el error solo
-salió por un contraste externo que no dependía de la propia medida. La regla de
-D39 —exigir concurrencia, y comprobar con algo ajeno— no bastó porque se aplicó a
-los sitios y no a los partidores.
+**This is the fourth time.** D39 already collected three appearances of the same
+error in three modules: one probe, one anchor, one primer counted per candidate.
+Now, one primer of two. In all four the resulting figure was plausible and the
+error only emerged through an external contrast that did not depend on the
+measurement itself. D39's rule — require concurrence, and check against something
+independent — was not enough because it was applied to the sites and not to the
+primers.
 
-**Las cifras, antes y después.** La medición vieja tenía el denominador inflado en
-todos los genes, no solo en *cdtB*; el criterio corregido quita los genomas que
-entraban por un partidor suelto:
+**The figures, before and after.** The old measurement had an inflated
+denominator in every gene, not only in *cdtB*; the corrected criterion removes the
+genomes that got in through a lone primer:
 
-| Gen | Cobertura antes | Cobertura ahora | Qué cambió |
+| Gene | Coverage before | Coverage now | What changed |
 |---|---|---|---|
-| *cdtA* | 100,00 % | 100,00 % | nada |
-| ***cdtB*** | 99,73 % | **100,00 %** | diseño **y** criterio |
-| *tcdA* | 99,93 % | 99,96 % | solo el criterio |
-| ***tcdB*** | 98,63 % | **99,26 %** | solo el criterio |
-| *tcdC* | 99,82 % | 99,96 % | solo el criterio |
-| *tpiA* | 100,00 % | 100,00 % | nada |
+| *cdtA* | 100.00 % | 100.00 % | nothing |
+| ***cdtB*** | 99.73 % | **100.00 %** | design **and** criterion |
+| *tcdA* | 99.93 % | 99.96 % | criterion only |
+| ***tcdB*** | 98.63 % | **99.26 %** | criterion only |
+| *tcdC* | 99.82 % | 99.96 % | criterion only |
+| *tpiA* | 100.00 % | 100.00 % | nothing |
 
-Los fallos totales del panel pasan de **47 a 22**. La atribución es separable
-porque solo *cdtB* cambió de diseño: la mejora de los demás es enteramente del
-criterio corregido. En *tcdB*, por ejemplo, el denominador baja de 2.718 a 2.703,
-que son los quince genomas que entraban por un partidor suelto.
+The panel's total failures go from **47 to 22**. The attribution is separable
+because only *cdtB* changed design: the improvement in the rest is entirely down
+to the corrected criterion. In *tcdB*, for instance, the denominator falls from
+2,718 to 2,703 — the fifteen genomes that were getting in through a lone primer.
 
-## D47 — El marcador de especie pasa de tpiA a gluD, y dos defectos del criterio de selección
+> **Rectified in D47.** These figures were themselves measured with a circular
+> denominator: with one probe per gene, a genome where that design fails left the
+> denominator instead of counting as a failure. The true figure is 47 failures,
+> not 22. The correction is described in D47.
 
-**Decisión.** El control de especie deja de ser *tpiA* y pasa a ser *gluD*, el gen de
-la glutamato deshidrogenasa. Al revisarlo se encontraron además dos errores en el
-orden con que el módulo 09 elige entre candidatos; corregirlos cambió el diseño
-elegido en cuatro de los seis genes del panel y mejoró la cobertura de todos ellos.
+---
 
-**Por qué se revisó.** D45 dejó un cabo suelto: los nueve amplicones espurios que el
-módulo 18 encuentra al ampliar la base de exclusión a 65 especies eran **todos de
-tpiA**, y todos dentro de la propia familia Peptostreptococcaceae. En dos especies
-—*Romboutsia hominis* y *Faecalimicrobium dakarense*— el crRNA quedaba a solo tres
-desajustes. Como se escribió entonces: si el control de especie da señal con ellos,
-hay que cambiarlo de gen, no de ventana. D28 había justificado *tpiA* diciendo que
-«el crRNA conserva un margen de 6 desajustes frente a las especies de exclusión, de
-modo que la especificidad no se resiente». Esa premisa se midió contra 29 especies y
-dejó de sostenerse con 65.
+## D47 — The species marker moves from tpiA to gluD, and two defects in the selection criterion
 
-**Qué se comparó.** Se midieron cinco genes de copia única anotados en los
-ensamblados —*gluD*, *recA*, *gyrB*, *slpA* y el propio *tpiA*— por presencia en los
-329 genomas, número de ventanas de 28 nt idénticas en todos ellos y mejor margen
-frente a las 65 especies de exclusión:
+**Decision.** The species control is no longer *tpiA* but *gluD*, the glutamate
+dehydrogenase gene. Reviewing it also turned up two errors in the order module 09
+uses to choose between candidates; fixing them changed the chosen design in four
+of the panel's six genes and improved coverage in all of them.
 
-| Gen | Genomas | Ventanas idénticas | Mejor margen | Mediana |
+**Why it was reviewed.** D45 left a loose end: the nine spurious amplicons module
+18 finds when the exclusion database is expanded to 65 species were **all
+*tpiA*'s**, and all within Peptostreptococcaceae. In two species — *Romboutsia
+hominis* and *Faecalimicrobium dakarense* — the crRNA sat at just three
+mismatches. As was written then: if the species control gives signal with them,
+the gene has to change, not the window. D28 had justified *tpiA* by saying that
+"the crRNA keeps a margin of 6 mismatches against the exclusion species, so
+specificity does not suffer". That premise was measured against 29 species and
+stopped holding with 65.
+
+**What was compared.** Five single-copy genes annotated in the assemblies were
+measured — *gluD*, *recA*, *gyrB*, *slpA* and *tpiA* itself — by presence across
+the 329 genomes, number of 28 nt windows identical in all of them, and best margin
+against the 65 exclusion species:
+
+| Gene | Genomes | Identical windows | Best margin | Median |
 |---|---|---|---|---|
-| **gluD** | 327 anotados | **361** | **11** | 4 |
+| **gluD** | 327 annotated | **361** | **11** | 4 |
 | recA | 327 | 65 | 8 | 2 |
 | tpiA | 329 | 116 | 6 | 1 |
 | gyrB | 329 | 73 | 2 | 0 |
 | slpA | 327 | 0 | — | — |
 
-*slpA* queda descartado de entrada: no tiene una sola ventana de 28 nt idéntica en
-todos los genomas, lo que era de esperar porque es el gen que se usa para tipificar
-cepas, hipervariable por diseño. *gyrB* es el peor pese a estar anotado en los 329.
+*slpA* is ruled out from the start: it has not a single 28 nt window identical
+across all genomes, which was to be expected because it is the gene used for
+strain typing, hypervariable by design. *gyrB* is the worst despite being
+annotated in all 329.
 
-**Los dos genomas sin anotación.** *gluD* figuraba en 327 de 329 GFF, dos menos que
-*tpiA*. No es ausencia del gen: en GCF_000152665.1 y GCF_001447175.1 los tres
-fragmentos del gen de referencia que se buscaron están presentes en el ensamblado.
-Es un fallo de anotación, no de contenido, y el módulo 03 extrae *gluD* de los 329
-con cero exclusiones. La única desventaja aparente de *gluD* no existía.
+**The two genomes without annotation.** *gluD* appeared in 327 of 329 GFF files,
+two fewer than *tpiA*. This is not absence of the gene: in GCF_000152665.1 and
+GCF_001447175.1 all three fragments of the reference gene that were searched for
+are present in the assembly. It is an annotation failure, not a content one, and
+module 03 extracts *gluD* from all 329 with zero exclusions. *gluD*'s only
+apparent disadvantage did not exist.
 
-**Respaldo clínico.** *gluD* codifica el antígeno GDH, que es el primer escalón de los
-algoritmos de dos etapas recomendados para diagnóstico de *C. difficile*: Davies et
-al. 2015 lo validan como test de cribado con sensibilidad por encima del 93 % y 95 %
-de concordancia (doi:10.1128/JCM.00649-15, PubMed PMID 25788549). Más pertinente
-todavía, Kouhsari et al. 2019 validan en heces una PCR múltiple en tiempo real con
-**exactamente el panel de este proyecto** —gluD, tcdA, tcdB y cdtB— sobre 250
-pacientes: 91,45 % de sensibilidad, 99,54 % de especificidad, y 100 % de
-especificidad analítica contra cepas entéricas y no-*C. difficile*
-(doi:10.7754/Clin.Lab.2018.180735, PubMed PMID 30969066). *tpiA* también está
-validado (Lemee 2004, Kilic 2015), así que el cambio no sustituye un marcador
-dudoso por otro: sustituye uno validado por otro validado que además mide mejor.
+**Clinical support.** *gluD* encodes the GDH antigen, which is the first step of
+the two-stage algorithms recommended for *C. difficile* diagnosis: Davies et al.
+2015 validate it as a screening test with sensitivity above 93 % and 95 %
+agreement (doi:10.1128/JCM.00649-15, PubMed PMID 25788549). More pertinent still,
+Kouhsari et al. 2019 validate in stool a real-time multiplex PCR with **exactly
+this project's panel** — gluD, tcdA, tcdB and cdtB — over 250 patients: 91.45 %
+sensitivity, 99.54 % specificity, and 100 % analytical specificity against enteric
+and non-*C. difficile* strains (doi:10.7754/Clin.Lab.2018.180735, PubMed PMID
+30969066). *tpiA* is validated too (Lemee 2004, Kilic 2015), so the change does
+not swap a doubtful marker for another: it swaps one validated marker for another
+validated one that also measures better.
 
-**El resultado que cierra la pregunta.** Con *gluD* en el panel, el módulo 18 no
-encuentra **ningún** amplicón espurio en las 65 especies de exclusión, frente a los
-nueve de *tpiA*. En el conjunto independiente del módulo 14 cubre 150 de 150. A
-escala de RefSeq cubre el 99,97 %. *tpiA* se conserva en el config con rol de
-contexto: se sigue diseñando y midiendo, porque sirve de comparación, pero no entra
-en la lista de síntesis.
+**The result that closes the question.** With *gluD* in the panel, module 18 finds
+**no** spurious amplicon in any of the 65 exclusion species, against *tpiA*'s
+nine. In module 14's independent set it covers 150 of 150. At RefSeq scale it
+covers 99.97 %. *tpiA* is kept in the config with a context role: it is still
+designed and measured, because it serves for comparison, but it does not enter the
+synthesis list.
 
-**Primer defecto del criterio: la cobertura del conjunto pequeño desempataba antes
-que el margen.** La clave de orden empezaba por la cobertura a escala, y seguía por
-la cobertura en el conjunto de diseño antes que por el margen de especificidad. En
-*cdtA* eso separaba dos candidatos por **un solo genoma de 111** —uno cubría 110 y el
-otro 111— y bastaba para preferir un margen de 3 sobre uno de 8, cuando a escala los
-dos cubren 705 de 705. La diferencia de nueve décimas de punto en el conjunto chico
-era ruido; los cinco desajustes de holgura no. Ahora, cuando existe medida a escala y
-empata, la cobertura del conjunto de diseño pasa por detrás del margen; cuando no la
-hay, sigue al frente, porque entonces es la única medida de cobertura disponible.
+**First defect in the criterion: the small set's coverage broke ties ahead of the
+margin.** The ordering key began with coverage at scale, and continued with
+coverage in the design set ahead of the specificity margin. In *cdtA* that
+separated two candidates by **a single genome out of 111** — one covered 110 and
+the other 111 — and that was enough to prefer a margin of 3 over one of 8, when at
+scale both cover 705 of 705. The nine-tenths-of-a-point difference in the small
+set was noise; the five mismatches of slack were not. Now, when a measurement at
+scale exists and ties, the design set's coverage goes behind the margin; when
+there is none, it stays in front, because then it is the only coverage measure
+available.
 
-**Segundo defecto: el plegado del crRNA iba por detrás de la composición del
-partidor.** D26 dice que el plegado entra «por delante de la accesibilidad, pero por
-detrás de cobertura y margen», y el comentario del código lo repetía, pero en la
-tupla de orden quedó después del GC y del homopolímero de los partidores. La
-consecuencia se vio en *cdtA*: el criterio elegía un diseño con la horquilla del
-repeat deformada al 44 % y once bases del spacer apareadas contra el repeat, a cambio
-de unos partidores mejor compuestos. La horquilla es lo que la enzima reconoce para
-cargar la guía: si se deforma no hay reacción que un GC cómodo rescate, mientras que
-un partidor al 25 % de GC amplifica peor pero amplifica. El plegado pasa ahora por
-delante de la composición. Los seis crRNA del panel conservan la horquilla al 100 %.
+**Second defect: crRNA folding went behind primer composition.** D26 says folding
+enters "ahead of accessibility, but behind coverage and margin", and the code's
+comment repeated it, but in the ordering tuple it ended up after the primers' GC
+and homopolymer. The consequence showed in *cdtA*: the criterion was choosing a
+design with the repeat's hairpin deformed to 44 % and eleven spacer bases paired
+against the repeat, in exchange for better-composed primers. The hairpin is what
+the enzyme recognises in order to load the guide: if it deforms there is no
+reaction for a comfortable GC to rescue, whereas a primer at 25 % GC amplifies
+worse but does amplify. Folding now goes ahead of composition. All six crRNA in
+the panel keep their hairpin at 100 %.
 
-**Por qué los dos defectos aparecieron juntos.** Ninguno se veía con la base de 29
-especies, porque los márgenes eran más holgados y los empates, menos frecuentes.
-Ampliar la base a 65 especies apretó los márgenes, los empates se multiplicaron y el
-orden de desempate pasó a decidir de verdad. Los dos errores llevaban en el código
-desde D36 y D38 sin consecuencia visible.
+**Why the two defects surfaced together.** Neither was visible with the 29-species
+database, because the margins were looser and ties were rarer. Expanding the
+database to 65 species tightened the margins, ties multiplied, and the
+tie-breaking order began to decide in earnest. Both errors had been in the code
+since D36 and D38 without visible consequence.
 
-**Panel resultante.** Cambia el diseño elegido en *cdtA*, *gluD*, *tcdA* y *tcdB*;
-*cdtB* y *tcdC* se mantienen. En el conjunto independiente del módulo 14 los seis
-genes cubren ahora 1,000 —antes *tcdB* se quedaba en 0,992— y los seis superan el
-85 % que ADAPT pone como objetivo.
+**Third defect, and the most deceptive: the denominator of the validation at
+scale depended on the design being measured.** Module 17 decides whether a gene is
+present in a genome by a vote of the gene's probes. Measuring all candidates there
+are ten per gene and the denominator comes out common, which is what D38 was
+after. But measuring only the panel there is **a single probe per gene**, so the
+gene was declared present if that same design found it: a genome where the design
+fails left the denominator instead of counting as a failure, and the design that
+covered worst was the one that scored best. With *tcdB* the difference was 36
+genomes, and the same design gave **100.00 %** measuring the panel and **98.68 %**
+measuring all candidates. The second is the right one. Now the gene's presence is
+always voted on by all 46 designs from module 07, whether they are being measured
+or not, and the two ways of measuring give the same figure.
 
-**Tercer defecto, y el que más engañaba: el denominador de la validación a escala
-dependía del diseño que se estaba midiendo.** El módulo 17 decide si un gen está en
-un genoma por votación de las sondas del gen. Midiendo todos los candidatos hay diez
-por gen y el denominador sale común, que es lo que D38 buscaba. Pero midiendo solo el
-panel hay **una sola sonda por gen**, de modo que el gen se declaraba presente si ese
-mismo diseño lo encontraba: un genoma donde el diseño falla salía del denominador en
-lugar de contar como fallo, y el diseño que peor cubría era el que mejor porcentaje
-sacaba. Con *tcdB* la diferencia eran 36 genomas y el mismo diseño daba **100,00 %**
-midiendo el panel y **98,68 %** midiendo todos los candidatos. La segunda es la buena.
-Ahora la presencia del gen la votan siempre los 46 diseños del módulo 07, se midan o
-no, y las dos formas de medir dan la misma cifra.
+This forces a correction to previously published figures: the 22 failures that
+appeared in the README were measured with the circular denominator, and the true
+number is **47**. The number rises because the measurement stopped hiding
+failures, not because the panel covers less.
 
-Esto obliga a rectificar las cifras publicadas antes: los 22 fallos que figuraban en
-el README se midieron con el denominador circular y el verdadero es **47**. El número
-sube porque la medida dejó de ocultar fallos, no porque el panel cubra menos.
+**Comparison with the same yardstick.** Measuring both panels with the common
+denominator, the change of criterion and of control leaves:
 
-**Comparación con la misma vara.** Medidos los dos paneles con el denominador común,
-el cambio de criterio y de control deja:
-
-| Gen | Panel anterior | Panel nuevo | Diferencia |
+| Gene | Previous panel | New panel | Difference |
 |---|---|---|---|
-| *cdtA* | 99,72 % | **100,00 %** | +0,28 |
-| *cdtB* | 99,58 % | 99,58 % | = |
-| control | *tpiA* 100,00 % | *gluD* 99,97 % | −0,03 |
-| *tcdA* | 89,72 % | **99,93 %** | **+10,21** |
-| *tcdB* | 97,94 % | **98,68 %** | +0,74 |
-| *tcdC* | 99,82 % | 99,82 % | = |
+| *cdtA* | 99.72 % | **100.00 %** | +0.28 |
+| *cdtB* | 99.58 % | 99.58 % | = |
+| control | *tpiA* 100.00 % | *gluD* 99.97 % | −0.03 |
+| *tcdA* | 89.72 % | **99.93 %** | **+10.21** |
+| *tcdB* | 97.94 % | **98.68 %** | +0.74 |
+| *tcdC* | 99.82 % | 99.82 % | = |
 
-La ganancia grande está en *tcdA*, donde el diseño anterior perdía diez puntos por
-haberse elegido con la cobertura del conjunto chico por delante del margen. El control
-cede tres centésimas de punto a cambio de pasar de nueve amplicones espurios a
-ninguno, que era el motivo de la revisión.
+The large gain is in *tcdA*, where the previous design was losing ten points for
+having been chosen with the small set's coverage ahead of the margin. The control
+gives up three hundredths of a point in exchange for going from nine spurious
+amplicons to none, which was the reason for the review.
 
-**Un efecto colateral que queda abierto, y es decisión del laboratorio.** Con el
-criterio corregido *tcdB* pasa al diseño r10, que gana a r7 por un desajuste más de
-margen (4 frente a 3). El coste no es despreciable y conviene verlo junto:
+---
 
-| | r7 | r10 (elegido) |
+## D48 — tcdB returns to r7 with its second crRNA, and the cocktail enters the synthesis list
+
+**Decision.** *tcdB* is fixed at design r7 and the second crRNA module 21 proposes
+for it becomes part of the panel. The cocktail shares the first one's primers, so
+the channel changes neither chemistry nor amplicon.
+
+**Why, and what it costs.** The criterion corrected in D47 took *tcdB* to r10,
+which beats r7 by one mismatch of margin (4 against 3). At scale **a single genome
+out of 2,720** separates them, which is noise; but r10 admits no rescue: the only
+window reaching its eight orphans has the hairpin at 34/36 and PFS G, which
+LwaCas13a disfavours. With r7, module 21 finds window +91: joint coverage
+**274/274**, margin 4, hairpin **36/36** intact, PFS A, 22 mismatches from the
+first site and 50 nt of separation without overlap, and 7 mismatches against
+*tcdA*, the nearest foreign gene.
+
+**How it is fixed, so that it stays reproducible.** The criterion was not touched:
+`panel.fijados` was added to the config, naming the design with its reason beside
+it. A fixed design beats the automatic ordering **only if it still passes the hard
+filters** — fixing by hand breaks ties among candidates that are already eligible,
+it does not bypass specificity — and if it does not pass them, the module warns and
+uses the criterion. The reason the automatic ordering cannot settle this is
+fundamental: it evaluates each candidate separately, and rescuability is a
+property of the pair, not of the design.
+
+**Which cocktail enters is also decided in the config.** Module 21 proposes a
+second crRNA whenever it finds a viable window, and `panel.coctel` names the ones
+that enter. Each is one more oligo to order, so the list does not grow by itself.
+
+**Three measurement failures this uncovered, all three of the same kind: the
+panel being measured was not the panel being synthesised.**
+
+- **Coverage at scale was being overwritten.** Module 17 replaced its file on every
+  run, so measuring only the panel erased the other candidates' measurements, and
+  module 09 was left without the data it compares alternatives with: it went back
+  to deciding by the design set's coverage and **recovered the designs that very
+  comparison had discarded** — *tcdA* returned to the r4 at 89.72 %. Measurements
+  now accumulate, and each key is rewritten only if the run measures it again.
+- **The holdout could not see the cocktail.** It took only the rows of type
+  `crRNA`, so the second crRNA did not count and the isolates it exists to rescue
+  went on counting as failures.
+- **The validation at scale could not see it either.** Same as the holdout.
+
+**What the cocktail actually contributes, measured in all three sets.** In the
+design set it completes coverage to 274/274, which is what it was chosen for. In
+module 14's independent set it **rescues nothing**: the single assembly *tcdB*'s
+first crRNA misses is missed by the second as well, and the figure stays at 0.992.
+At RefSeq scale, by contrast, it does rescue: *tcdB* goes from **98.64 %** with the
+first crRNA to **99.38 %** with both, recovering **20 of the 37 genomes** the first
+one misses. That is the figure that decides the comparison with r10, which stops at
+98.68 % and admits no second crRNA:
+
+| | r10 (automatic criterion) | r7 + cocktail (fixed) |
 |---|---|---|
-| Cobertura a escala | 98,64 % | 98,68 % |
-| Cobertura en el conjunto de diseño | 271/274 | 266/274 |
-| Grupos de secuencia (módulo 16) | 6/8; falla un grupo de 2 | 6/8; falla un grupo de **7** |
-| Segundo crRNA de rescate | **sí**: llega a 274/274 | no: la única ventana que alcanza a los ocho huérfanos tiene la horquilla a 34/36 y PFS G, que LwaCas13a desfavorece |
-
-A escala la diferencia entre los dos es de **un genoma de 2.720**, ruido; la diferencia
-en rescatabilidad es cualitativa. Con r7 el módulo 21 encontraba una ventana que
-completa la cobertura al 100 % compartiendo los mismos partidores, y con r10 no hay
-ninguna. La recomendación es **r7 más su segundo crRNA**, porque un canal que se
-completa con un oligo más vale más que un desajuste de holgura adicional; pero
-cambiarlo altera la lista de síntesis, así que se deja planteado y no se fuerza en el
-código, que sigue eligiendo por el criterio escrito. El criterio automático no puede
-ver la rescatabilidad: evalúa cada diseño por separado y el cóctel es una propiedad
-del par.
-
-## D48 — tcdB vuelve a r7 con su segundo crRNA, y el cóctel entra en la lista de síntesis
-
-**Decisión.** *tcdB* queda fijado en el diseño r7 y el segundo crRNA que el módulo 21
-propone para él pasa a formar parte del panel. La lista de síntesis sube de 19 a 20
-oligos: 7 crRNA y 13 partidores. El cóctel comparte los partidores del primero, así
-que el canal no cambia de química ni de amplicón.
-
-**Por qué, y qué cuesta.** El criterio corregido en D47 llevaba *tcdB* a r10, que gana
-a r7 por un desajuste de margen (4 frente a 3). A escala los separa **un genoma de
-2.720**, ruido; pero r10 falla un grupo de secuencia de 7 miembros donde r7 falla uno
-de 2, y sobre todo no admite rescate: la única ventana que alcanza a sus ocho
-huérfanos tiene la horquilla a 34/36 y PFS G, que LwaCas13a desfavorece. Con r7 el
-módulo 21 encuentra la ventana +91: cobertura conjunta **274/274**, margen 4,
-horquilla **36/36** intacta, PFS A, 22 desajustes respecto del primer sitio y 50 nt de
-separación sin solape, y 7 desajustes frente a *tcdA*, el gen ajeno más próximo.
-
-**Cómo se fija, para que siga siendo reproducible.** No se tocó el criterio: se añadió
-`panel.fijados` al config, que nombra el diseño y escribe la razón al lado. Un diseño
-fijado gana al orden automático **solo si sigue pasando los filtros duros** —fijar a
-mano desempata entre candidatos aptos, no se salta la especificidad—, y si no los
-pasa, el módulo avisa y usa el criterio. La razón de que esto no pueda resolverlo el
-orden automático es de fondo: evalúa cada candidato por separado y la rescatabilidad
-es una propiedad del par, no del diseño.
-
-**Qué cóctel entra se decide también en el config.** El módulo 21 propone un segundo
-crRNA siempre que encuentre ventana viable, y con el panel actual propone dos: el de
-*tcdB* y uno para *cdtA*, que llevaría ese canal de 110/111 a 111/111 con margen 9.
-Cada uno es un oligo más que pedir, así que `panel.coctel` nombra los que entran. Por
-ahora solo *tcdB*; el de *cdtA* queda propuesto y medido, sin pedirse.
-
-**Tres fallos de medición que esto destapó, los tres del mismo tipo: el panel que se
-mide no era el panel que se sintetiza.**
-
-- **La cobertura a escala se sobreescribía.** El módulo 17 reemplazaba su fichero en
-  cada pasada, así que medir solo el panel borraba las medidas de los demás
-  candidatos, y el módulo 09 se quedaba sin el dato con que compara alternativas:
-  volvía a decidir por la cobertura del conjunto de diseño y **recuperaba los diseños
-  que esa misma comparación había descartado** —*tcdA* volvía al r4 del 89,72 %—. Las
-  medidas se acumulan ahora, y cada clave se reescribe solo si la pasada la vuelve a
-  medir.
-- **El holdout no veía el cóctel.** Tomaba únicamente las filas de tipo `crRNA`, de
-  modo que el segundo crRNA no contaba y los aislados que existe para rescatar
-  seguían contando como fallos.
-- **La validación a escala tampoco lo veía.** Igual que el holdout.
-
-**Lo que el cóctel aporta de verdad, medido en los tres conjuntos.** En el de diseño
-completa la cobertura a 274/274, que es para lo que se eligió. En el conjunto
-independiente del módulo 14 **no rescata nada**: el único ensamblado que el primer
-crRNA de *tcdB* no alcanza se le escapa también al segundo, y la cifra se queda en
-0,992. A escala de RefSeq, en cambio, sí rescata: *tcdB* pasa de **98,64 %** con el
-primer crRNA a **99,38 %** con los dos, recuperando **20 de los 37 genomas** que el
-primero no alcanza. Esa es la cifra que decide la comparación con r10, que se queda en
-98,68 % y no admite segundo crRNA:
-
-| | r10 (criterio automático) | r7 + cóctel (fijado) |
-|---|---|---|
-| Cobertura a escala | 98,68 % | **99,38 %** |
-| Conjunto de diseño | 266/274 | **274/274** |
-| Grupos de secuencia | falla uno de 7 | falla uno de 2 |
+| Coverage at scale | 98.68 % | **99.38 %** |
+| Design set | 266/274 | **274/274** |
+| Sequence groups | fails one of 7 | fails one of 2 |
 | Oligos | 19 | 20 |
 
-Medir el cóctel era necesario para saber esto: con el módulo 14 solo, la conclusión
-habría sido que no aporta nada, y con el conjunto de diseño solo, que lo completa al
-100 %. Ninguna de las dos describe bien lo que hace.
+Measuring the cocktail was necessary to know this: with module 14 alone the
+conclusion would have been that it contributes nothing, and with the design set
+alone, that it completes coverage to 100 %. Neither describes well what it does.
 
-**Añadido después: el segundo crRNA de cdtA.** A petición expresa entra también el
-cóctel de *cdtA*, con lo que el panel queda en 21 oligos: 8 crRNA y 13 partidores. Su
-aporte es mucho menor que el de *tcdB* y conviene dejarlo escrito sin adornarlo:
+---
 
-| | *tcdB* | *cdtA* |
-|---|---|---|
-| Conjunto de diseño | 271/274 → **274/274** | 110/111 → **111/111** |
-| Holdout (módulo 14) | 0,992 → 0,992 | 1,000 → 1,000 |
-| Escala RefSeq (módulo 17) | 98,64 % → **99,38 %** | 100,00 % → 100,00 % |
+## D49 — A second crRNA for every gene, and a code review
 
-El de *tcdB* recupera veinte genomas de 2.720 a escala; el de *cdtA* no recupera
-ninguno, porque su primer crRNA ya cubre el 100 % de los 705 genomas que llevan el
-gen. Lo que aporta es un aislado del conjunto de diseño y un margen de 9 desajustes
-como respaldo del canal. Se mide y se deja dicho: no es un oligo que la cobertura
-exija, es holgura comprada con un oligo.
+**Decision.** Module 21 now looks for a second crRNA in **every** gene of the
+panel, not only where the first one leaves isolates uncovered. Five of the six
+genes get one; *gluD* does not, for reasons measured below. The synthesis list
+goes to **24 oligos: 11 crRNA and 13 primers**.
+
+**Why a backup and not only a rescue.** Until now a second crRNA was sought only
+for genes with orphan isolates, and a gene with complete coverage was skipped on
+the grounds that it needed nothing. That reads the problem too narrowly. A second
+crRNA is also the channel's **backup**: if the first fails at the bench — a
+variant the design never saw, a bad oligo batch, a site that folds up in the
+reaction — a gene with a single crRNA goes silent and the channel says nothing at
+all. With two, the channel still reports. The cost is one oligo per gene, and
+none of them needs new primers, because the site is sought inside the amplicon
+already being amplified.
+
+**The filter that matters: no overlap.** A backup window must not share bases with
+the first site. If it overlaps, it also shares the variant that would break the
+first one, and it stops being a backup. The module rejects any window closer than
+one spacer length to the panel's site.
+
+**What was found.**
+
+| Gene | Site | Coverage on its own | Margin | Hairpin | PFS |
+|---|---|---|---|---|---|
+| *cdtA* | +2 | **111/111** | 7 | intact | A |
+| *cdtB* | +60 | 112/112 | 8 | intact | C |
+| *tcdA* | +63 | 242/242 | 9 | intact | T |
+| *tcdB* | +91 | 273/274 → **274/274 joint** | 4 | intact | A |
+| *tcdC* | +57 | 269/269 | 8 | intact | A |
+
+All five keep the repeat's hairpin intact and clear the margin the panel
+requires. Worth noting in *cdtA*: its backup covers 111/111 where the primary
+covers 110/111, so the pair closes that channel's single gap as well.
+
+**What the five backups add at RefSeq scale**, measured over the same 3,134
+genomes as the rest of the panel:
+
+| Gene | First crRNA | With the second | Genomes rescued |
+|---|---|---|---|
+| *tcdB* | 98.64 % | **99.38 %** | **20** |
+| *tcdC* | 99.82 % | **99.89 %** | 2 |
+| *tcdA* | 99.93 % | **99.96 %** | 1 |
+| *cdtA* | 100.00 % | 100.00 % | 0 |
+| *cdtB* | 99.58 % | 99.58 % | 0 |
+
+Twenty-three genomes in total; the panel's failures drop from 48 to 25. Only
+*tcdB*'s second crRNA buys coverage worth the name. The other four buy
+redundancy, which is what they were added for: in *cdtA* and *cdtB* the first
+crRNA already reaches every genome carrying the gene, so a second one cannot
+raise the figure and is there purely as the channel's backup. Stating that
+plainly matters more than the totals: four of these five oligos are insurance,
+not sensitivity.
+
+**Why *gluD* gets none, and what the alternative would be.** Its amplicon offers
+ten non-overlapping windows and not one of them passes all three conditions: the
+two with an intact hairpin have margin 1 and PFS G; those reaching margin 3
+deform the hairpin to 27/36 or 16/36. This is the same tension D47 measured in
+the gene — it is conserved outside the species as well as within it. A second
+crRNA for *gluD* would have to go in one of the five alternative amplicons from
+module 06, with **its own pair of primers**: three more oligos, and a second
+region competing in the same reaction. That is a different decision and the
+module only reports it.
+
+**Code review, done with a linter and then by running everything.** Three real
+errors, as opposed to style:
+
+- **A late-binding closure in the selection criterion** (module 09). The ordering
+  function captured the loop variable that says whether there is data at scale.
+  It worked because the sort happens in the same iteration, but it was one edit
+  away from silently ranking by the wrong criterion.
+- **A mismatch counter with no length check** (module 10). It was a local
+  duplicate of `common.mismatches` without its guard: given sequences of
+  different lengths it returned a partial count in silence. Those two numbers are
+  what sustain the RT027 allele discrimination, so a short count would have
+  declared discriminating a crRNA that is not. It now delegates to the function
+  that validates.
+- **An invalid annotation** in `common.die`, which named a type that was never
+  imported. Harmless at runtime only because the module postpones annotation
+  evaluation.
+
+Dead code was removed as well, including **a loop that opened a file and did
+nothing** (`for r in ...: pass`) in module 12, and `strict=True` was added to the
+`zip` calls that compare sequences of equal length, so that a future change of
+range fails loudly instead of returning a short count.
+
+**One thing worth recording about the review itself.** Removing what the linter
+reported as an unused variable broke module 12: the name was the initialisation
+of a dictionary used further down, and only the line of the dead loop should have
+gone. Running the module caught it immediately. The linter finds candidates; only
+execution confirms them.
+
+---

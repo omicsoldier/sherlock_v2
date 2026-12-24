@@ -8,7 +8,7 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Dict, Iterable, Iterator, List, NoReturn, Optional, Tuple
 
 import yaml
 
@@ -52,7 +52,7 @@ def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
-def die(msg: str) -> "NoReturn":  # type: ignore[valid-type]
+def die(msg: str) -> NoReturn:
     log(f"ERROR: {msg}")
     raise SystemExit(1)
 
@@ -340,7 +340,7 @@ def best_match(probe: str, target: str) -> Tuple[int, int]:
     best, where = n, -1
     for i in range(m - n + 1):
         d = 0
-        for x, y in zip(probe, target[i:i + n]):
+        for x, y in zip(probe, target[i:i + n], strict=True):
             if x != y:
                 d += 1
                 if d >= best:

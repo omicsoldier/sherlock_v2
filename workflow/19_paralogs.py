@@ -134,7 +134,7 @@ def main() -> int:
             mejor = L
             for hebra in (seq, revcomp(seq)):
                 for i in range(len(hebra) - L + 1):
-                    d = sum(1 for a, b in zip(hebra[i:i + L], sitio) if a != b)
+                    d = sum(1 for a, b in zip(hebra[i:i + L], sitio, strict=True) if a != b)
                     if d < mejor:
                         mejor = d
                         if d == 0:
@@ -159,8 +159,8 @@ def main() -> int:
             f"{peor} desajustes Cas13a no corta, y la señal de cada canal "
             f"significa lo que el panel dice.")
     elif peor >= minimo:
-        log(f"  Por encima del mínimo exigido, pero dentro del margen de "
-            f"alarma: conviene mirarlo.")
+        log("  Por encima del mínimo exigido, pero dentro del margen de "
+            "alarma: conviene mirarlo.")
     else:
         log("  ATENCIÓN: un crRNA queda más cerca de otro gen del panel que "
             "el mínimo que el pipeline exige frente a otras especies.")

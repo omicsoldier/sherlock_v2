@@ -129,7 +129,7 @@ def main() -> int:
                 log(f"    en uso:    {nucleo}")
                 for c in cercanas:
                     log(f"    más común: {c}  ({len(c)} nt)")
-                log(f"    revisa D08 antes de mandar a sintetizar.")
+                log("    revisa D08 antes de mandar a sintetizar.")
 
     rows: List[dict] = []
     fatal: List[str] = []

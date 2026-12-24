@@ -170,7 +170,8 @@ def seleccionar(filas: List[dict], cfg_r: dict,
         # margen, y sin él sigue al frente, porque entonces es la única medida
         # de cobertura que hay (D47).
         con_escala = all(f["escala_tramo"] >= 0 for f in f_desc)
-        def clave(f: dict) -> tuple:
+
+        def clave(f: dict, con_escala: bool = con_escala) -> tuple:
             cobertura_chica = (-f["cob_n"],)
             margen = (-f["margen_sat"],)
             primero = margen + cobertura_chica if con_escala else cobertura_chica + margen
@@ -247,7 +248,7 @@ def main() -> int:
     hoy = date.today().isoformat()
     L: List[str] = []
     A = L.append
-    A(f"# Panel de crRNA para *Clostridioides difficile* toxigénico")
+    A("# Panel de crRNA para *Clostridioides difficile* toxigénico")
     A("")
     A(f"Generado el {hoy} por el pipeline sherlock_v2. "
       f"Cada cifra de este informe procede de una comprobación sobre los "

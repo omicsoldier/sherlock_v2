@@ -126,7 +126,7 @@ def min_desajustes(texto: str, sonda: str) -> int:
     mejor = L
     for hebra in (texto, revcomp(texto)):
         for i in range(len(hebra) - L + 1):
-            d = sum(1 for a, b in zip(hebra[i:i + L], sonda) if a != b)
+            d = sum(1 for a, b in zip(hebra[i:i + L], sonda, strict=True) if a != b)
             if d < mejor:
                 mejor = d
                 if d == 0:

@@ -37,7 +37,8 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import die, load_config, log, read_fasta, revcomp, stage_dir
+from common import (die, load_config, log, mismatches, read_fasta, revcomp,
+                    stage_dir)
 
 # Desajuste sintético: transversión, que desestabiliza más que una transición.
 TRANSVERSION = {"A": "C", "C": "A", "G": "T", "T": "G"}
@@ -207,7 +208,14 @@ def construir_spacer(ref: str, sitio: int, largo: int) -> Tuple[str, str, int]:
 
 
 def desajustes(a: str, b: str) -> int:
-    return sum(1 for x, y in zip(a, b) if x != y)
+    """Desajustes entre dos secuencias del mismo largo.
+
+    Delega en common.mismatches, que falla si los largos no coinciden. Antes era
+    un zip suelto: con largos distintos devolvía un conteo parcial sin avisar, y
+    estos dos números son los que sostienen la discriminación de alelos del
+    RT027. Un recuento corto daría por discriminante un crRNA que no lo es (D49).
+    """
+    return mismatches(a, b)
 
 
 def main() -> int:
@@ -273,7 +281,7 @@ def main() -> int:
         # alelos, ambas sobre el spacer y numeradas desde su extremo 5',
         # como en el trabajo citado.
         spacer_nat = revcomp(blanco)
-        difs = [i + 1 for i, (a, b) in enumerate(zip(spacer_nat, mmv))
+        difs = [i + 1 for i, (a, b) in enumerate(zip(spacer_nat, mmv, strict=True))
                 if a != b]
         pos_sintetico = difs[0] if difs else 0
         # El nucleótido que distingue los alelos se coloca en largo-3 contando
@@ -347,11 +355,11 @@ def main() -> int:
             + ("  (favorable: LwaCas13a prefiere que no sea G)"
                if f['pfs_1'] != 'G' else "  (G, el nucleótido menos favorable)"))
         if "interruptor HEPN" in str(f.get("blanco_leski_regiones", "")):
-            log(f"  Aviso: el desajuste sintético cae en la región 5-8, que ese "
-                f"trabajo identifica como el interruptor de la nucleasa HEPN, "
-                f"la que induce el corte colateral. Implica que el diseño "
-                f"rebaja también la señal de su propio blanco, no solo la del "
-                f"otro alelo; cuánto, lo dice un experimento (D40).")
+            log("  Aviso: el desajuste sintético cae en la región 5-8, que ese "
+                "trabajo identifica como el interruptor de la nucleasa HEPN, "
+                "la que induce el corte colateral. Implica que el diseño "
+                "rebaja también la señal de su propio blanco, no solo la del "
+                "otro alelo; cuánto, lo dice un experimento (D40).")
     return 0
 
 
