@@ -619,6 +619,44 @@ pipeline writes locally.
 
 ---
 
+## What to run on a machine with more memory
+
+Everything here was built in a container with 4 cores, 15 GB of RAM and about
+45 GB of free disk. One improvement is out of reach at that size and would
+change what the specificity claim is worth:
+
+**Replace the hand-picked exclusion database with a human gut catalogue.**
+Specificity is currently measured against 65 species: the three carrying
+homologues of the clostridial toxins, and the whole of Peptostreptococcaceae
+(D17, D45). That covers the organisms whose *genes* resemble the targets, but
+not the organisms that are actually in the sample. The matrix is faeces, and the
+risk the assay has to survive is a commensal giving signal — which is exactly
+what module 18 found for the old *tpiA* control, with nine spurious amplicons,
+every one of them a gut relative (D45).
+
+The catalogue for that is **UHGG**, the Unified Human Gastrointestinal Genome
+collection: 204,938 non-redundant genomes from **4,644 gut prokaryotes**, of
+which more than 70% have no cultured representative (Almeida et al. 2021, *Nat
+Biotechnol* 39:105-114, [doi:10.1038/s41587-020-0603-3](https://doi.org/10.1038/s41587-020-0603-3),
+PMID 32690973). Going from 65 species to 4,644 — including the majority that
+cannot be cultured and therefore never appear in a hand-picked list — turns the
+specificity claim from "does not cross-react with its relatives" into "does not
+cross-react with the gut".
+
+Why it needs the bigger machine: a BLAST database over the species
+representatives is tens of gigabytes before the pairwise work begins, and both
+module 08 and module 18 would run every oligo and every primer pair against it.
+Neither fits in 45 GB of free disk; the attempt to use `nt_prok` was abandoned
+for the same reason, at 120 GB against 45 free (D45).
+
+**One thing that must not be forgotten when doing it**, and it is the kind of
+error that produces a clean, wrong answer rather than a crash: **UHGG contains
+*Clostridioides difficile***, split by GTDB into two clusters
+(`MGYG000002369` and `MGYG000002370`). Used as-is, every guide in the panel would
+look non-specific because it would be hitting its own target. Both clusters have
+to be removed, not just the first. The full reasoning is in D37, written in
+advance precisely so that this would not be discovered the hard way.
+
 ## Future work
 
 Three improvements were identified from the literature and deliberately left
