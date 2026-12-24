@@ -532,39 +532,37 @@ per strain in `data/24_strain_metadata/cepas.tsv`, and the set summarised in
 
 ## Figures
 
-Eleven figures in `docs/figures/`, each drawn from the same files the reports
-cite, in PDF (vector) and PNG at 300 dpi:
+Eight figures in `docs/figures/`, each drawn from the same files the reports
+cite, in PDF (vector) and PNG at 300 dpi. The set was deliberately cut from
+eleven: two figures answered the same question, and two others spent a whole
+panel on six numbers that the table already gives (D57).
 
 | Figure | Shows |
 |---|---|
 | `fig1_strain_set` | where the strains come from and when they were isolated |
 | `fig2_toxin_loci` | the PaLoc and CdtLoc to scale, with every gene oriented and each channel's target marked |
-| `fig3_conservation_profile` | conservation along each gene, with the amplicon shaded and the crRNA site marked |
-| `fig4_target_map` | where every candidate falls along its gene, with the chosen one highlighted |
-| `fig5_coverage_vs_specificity` | each candidate by coverage and margin — why the criterion cannot be a weighted sum |
-| `fig6_coverage_at_scale` | panel coverage over 3,134 unseen RefSeq genomes |
-| `fig7_crrna_folding` | the repeat hairpin against the free spacer, per candidate |
-| `fig8_candidates_per_gene` | how many candidates survive the filters, and to which filter the rest fall |
-| `fig9_polymorphism_density` | polymorphic sites per 100 nt along each gene, with the crRNA site marked |
-| `fig10_alignment_at_the_site` | every isolate across the chosen site and its flanks, base by base |
-| `fig11_nearest_exclusion_species` | each channel's margin and which exclusion species is closest |
+| `fig3_target_map` | where every candidate falls along its gene, with the chosen one highlighted |
+| `fig4_coverage_vs_specificity` | each candidate by coverage and margin — why the criterion cannot be a weighted sum |
+| `fig5_crrna_folding` | the repeat hairpin against the free spacer, per candidate |
+| `fig6_variation_per_gene` | polymorphic sites per 100 nt along each gene, with the amplicon and the crRNA site marked |
+| `fig7_candidates_per_gene` | how many candidates survive the filters, and to which filter the rest fall |
+| `fig8_site_haplotypes` | every haplotype of each chosen site, coloured by nucleotide where they differ |
 
-Four of them carry an argument the tables cannot:
+Three of them carry an argument the tables cannot:
 
-- **`fig9`** puts the genes side by side: *tcdB* is **16% polymorphic** with
+- **`fig6`** puts the genes side by side: *tcdB* is **16% polymorphic** with
   peaks of 37 variable sites per 100 nt, against 3-5% for the rest. That one
   picture explains why it has four eligible candidates where *cdtB* has ten.
-- **`fig10`** is the alignment itself, one row per isolate: the boxed 28 nt of
-  each chosen site are clean while the flanks are not. In *tcdC* the design
-  misses a polymorphic column by a single nucleotide.
-- **`fig5`** shows designs with perfect coverage sitting at margin zero, so the
+- **`fig8`** is the alignment reduced to what matters. Four of the six chosen
+  sites have **a single haplotype across the whole set** — every isolate
+  identical — and only *cdtA* and *tcdB* show any variation, at one or two
+  positions. Those positions are coloured by nucleotide; the rest of the site is
+  not, so the figure shows the variation without publishing the sequence.
+- **`fig4`** shows designs with perfect coverage sitting at margin zero, so the
   two criteria cannot be traded against each other.
-- **`fig11`** names the organism behind every margin instead of leaving it a
-  number — *P. sordellii* for *tcdB*, and no close relative at all for four of
-  the six channels.
 
-None shows a sequence: only positions and measurements. That is why this folder
-is versioned.
+None shows a sequence: only positions, measurements, and the bases at positions
+that vary. That is why this folder is versioned.
 
 ## Published reports
 
@@ -735,7 +733,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D56)
+  evidence and its citation (D01–D57)
 
 ---
 

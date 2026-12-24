@@ -41,6 +41,12 @@ from matplotlib.patches import FancyArrow, Rectangle  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load_config, log, repo_root, stage_dir  # noqa: E402
 
+# Colores de nucleótido. Los cuatro de uso común en visores de alineamientos,
+# que mucha gente ya tiene aprendidos, y que siguen distinguiéndose impresos en
+# gris porque su luminancia es distinta.
+BASES = {"A": "#3f7a4e", "C": "#2b5d8a", "G": "#c9a227", "T": "#b3412c",
+         "-": "#d5d9dd"}
+
 AZUL, GRIS, ROJO, VERDE, CLARO = (
     "#2b5d8a", "#9aa0a6", "#b3412c", "#3f7a4e", "#dfe3e8")
 plt.rcParams.update({
@@ -186,91 +192,6 @@ def fig_loci(cfg, data: Path, out: Path, hechas: list, faltan: list) -> None:
            "leaves out")
 
 
-def fig_conservacion_perfil(cfg, data: Path, out: Path, hechas: list,
-                            faltan: list) -> None:
-    """Conservación a lo largo de cada gen, con el amplicón y el sitio."""
-    sint = leer(data / "09_report" / "sintesis.tsv")
-    ol = leer(data / "07_oligos" / "oligos.tsv")
-    genes = sorted({r["gen"] for r in sint})
-    perfiles = []
-    for g in genes:
-        f = data / "04_align" / f"{g}.conservation.tsv"
-        if not f.is_file():
-            continue
-        filas = leer(f)
-        if not filas:
-            continue
-        # Las columnas que son hueco en la referencia no tienen posición: se
-        # saltan, porque el eje es la coordenada del CDS y no la del
-        # alineamiento.
-        utiles = [r for r in filas if r.get("pos_ref", "").strip().isdigit()]
-        if not utiles:
-            continue
-        pos = np.array([int(r["pos_ref"]) for r in utiles])
-        frac = np.array([float(r["frac_mayoritaria"] or 0) for r in utiles])
-        elegido = next((x for x in sint if x["gen"] == g
-                        and x["tipo"] == "crRNA"), None)
-        tramo = None
-        if elegido:
-            cr = elegido["secuencia"].upper().replace("U", "T")
-            fila = next((x for x in ol if x["gene"] == g
-                         and x["spacer_dna"].upper() in cr), None)
-            if fila:
-                tramo = (int(fila["amplicon_ref_inicio"]),
-                         int(fila["amplicon_ref_fin"]),
-                         int(fila["pos_ref_inicio"]))
-        perfiles.append((g, pos, frac, tramo))
-    if not perfiles:
-        faltan.append("perfil: faltan los `04_align/*.conservation.tsv`")
-        return
-
-    # Un eje x por panel, con su propia escala y sus propias marcas. Los genes
-    # miden de 0,7 a 8,1 kb, de modo que etiquetar solo el eje de abajo daba a
-    # entender que todos comparten rango: tcdB parecía medir lo mismo que tcdC
-    # (D55).
-    fig, axes = plt.subplots(len(perfiles), 1,
-                             figsize=(6.9, 0.98 * len(perfiles) + 0.5))
-    axes = np.atleast_1d(axes)
-    suelo = min(
-        float(np.convolve(f, np.ones(30) / 30, mode="valid").min())
-        for _, _, f, _ in perfiles)
-    suelo = max(0.5, np.floor(suelo * 20) / 20)
-    for ax, (g, pos, frac, tramo) in zip(axes, perfiles, strict=True):
-        # media móvil de 30 nt: la conservación base a base es demasiado
-        # ruidosa para verse, y lo que importa es dónde hay tramos conservados
-        k = 30
-        suave = np.convolve(frac, np.ones(k) / k, mode="same")
-        ax.fill_between(pos, suelo, suave, color="#eef1f4", lw=0)
-        ax.plot(pos, suave, color=AZUL, lw=0.75)
-        if tramo:
-            a, b, sitio = tramo
-            ax.axvspan(a, b, color=VERDE, alpha=0.2, lw=0)
-            ax.plot([sitio], [1.0], marker="v", markersize=5, color=ROJO,
-                    clip_on=False, zorder=5)
-        ax.set_ylim(suelo, 1.0)
-        ax.set_yticks([suelo, 1.0])
-        ax.set_yticklabels([f"{suelo:.2f}", "1"])
-        ax.set_xlim(0, pos.max())
-        ax.set_xticks([0, pos.max() // 2, pos.max()])
-        ax.text(0.008, 0.08, f"{it(g)}  ·  {pos.max()/1000:.1f} kb",
-                transform=ax.transAxes, fontsize=8, ha="left", va="bottom")
-        ax.grid(axis="x", visible=False)
-        ax.tick_params(axis="x", pad=1.5)
-    axes[-1].set_xlabel("position in the CDS (nt)", labelpad=2)
-    fig.supylabel("majority base (fraction of isolates)", x=0.005, fontsize=8.5)
-    axes[0].set_title("Conservation along each gene", loc="left", pad=14)
-    axes[0].plot([], [], marker="v", color=ROJO, linestyle="none",
-                 label="crRNA site")
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=VERDE, alpha=0.3,
-                                label="RT-RPA amplicon"))
-    axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
-    fig.tight_layout(h_pad=0.55)
-    guarda(fig, out, "fig3_conservation_profile", hechas,
-           "conservation along each gene, with the amplicon shaded and the "
-           "crRNA site marked. Shows that the targets sit on conserved "
-           "plateaus rather than anywhere")
-
-
 def fig_cepas(data: Path, out: Path, hechas: list, faltan: list) -> None:
     cepas = leer(data / "24_strain_metadata" / "cepas.tsv")
     if not cepas:
@@ -384,7 +305,7 @@ def fig_mapa_candidatos(data: Path, out: Path, hechas: list,
     ax.legend(loc="lower right", ncol=2)
     ax.set_title("Where each candidate falls on its gene", loc="left")
     fig.tight_layout()
-    guarda(fig, out, "fig4_target_map", hechas,
+    guarda(fig, out, "fig3_target_map", hechas,
            "where every candidate falls along its gene, with the panel's one "
            "highlighted and each gene's length annotated")
 
@@ -431,44 +352,10 @@ def fig_cobertura_margen(cfg, data: Path, out: Path, hechas: list,
     ax.scatter([], [], color=ROJO, label="false-positive risk", s=24)
     ax.legend(loc="lower left", ncol=1)
     fig.tight_layout()
-    guarda(fig, out, "fig5_coverage_vs_specificity", hechas,
+    guarda(fig, out, "fig4_coverage_vs_specificity", hechas,
            "every candidate placed by coverage and by margin. The red band is "
            "what the panel discards: there are designs with perfect coverage "
            "at margin zero, so the two cannot be traded against each other")
-
-
-def fig_escala(data: Path, out: Path, hechas: list, faltan: list) -> None:
-    sint = leer(data / "09_report" / "sintesis.tsv")
-    en_panel = {r["gen"] for r in sint}
-    esc = [r for r in leer(data / "17_refseq_scale" / "cobertura.tsv")
-           if ":" not in r["gen"] and (not en_panel or r["gen"] in en_panel)]
-    if not esc:
-        faltan.append("escala: falta `17_refseq_scale/cobertura.tsv`")
-        return
-    d = sorted(esc, key=lambda r: float(r["cobertura_pct"]))
-    fig, ax = plt.subplots(figsize=(5.6, 2.8))
-    y = np.arange(len(d))
-    vals = [float(r["cobertura_pct"]) for r in d]
-    ax.barh(y, vals, color=AZUL, height=0.6)
-    ax.set_yticks(y)
-    ax.set_yticklabels([it(r["gen"]) for r in d])
-    # Las etiquetas van DENTRO de la barra: fuera se salían del área y había
-    # que estirar el eje hasta dejar las barras aplastadas contra el margen.
-    for i, r in enumerate(d):
-        ax.text(95.15, i, f"{float(r['cobertura_pct']):.2f} %",
-                va="center", ha="left", fontsize=7.5, color="white",
-                weight="bold")
-        ax.text(vals[i] - 0.06, i,
-                f"{r['sitio_intacto']}/{r['genomas_con_el_gen']}",
-                va="center", ha="right", fontsize=7, color="white")
-    ax.set_xlim(95, 100)
-    ax.set_xlabel("genomes with the site intact (%)")
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Coverage over 3,134 unseen RefSeq genomes", loc="left")
-    fig.tight_layout()
-    guarda(fig, out, "fig6_coverage_at_scale", hechas,
-           "panel coverage measured outside the design set, which is the "
-           "defensible figure")
 
 
 def fig_plegado(data: Path, out: Path, hechas: list, faltan: list) -> None:
@@ -501,7 +388,7 @@ def fig_plegado(data: Path, out: Path, hechas: list, faltan: list) -> None:
     ax.scatter([], [], color=GRIS, label="with warnings", s=24)
     ax.legend(loc="lower left")
     fig.tight_layout()
-    guarda(fig, out, "fig7_crrna_folding", hechas,
+    guarda(fig, out, "fig5_crrna_folding", hechas,
            "the hairpin the enzyme recognises against the available spacer; "
            "points away from the green band are guides that may not load")
 
@@ -541,7 +428,7 @@ def fig_candidatos(cfg, data: Path, out: Path, hechas: list,
     ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.22))
     ax.set_title("How many candidates survive the filters", loc="left")
     fig.tight_layout()
-    guarda(fig, out, "fig8_candidates_per_gene", hechas,
+    guarda(fig, out, "fig7_candidates_per_gene", hechas,
            "how many designs each gene starts from and which filter the rest "
            "fall to. Explains why some genes have ten alternatives and "
            "others three")
@@ -563,7 +450,7 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
         poli = pos[ent > 0]
         elegido = next((x for x in sint if x["gen"] == g
                         and x["tipo"] == "crRNA"), None)
-        sitio = None
+        sitio = amplicon = None
         if elegido:
             cr = elegido["secuencia"].upper().replace("U", "T")
             fila = next((x for x in ol if x["gene"] == g
@@ -571,7 +458,9 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
             if fila:
                 sitio = (int(fila["pos_ref_inicio"]),
                          int(fila["pos_ref_inicio"]) + 28)
-        datos.append((g, pos.max(), poli, ent, pos, sitio))
+                amplicon = (int(fila["amplicon_ref_inicio"]),
+                            int(fila["amplicon_ref_fin"]))
+        datos.append((g, pos.max(), poli, ent, pos, sitio, amplicon))
     if not datos:
         faltan.append("SNPs: faltan los `04_align/*.conservation.tsv`")
         return
@@ -579,7 +468,8 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
     fig, axes = plt.subplots(len(datos), 1,
                              figsize=(6.9, 0.78 * len(datos) + 0.7))
     axes = np.atleast_1d(axes)
-    for ax, (g, largo, poli, ent, pos, sitio) in zip(axes, datos, strict=True):
+    for ax, (g, largo, poli, ent, pos, sitio, amplicon) in zip(
+            axes, datos, strict=True):
         # Densidad de polimorfismos en ventanas de 100 nt: el rasgueado de
         # posiciones sueltas no deja ver dónde se acumulan, que es lo que
         # importa para elegir dónde poner un blanco.
@@ -588,8 +478,10 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
         dens, _ = np.histogram(poli, bins=bordes)
         ax.bar(bordes[:-1], dens, width=paso * 0.92, align="edge",
                color=AZUL, linewidth=0)
+        if amplicon:
+            ax.axvspan(amplicon[0], amplicon[1], color=VERDE, alpha=0.22, lw=0)
         if sitio:
-            ax.axvspan(sitio[0], sitio[1], color=ROJO, alpha=0.75, lw=0,
+            ax.axvspan(sitio[0], sitio[1], color=ROJO, alpha=0.85, lw=0,
                        zorder=3)
         pct = 100.0 * len(poli) / len(pos)
         ax.text(0.008, 0.62, f"{it(g)}  ·  {pct:.0f} % polymorphic",
@@ -604,24 +496,33 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
     fig.supylabel("polymorphic sites per 100 nt", x=0.005, fontsize=8.5)
     axes[0].set_title("Where the variation sits in each gene", loc="left",
                       pad=13)
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO, alpha=0.75,
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO, alpha=0.85,
                                 label="crRNA site"))
-    axes[0].legend(loc="lower right", bbox_to_anchor=(1.0, 1.0))
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=VERDE, alpha=0.3,
+                                label="RT-RPA amplicon"))
+    axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout(h_pad=0.45)
-    guarda(fig, out, "fig9_polymorphism_density", hechas,
+    guarda(fig, out, "fig6_variation_per_gene", hechas,
            "polymorphic sites per 100 nt along each gene, with the crRNA site "
            "marked. The targets sit in the quiet stretches, and tcdB's "
            "variation is spread rather than clustered — which is why it has "
            "fewest eligible candidates")
 
 
-def fig_alineamiento(data: Path, out: Path, hechas: list, faltan: list) -> None:
-    """El alineamiento alrededor del sitio elegido, aislado a aislado."""
+def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
+    """Los haplotipos de cada sitio, con la base coloreada donde hay variación.
+
+    Las bases del sitio NO se dibujan todas: el sitio es lo que el crRNA
+    reconoce, y pintar sus 28 posiciones con un color por nucleótido publicaría
+    la secuencia del panel, que este repositorio no publica (D01). Lo que se
+    colorea son solo las posiciones donde los haplotipos difieren entre sí —una
+    o dos por gen—, que es además lo único que la figura tiene que enseñar
+    (D57).
+    """
     sint = leer(data / "09_report" / "sintesis.tsv")
     ol = leer(data / "07_oligos" / "oligos.tsv")
-    genes = sorted({r["gen"] for r in sint})
     paneles = []
-    for g in genes:
+    for g in sorted({r["gen"] for r in sint}):
         elegido = next((x for x in sint if x["gen"] == g
                         and x["tipo"] == "crRNA"), None)
         if not elegido:
@@ -632,146 +533,80 @@ def fig_alineamiento(data: Path, out: Path, hechas: list, faltan: list) -> None:
         f_aln = data / "04_align" / f"{g}.aln.fasta"
         if not (fila and f_aln.is_file()):
             continue
-        # el alineamiento, en bruto
-        seqs, nombre, buf = [], None, []
-        for linea in f_aln.read_text().splitlines():
-            if linea.startswith(">"):
-                if nombre is not None:
-                    seqs.append("".join(buf))
-                nombre, buf = linea, []
-            else:
-                buf.append(linea.strip())
-        if nombre is not None:
-            seqs.append("".join(buf))
-        if not seqs:
-            continue
-        # La posición del sitio es una coordenada de la REFERENCIA, y el
-        # alineamiento lleva huecos: usarla para cortar columnas desplazaba el
-        # recuadro y pintaba como variable un sitio que no lo es. El fichero de
-        # conservación trae las dos coordenadas, así que se traduce una en otra
-        # (D56).
         a_col = {}
         for r in leer(data / "04_align" / f"{g}.conservation.tsv"):
             if r.get("pos_ref", "").strip().isdigit():
                 a_col[int(r["pos_ref"])] = int(r["col"]) - 1
-        ini_ref = int(fila["pos_ref_inicio"])
-        ini = a_col.get(ini_ref)
+        ini = a_col.get(int(fila["pos_ref_inicio"]))
         if ini is None:
             continue
-        fin = a_col.get(ini_ref + 27, ini + 27) + 1
-        flanco = 35
-        a, b = max(0, ini - flanco), min(len(seqs[0]), fin + flanco)
-        ref = seqs[0][a:b].upper()
-        m = np.zeros((len(seqs), b - a), dtype=np.int8)
-        for i, s_ in enumerate(seqs):
-            tramo = s_[a:b].upper()
-            for j, (x, y) in enumerate(zip(tramo, ref, strict=False)):
-                m[i, j] = 0 if x == y else (2 if x == "-" else 1)
-        paneles.append((g, m, ini - a, fin - ini))
+        seqs, buf = [], []
+        for linea in f_aln.read_text().splitlines():
+            if linea.startswith(">"):
+                if buf:
+                    seqs.append("".join(buf))
+                    buf = []
+            else:
+                buf.append(linea.strip())
+        if buf:
+            seqs.append("".join(buf))
+        sitios = [s_[ini:ini + 28].upper() for s_ in seqs if len(s_) >= ini + 28]
+        if not sitios:
+            continue
+        cuenta = Counter(sitios)
+        haps = cuenta.most_common()
+        # posiciones en que los haplotipos difieren entre sí
+        var = [j for j in range(28)
+               if len({h[j] for h, _ in haps}) > 1]
+        paneles.append((g, haps, var, len(sitios)))
     if not paneles:
-        faltan.append("alineamiento: faltan los `04_align/*.aln.fasta`")
+        faltan.append("haplotipos: faltan los alineamientos o el panel")
         return
 
-    fig, axes = plt.subplots(len(paneles), 1,
-                             figsize=(6.9, 0.95 * len(paneles) + 0.75))
-    axes = np.atleast_1d(axes)
-    cmap = matplotlib.colors.ListedColormap(["#eef1f4", ROJO, "#c9ced4"])
-    for ax, (g, m, off, ancho) in zip(axes, paneles, strict=True):
-        ax.imshow(m, aspect="auto", cmap=cmap, vmin=0, vmax=2,
-                  interpolation="nearest")
-        ax.add_patch(Rectangle((off - 0.5, -0.5), ancho, m.shape[0],
-                               fill=False, edgecolor=AZUL, linewidth=1.3,
-                               zorder=4))
-        ax.set_yticks([])
-        ax.set_xticks([])
-        ax.set_ylabel(it(g), rotation=0, ha="right", va="center", labelpad=6,
-                      fontsize=8.5)
-        ax.text(1.004, 0.5, f"n={m.shape[0]}", transform=ax.transAxes,
-                fontsize=7, va="center", color="#6b7075")
-        ax.grid(False)
-        for lado in ("left", "bottom"):
-            ax.spines[lado].set_visible(False)
-    axes[-1].set_xlabel("alignment window: the crRNA site and 35 nt either side",
-                        labelpad=4)
-    axes[0].set_title("Every isolate across the chosen site", loc="left",
-                      pad=13)
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO,
-                                label="differs from the reference"))
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, fill=False, edgecolor=AZUL,
-                                label="crRNA site (28 nt)"))
-    axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
-    fig.tight_layout(h_pad=0.5)
-    guarda(fig, out, "fig10_alignment_at_the_site", hechas,
-           "every isolate across the chosen site and its flanks: each row is "
-           "an isolate, red marks a base differing from the reference. The "
-           "boxed 28 nt are almost clean, while the flanks are not — which is "
-           "the whole point of choosing that window")
-
-
-def fig_exclusion(data: Path, out: Path, hechas: list, faltan: list) -> None:
-    """Qué especie de exclusión queda más cerca de cada canal."""
-    esp = leer(data / "08_specificity" / "specificity.tsv")
-    sint = leer(data / "09_report" / "sintesis.tsv")
-    ol = leer(data / "07_oligos" / "oligos.tsv")
-    if not esp:
-        faltan.append("exclusión: falta `08_specificity/specificity.tsv`")
-        return
-    filas = []
-    for s_ in [x for x in sint if x["tipo"] == "crRNA"]:
-        g = s_["gen"]
-        cr = s_["secuencia"].upper().replace("U", "T")
-        fila = next((x for x in ol if x["gene"] == g
-                     and x["spacer_dna"].upper() in cr), None)
-        if not fila:
-            continue
-        e = next((x for x in esp if x["gene"] == g
-                  and x["rango"] == fila["rango"]), None)
-        if not e:
-            continue
-        try:
-            m = int(e["spacer_min_desajustes"])
-        except (ValueError, KeyError):
-            continue
-        # El módulo 08 solo nombra especies cuando el spacer se les acerca: por
-        # encima de cierto margen la lista viene vacía, y escribir «—» ahí
-        # sugiere un dato que falta cuando lo que pasa es que no hay vecino
-        # próximo que nombrar (D56).
-        especie = (e.get("spacer_especies") or "").split(";")[0].strip()
-        especie = especie.replace("_", " ")[:32]
-        filas.append((g, m, especie))
-    if not filas:
-        faltan.append("exclusión: no se pudo emparejar el panel con el módulo 08")
-        return
-    filas.sort(key=lambda r: r[1])
-    fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(filas) + 1.2))
-    y = np.arange(len(filas))
-    ax.barh(y, [r[1] for r in filas], color=AZUL, height=0.56)
-    ax.set_yticks(y)
-    ax.set_yticklabels([it(r[0]) for r in filas])
-    ax.invert_yaxis()
-    top = max(r[1] for r in filas)
-    ax.set_xlim(0, top * 1.55)
-    for i, (_, m, especie) in enumerate(filas):
-        ax.text(m + top * 0.03, i, str(m), va="center", fontsize=7.5,
-                weight="bold")
-        # El nombre en cursiva con `style`, no con mathtext: un nombre de
-        # especie lleva espacios, y escaparlos para mathtext es una fuente de
-        # errores a cambio de nada.
-        if especie:
-            ax.text(m + top * 0.09, i, especie, va="center", fontsize=7.5,
-                    style="italic")
-        else:
-            ax.text(m + top * 0.09, i, "no close relative", va="center",
-                    fontsize=7.5, color="#6b7075")
-    ax.set_xlabel("mismatches to the closest non-target species")
-    ax.grid(axis="y", visible=False)
-    ax.set_title("How far each channel sits from its nearest neighbour",
-                 loc="left")
+    filas_tot = sum(len(h) for _, h, _, _ in paneles)
+    fig, ax = plt.subplots(figsize=(6.6, 0.33 * filas_tot + 1.5))
+    y = 0
+    etiquetas, posiciones = [], []
+    for g, haps, var, n_tot in paneles:
+        for sitio, n in haps:
+            for j in range(28):
+                # Gris para todo lo conservado; color de base solo donde los
+                # haplotipos se separan.
+                col = BASES.get(sitio[j], "#999") if j in var else "#e8eaed"
+                ax.add_patch(Rectangle((j, y - 0.42), 1, 0.84, facecolor=col,
+                                       edgecolor="white", linewidth=0.25))
+                if j in var:
+                    ax.text(j + 0.5, y, sitio[j], ha="center", va="center",
+                            fontsize=6.5, color="white", weight="bold")
+            ax.text(28.5, y, f"{n} / {n_tot}", va="center", fontsize=7.2,
+                    color="#4a4f54")
+            etiquetas.append(it(g) if n == haps[0][1] else "")
+            posiciones.append(y)
+            y += 1
+        y += 0.55
+    ax.set_xlim(-0.3, 33)
+    ax.set_ylim(y - 0.6, -0.9)
+    ax.set_yticks(posiciones)
+    ax.set_yticklabels(etiquetas)
+    ax.set_xticks([0.5, 13.5, 27.5])
+    ax.set_xticklabels(["1", "14", "28"])
+    ax.set_xlabel("position within the 28 nt crRNA site")
+    ax.grid(False)
+    for lado in ("left", "bottom"):
+        ax.spines[lado].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_title("Haplotypes of each chosen site", loc="left", pad=16)
+    for base in "ACGT":
+        ax.add_patch(Rectangle((0, 0), 0, 0, facecolor=BASES[base], label=base))
+    ax.add_patch(Rectangle((0, 0), 0, 0, facecolor="#e8eaed",
+                           label="identical in every isolate"))
+    ax.legend(loc="lower right", ncol=5, bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()
-    guarda(fig, out, "fig11_nearest_exclusion_species", hechas,
-           "the margin of each panel crRNA and which exclusion species is the "
-           "closest one. Names the organism behind every margin instead of "
-           "leaving it as a number")
+    guarda(fig, out, "fig8_site_haplotypes", hechas,
+           "every haplotype of each chosen site, with the number of isolates "
+           "carrying it. Four of the six sites have a single haplotype across "
+           "the whole set; only the positions where haplotypes differ are "
+           "coloured by nucleotide, so the site's sequence is not published")
 
 
 def main() -> int:
@@ -798,15 +633,12 @@ def main() -> int:
 
     fig_cepas(data, out, hechas, faltan)
     fig_loci(cfg, data, out, hechas, faltan)
-    fig_conservacion_perfil(cfg, data, out, hechas, faltan)
     fig_mapa_candidatos(data, out, hechas, faltan)
     fig_cobertura_margen(cfg, data, out, hechas, faltan)
-    fig_escala(data, out, hechas, faltan)
     fig_plegado(data, out, hechas, faltan)
     fig_candidatos(cfg, data, out, hechas, faltan)
     fig_snps(data, out, hechas, faltan)
-    fig_alineamiento(data, out, hechas, faltan)
-    fig_exclusion(data, out, hechas, faltan)
+    fig_haplotipos(data, out, hechas, faltan)
 
     L = ["# Figures", "",
          "Generated by `workflow/25_figures.py` from the same files the reports "

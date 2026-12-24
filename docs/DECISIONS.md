@@ -2942,3 +2942,52 @@ the one to check first. Here the table was right. The value of drawing it was
 finding that out.
 
 ---
+
+## D57 — Eleven figures cut to eight, and nucleotide colour where it can be read
+
+**Decision.** Three figures were removed and two merged, leaving eight. The
+panoramic alignment was replaced by a haplotype view with nucleotide colouring
+at the positions that vary.
+
+**What was cut, and on what grounds.** Rougier et al.'s second rule is to
+identify the figure's message (*PLoS Comput Biol* 2014,
+doi:10.1371/journal.pcbi.1003833, PMID 25210732); two figures with the same
+message mean one is surplus.
+
+- **Conservation profile and polymorphism density** answered the same question —
+  where does the gene vary — from two directions, one as a smoothed majority
+  fraction and the other as a count of variable sites. The count is the more
+  direct of the two, so it stays and inherits the shaded amplicon from the one
+  that goes.
+- **Coverage at scale** spent a full panel on six bars between 98.6 % and 100 %,
+  which on any sensible axis are indistinguishable. Six numbers that the
+  validation table already gives, drawn at a scale that hides their differences.
+- **Nearest exclusion species** named the closest organism per channel, and for
+  four of the six there is no close relative to name. A figure where two thirds
+  of the rows say "none" is a sentence, and it is now a sentence.
+
+**On colouring alignments by nucleotide.** The idea is right, but only at a
+scale where the colours can be read, and that is not the panoramic view: 329
+rows by 98 columns puts each cell below a pixel, and four hues at that density
+are noise, not information. The binary view — same as the reference or not — was
+the legible choice there.
+
+What makes the coloured version work is a fact measured for this decision: the
+chosen sites have **one to three haplotypes**, not 329 distinct rows. *cdtB*,
+*gluD*, *tcdA* and *tcdC* have a **single haplotype across the whole design
+set**; *cdtA* has two and *tcdB* three. Collapsed to haplotypes, the whole panel
+fits in nine rows, each with its isolate count, and nucleotide colour is
+perfectly legible.
+
+**The constraint that improved it.** Colouring all 28 positions by nucleotide
+would publish the target sequence, which is what the crRNA recognises and what
+this repository does not publish (D01). So only the positions where haplotypes
+differ are coloured — one or two per gene. That is also the only thing the
+figure needs to show: the rest of the site is identical in every isolate, which
+the uniform grey says better than 28 coloured cells would.
+
+The result reads as the argument it is: four of six sites are invariant across
+every isolate in the set, and the two that are not vary at a single position
+each, in 1 of 111 and 3 of 274 isolates.
+
+---
