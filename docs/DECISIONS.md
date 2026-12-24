@@ -2412,3 +2412,19 @@ primero no alcanza. Esa es la cifra que decide la comparación con r10, que se q
 Medir el cóctel era necesario para saber esto: con el módulo 14 solo, la conclusión
 habría sido que no aporta nada, y con el conjunto de diseño solo, que lo completa al
 100 %. Ninguna de las dos describe bien lo que hace.
+
+**Añadido después: el segundo crRNA de cdtA.** A petición expresa entra también el
+cóctel de *cdtA*, con lo que el panel queda en 21 oligos: 8 crRNA y 13 partidores. Su
+aporte es mucho menor que el de *tcdB* y conviene dejarlo escrito sin adornarlo:
+
+| | *tcdB* | *cdtA* |
+|---|---|---|
+| Conjunto de diseño | 271/274 → **274/274** | 110/111 → **111/111** |
+| Holdout (módulo 14) | 0,992 → 0,992 | 1,000 → 1,000 |
+| Escala RefSeq (módulo 17) | 98,64 % → **99,38 %** | 100,00 % → 100,00 % |
+
+El de *tcdB* recupera veinte genomas de 2.720 a escala; el de *cdtA* no recupera
+ninguno, porque su primer crRNA ya cubre el 100 % de los 705 genomas que llevan el
+gen. Lo que aporta es un aislado del conjunto de diseño y un margen de 9 desajustes
+como respaldo del canal. Se mide y se deja dicho: no es un oligo que la cobertura
+exija, es holgura comprada con un oligo.

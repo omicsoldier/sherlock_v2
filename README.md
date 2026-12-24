@@ -187,9 +187,11 @@ halts at the first failure.
 ## Panel
 
 Six targets, with *tcdB* as the primary toxigenicity marker and *gluD* as the
-species marker. *tcdB* carries a second crRNA inside the same amplicon, sharing
-its primers, which raises that channel from 98.64% to 99.38% at RefSeq scale.
-Twenty oligos in total: 7 crRNA and 13 primers. Priority order and rationale in
+species marker. *tcdB* and *cdtA* each carry a second crRNA inside the same
+amplicon, sharing its primers. For *tcdB* this raises the channel from 98.64% to
+99.38% at RefSeq scale; for *cdtA* it adds one assembly in the design set and
+nothing measurable beyond it, since the first crRNA already covers 100%.
+Twenty-one oligos in total: 8 crRNA and 13 primers. Priority order and rationale in
 D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
@@ -198,7 +200,7 @@ D06, D28, D47 and D48.
 | *tcdA* | Recommended alongside *tcdB* by clinical literature | 242/242 |
 | *gluD* | Species marker; the GDH antigen used by clinical screening assays | 329/329 |
 | *tcdC* | Basis of the ribotype 027 discriminating crRNA | 269/269 |
-| *cdtA* | Binary toxin, hypervirulence marker | 110/111 |
+| *cdtA* | Binary toxin, hypervirulence marker | 111/111 with the second crRNA |
 | *cdtB* | Binary toxin, hypervirulence marker | 112/112 |
 
 Coverage is the number of assemblies carrying the target site among those that

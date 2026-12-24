@@ -272,4 +272,4 @@ panel:
   # módulo propone uno siempre que encuentre ventana viable —también para cdtA,
   # que con él llegaría a 111/111—, pero cada uno es un oligo más que pedir, así
   # que la lista se decide aquí y no se amplía sola (D48).
-  coctel: [tcdB]
+  coctel: [tcdB, cdtA]
