@@ -240,7 +240,7 @@ files worth opening are these:
 | 06 | `targets.tsv` | ADAPT candidates, 46 of them |
 | 07 | `oligos.tsv` | every candidate's oligos, coverage, GC, homopolymers |
 | 08 | `specificity.tsv` | spacer margin and spurious amplicons per candidate; `RIESGO` verdicts |
-| 09 | `report.md`, `report.html`, `sintesis.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet |
+| 09 | `report.md`, `report.html`, `sintesis.tsv`, `alternativas.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet; `alternativas.tsv` holds the three best candidates per gene, in order, with the oligos and a warning column |
 | 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
 | 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
 | 17 | `cobertura.tsv`, `fallos.tsv` | coverage over 3,134 RefSeq genomes, and every genome where the site changed |
@@ -305,14 +305,13 @@ Six targets, with *tcdB* as the primary toxigenicity marker and *gluD* as the
 species marker. Every gene carries a second crRNA. In five of them it sits
 inside the same amplicon and shares its primers, costing one oligo: rescue where
 the first one leaves isolates uncovered, backup for the channel everywhere else.
-*gluD* needed a different solution — no window in its amplicon clears margin,
-hairpin and flanking site at once — so its second crRNA is a **second channel**,
-in a separate amplicon 200 nt away with its own primer pair, three oligos. That
-one buys no coverage at all: the single genome its first channel misses is missed
-by the second too, so the pair covers exactly what the first covered alone. It is
-redundancy for the control channel, not sensitivity, and the config names it so
-it can be dropped in one line (D49, D50). Twenty-seven oligos in total: 12 crRNA
-and 15 primers. Priority order and rationale in
+*gluD* is the exception: no window in its amplicon clears margin, hairpin and
+flanking site at once. A second channel for it, in a separate amplicon with its
+own primers, was built and measured and then withdrawn — it buys no coverage at
+all, since the single genome its first channel misses is missed by the second too
+(D50). It is listed instead as that gene's third-choice candidate, which is the
+cheap way to keep it available (D51). Twenty-four oligos in total: 11 crRNA and
+13 primers. Priority order and rationale in
 D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
@@ -340,7 +339,8 @@ strains without the CdtLoc — not detection failure.
 | Designs with specificity risk | 6, against a 65-species exclusion set |
 | Independent holdout assemblies | 150, none used in design |
 | Holdout detection of target site, given the gene | 1.000 for five genes, 0.992 for *tcdB* |
-| Synthetic templates | 11, one per channel, no failures, primer sets mutually orthogonal |
+| Synthetic templates | 10, no failures, primer sets mutually orthogonal |
+| Alternatives per gene | the three best, ranked by the same criterion as the panel, each with an explicit caveat (module 09) |
 | Sequence-group coverage (module 16) | every gene covers all its groups except *tcdB*, which misses one group of 2 sequences (98.9%) |
 | RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
@@ -386,7 +386,7 @@ honest figure is 98.64%, and the panel's failures read 22 where they are 47
 |---|---|---|---|
 | *cdtA* | 705 | 705 | 100.00% |
 | *cdtB* | 710 | 707 | 99.58% |
-| *gluD* | 3,132 | 3,131 | 99.97% (second channel 99.90%; the pair still 99.97%) |
+| *gluD* | 3,132 | 3,131 | 99.97% |
 | *tcdA* | 2,715 | 2,713 | 99.93% (**99.96%** with the second crRNA) |
 | *tcdC* | 2,719 | 2,714 | 99.82% (**99.89%** with the second crRNA) |
 | *tcdB* | 2,720 | 2,683 | 98.64% (**99.38%** with the second crRNA) |
@@ -525,7 +525,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D50)
+  evidence and its citation (D01–D51)
 
 ---
 

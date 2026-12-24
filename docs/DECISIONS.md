@@ -2590,3 +2590,51 @@ repeated because adding a channel type is exactly the kind of change that leaves
 the measuring modules behind.
 
 ---
+
+## D51 — The best candidates per gene, and the second gluD channel withdrawn
+
+**Decision.** The report now lists, for each gene, the **three best candidates in
+order of preference**, each with the figures the bench needs to choose between
+them and an explicit warning of what is wrong with it. The second *gluD* channel
+added in D50 is withdrawn: the alternatives table does the same job for a
+fraction of the cost. The panel returns to 24 oligos.
+
+**Why a list of alternatives is the right answer, and a second channel was not.**
+The request was to have several good candidates per gene. There are two ways to
+read that, and they are not equally sound:
+
+- **Several crRNA in the same reaction.** That is what a cocktail or a second
+  channel does. It buys coverage only where the first crRNA actually misses
+  isolates, and every extra amplicon competes for enzyme and nucleotides in a
+  multiplex whose interference this pipeline cannot predict.
+- **Several candidates ranked, to order and test.** The bench picks the first,
+  and if it underperforms — weak signal, a bad oligo batch, poor amplification —
+  it orders the next one down and swaps it. No competition, no new amplicon in
+  the reaction, and the panel keeps its size.
+
+The second reading is what a laboratory needs in order to work, and it is what
+`alternativas.tsv` and the report's new table provide. The cocktails stay,
+because those do buy coverage where it was missing (D49), but *gluD*'s second
+channel bought none: measured over 3,134 genomes, the one genome its first
+channel misses is missed by the second as well (D50). Three oligos and an
+unmeasured competition effect for zero coverage is not a trade worth making when
+the same design can simply be listed as the gene's third option.
+
+**The table lists what matters and warns about what is wrong.** Ordered by the
+same criterion that chooses the panel — and using the same function, so that the
+two cannot drift apart — with coverage in the design set, coverage at RefSeq
+scale, specificity margin, spurious amplicons, hairpin and activity. The warning
+column is the part that earns its place: *tcdA*'s second-best candidate matches
+the first on coverage at scale (99.93 %) and carries **a hairpin at 0 %**, and
+*cdtA*'s and *gluD*'s second options sit at 44 %. An alternative gets ordered by
+reading its own row, not the rest of the report, so each row says plainly what it
+costs: deformed hairpin, margin at the minimum, low-GC primers, long
+homopolymer.
+
+**What this does not change.** The panel itself, the cocktails, and every
+coverage figure. The alternatives are documentation of what else exists and in
+what order to try it, not a change to what gets synthesised. Only the first of
+each gene goes on the order sheet — except *tcdB*, where the fixed design (D48)
+is the second in the list and the table says so rather than hiding it.
+
+---

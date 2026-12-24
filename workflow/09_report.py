@@ -134,6 +134,36 @@ def cargar(data: Path) -> List[dict]:
     return filas
 
 
+def orden_de(candidatos: List[dict]):
+    """La clave con que se ordenan los candidatos de un gen.
+
+    Vive aquí, y no dentro de `seleccionar`, porque el informe la necesita para
+    listar las alternativas en el mismo orden en que se elige el panel: si el
+    criterio estuviera escrito dos veces, la tabla de alternativas podría acabar
+    recomendando en un orden distinto del que el pipeline aplica (D51).
+    """
+    con_escala = all(f["escala_tramo"] >= 0 for f in candidatos)
+
+    def clave(f: dict) -> tuple:
+        cobertura_chica = (-f["cob_n"],)
+        margen = (-f["margen_sat"],)
+        primero = (margen + cobertura_chica if con_escala
+                   else cobertura_chica + margen)
+        # La horquilla del repeat va por delante de la composición del partidor,
+        # como D26 dice y la tupla no cumplía: es lo que la enzima reconoce para
+        # cargar la guía, así que si se deforma no hay reacción que un GC cómodo
+        # pueda rescatar. Con el orden anterior cdtA elegía un diseño con la
+        # horquilla al 44 % y once bases del spacer pegadas al repeat, por tener
+        # los partidores mejor compuestos (D47).
+        return (-f["escala_tramo"],) + primero + (
+            -f["plegado_ok"], -f["horquilla"],
+            f["gc_bajo"], f["homopol"],
+            -f["margen"],
+            -f["act"],
+            -f["accesibilidad"])
+    return clave
+
+
 def seleccionar(filas: List[dict], cfg_r: dict,
                 roles: Dict[str, str] | None = None,
                 cfg: dict | None = None) -> Dict[str, dict]:
@@ -169,25 +199,7 @@ def seleccionar(filas: List[dict], cfg_r: dict,
         # de 3 sobre uno de 8. Así que con dato de escala cob_n pasa detrás del
         # margen, y sin él sigue al frente, porque entonces es la única medida
         # de cobertura que hay (D47).
-        con_escala = all(f["escala_tramo"] >= 0 for f in f_desc)
-
-        def clave(f: dict, con_escala: bool = con_escala) -> tuple:
-            cobertura_chica = (-f["cob_n"],)
-            margen = (-f["margen_sat"],)
-            primero = margen + cobertura_chica if con_escala else cobertura_chica + margen
-            # La horquilla del repeat va por delante de la composición del
-            # partidor, como D26 dice y la tupla no cumplía: es lo que la enzima
-            # reconoce para cargar la guía, así que si se deforma no hay reacción
-            # que un GC cómodo pueda rescatar. Con el orden anterior cdtA elegía
-            # un diseño con la horquilla al 44 % y once bases del spacer pegadas
-            # al repeat, por tener los partidores mejor compuestos (D47).
-            return (-f["escala_tramo"],) + primero + (
-                -f["plegado_ok"], -f["horquilla"],
-                f["gc_bajo"], f["homopol"],
-                -f["margen"],
-                -f["act"],
-                -f["accesibilidad"])
-        mejor = sorted(f_desc, key=clave)[0]
+        mejor = sorted(f_desc, key=orden_de(f_desc))[0]
         # Un diseño fijado en el config gana al criterio, pero solo si sigue
         # pasando los filtros duros: fijar a mano no es saltarse la
         # especificidad, es desempatar entre candidatos que ya son aptos (D48).
@@ -405,18 +417,89 @@ def main() -> int:
               f"{alt['cobertura_0mm']} | {alt['horquilla']*100:.0f} % |")
         A("")
 
+    # Los mejores candidatos de cada gen, en orden de preferencia. No todos los
+    # diseños son equivalentes ni todos sirven: lo que el banco necesita es saber
+    # cuáles pedir si el primero no rinde, y en qué orden probarlos. El orden es
+    # el mismo criterio con que se elige el panel, de modo que el primero de cada
+    # gen es el que está en la lista de síntesis (D51).
+    n_alt = int(cfg_r.get("alternativas_por_gen", 3))
+    A(f"## Los {n_alt} mejores candidatos de cada gen")
+    A("")
+    A("Orden de preferencia según el criterio del panel: cobertura a escala, "
+      "margen de especificidad, horquilla del repeat, composición del partidor. "
+      "Solo se listan los que pasan los filtros duros. Las secuencias están en "
+      "`alternativas.tsv`, que no se publica.")
+    A("")
+    A("| Gen | Orden | Rango | Cobertura diseño | A escala | Margen | "
+      "Amplicones espurios | Horquilla | Actividad | A tener en cuenta |")
+    A("|---|---|---|---|---|---|---|---|---|---|")
+    alternativas = []
+    for gene in sorted({f["gene"] for f in filas}):
+        aptos = [f for f in filas if f["gene"] == gene
+                 and f["veredicto"] != "RIESGO"
+                 and (f["margen"] < 0 or f["margen"] >= cfg_r["min_margen_spacer"])]
+        aptos = sorted(aptos, key=orden_de(aptos))[:n_alt]
+        for i, f in enumerate(aptos, 1):
+            esc = f.get("escala_pct")
+            esc_txt = f"{esc:.2f} %" if isinstance(esc, float) else "—"
+            m = f["margen"] if f["margen"] >= 0 else "?"
+            hq = f"{f['horquilla']*100:.0f} %" if f["horquilla"] >= 0 else "?"
+            marca = " **←**" if elegidos.get(gene) is f else ""
+            # Aviso explícito, porque una alternativa se pide mirando su fila y
+            # no el resto del informe. La horquilla deformada no descarta el
+            # diseño —la proteína puede rehacerla, D26— pero es lo que la enzima
+            # reconoce para cargar la guía, así que pedir ese oligo como segunda
+            # opción sin saberlo es la clase de error que esta tabla existe para
+            # evitar (D51).
+            avisos = []
+            if 0 <= f["horquilla"] < 1.0:
+                avisos.append(f"horquilla al {f['horquilla']*100:.0f} %")
+            if f["margen"] == cfg_r["min_margen_spacer"]:
+                avisos.append("margen en el mínimo")
+            if f["gc_bajo"]:
+                avisos.append(f"{f['gc_bajo']} partidor(es) con GC bajo")
+            if f["homopol"] >= 5:
+                avisos.append(f"homopolímero de {f['homopol']}")
+            aviso = "; ".join(avisos) if avisos else "—"
+            A(f"| {gene} | {i}º{marca} | {f['rango']} | {f['cobertura_0mm']} | "
+              f"{esc_txt} | {m} | {f['amplicones_espurios']} | {hq} | "
+              f"{f['actividad_esperada']} | {aviso} |")
+            alternativas.append({
+                "gen": gene, "orden": i, "rango": f["rango"],
+                "en_el_panel": "si" if elegidos.get(gene) is f else "no",
+                "cobertura_diseno": f["cobertura_0mm"],
+                "cobertura_escala_pct": (f"{esc:.2f}"
+                                         if isinstance(esc, float) else ""),
+                "margen": m, "amplicones_espurios": f["amplicones_espurios"],
+                "horquilla_pct": (f"{f['horquilla']*100:.0f}"
+                                  if f["horquilla"] >= 0 else ""),
+                "actividad": f["actividad_esperada"],
+                "a_tener_en_cuenta": aviso,
+                "crRNA": f["crRNA"], "partidor_fw_T7": f["primer_fw_T7"],
+                "partidor_rv": f["primer_rv"],
+            })
+    A("")
+    with open(out / "alternativas.tsv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
+                           fieldnames=list(alternativas[0].keys()))
+        w.writeheader()
+        w.writerows(alternativas)
+
     A("## Todos los candidatos evaluados")
     A("")
-    A("| Gen | Rango | Cobertura | Margen | Amplicones espurios | Actividad | "
-      "Horquilla | Spacer libre | Accesibilidad | Veredicto |")
-    A("|---|---|---|---|---|---|---|---|---|---|")
+    A("| Gen | Rango | Cobertura | A escala | Margen | Amplicones espurios | "
+      "Actividad | Horquilla | Spacer libre | Accesibilidad | Veredicto |")
+    A("|---|---|---|---|---|---|---|---|---|---|---|")
     for f in sorted(filas, key=lambda x: (x["gene"], -x["cob_n"], -x["act"])):
         m = f["margen"] if f["margen"] >= 0 else "?"
         elegido = " **←**" if elegidos.get(f["gene"]) is f else ""
         ac = f"{f['accesibilidad']:.4f}" if f["accesibilidad"] >= 0 else "?"
         hq = f"{f['horquilla']*100:.0f} %" if f["horquilla"] >= 0 else "?"
         sl = (f"{f['spacer_libre']*100:.0f} %" if f["spacer_libre"] >= 0 else "?")
-        A(f"| {f['gene']} | {f['rango']}{elegido} | {f['cobertura_0mm']} | {m} | "
+        esc = f.get("escala_pct")
+        esc_txt = f"{esc:.2f} %" if isinstance(esc, float) else "—"
+        A(f"| {f['gene']} | {f['rango']}{elegido} | {f['cobertura_0mm']} | "
+          f"{esc_txt} | {m} | "
           f"{f['amplicones_espurios']} | {f['actividad_esperada']} | {hq} | {sl} | "
           f"{ac} | {f['veredicto']} |")
     A("")
