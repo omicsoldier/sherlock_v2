@@ -2829,3 +2829,59 @@ Also fixed: the figures were drawn in Spanish while the rest of the documentatio
 is in English, which would have made them unusable in a submission.
 
 ---
+
+## D55 — Figures redrawn, and two modules that destroyed what they publish
+
+**Decision.** The figure module was rewritten with explicit drawing rules, two
+new figures were added — the toxin loci and the conservation profile — and two
+modules were stopped from overwriting versioned documents when there is nothing
+to put in them.
+
+**Why the first figures did not serve.** They were legible but not usable. Value
+labels ran off the plotting area in the coverage chart; points landed on top of
+one another in the two scatter plots, so a dozen candidates looked like three;
+every bar repeated "%" and a fraction that the axis already implied; and all of
+it was drawn in Spanish while the rest of the documentation is in English, which
+would have made them unusable in a submission.
+
+The rules are now written at the top of the module: no text the axis already
+says, value labels inside the bar where they fit, colour only where it
+distinguishes something, and overlapping points separated by a computed offset
+rather than by hoping transparency hides the problem.
+
+**Two figures that carry an argument the tables cannot.**
+
+- **The toxin loci**, PaLoc and CdtLoc drawn to scale with every gene oriented
+  by strand, the panel's genes in colour and the rest in grey, and each
+  channel's target marked on its gene. It shows in one glance what the panel
+  covers and what it leaves out of each locus — *tcdR*, *tcdE* and *cdtR* are
+  there, and are not targets.
+- **The conservation profile**, one panel per gene with the amplicon shaded and
+  the crRNA site marked. This one answers a question the tables leave implicit:
+  the targets sit on conserved plateaus rather than anywhere. It also makes
+  visible why *tcdB* is the hard gene — its profile is visibly the most ragged,
+  while *gluD* is almost flat at 1 — which is the same fact that D52's table
+  states as "four eligible candidates against ten".
+
+**A defect in the first version of that figure, worth recording.** Each panel had
+its own x scale but only the bottom axis was labelled, so *tcdB* at 7.1 kb and
+*tcdC* at 0.7 kb appeared to share a range. A figure that invites a false
+comparison is worse than no figure; every panel now carries its own axis and its
+length in kilobases.
+
+**And a real reproducibility bug the figures uncovered.** Both the public report
+and the figures are versioned, and both modules began by clearing what they were
+about to rewrite. Run in a fresh clone — before any genome has been
+downloaded — they emptied the figures folder and replaced the validation report
+with one saying "Not measured" in every section. Anyone cloning the repository
+and running `./run_all.sh` to see what it does would have destroyed the published
+documents in their copy, and one distracted commit would have destroyed them in
+the repository.
+
+Both now refuse: they check that the data exist before touching anything, and
+say which modules to run first. Verified by cloning the repository, running them
+with no data and confirming that `git status` reports nothing changed. The
+general rule this leaves: a module that writes into version control must treat
+"I have nothing to write" as a reason to stop, not as a document to write.
+
+---

@@ -207,7 +207,18 @@ def main() -> int:
             A(f"| Code commit | `{m['commit']}` |")
     A("")
 
+    # Si no hay ni una sección con datos, no se escribe nada. El informe está
+    # versionado, de modo que sobrescribirlo con «Not measured» en todas sus
+    # secciones destruiría el documento publicado: a quien clone el repositorio
+    # y ejecute el pipeline antes de descargar los genomas le bastaría un
+    # commit distraído para borrarlo del repositorio (D55).
+    medido = sum(1 for linea in L if linea.startswith("| ") and "---" not in linea)
     out = repo_root() / "docs" / "reports" / "validation_report.md"
+    if medido == 0:
+        log("no hay ninguna medida que informar: no se toca "
+            f"{out.relative_to(repo_root())}")
+        log("ejecuta antes los módulos 14, 16, 17, 18, 19 y 20")
+        return 0
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(L) + "\n")
     log(f"escrito en {out}")

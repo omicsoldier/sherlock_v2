@@ -532,18 +532,25 @@ per strain in `data/24_strain_metadata/cepas.tsv`, and the set summarised in
 
 ## Figures
 
-Seven figures in `docs/figures/`, each from the same files the reports cite, in
-PDF (vector) and PNG at 300 dpi:
+Eight figures in `docs/figures/`, each drawn from the same files the reports
+cite, in PDF (vector) and PNG at 300 dpi:
 
 | Figure | Shows |
 |---|---|
 | `fig1_strain_set` | where the strains come from and when they were isolated |
-| `fig2_conservation_per_gene` | how much conserved material each gene offers to design on |
-| `fig3_target_map` | where every candidate falls along its gene, with the chosen one marked |
-| `fig4_coverage_vs_specificity` | each candidate by coverage and margin — why the criterion cannot be a weighted sum |
-| `fig5_coverage_at_scale` | panel coverage over 3,134 unseen RefSeq genomes |
-| `fig6_crrna_folding` | the repeat hairpin against the free spacer, per candidate |
-| `fig7_candidates_per_gene` | how many candidates survive the filters, and to which filter the rest fall |
+| `fig2_toxin_loci` | the PaLoc and CdtLoc to scale, with every gene oriented and each channel's target marked |
+| `fig3_conservation_profile` | conservation along each gene, with the amplicon shaded and the crRNA site marked |
+| `fig4_target_map` | where every candidate falls along its gene, with the chosen one highlighted |
+| `fig5_coverage_vs_specificity` | each candidate by coverage and margin — why the criterion cannot be a weighted sum |
+| `fig6_coverage_at_scale` | panel coverage over 3,134 unseen RefSeq genomes |
+| `fig7_crrna_folding` | the repeat hairpin against the free spacer, per candidate |
+| `fig8_candidates_per_gene` | how many candidates survive the filters, and to which filter the rest fall |
+
+Two of them carry an argument the tables cannot. `fig3` puts the genes side by
+side at their own scale: *tcdB* is visibly the most variable and *gluD* almost
+flat at 1, which is why one has four eligible candidates and the other never
+struggles. And `fig5` shows designs with perfect coverage sitting at margin
+zero, so the two criteria cannot be traded against each other.
 
 None shows a sequence: only positions and measurements. That is why this folder
 is versioned.
@@ -679,7 +686,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D54)
+  evidence and its citation (D01–D55)
 
 ---
 
