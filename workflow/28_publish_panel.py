@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, log, repo_root, stage_dir  # noqa: E402
+from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
 
 ORDEN = {"crRNA": 0, "crRNA_canal2": 1, "crrna_coctel": 2,
          "partidor_fw_T7": 3, "partidor_fw_T7_canal2": 4,
@@ -36,13 +36,6 @@ QUE_ES = {
     "partidor_rv": "reverse primer",
     "partidor_rv_canal2": "reverse primer of the second channel",
 }
-
-
-def leer(p: Path) -> list:
-    if not p.is_file():
-        return []
-    with open(p, newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="\t"))
 
 
 def main() -> int:

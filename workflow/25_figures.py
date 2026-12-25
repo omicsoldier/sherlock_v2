@@ -26,7 +26,6 @@ Criterios de dibujo, por si alguien añade una figura:
 from __future__ import annotations
 
 import argparse
-import csv
 import gzip
 import sys
 from collections import Counter
@@ -39,7 +38,7 @@ import numpy as np  # noqa: E402
 from matplotlib.patches import FancyArrow, Rectangle  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, log, repo_root, stage_dir  # noqa: E402
+from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
 
 # Colores de nucleótido. Los cuatro de uso común en visores de alineamientos,
 # que mucha gente ya tiene aprendidos, y que siguen distinguiéndose impresos en
@@ -70,13 +69,6 @@ plt.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
-
-
-def leer(p: Path) -> list:
-    if not p.is_file():
-        return []
-    with open(p, newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="\t"))
 
 
 def it(g: str) -> str:

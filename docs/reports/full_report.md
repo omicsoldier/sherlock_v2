@@ -1,6 +1,6 @@
 # Detailed design report
 
-*Clostridioides difficile* · generated 2026-12-24 by `workflow/27_full_report.py`
+*Clostridioides difficile* · generated 2026-12-25 by `workflow/27_full_report.py`
 
 This is the long version: the whole argument in order, with the figure that shows each point and the decision that settled it. For the panel alone see `design_report.md`; for the numbers alone, `validation_report.md`. The oligos themselves are published in `../panel/`, with the alternatives beside them (D61).
 

@@ -224,7 +224,7 @@ python3 workflow/17_refseq_scale.py --candidatos
 ```
 
 That takes about 45 minutes and is what lets module 09 rank by a figure measured
-over 3,134 genomes instead of 329. Measurements accumulate across runs, so this
+over 3,132 genomes instead of 329. Measurements accumulate across runs, so this
 only has to be done when the candidate set changes (D48).
 
 ## What each module leaves behind
@@ -243,7 +243,7 @@ files worth opening are these:
 | 09 | `report.md`, `report.html`, `sintesis.tsv`, `alternativas.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet; `alternativas.tsv` holds the three best candidates per gene, in order, with the oligos and a warning column |
 | 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
 | 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
-| 17 | `cobertura.tsv`, `fallos.tsv` | coverage over 3,134 RefSeq genomes, and every genome where the site changed |
+| 17 | `cobertura.tsv`, `fallos.tsv` | coverage over the RefSeq set — 3,547 assemblies fetched, 51 unreadable, and 3,132 carrying *gluD*, which is the figure quoted as the set's size because it is the largest denominator any channel has — plus every genome where the site changed |
 | 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 65 exclusion species; dimer ranking |
 | 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
 | 22 | `docs/reports/validation_report.md` | every validation figure in one place, versioned in the repository |
@@ -365,7 +365,7 @@ strains without the CdtLoc — not detection failure.
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
 | Alternatives per gene | **all** that pass the hard filters, ranked by the same criterion as the panel, each with an explicit caveat: 10 for *cdtB*, 8 for *tcdA*, 5 for *cdtA*, 4 for *gluD* and *tcdB*, 3 for *tcdC* (module 09) |
 | Sequence-group coverage (module 16) | *cdtB*, *gluD*, *tcdA* and *tcdC* cover every group. *tcdB*'s first crRNA misses a group of 7 and one singleton, and *cdtA*'s misses one sequence of a group of 38; both genes' second crRNA covers what the first leaves out |
-| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
+| RefSeq-scale coverage (module 17) | 3,132 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 39 with data present, all passing. Eight of them re-check the panel's scientific coherence against the decisions that justify it, and skip themselves in a fresh clone, where 31 run |
@@ -381,7 +381,7 @@ confirm species identity — that role is served by *gluD* (D33, D47).
 
 ## Scale validation
 
-The panel is validated against **3,134 RefSeq assemblies the pipeline had never
+The panel is validated against **3,132 RefSeq assemblies the pipeline had never
 seen** — ten times the design set — after filtering for assembly quality
 (completeness >= 95%, contamination <= 5%, ANI taxonomy check passed).
 Contig-level assemblies are excluded: 34,455 of the 38,624 public assemblies are
@@ -518,10 +518,22 @@ sequences/   the sequences gathered for the bench — not versioned
 ```
 
 The split is by what the file is for, not by what produced it. `docs/` holds
-what a reader needs: the decision log, written by hand, and the panel, reports
-and figures, regenerated from the data so they cannot drift from it. `data/` and
-`sequences/` stay out of version control because they are gigabytes the pipeline
-can rebuild, not because of what they contain (D61).
+what a reader needs: the decision log, written by hand, and the panel, figures
+and reports.
+
+**Three of the seven reports are regenerated from the data and cannot drift from
+it** — `design_report.md`, `validation_report.md` and `full_report.md`, written
+by modules 09, 22 and 27. **The other four are one-off analyses, written by hand
+on a stated data set**, and each says so in its own header:
+`primedrpa_crosscheck.md`, `activity_features.md`, `fu_activity.md` and
+`clade_coverage.md`. Their numbers come from modules that do run (29 to 32) and
+whose output is in `data/`, but the prose around them is not regenerated, so a
+change in the panel would leave them stale until someone updates them. Where one
+has already been overtaken, it says so at the top rather than quietly
+contradicting a later decision.
+
+`data/` and `sequences/` stay out of version control because they are gigabytes
+the pipeline can rebuild, not because of what they contain (D61).
 
 ## The strains, with their metadata
 
@@ -670,7 +682,7 @@ silico:
 | Synthetic templates for the pilot | **done** — 10 templates including the allele negative and the species negative (D25) |
 
 **So the computational commitment is met, and then some**: six channels instead
-of four, each with a second crRNA where one qualified, validated on 3,134
+of four, each with a second crRNA where one qualified, validated on 3,132
 genomes the design never saw.
 
 What the project promises that **this repository cannot deliver** is equally
@@ -785,7 +797,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D70)
+  evidence and its citation (D01–D72)
 
 ---
 

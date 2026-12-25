@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+import csv
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, NoReturn, Optional, Tuple
 
@@ -62,6 +63,20 @@ def die(msg: str) -> NoReturn:
 # --------------------------------------------------------------------------
 
 _COMPLEMENT = str.maketrans("ACGTUNacgtun", "TGCAANtgcaan")
+
+
+def leer_tsv(p: Path, sep: str = "\t") -> List[dict]:
+    """Las filas de un TSV como diccionarios, o una lista vacía si no está.
+
+    Devolver [] en vez de fallar es deliberado: varios módulos leen salidas
+    opcionales de otros módulos y deben poder seguir sin ellas (el 09 lee las
+    del 10, el 11 y el 13, que corren después en la primera pasada). Para una
+    entrada que SÍ es obligatoria, compruébalo con die() antes de llamar aquí.
+    """
+    if not p.is_file():
+        return []
+    with open(p, newline="") as fh:
+        return list(csv.DictReader(fh, delimiter=sep))
 
 
 def revcomp(seq: str) -> str:

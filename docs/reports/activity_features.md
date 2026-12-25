@@ -1,6 +1,6 @@
 # Activity features across the 34 eligible candidates
 
-Generated from `workflow/30_activity_features.py`.
+**A one-off analysis, written by hand on 2026-12-25.** The figures come from `workflow/30_activity_features.py`, whose output is in `data/30_activity/`; this prose is not regenerated. Its recommendation was later overtaken — see the note below.
 
 ## What this is, and what it is not
 

@@ -240,7 +240,7 @@ class PruebasComparacionDePosiciones(unittest.TestCase):
         self.assertNotEqual(self.CORTO[12], self.LARGO[15])
 
     def test_por_contexto_acierta(self):
-        izq, der = "CCCCGGGG", "ACGTACGT"
+        der = "ACGTACGT"
         # el contexto izquierdo inmediato difiere, así que se usa el derecho
         def base_por_derecha(seq):
             i = seq.find(der)

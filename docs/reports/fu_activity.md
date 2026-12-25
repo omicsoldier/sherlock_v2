@@ -1,6 +1,6 @@
 # The dual-branch model's verdict on the panel
 
-Generated from `workflow/31_fu_activity.py`.
+**A one-off analysis, written by hand on 2026-12-25.** The figures come from `workflow/31_fu_activity.py`, whose output is in `data/31_fu_activity/`; this prose is not regenerated, and the model behind it was still training when these numbers were taken.
 
 ## What was actually run
 

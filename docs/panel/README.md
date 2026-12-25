@@ -1,6 +1,6 @@
 # The panel
 
-*Clostridioides difficile* · 24 oligos · published 2026-12-24
+*Clostridioides difficile* · 24 oligos · published 2026-12-25
 
 These are the oligos the pipeline designed, as they would be ordered. Every figure next to them is measured, and the reasoning behind each choice is in [DECISIONS.md](../DECISIONS.md); the reports in [reports/](../reports/) say how they were validated.
 

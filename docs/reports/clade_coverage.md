@@ -1,6 +1,6 @@
 # Is the panel tuned to ribotype 027?
 
-Generated from `workflow/32_clade_coverage.py`.
+**A one-off analysis, written by hand on 2026-12-25.** The figures come from `workflow/32_clade_coverage.py`, whose output is in `data/32_clade_coverage/`; this prose is not regenerated, so a change in the panel would leave it stale.
 
 ## Why this was asked
 

@@ -1,6 +1,6 @@
 # The panel's primers against PrimedRPA
 
-Generated from `workflow/29_primedrpa_crosscheck.py`. PrimedRPA 1.0 (Higgins et
+**A one-off analysis, written by hand on 2026-12-25.** The figures come from `workflow/29_primedrpa_crosscheck.py`, whose output is in `data/29_primedrpa/`; this prose is not regenerated, so if the panel changes it goes stale until someone updates it. PrimedRPA 1.0 (Higgins et
 al. 2019, [DOI](https://doi.org/10.1093/bioinformatics/bty701)) was run over the
 same MAFFT alignments the panel was designed on, with the panel's own
 constraints, and its output compared primer by primer.

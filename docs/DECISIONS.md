@@ -2441,7 +2441,7 @@ All five keep the repeat's hairpin intact and clear the margin the panel
 requires. Worth noting in *cdtA*: its backup covers 111/111 where the primary
 covers 110/111, so the pair closes that channel's single gap as well.
 
-**What the five backups add at RefSeq scale**, measured over the same 3,134
+**What the five backups add at RefSeq scale**, measured over the same 3,132
 genomes as the rest of the panel:
 
 | Gene | First crRNA | With the second | Genomes rescued |
@@ -2547,7 +2547,7 @@ backup:
 | Synthetic templates | 11, no failures, all primer sets mutually orthogonal |
 
 **What it buys at scale: nothing, and that is the finding.** Measured over the
-same 3,134 genomes, the second channel covers **99.90 %** (3,129 of 3,132) against
+same 3,132 genomes, the second channel covers **99.90 %** (3,129 of 3,132) against
 the first channel's 99.97 % (3,131). More to the point, the genomes they miss
 overlap:
 
@@ -2572,7 +2572,7 @@ costs sensitivity in either.
 **So the honest balance is this.** The second *gluD* channel is pure redundancy:
 its only value is that the species control keeps reporting if the first crRNA
 fails at the bench — a bad oligo batch, a site that folds up in the reaction, a
-variant none of the 3,134 genomes shows. That is a real risk for the one channel
+variant none of the 3,132 genomes shows. That is a real risk for the one channel
 that tells the operator whether the sample contains *C. difficile* at all, and
 whether the whole result can be read. But it is insurance bought with three
 oligos and an unmeasured competition effect, and it is the worst cost-to-coverage
@@ -2620,7 +2620,7 @@ read that, and they are not equally sound:
 The second reading is what a laboratory needs in order to work, and it is what
 `alternativas.tsv` and the report's new table provide. The cocktails stay,
 because those do buy coverage where it was missing (D49), but *gluD*'s second
-channel bought none: measured over 3,134 genomes, the one genome its first
+channel bought none: measured over 3,132 genomes, the one genome its first
 channel misses is missed by the second as well (D50). Three oligos and an
 unmeasured competition effect for zero coverage is not a trade worth making when
 the same design can simply be listed as the gene's third option.
@@ -3030,7 +3030,7 @@ argument pointing at r10 and an empirical one pointing at r7 plus its cocktail,
 which covers 99.38 % at scale against r10's 98.68 %.
 
 **The measurement wins, and it is worth saying why.** A target in a conserved
-domain is an argument about where variation is *expected*; coverage over 3,134
+domain is an argument about where variation is *expected*; coverage over 3,132
 genomes is a measurement of where it *is*. Where the two disagree, the
 measurement decides. The domain fact is recorded because it explains the
 measurement rather than contradicting it — and because if the pilot shows *tcdB*
@@ -3130,7 +3130,7 @@ orphaned. The linter reports nothing across 27 modules and 39 tests.
 **Where the project stands, stated plainly.** The funded project commits to four
 crRNA — *tcdA*, *tcdB*, *cdtAB*, *tcdC* — plus an internal species control. All
 of them are designed, with six channels rather than four, each carrying a second
-crRNA where one qualified, and validated on 3,134 genomes the design never saw.
+crRNA where one qualified, and validated on 3,132 genomes the design never saw.
 One commitment is met on a different gene than proposed: the control was to be
 16S, and the type-strain comparison showed its crRNA does not distinguish
 *Romboutsia hominis*, a human gut commensal, so species confirmation moved to
@@ -3576,5 +3576,50 @@ editing. Appending to an import without reading it first is how that happens.
 
 **Verified in both directions**: with no data the module now prints which module
 to run first; with data it still produces what it produced before.
+
+---
+
+## D72 — Deep audit: a stale figure in thirteen places, and a false claim about the reports
+
+**Decision.** Four findings fixed. Two checks that looked like findings and were
+not are recorded so they are not chased again.
+
+**The figure that was wrong in thirteen places.** The RefSeq-scale set was quoted
+as "3,134 genomes" in the README, the decision log and the full report — a figure
+that corresponds to nothing the pipeline measures. The catalogue holds 3,547
+assemblies, 51 were unreadable, and **3,132** carry *gluD*. Other documents
+already said 3,132, so the repository stated two different sizes for the same set
+depending on which file a reader opened. Now 3,132 everywhere, with the table in
+the README saying what that number actually counts — the largest denominator any
+channel has — instead of leaving it to be read as the set's total.
+
+**A claim about the reports that was false.** The README said `docs/` holds
+reports "regenerated from the data so they cannot drift from it". That is true of
+three of the seven — `design_report.md`, `validation_report.md` and
+`full_report.md`, written by modules 09, 22 and 27 — and false of the other four,
+which are one-off analyses written by hand. Worse, each of those four opened with
+"Generated from `workflow/NN_*.py`", which reads as if the prose came out of the
+module when the module only produces the figures underneath it. All four now open
+by saying they are hand-written, on what date, from which module's output, and
+that they go stale if the panel changes. The README says which are which.
+
+**Duplicated code, removed.** `leer()` was defined identically in modules 25, 27
+and 28 — same five lines, same md5. It now lives in `common.py` as `leer_tsv`,
+with the reason for returning `[]` instead of failing written down: several
+modules read another module's optional output and must carry on without it.
+Verified by regenerating all three modules' outputs and diffing: identical except
+the generation date.
+
+**Two non-findings.** The dependency checker reported that module 09 reads output
+from modules 10, 11 and 13, which run after it — that is the bidirectional
+dependency already documented, and all three reads are guarded with `exists()`.
+And the Spanish-language check flagged eight lines in the README, all of them
+quoted verbatim: the funded project's title, Chilean institution names and the
+grant competition. Translating a funded project's title would be wrong.
+
+**Also cleaned up**: `import csv` left orphaned in modules 25 and 27 by the
+`leer()` move, and the variable `izq` left behind in a test by D70's removal of
+`base_en`. Both were consequences of this audit's own edits, caught by running the
+linter again after each change rather than only at the start.
 
 ---
