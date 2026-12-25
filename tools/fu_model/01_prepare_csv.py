@@ -12,13 +12,11 @@ modelo usa el corte [10:58], es decir 10 + 28 + 10. La etiqueta se rellena con 0
 porque es lo que vamos a predecir, no algo que sepamos.
 """
 import csv
-import sys
+import os
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = Path(os.environ.get("FU_WORKDIR", "fu_work")).resolve()
-sys.path.insert(0, str(REPO / "workflow"))
-from common import revcomp  # noqa: E402
 
 CTX = 20
 
@@ -87,6 +85,7 @@ def main() -> int:
             "gen": gen, "rango": rango,
         })
 
+    BASE.mkdir(parents=True, exist_ok=True)
     out = BASE / "nuestras_guias.csv"
     campos = ["guide_seq", "target_at_guide", "target_before", "target_after",
               "guide_target_hamming_dist", "relleno_5", "relleno_6",
