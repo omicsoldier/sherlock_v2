@@ -241,11 +241,6 @@ class PruebasComparacionDePosiciones(unittest.TestCase):
 
     def test_por_contexto_acierta(self):
         izq, der = "CCCCGGGG", "ACGTACGT"
-        def base_en(seq):
-            for b in "ACGT":
-                if izq + b + der[:8] in seq:
-                    return b
-            return None
         # el contexto izquierdo inmediato difiere, así que se usa el derecho
         def base_por_derecha(seq):
             i = seq.find(der)

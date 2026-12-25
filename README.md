@@ -137,7 +137,7 @@ results were produced with (module 20 records them on every run).
 |---|---|
 | CPU | 4 cores is enough; `threads` in `config/config.yaml` defaults to 8 and should match your machine |
 | RAM | 8 GB. The heaviest step is MAFFT on *tcdA*/*tcdB* (~8 kb × 270 sequences) |
-| Disk | **~4 GB free.** The finished `data/` tree is 2.7 GB, and module 17 needs room for transient downloads on top |
+| Disk | **~4 GB free.** The finished `data/` tree measures 1.7 GB — most of it `14_holdout/` (773 MB) and `08_specificity/` (750 MB) — and module 17 streams about 3,100 genomes through a temporary directory on top of that, which is what the headroom is for |
 | Network | NCBI (`*.ncbi.nlm.nih.gov`) for genomes and the 16S catalogue. Nothing else is fetched at run time |
 | Time | **About 3 hours** for a cold run on 8 threads; minutes for a re-run, since every module reuses what is already computed |
 
@@ -256,6 +256,7 @@ files worth opening are these:
 | 29 | `docs/reports/primedrpa_crosscheck.md` | the PrimedRPA cross-check: all 13 primers pass its filters, 11 of 13 sit where it also looks, and every channel dimerises above what it accepts |
 | 30 | `docs/reports/activity_features.md` | activity features across the 34 candidates: ADAPT is blind to homopolymers |
 | 31 | `docs/reports/fu_activity.md` | the trained model's verdict: *cdtB* stays at rank 2, which reverses the recommendation module 30 raised |
+| 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
 `data/` is excluded from version control in full: it holds the downloaded
@@ -316,6 +317,7 @@ itself is published, in `docs/panel/` (D61).
 | `29_primedrpa_crosscheck.py` | Cross-checks the panel's primers against PrimedRPA, the tool the field uses, and measures dimerisation with its own criterion |
 | `30_activity_features.py` | Measures the feature families that carry Cas13a activity prediction across all 34 eligible candidates, beside ADAPT's own score |
 | `31_fu_activity.py` | Scores the candidates with the dual-branch model of Fu et al. 2025, trained locally because the authors publish architecture and data but not weights |
+| `32_clade_coverage.py` | Breaks coverage down by *tcdB* clade, because an aggregate figure can hide a small lineage entirely |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -783,7 +785,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D68)
+  evidence and its citation (D01–D70)
 
 ---
 

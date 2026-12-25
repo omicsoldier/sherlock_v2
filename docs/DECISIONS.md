@@ -3485,3 +3485,73 @@ candidates. Publishing per-candidate ranks off a plateau would have handed the
 bench a precision that the model does not yet support.
 
 ---
+
+## D69 — The panel is not tuned to RT027, measured by clade
+
+**Decision.** Module 32 breaks every crRNA's coverage down by *tcdB* clade
+instead of reporting it aggregated. Nothing in the panel changes; a reassurance
+that was assumed is now measured.
+
+**Why it was worth measuring.** El-Sayed Ahmed et al. 2026 argue that the
+organism clinicians face today differs from the one that drove the RT027
+epidemics — ST11 and its RT078 sublineage circulating between livestock and
+humans, cryptic clades at species-level divergence, a third of disease
+community-associated. This panel carries an RT027-specific discriminant (D05,
+D40), and an aggregate 99 % can hide a small clade entirely. Average performance
+and even performance are different claims, and only the first had been checked.
+
+**Result.** The divergent clade — 67 of 329 assemblies, the group nearest to what
+the review calls cryptic — is covered as well as the two named clades. No channel
+falls below 95 % in any clade. The channel that had to hold is *gluD*, and it
+detects 100 % of all three: a panel that lost the divergent lineage at the
+species channel would call it "not *C. difficile*", which is a worse failure than
+missing a toxin gene. *tcdB* is the only channel under 100 % anywhere and it
+fails the isolates already known (D59).
+
+**A figure that looks bad and is not.** *cdtA* reads 75 % in the `ausente`
+clade. That is 3 of 4 genomes — one isolate moves it 25 points — those
+assemblies have no *tcdB* and so are not toxigenic by this panel's definition,
+and *cdtA*'s cocktail partner covers 4 of 4. The second crRNA exists for this
+case and here it works (D48).
+
+**What it does not establish, said because the temptation is to overclaim.**
+Coverage of RT078 or ST11 as such. This project types by *tcdB* clade (D07), not
+by ribotype or MLST, so "divergent" is a proxy for those lineages and not a label
+for them. Confirming RT078 specifically needs MLST typing of the set, which is
+separate work.
+
+---
+
+## D70 — Repository audit: dead code, an undeclared dependency, a stale figure
+
+**Decision.** Three findings fixed, two non-findings recorded so they are not
+chased again.
+
+**What was actually dead.** Run through vulture at every confidence level, not
+only the linter's defaults:
+
+- `SUBSETS` in module 01, a tuple naming the three download subsets that nothing
+  referenced — the main function uses local variables of the same names. The
+  constant is gone; the comment explaining the three subsets stays, because that
+  part was useful.
+- `base_en` in `test_common.py`, a nested helper left behind by an earlier
+  version of the test, which now uses `base_por_derecha` instead.
+
+**What was not dead, checked rather than assumed.** `slen` in module 19 unpacks
+a real column of the BLAST output format and naming it documents that format;
+`kind` in `common.py` is used in four other modules. Vulture flags both at 60 %
+confidence, which is where its guesses live.
+
+**The dependency that would have broken a fresh install.** `matplotlib` is
+imported by module 25 and was declared in no environment file. Anyone cloning
+this repository and building the environment from `env/sherlock.yml` could run
+the whole pipeline and then fail at the figures, with an import error and no clue
+that the environment was incomplete. Now declared at the version in use.
+
+**The stale figure.** The README put the finished `data/` tree at 2.7 GB; it
+measures 1.7 GB, most of it `14_holdout/` and `08_specificity/`. The ~4 GB disk
+requirement stays, because module 17 streams about 3,100 genomes through a
+temporary directory, and the README now says that is what the headroom is for
+rather than implying the tree itself is that big.
+
+---

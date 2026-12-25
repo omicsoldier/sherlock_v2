@@ -27,9 +27,9 @@ from typing import Dict, List, Set
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import Assembly, die, find_assemblies, load_config, log, stage_dir
 
-# Conjuntos en que se organiza la descarga. 'filtered' aplica los criterios de
-# nivel y RefSeq; los otros dos se descargan completos.
-SUBSETS = ("filtered", "chilean", "anchors")
+# La descarga se organiza en tres conjuntos: 'filtered' aplica los criterios de
+# nivel y RefSeq; 'chilean' y 'anchors' se descargan completos, porque son las
+# cepas que el proyecto necesita tenga el ensamblado la calidad que tenga (D54).
 
 
 def run(cmd: List[str], retries: int = 1, timeout: int = 3600) -> subprocess.CompletedProcess:
