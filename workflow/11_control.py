@@ -200,6 +200,9 @@ def main() -> int:
     # ventana: con el 16S basta con que cada genoma tenga AL MENOS UNA copia
     # que la lleve, porque es esa copia la que dará señal. Lo que sí hay que
     # exigir después es que los partidores estén en esa misma copia (D22).
+    if not por_genoma:
+        die("no hay copias de 16S que analizar: ejecuta antes el módulo 01 "
+            "(y comprueba que barrnap encontró el gen)")
     base = por_genoma[sorted(por_genoma)[0]][0]
     cand = {base[i:i + k] for i in range(len(base) - k + 1) if "N" not in base[i:i + k]}
     log(f"\nVentanas de {k} nt en la primera copia: {len(cand)}")

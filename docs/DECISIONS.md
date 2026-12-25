@@ -3555,3 +3555,26 @@ temporary directory, and the README now says that is what the headroom is for
 rather than implying the tree itself is that big.
 
 ---
+
+## D71 — The last module that crashed instead of explaining
+
+**Decision.** Module 11 now stops with a message when there are no 16S copies to
+analyse, as every other module does.
+
+**How it was found.** By cloning the published repository and running every
+module with no data, which is what someone evaluating this project does first.
+D63 fixed three modules that failed this way; module 11 failed later in its own
+run, past the point where the earlier sweep's timeout cut it off, so it was
+missed. It died on `por_genoma[sorted(por_genoma)[0]][0]` with an IndexError —
+an empty dictionary, not a bug in the logic.
+
+**A mistake made while fixing it, recorded because it was avoidable.** The edit
+added `die` to an import that already had it, producing
+`from common import die, (die, extract, ...` — a syntax error that would have
+broken the module outright. Caught by parsing the file immediately after
+editing. Appending to an import without reading it first is how that happens.
+
+**Verified in both directions**: with no data the module now prints which module
+to run first; with data it still produces what it produced before.
+
+---
