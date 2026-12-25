@@ -3328,3 +3328,46 @@ come from one group at one hospital, with 72 and 10 clinical samples. Their
 quoting them flat.
 
 ---
+
+## D65 — PrimedRPA cross-check: the primers pass, and the dimerisation shows
+
+**Decision.** Module 29 cross-checks the panel's primers against PrimedRPA. The
+panel does not change. The report is in
+[`docs/reports/primedrpa_crosscheck.md`](reports/primedrpa_crosscheck.md).
+
+**What it confirmed.** All 13 primers pass PrimedRPA's own filters — not one
+would be rejected by the tool the field uses — and 11 of 13 sit in regions
+PrimedRPA also selects, one of them an identical sequence. The two it does not
+propose pass every filter; they differ because ADAPT anchors primers around a
+chosen crRNA site and PrimedRPA has no such constraint. The two tools are not
+solving the same problem, and the overlap is as close as that allows.
+
+**What it found.** Every channel self-dimerises more than any set PrimedRPA
+accepted in that same gene: 42 to 50 % against 39.5 %, worst in *tcdB*. Three
+things keep this in proportion. The measure is a ceiling — calibrated against
+PrimedRPA's own published scores, it agrees exactly on a third and overestimates
+by up to 6.2 points on the rest, so corrected the panel runs about 39 to 47 %
+and *tcdC* is borderline rather than over. A 28.9 % GC genome makes poly-A and
+poly-T self-pairing hard to avoid (D36). And high dimerisation costs efficiency,
+not specificity: the zero spurious amplicons across 65 species (module 18) are
+unaffected.
+
+It is still actionable. PrimedRPA found sets at or below 39.5 % in every one of
+these genes, so lower-dimerisation primers exist for the same targets. If a
+channel underperforms at the pilot — weak signal, high no-template background —
+dimerisation is now a named suspect with a measured figure, and a redesign has
+somewhere to go. That is a better position than discovering it at the bench with
+nothing to compare against.
+
+**An error in how the comparison was set up, recorded because it changed the
+answer.** The first run asked PrimedRPA for 32 nt primers only, while the panel
+uses 38 nt forwards — which cannot match by construction. That read as 9 of 13
+unmatched. Running both lengths gave 2 of 13. A disagreement between two tools
+is worth nothing until the comparison is fair, and the first one was not.
+
+**A note for whoever runs this again.** PrimedRPA needs pandas 1.x; on pandas 2
+it fails with `'DataFrame' object has no attribute 'append'`. It was given its
+own environment rather than patched, because patching a third-party tool to make
+it agree with you is not a cross-check.
+
+---

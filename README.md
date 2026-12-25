@@ -253,6 +253,7 @@ files worth opening are these:
 | 26 | `dominios.tsv` | UniProt domain boundaries per gene, in amino acids and in CDS nucleotides |
 | 27 | `docs/reports/full_report.md` | the long-form report, versioned |
 | 28 | `docs/panel/` | **the oligos themselves**, versioned: `oligos.tsv` to order from, `alternatives.tsv`, and a readable `README.md` |
+| 29 | `docs/reports/primedrpa_crosscheck.md` | the PrimedRPA cross-check: all 13 primers pass its filters, 11 of 13 sit where it also looks, and every channel dimerises above what it accepts |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
 `data/` is excluded from version control in full: it holds the downloaded
@@ -310,6 +311,7 @@ itself is published, in `docs/panel/` (D61).
 | `26_domains.py` | Functional domains of each panel protein, from UniProt, converted to CDS coordinates |
 | `27_full_report.py` | The detailed report: the whole argument in order, citing the figure and the decision behind each claim |
 | `28_publish_panel.py` | Writes the panel's oligos into `docs/panel/`, as a TSV to order from and a readable document |
+| `29_primedrpa_crosscheck.py` | Cross-checks the panel's primers against PrimedRPA, the tool the field uses, and measures dimerisation with its own criterion |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -777,7 +779,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D64)
+  evidence and its citation (D01–D65)
 
 ---
 
