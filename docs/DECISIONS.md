@@ -3460,3 +3460,28 @@ Two channels sit low enough to watch at the pilot: *gluD* rank 2, which has no
 cocktail partner (D50), and *tcdB* rank 7, fixed for its CROPS position (D48).
 
 ---
+
+## D68 — What of the model's output is stable, and what is not
+
+**Decision.** The *cdtB* conclusion in D67 stands. The fine ordering the same
+report published does not, and the report now says so.
+
+**How this was checked.** The candidates were scored twice, at epoch 12 and again
+at epoch 19, and the two sets compared — rather than assuming that a model whose
+validation correlation had plateaued was producing stable output.
+
+- *cdtB* rank 2's advantage over rank 3 **grew**, from +0.356 to +0.393. Mean
+  change across all 34 candidates: 0.046; maximum 0.119. That conclusion is not
+  an artefact of where training happened to stop.
+- Within-gene rank order changed in **four of six genes** between those epochs.
+  The count of "candidates of its gene scoring higher", which D67's report
+  published per channel, is therefore not yet reliable, and the table now carries
+  that warning instead of implying precision it does not have.
+
+**Why this mattered enough to check.** A plateau in validation Pearson (0.654 at
+both epochs) looks like convergence and is not the same thing: the aggregate
+metric can sit still while individual predictions move enough to reorder close
+candidates. Publishing per-candidate ranks off a plateau would have handed the
+bench a precision that the model does not yet support.
+
+---

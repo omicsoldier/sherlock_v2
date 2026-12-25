@@ -48,9 +48,23 @@ the earlier reasoning about it was not wrong in itself; what was wrong was
 treating it as decisive without a model that weighs it against everything else.
 Now there is one, and it says the rest of rank 2's sequence outweighs its poly-U.
 
+## How stable are these numbers?
+
+Checked rather than assumed, by scoring twice — at epoch 12 and again at epoch 19
+— and comparing:
+
+- **The *cdtB* conclusion holds.** Rank 2's advantage over rank 3 did not shrink;
+  it grew, from +0.356 to +0.393. Mean change across all 34 candidates was 0.046,
+  maximum 0.119.
+- **The fine ordering does not hold.** Within-gene rank order changed in **four of
+  six genes** between those two epochs. So the table below should be read for its
+  broad shape — which channels sit high and which sit low — and not for the exact
+  count of candidates above each one. That count is not yet stable, and the
+  earlier version of this report stated it without that caveat.
+
 ## The panel as a whole
 
-| Gene | In panel | Fu activity | Candidates of its gene scoring higher |
+| Gene | In panel | Fu activity (epoch 12) | Candidates scoring higher — *not stable, see above* |
 |---|---|---|---|
 | *tcdA* | r3 | −0.0088 | 3 |
 | *cdtB* | r2 | −0.0784 | 2 |
