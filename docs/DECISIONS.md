@@ -3603,8 +3603,12 @@ module when the module only produces the figures underneath it. All four now ope
 by saying they are hand-written, on what date, from which module's output, and
 that they go stale if the panel changes. The README says which are which.
 
-**Duplicated code, removed.** `leer()` was defined identically in modules 25, 27
-and 28 — same five lines, same md5. It now lives in `common.py` as `leer_tsv`,
+**Duplicated code, removed.** `leer()` was defined in **six** modules — 22, 25,
+27, 28, 30 and 31. The first sweep caught only three: the structural detector
+grouped functions by name plus node sequence, and the other three differ by an
+optional `sep` argument, a docstring or a return annotation, so they hashed
+differently despite doing the same thing. Found by re-cloning the published
+repository and grepping for the definition instead of trusting the detector. It now lives in `common.py` as `leer_tsv`,
 with the reason for returning `[]` instead of failing written down: several
 modules read another module's optional output and must carry on without it.
 Verified by regenerating all three modules' outputs and diffing: identical except

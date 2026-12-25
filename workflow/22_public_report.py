@@ -17,21 +17,12 @@ que no pudo leer es peor que uno incompleto.
 from __future__ import annotations
 
 import argparse
-import csv
 import sys
 from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_config, log, repo_root, stage_dir  # noqa: E402
-
-
-def leer(p: Path) -> list:
-    """Filas de un TSV, o lista vacía si no está."""
-    if not p.is_file():
-        return []
-    with open(p, newline="") as fh:
-        return list(csv.DictReader(fh, delimiter="\t"))
+from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
 
 
 def main() -> int:

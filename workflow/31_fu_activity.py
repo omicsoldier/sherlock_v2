@@ -32,14 +32,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import die, log, stage_dir, load_config  # noqa: E402
-
-
-def leer(p: Path, sep: str = "\t") -> list:
-    if not p.is_file():
-        return []
-    with open(p, newline="") as fh:
-        return list(csv.DictReader(fh, delimiter=sep))
+from common import leer_tsv as leer, die, log, stage_dir, load_config  # noqa: E402
 
 
 def main() -> int:

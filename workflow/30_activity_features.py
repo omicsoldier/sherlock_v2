@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import die, log, revcomp, stage_dir, load_config  # noqa: E402
+from common import leer_tsv as leer, die, log, revcomp, stage_dir, load_config  # noqa: E402
 
 # Las regiones funcionales del spacer, de Leski et al. 2023 (PMID 37081092).
 REGIONES = {
@@ -103,13 +103,6 @@ def desajustes(spacer_dna: str, seqs: List[str]) -> Dict[str, object]:
         out["desajuste_mediana_pos"] = ""
         out["regiones_criticas_tocadas"] = "ninguna"
     return out
-
-
-def leer(p: Path, sep: str = "\t") -> List[dict]:
-    if not p.is_file():
-        return []
-    with open(p, newline="") as fh:
-        return list(csv.DictReader(fh, delimiter=sep))
 
 
 def main() -> int:
