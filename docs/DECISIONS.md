@@ -3417,3 +3417,46 @@ mismatches in the HEPN switch or the central seed against isolates of their own
 gene; none is in the panel.
 
 ---
+
+## D67 — The dual-branch model was run, and it reverses D66's recommendation
+
+**Decision.** *cdtB* stays at rank 2. The recommendation in D66 to switch it to
+rank 3 is withdrawn.
+
+**What changed.** D66 reasoned that rank 3 matched rank 2 on every measured
+figure while carrying three fewer bases of poly-U, and that ADAPT — whose
+activity score feeds the panel's selection criterion — is blind to homopolymers.
+That reasoning stands on its own terms. What it lacked was a model that weighs
+composition against everything else in the sequence.
+
+That model has now been run. Fu et al. 2025 publish architecture and data but not
+weights, so it was trained here on their LwaCas13a regression set, and the 34
+candidates were encoded by the authors' own scripts. It scores *cdtB* rank 2
+**0.356 above** rank 3, in a set whose scores span −0.94 to +0.18. The model that
+does see the poly-U still prefers rank 2: the rest of that guide's sequence
+outweighs it.
+
+So the homopolymer was real and the inference from it was premature. Treating one
+feature as decisive, when the whole point of the cited work is that activity
+depends on several at once, was the error — not the measurement.
+
+**State of the model, stated because it qualifies the result.** Epoch 12 of 150,
+validation Pearson 0.654, still improving when these numbers were taken;
+training was left running. The gap between the two candidates is large enough to
+act on and should still be re-read after convergence.
+
+**A limit that training does not remove.** Fu's data comes from Metsky et al.
+2022, the same work ADAPT's predictor comes from. The two scores agree at
+Spearman 0.631 across the 34 candidates, and that agreement says the
+architectures agree — not that two independent experiments do. Anywhere this
+project treats ADAPT and Fu as mutual confirmation, it is confirming one data
+set twice.
+
+**What the model says about the rest of the panel.** Only *cdtA* holds its gene's
+top-scoring guide; the other five have one to three candidates above them. That
+is what the selection criterion implies rather than a defect — coverage across
+3,132 genomes ranks first and predicted activity is not an input at all (D52).
+Two channels sit low enough to watch at the pilot: *gluD* rank 2, which has no
+cocktail partner (D50), and *tcdB* rank 7, fixed for its CROPS position (D48).
+
+---

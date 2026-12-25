@@ -53,7 +53,9 @@ criterion (D52). That trade is worth re-examining: the minimum margin this
 project requires is 3 (D51), so r3's 7 is not close to the line, while a 6-base
 poly-U is the longest homopolymer in the whole panel.
 
-**Recommendation: switch *cdtB* to rank 3.** It gives up one mismatch of margin
+**Recommendation withdrawn — see [fu_activity.md](fu_activity.md).** The trained dual-branch model scores rank 2 well above rank 3, so the panel stays as it is (D67). What follows is the reasoning as it stood before that model was run.
+
+**Superseded recommendation: switch *cdtB* to rank 3.** It gives up one mismatch of margin
 that is not needed and removes the panel's worst composition feature. This is a
 scientific judgement, not a defect, so the panel has not been changed — the team
 decides. Both guides are published in
