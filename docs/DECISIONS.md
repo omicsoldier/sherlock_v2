@@ -3278,3 +3278,53 @@ line misses D01, whose status sits below the note added by D61. None of the
 three is a defect, and each has cost time more than once.
 
 ---
+
+## D64 — A roadmap, and what it concedes
+
+**Decision.** `docs/roadmap/README.md` records where this pipeline is behind the
+field, with the paper behind each claim and the bench figures where they exist.
+It was written after the panel was published, which is the right order: it
+assesses something finished rather than promising something unbuilt.
+
+**What it concedes.** Five things, none of which was known to be weak until the
+literature was checked against the code rather than against memory:
+
+- **The primers are ours, not PrimedRPA's.** Module 07 applies the TwistDx rules
+  directly and module 18 confirms the result, but PrimedRPA is what the field
+  uses and it has bench data: 18.58 copies at 95 % probability by probit, on 110
+  samples. Running both and comparing costs hours.
+- **The activity model is two generations behind.** ADAPT's predictor and
+  Leski's model are both sequence-based; Fu et al. 2025 beat sequence-only
+  models using mismatch type and the PFS region as features — which is exactly
+  what the RT027 discriminant turns on.
+- **Conservation rests on annotation.** Panaroo exists because annotation errors
+  accumulate over a population, and 12 of the 329 assemblies are contig-level by
+  choice (D54), which is where fragmentation errors live.
+- **The exclusion set is cultured organisms.** UHGG is 4,644 gut species, over
+  70 % of them uncultured. A stool assay screened only against type strains has
+  an unquantified false-positive risk, not a low one. This was attempted and
+  blocked by memory and network (D56).
+- **Six channels are six tubes.** Cas13a's collateral activity means they cannot
+  share a reaction, and nothing here pretended otherwise.
+
+**The alternative strategy, and why not now.** OC-MAB puts Cas13a on one target
+and Cas12a on another *in the same tube*, reading RNA and DNA probes
+separately — 100 % sensitivity and specificity on 72 clinical stool samples.
+Six channels would become three tubes, which is the largest practical gain
+available. But Cas12a needs a PAM where Cas13a needs only a disfavoured PFS, so
+any channel that moves needs its site redesigned under a stricter constraint,
+and ADAPT does not design Cas12a guides. The pilot comes first: redesigning for
+a multiplexing problem the bench has not yet confirmed would spend months on a
+hypothesis.
+
+**What the roadmap does not concede**, and this is the part worth keeping in
+view: the design is not unfinished. Every improvement listed makes it better
+founded. None of them measures a limit of detection, and that is what is
+actually missing.
+
+**A caveat recorded about the evidence itself.** Both orthogonal-CRISPR papers
+come from one group at one hospital, with 72 and 10 clinical samples. Their
+100 % figures are promising, not settled, and the roadmap says so rather than
+quoting them flat.
+
+---

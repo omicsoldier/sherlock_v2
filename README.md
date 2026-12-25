@@ -777,7 +777,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D63)
+  evidence and its citation (D01–D64)
 
 ---
 
@@ -937,6 +937,18 @@ rule; the specificity rule used here is the Cas13a-specific one from Gootenberg
 et al. 2017.
 
 ---
+
+## What to do next
+
+[`docs/roadmap/README.md`](docs/roadmap/README.md) is the design's own
+assessment of where it falls short: five places where the pipeline is behind the
+current state of the art, what the literature says to do about each, in what
+order and on what machine, plus an alternative strategy — orthogonal CRISPR,
+Cas13a and Cas12a in one tube — that is already validated on clinical stool.
+Every tool named there runs locally on Linux and every claim carries its paper.
+
+The short version: **nothing in the design is unfinished; what is missing is the
+bench.**
 
 ## What is published
 
