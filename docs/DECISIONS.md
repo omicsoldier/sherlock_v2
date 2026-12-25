@@ -3371,3 +3371,49 @@ own environment rather than patched, because patching a third-party tool to make
 it agree with you is not a cross-check.
 
 ---
+
+## D66 — Activity features: ADAPT is blind to homopolymers, and *cdtB* has a free swap
+
+**Decision.** Module 30 measures the three feature families Fu et al. 2025
+identify as carrying Cas13a activity prediction — sequence composition, mismatch
+type and frequency, and the PFS region — across all 34 eligible candidates, and
+puts them beside ADAPT's predicted activity. The panel is **not** changed; one
+recommendation is left for the team.
+
+**Their model was not run.** The code could not be brought into this session, so
+no number here is its output, and the report says so rather than implying
+otherwise. What is measured are the features their analysis points at, which are
+measurable without the model.
+
+**What it found.** ADAPT does not see homopolymers: median activity is 3.469 for
+candidates with a run of 5 or more and 3.481 for the rest, a difference of 0.012.
+That is not a defect in ADAPT, which optimises detection across a population
+rather than oligo behaviour — but the panel's selection criterion takes ADAPT's
+activity as an input, so it inherited the blind spot. Seven of 34 candidates
+carry a run of 5 or more, two of them in the panel.
+
+**The actionable case.** *cdtB* rank 3 matches rank 2 on every measured figure —
+112/112 design coverage, 99.58 % across 3,132 genomes, 100 % hairpin, zero
+spurious amplicons, the same low-GC primer caveat — and differs in exactly two
+things: rank 2 has one more mismatch of margin, rank 3 has **three fewer bases
+of poly-U**. The panel took rank 2 because margin outranks composition in its
+criterion (D52). Since the minimum margin required is 3 (D51), rank 3's 7 is
+nowhere near the line, while rank 2's six-base poly-U is the longest homopolymer
+in the panel. Switching *cdtB* to rank 3 trades a margin nobody needs for the
+removal of the panel's worst composition feature.
+
+It is left as a recommendation and not applied, because it is a scientific
+judgement about which risk matters more, and that belongs to the team. Both
+guides are published, so either can be ordered.
+
+*tcdC* looks similar and is not: its rank 2 carries five, but rank 3 carries six
+and rank 1 covers less while being less active. There is no free swap there, and
+the report says so instead of reporting two findings where there is one.
+
+**What came out clean.** No candidate carries a disfavoured G at the first
+flanking position — the pipeline already filters on this, and the check
+confirms the filter rather than discovering anything. Seven candidates have
+mismatches in the HEPN switch or the central seed against isolates of their own
+gene; none is in the panel.
+
+---
