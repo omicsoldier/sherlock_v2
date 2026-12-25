@@ -57,6 +57,13 @@ def main() -> int:
 
     L: list = []
     A = L.append
+    # el tamaño del conjunto de escala se lee de los datos y no se fija en el
+    # texto: estuvo fijado en 3.134, que no correspondía a nada medido, y al
+    # regenerar el informe volvía aunque se corrigiera el fichero (D72, D73)
+    _esc = leer(data / "17_refseq_scale" / "cobertura.tsv")
+    n_escala = max((int(r["genomas_con_el_gen"]) for r in _esc
+                    if ":" not in r["gen"]), default=0)
+
     A("# Detailed design report")
     A("")
     A(f"*{cfg['organism']['name']}* · generated {date.today()} by "
@@ -103,7 +110,8 @@ def main() -> int:
     A("")
     A("Conservation is measured per gene over that set, and the panel is then "
       "validated on genomes it never saw: 150 assemblies in module 14 and "
-      "3,134 RefSeq genomes in module 17. Both are reported below.")
+      f"{n_escala:,} RefSeq genomes in module 17. Both are reported "
+      "below.")
     A("")
 
     # 3. el panel
@@ -181,7 +189,8 @@ def main() -> int:
         A("")
     if esc:
         peor_g = min(esc.values(), key=lambda r: float(r["cobertura_pct"]))
-        A(f"**RefSeq scale (module 17).** 3,134 quality-filtered genomes. The "
+        A(f"**RefSeq scale (module 17).** {n_escala:,} quality-filtered "
+          f"genomes carrying the species marker. The "
           f"weakest channel is *{peor_g['gen']}* at "
           f"{peor_g['cobertura_pct']} %; see `fig6_variation_per_gene` for "
           f"why — it is **16 % polymorphic**, against 3-5 % for every other "

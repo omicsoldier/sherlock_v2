@@ -16,7 +16,7 @@ Detect toxigenic *C. difficile* directly from stool, by RT-RPA followed by CRISP
 
 329 assemblies, 325 with a country of origin and spanning 1935-2026. 12 are Chilean isolates — the population this assay is meant to run on, kept deliberately even though all of them are contig-level assemblies (D54). See `fig1_strain_set`.
 
-Conservation is measured per gene over that set, and the panel is then validated on genomes it never saw: 150 assemblies in module 14 and 3,134 RefSeq genomes in module 17. Both are reported below.
+Conservation is measured per gene over that set, and the panel is then validated on genomes it never saw: 150 assemblies in module 14 and 3,132 RefSeq genomes in module 17. Both are reported below.
 
 ## 3. The panel
 
@@ -45,7 +45,7 @@ What survives the filters, per gene, is in `fig7_candidates_per_gene`. The count
 
 **Independent holdout (module 14).** 150 assemblies the design never saw; the worst channel reaches 0.992 among isolates carrying the gene, and all 6 meet ADAPT's own 85 % objective.
 
-**RefSeq scale (module 17).** 3,134 quality-filtered genomes. The weakest channel is *tcdB* at 98.64 %; see `fig6_variation_per_gene` for why — it is **16 % polymorphic**, against 3-5 % for every other gene. Gene presence is voted on by all 46 candidate designs so that the denominator never depends on the design under test, a correction that cost four attempts to get right (D38, D39, D46, D47).
+**RefSeq scale (module 17).** 3,132 quality-filtered genomes carrying the species marker. The weakest channel is *tcdB* at 98.64 %; see `fig6_variation_per_gene` for why — it is **16 % polymorphic**, against 3-5 % for every other gene. Gene presence is voted on by all 46 candidate designs so that the denominator never depends on the design under test, a correction that cost four attempts to get right (D38, D39, D46, D47).
 
 **Specificity in two layers (modules 08 and 18).** A false positive needs both: the primers must amplify in a non-target species **and** the spacer must recognise the product. Measured against 66 species — the three carrying homologues of the clostridial toxins and the whole of Peptostreptococcaceae — the panel produces **0 spurious amplicons**.
 

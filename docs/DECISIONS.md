@@ -3623,3 +3623,29 @@ grant competition. Translating a funded project's title would be wrong.
 linter again after each change rather than only at the start.
 
 ---
+
+## D73 — The stale figure came back, because D72 fixed the output and not the source
+
+**Decision.** Module 27 now reads the RefSeq-set size from
+`17_refseq_scale/cobertura.tsv` instead of carrying it as literal text.
+
+**What happened.** D72 corrected "3,134" to "3,132" in thirteen places, including
+`full_report.md`. But that file is generated, and the figure was hard-coded in
+two strings inside `workflow/27_full_report.py`. The next run of that module —
+which happened in the same audit, while verifying that moving `leer()` to
+`common.py` changed nothing — wrote 3,134 straight back. The published report
+carried the wrong figure again, and the fix looked complete because the file had
+been correct when it was committed.
+
+Caught by re-cloning the published repository and grepping for the figure, rather
+than trusting that the edit had held.
+
+**The lesson, which is the general form of the bug.** Correcting a generated file
+is not correcting anything: the generator writes it again. Any figure that
+appears in a generated report has to come from the data or it will drift, and
+this project's own README claims exactly that about these three reports — a claim
+that was false for this number specifically. Now it is true: the size is computed
+as the largest denominator any channel has, the same way module 32 and the panel
+document derive it.
+
+---
