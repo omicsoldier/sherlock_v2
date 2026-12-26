@@ -248,8 +248,12 @@ not as a grouping criterion.
 
 ## D08 — The *direct repeat* sequence
 
-**Status:** **settled**. The correction was applied and its effect measured; the
-`direct_repeat` in `config/config.yaml` is now the one recommended here.
+**Status:** **settled, with a correction recorded in D74.** The fix was applied
+and its effect measured, but what landed in `config/config.yaml` is not exactly
+what this decision recommends: position 21 carries U where the text below
+proposes C, and the three leading G were dropped. Both sequences are genuine
+natural repeats and they fold identically; D74 has the measurements and the
+reasoning for leaving it as it is.
 
 **Context.** The project protocol uses
 `GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`, with two extra G relative to the
@@ -3651,5 +3655,80 @@ this project's own README claims exactly that about these three reports — a cl
 that was false for this number specifically. Now it is true: the size is computed
 as the largest denominator any channel has, the same way module 32 and the panel
 document derive it.
+
+---
+
+## D74 — The direct repeat, closed: no 36-vs-38 discrepancy, and the hairpin holds
+
+**Decision.** The direct repeat stays as it is in `config/config.yaml`. The panel
+does not change. Three separate worries about this oligo are now resolved, two of
+them were artefacts of how the question was asked, and one real discrepancy is
+recorded rather than fixed, for reasons measured below.
+
+This was the item the bibliographic review ranked as the single highest-consequence
+open question in the whole design, because this oligo is common to all eleven
+crRNA. It is now closed.
+
+**1. There is no 36-vs-38 nucleotide discrepancy. It was a parsing error.**
+`config/lwadei_direct_repeats.txt` stores each repeat as `sequence<TAB>count`.
+Counting the characters of a whole line gives 38 for a 36 nt repeat followed by a
+tab and a one-digit count. **Every natural *L. wadei* repeat in the catalogue is
+36 nt**, exactly like the one in use — ten distinct variants, 39 occurrences
+across 11 type VI-A arrays. The "36 vs 38" alarm, which this session raised and
+carried into the research report, never existed. The literature's "30 nt" figure
+is a separate matter and remains unreconciled by any source found.
+
+**2. The repeat in use is a genuine natural sequence.**
+`GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC` appears verbatim in the catalogue. It is
+the least frequent of the ten variants (one isolate), and it differs by a single
+base at position 21 from the variant D08 recommended, which is present in four.
+
+**3. The real discrepancy: D08 said it had been applied, and it had not.**
+Commit `e342139` made two changes where the decision called for one. Removing the
+spurious leading G and the extra G in the poly-G stretch was the intended fix. The
+same edit also changed position 21 from C to U, which D08 never proposed. The
+irony is exact: D08's own diagnosis of the original error was *"the pattern of a
+copying error that accumulated as the sequence was transcribed by hand"*, and the
+correction introduced one more.
+
+**Why it is not being changed back, measured rather than assumed.** Folded with
+RNAfold:
+
+- The isolated repeat folds **identically** with U21 or C21 — same structure,
+  same ΔG of −6.70 kcal/mol. Position 21 sits in an unpaired region.
+- Across the eleven full constructs, nine fold identically either way. Two
+  (*tcdC* and *cdtB*'s second guide) differ by **0.40 kcal/mol**, with C21
+  marginally more stable.
+
+So the two variants are both natural, fold the same, and differ by less than half
+a kilocalorie in two of eleven guides. Against that, switching would change all
+eleven published crRNA and require regenerating and republishing the panel. The
+measurement does not justify the churn. What did need fixing was the
+documentation claiming a correspondence that was not there, and that is fixed.
+
+**4. The hairpin holds in all eleven constructs — after a false alarm of my own.**
+The acceptance criterion taken from the review was that the repeat's native
+stem-loop must be recovered inside the full construct and the spacer must not
+pair into the stem. Applied as literal string equality of the dot-bracket
+notation, it failed 4 of 11. Looking at *how* they differed, all four retain the
+hairpin completely — outer stem `(((((`, inner stem `((((`, loop, both closures —
+and differ only in 1-2 extra pairs at the flanking ends, which are unpaired in
+the isolated repeat. **All eleven conserve the structure that matters.** The
+criterion was too strict, not the design faulty; a stricter-than-biology test
+produced a finding that dissolved on inspection.
+
+That criterion is itself unvalidated — no published work establishes that the
+repeat's MFE fold in the absence of Cas13a predicts anything about activity, and
+RNAfold models RNA without the protein that binds and remodels it. It is cheap
+insurance, not evidence.
+
+**What remains genuinely open.** Whether an engineered direct repeat would work
+better: NAR 2026 reports repeat variants that retain catalytic activity after
+sequence insertion and structural splitting, and a 2024 report claims a
+5′ uridinylate-rich overhang raises collateral cleavage up to sevenfold. Neither
+could be read in full from this session's network, and neither is confirmed for
+*Lwa*Cas13a. The uridinylate overhang is the one worth pursuing, because it is
+orthogonal to spacer choice and would apply to every channel at once — but it is
+a bench comparison, not a design change, and it needs the PDF read first.
 
 ---

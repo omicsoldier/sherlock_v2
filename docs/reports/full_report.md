@@ -1,6 +1,6 @@
 # Detailed design report
 
-*Clostridioides difficile* · generated 2026-12-25 by `workflow/27_full_report.py`
+*Clostridioides difficile* · generated 2026-12-26 by `workflow/27_full_report.py`
 
 This is the long version: the whole argument in order, with the figure that shows each point and the decision that settled it. For the panel alone see `design_report.md`; for the numbers alone, `validation_report.md`. The oligos themselves are published in `../panel/`, with the alternatives beside them (D61).
 
@@ -60,7 +60,7 @@ What survives the filters, per gene, is in `fig7_candidates_per_gene`. The count
 
 ## 7. What the bench has to settle
 
-1. **The direct repeat.** The sequence in the project protocol carries one G more than any of the ten natural *L. wadei* repeats. Check it against whatever protocol is already validated in the laboratory before ordering (D08).
+1. **The direct repeat.** Closed: every natural *L. wadei* repeat is 36 nt, like the one in use, which is itself a genuine natural variant; the hairpin is conserved in all eleven constructs. The earlier 36-vs-38 alarm was a file-parsing artefact (D74). What is still worth checking before ordering is the repeat of whatever LwaCas13a protocol the laboratory has already validated.
 2. **Obligatory negative controls.** *Romboutsia hominis* and *R. maritimum*, the two closest relatives in the family (D45).
 3. **The positivity threshold.** It does not come from a computer. It comes from measuring the positive templates against the no-template negatives in the pilot (D25).
 4. **Whether to synthesise the second crRNA of each channel.** They are in the synthesis list; dropping any is one line in the config.

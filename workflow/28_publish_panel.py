@@ -91,9 +91,12 @@ def main() -> int:
       "variants at that position and each primer covers one (D15).")
     A("")
     A("Before ordering, read §*Before ordering synthesis* in "
-      "[reports/design_report.md](../reports/design_report.md). The direct "
-      "repeat in particular carries one G more than any natural *L. wadei* "
-      "repeat, and that affects every crRNA at once (D08).")
+      "[reports/design_report.md](../reports/design_report.md). On the direct "
+      "repeat, which is the one oligo shared by every crRNA: it is a genuine "
+      "natural *L. wadei* repeat of the normal 36 nt length, and its hairpin "
+      "survives in all eleven constructs, so what remains is to match it "
+      "against the repeat of whatever LwaCas13a protocol the laboratory has "
+      "already validated (D08, D74).")
     A("")
 
     for gen in sorted({r["gen"] for r in sint}):

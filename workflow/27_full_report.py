@@ -238,10 +238,7 @@ def main() -> int:
     # 7. para el banco
     A("## 7. What the bench has to settle")
     A("")
-    A("1. **The direct repeat.** The sequence in the project protocol carries "
-      "one G more than any of the ten natural *L. wadei* repeats. Check it "
-      "against whatever protocol is already validated in the laboratory before "
-      "ordering (D08).")
+    A("1. **The direct repeat.** Closed: every natural *L. wadei* repeat is 36 nt, like the one in use, which is itself a genuine natural variant; the hairpin is conserved in all eleven constructs. The earlier 36-vs-38 alarm was a file-parsing artefact (D74). What is still worth checking before ordering is the repeat of whatever LwaCas13a protocol the laboratory has already validated.")
     A("2. **Obligatory negative controls.** *Romboutsia hominis* and "
       "*R. maritimum*, the two closest relatives in the family (D45).")
     A("3. **The positivity threshold.** It does not come from a computer. It "

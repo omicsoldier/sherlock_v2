@@ -1,12 +1,12 @@
 # The panel
 
-*Clostridioides difficile* · 24 oligos · published 2026-12-25
+*Clostridioides difficile* · 24 oligos · published 2026-12-26
 
 These are the oligos the pipeline designed, as they would be ordered. Every figure next to them is measured, and the reasoning behind each choice is in [DECISIONS.md](../DECISIONS.md); the reports in [reports/](../reports/) say how they were validated.
 
 The crRNA are written as RNA, 5'→3', direct repeat followed by spacer. The spacer is the reverse complement of its target, which is what makes it hybridise with the transcript (D01). Forward primers carry the T7 promoter at their 5' end, so the amplicon can be transcribed before Cas13a sees it (D12). Where a channel lists two primers of one kind, both go into the same reaction: the population splits between two variants at that position and each primer covers one (D15).
 
-Before ordering, read §*Before ordering synthesis* in [reports/design_report.md](../reports/design_report.md). The direct repeat in particular carries one G more than any natural *L. wadei* repeat, and that affects every crRNA at once (D08).
+Before ordering, read §*Before ordering synthesis* in [reports/design_report.md](../reports/design_report.md). On the direct repeat, which is the one oligo shared by every crRNA: it is a genuine natural *L. wadei* repeat of the normal 36 nt length, and its hairpin survives in all eleven constructs, so what remains is to match it against the repeat of whatever LwaCas13a protocol the laboratory has already validated (D08, D74).
 
 ## cdtA
 
