@@ -144,19 +144,19 @@ def main():
         w.writeheader()
         w.writerows(filas)
 
-    print()
-    print(f"{'gen':<7} {'rango':>5} {'ΔG':>8} {'horquilla':>10} "
+    log("")
+    log(f"{'gen':<7} {'rango':>5} {'ΔG':>8} {'horquilla':>10} "
           f"{'spacer libre':>13} {'cruces':>7}  veredicto")
     for f in sorted(filas, key=lambda x: (x["gene"], int(x["rango"]))):
-        print(f"{f['gene']:<7} {f['rango']:>5} {f['dG_crRNA']:>8} "
+        log(f"{f['gene']:<7} {f['rango']:>5} {f['dG_crRNA']:>8} "
               f"{float(f['horquilla_conservada'])*100:>9.0f}% "
               f"{f['spacer_libre_nt']:>8}/28 nt "
               f"{f['cruzados_spacer_repeat']:>7}  {f['veredicto']}")
         if f["avisos"]:
-            print(f"        {f['avisos']}")
+            log(f"        {f['avisos']}")
     n_mal = sum(1 for f in filas if f["veredicto"] == "revisar")
-    print(f"\n{len(filas)} crRNA evaluados, {n_mal} para revisar")
-    print(f"escrito en {f_out}")
+    log(f"\n{len(filas)} crRNA evaluados, {n_mal} para revisar")
+    log(f"escrito en {f_out}")
     return 0
 
 

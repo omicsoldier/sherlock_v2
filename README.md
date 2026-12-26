@@ -803,7 +803,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D77)
+  evidence and its citation (D01–D79)
 
 ---
 
@@ -963,6 +963,16 @@ rule; the specificity rule used here is the Cas13a-specific one from Gootenberg
 et al. 2017.
 
 ---
+
+## The design rules
+
+[`docs/DESIGN_RULES.md`](docs/DESIGN_RULES.md) declares them: what the funded
+project fixes and the design cannot change, the hard filters a candidate must
+pass, the order they are ranked in, what counts as an off-target hit, and what
+is measured but deliberately not scored. AOAC Appendix Q asks assay designers to
+publish the scoring equation and a re-runnable parameter file; that document is
+this project's answer, and it names the two places where the design departs from
+the project form and why.
 
 ## What to do next
 

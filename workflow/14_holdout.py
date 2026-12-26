@@ -227,12 +227,12 @@ def main():
         w.writeheader()
         w.writerows(filas)
 
-    print()
-    print(f"Validación en {len(fnas)} ensamblados que el diseño no usó\n")
-    print(f"{'gen':<7} {'con el sitio':>14} {'amplicón':>10} "
+    log("")
+    log(f"Validación en {len(fnas)} ensamblados que el diseño no usó\n")
+    log(f"{'gen':<7} {'con el sitio':>14} {'amplicón':>10} "
           f"{'entre los que llevan el gen':>29}")
     for f in filas:
-        print(f"{f['gene']:<7} {f['con_el_sitio']:>7}/{f['ensamblados']:<6} "
+        log(f"{f['gene']:<7} {f['con_el_sitio']:>7}/{f['ensamblados']:<6} "
               f"{f['con_amplicon_completo']:>9} "
               f"{f['frac_sitio_entre_los_que_tienen_el_gen']:>29}")
     # La métrica con la que ADAPT reporta sus diseños es la fracción de genomas
@@ -242,14 +242,14 @@ def main():
     objetivo = 0.85
     clave = "frac_sitio_entre_los_que_tienen_el_gen"
     bajos = [f for f in filas if float(f[clave]) < objetivo]
-    print(f"\nMétrica de ADAPT (fracción de genomas detectados, objetivo "
+    log(f"\nMétrica de ADAPT (fracción de genomas detectados, objetivo "
           f">= {objetivo:.0%}):")
-    print(f"  {len(filas) - len(bajos)} de {len(filas)} genes la alcanzan en "
+    log(f"  {len(filas) - len(bajos)} de {len(filas)} genes la alcanzan en "
           f"este conjunto independiente.")
     for f in bajos:
-        print(f"  por debajo: {f['gene']} con {f[clave]}")
+        log(f"  por debajo: {f['gene']} con {f[clave]}")
 
-    print(f"\nescrito en {f_out}")
+    log(f"\nescrito en {f_out}")
     return 0
 
 

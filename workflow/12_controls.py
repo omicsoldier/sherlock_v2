@@ -419,23 +419,23 @@ def main():
     write_fasta(out / "controles.fasta",
                 {f["nombre"]: f["secuencia"] for f in filas})
 
-    print()
-    print(f"{'molde':<22} {'tipo':<22} {'largo':>6} {'GC':>6}  veredicto")
+    log("")
+    log(f"{'molde':<22} {'tipo':<22} {'largo':>6} {'GC':>6}  veredicto")
     for f in filas:
-        print(f"  {f['nombre']:<20} {f['tipo']:<22} {f['largo']:>6} "
+        log(f"  {f['nombre']:<20} {f['tipo']:<22} {f['largo']:>6} "
               f"{float(f['gc'])*100:>5.1f}%  {f['veredicto']}")
         if f["fallos"]:
-            print(f"      {f['fallos']}")
-    print()
+            log(f"      {f['fallos']}")
+    log("")
     if avisos:
-        print("AMPLIFICACIÓN CRUZADA entre moldes:")
+        log("AMPLIFICACIÓN CRUZADA entre moldes:")
         for a, b in avisos:
-            print(f"  los partidores de {a} amplifican el molde de {b}")
+            log(f"  los partidores de {a} amplifican el molde de {b}")
     else:
-        print("ortogonalidad: ningún par de partidores amplifica un molde ajeno")
+        log("ortogonalidad: ningún par de partidores amplifica un molde ajeno")
     malos = [f for f in filas if f["veredicto"] == "FALLA"]
-    print(f"\n{len(filas)} moldes, {len(malos)} con fallos")
-    print(f"escrito en {f_out}")
+    log(f"\n{len(filas)} moldes, {len(malos)} con fallos")
+    log(f"escrito en {f_out}")
     if malos:
         sys.exit(1)
 

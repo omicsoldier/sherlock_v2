@@ -3919,3 +3919,90 @@ cocktail module's criterion — is a design change that belongs to the next
 iteration, not to a panel already out.
 
 ---
+
+## D78 — The project form, read at last: what it fixes and where we diverged
+
+**Decision.** The funded application was finally read in full. Its constraints
+are now in `config/config.yaml` under `proyecto:`, the reporter it specifies is
+recorded with its chemistry, and the rules are declared in
+[`docs/DESIGN_RULES.md`](DESIGN_RULES.md). Two departures from the form are
+confirmed as deliberate; one detail of the direct repeat is now settled with the
+primary source in hand.
+
+**What the form fixes.** LwaCas13a from vector pC013-huLwCas13a; RT-RPA with
+TwistAmp Basic RT; readout by fluorescence and by HybriDetect lateral flow;
+RNeasy PowerFecal Pro extraction from stool; 60–90 minutes; attomolar LOD;
+RT-qPCR as comparator; 25 stool samples a month; RT010 as the non-toxigenic
+control. The T7 promoter it specifies is **character-for-character identical** to
+the one in `config.yaml`.
+
+**The reporter, which we had been guessing about.** The form gives it exactly:
+`5'/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/-3'`. It is **not a poly-U**, as
+D77 assumed when checking for cis-cleavage — it is a 14 nt lateral-flow reporter
+of which only **9 positions are cleavable RNA**, the rest carrying 2′-O-methyl
+that Cas13a does not cut. Re-run against the real sequence, the conclusion holds
+and is now better founded: the strongest crRNA-reporter duplex is −7.30 kcal/mol
+and the longest spacer-complementary stretch is 5 nt, neither enough to pair
+stably at assay conditions. No crRNA will cleave this reporter in cis.
+
+**The direct repeat, settled against the primary source.** The form writes it as
+`GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC`. Compared with `config.yaml`, two
+differences and they point in opposite directions:
+
+- In the poly-G stretch the form has **six G** where every natural *L. wadei*
+  repeat has four. **The config is right and the form carries the copying error
+  D08 diagnosed.**
+- At position 21 the form has **C** and the config **U**. Here the form agrees
+  with what D08 recommended, and the config is the one that drifted (D74).
+
+So the oligo to order is neither as written: it is the form's sequence with the
+poly-G corrected to four, which is also D08's recommendation. D74 measured that
+U21 and C21 fold identically and declined to churn eleven published oligos over
+0.40 kcal/mol in two of them. That stands — but the team should know that what
+the form says and what the config says differ by one base, and that the bench
+protocol should name which one was synthesised.
+
+**Two departures, both deliberate.** The form commits to **16S rRNA** as species
+control; the panel uses *gluD* (D33), because 16S cannot separate *C. difficile*
+from its relatives and *gluD* is the GDH antigen clinical screening already uses.
+And the form's results section names "4 crRNA for *tcdA*, *tcdB* and *tcdC*"
+while the panel has six channels, keeping *cdtA* and *cdtB* independent (D47):
+binary-toxin-only genotypes exist and a composite CDT call would hide them.
+
+**A note on reading primary sources.** Every one of these facts was available in
+an eleven-page document. The reporter chemistry was assumed for a whole module
+before the form was read, and the direct repeat question stayed open across three
+decisions when the form settles half of it in one line. The lesson is the same
+one D74 recorded from the other direction: read what the project actually says
+before inferring it from the literature.
+
+---
+
+## D79 — Print statements unified, and the rules declared
+
+**Decision.** Three modules printed to stdout directly while the rest of the
+pipeline used `log()`; 24 calls are now unified. And `docs/DESIGN_RULES.md`
+declares the design rules, which Appendix Q asks for and this project did not
+have.
+
+**The print inconsistency.** Modules 12, 13 and 14 used bare `print` for their
+summaries. The difference matters because `log()` writes to stderr and flushes,
+so its output interleaves correctly with subprocess output and survives
+redirection; `print` buffers to stdout and can appear out of order in a long run.
+Verified by running all three afterwards rather than trusting the linter.
+
+**What the rules document declares**, in the order Appendix Q asks: what the
+funded project fixes and the design cannot change; the hard filters, each with
+its config key and its reason; the ranking order, stating plainly that ADAPT's
+predicted activity is **not** an input and what that costs (D66, D67); what
+counts as an off-target hit, with the field's competing thresholds named because
+there is no standard; the cocktail rule together with the two findings that show
+it is too narrow (D75, D77); and what is measured but deliberately not scored,
+because no published threshold exists for it.
+
+That last section is the honest part. Target accessibility, PFS identity, panel
+dimers and amplicon folding are all computed and reported, and none of them
+rejects a candidate, because no published work establishes where the line is.
+Saying so is better than inventing a threshold and presenting it as a criterion.
+
+---

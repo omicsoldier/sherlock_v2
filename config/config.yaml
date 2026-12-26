@@ -138,7 +138,9 @@ oligos:
   # Repetición directa del crRNA, en 5' del spacer. Tal como la especifica la
   # formulación del proyecto. El módulo 07 contrasta su núcleo con las
   # repeticiones naturales de L. wadei y avisa si no coincide con ninguna:
-  # hoy sobra una G en el tramo poli-G (ver D08).
+  # El tramo poli-G ya está corregido a las 4 G naturales; lo que sigue sin
+  # coincidir con el protocolo del proyecto es la base 21, U aquí y C allí
+  # (D74, D78).
   # Repetición directa de LwaCas13a. Ver D08: la versión anterior
   # (GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC) tenía dos defectos. Uno de
   # secuencia: cinco G seguidas donde las diez variantes del array de
@@ -153,6 +155,14 @@ oligos:
   direct_repeat: "GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC"
   # Catálogo de repeticiones naturales, para esa comprobación.
   direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"
+
+  # El reportero que el proyecto especifica (formulario Endowment 2025, OE2.1):
+  # 5'/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/-3', para lectura en tira de
+  # flujo lateral con HybriDetect. No es un poli-U: de sus 14 posiciones solo 9
+  # son RNA cortable, porque las marcadas con m llevan 2'-O-metilo y Cas13a no
+  # las corta. Se registra aquí para comprobar que ningún crRNA lo corte en cis.
+  reportero: "AAUGGCAAAUGGCA"
+  reportero_cortable: ".AUGGC..AUGGC."
 
 # Módulo 08: especificidad frente a lo que acompaña al patógeno en la muestra.
 specificity:
@@ -292,3 +302,18 @@ panel:
   # primer crRNA no rinde en el banco, se pide ese y se sustituye, en vez de
   # correr los dos a la vez (D50, D51).
   segundo_canal: {}
+
+# Lo que el proyecto financiado fija y el diseño no puede cambiar por su cuenta.
+# Transcrito del formulario Endowment I+D Investigación Clínica 2025 (D78).
+proyecto:
+  enzima: "LwaCas13a, del vector pC013-huLwCas13a"
+  amplificacion: "RT-RPA, kit TwistAmp Basic RT (TwistDx)"
+  lectura: "fluorescencia (RNase Alert) y tira de flujo lateral (HybriDetect)"
+  extraccion: "RNeasy PowerFecal Pro Kit, desde heces"
+  control_interno_comprometido: "16S rRNA de C. difficile"
+  genes_comprometidos: [tcdA, tcdB, tcdC, cdtA, cdtB]
+  tiempo_objetivo_min: [60, 90]
+  lod_esperado: "rango attomolar"
+  comparador: "RT-qPCR"
+  muestras: "25 mensuales, heces de pacientes con sospecha de ICD"
+  no_toxigenico_de_control: "RT010"
