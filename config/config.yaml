@@ -138,9 +138,10 @@ oligos:
   # Repetición directa del crRNA, en 5' del spacer. Tal como la especifica la
   # formulación del proyecto. El módulo 07 contrasta su núcleo con las
   # repeticiones naturales de L. wadei y avisa si no coincide con ninguna:
-  # El tramo poli-G ya está corregido a las 4 G naturales; lo que sigue sin
-  # coincidir con el protocolo del proyecto es la base 21, U aquí y C allí
-  # (D74, D78).
+  # Alineada con el formulario del proyecto en la base 21 (C), y con las
+  # repeticiones naturales de L. wadei en el tramo poli-G (4 G, no las 6 que
+  # el formulario arrastra por un error de copia). Es la secuencia que D08
+  # recomendaba y la que hay que pedir a síntesis (D08, D74, D78, D80).
   # Repetición directa de LwaCas13a. Ver D08: la versión anterior
   # (GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC) tenía dos defectos. Uno de
   # secuencia: cinco G seguidas donde las diez variantes del array de
@@ -152,7 +153,7 @@ oligos:
   # Si el crRNA se produce por transcripción in vitro en lugar de comprarse
   # como RNA, basta anteponer UNA G, que es la que el T7 pone en +1 y apenas
   # cambia el plegado (90 %); dos o tres lo degradan al 52-59 %.
-  direct_repeat: "GAUUUAGACUACCCCAAAAAUGAAGGGGACUAAAAC"
+  direct_repeat: "GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC"
   # Catálogo de repeticiones naturales, para esa comprobación.
   direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"
 

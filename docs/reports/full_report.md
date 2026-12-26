@@ -29,7 +29,7 @@ Conservation is measured per gene over that set, and the panel is then validated
 | *gluD* | species marker, the GDH antigen of clinical screening | 329/329 | 99.97 % | 4 | not in an annotated domain |
 | *tcdA* | toxin A, enterotoxin | 242/242 | 99.93 % | 8 | Glucosyltransferase |
 | *tcdB* | toxin B, cytotoxin | 271/274 | 98.64 % | 3 | Receptor-binding (CROPS) |
-| *tcdC* | negative regulator of the PaLoc | 269/269 | 99.82 % | 6 | not in an annotated domain |
+| *tcdC* | negative regulator of the PaLoc | 269/269 | 99.82 % | 5 | not in an annotated domain |
 
 Every channel carries a **second crRNA** inside the same amplicon, sharing its primers, except where no window qualified. That is backup for the channel, not extra sensitivity: only *tcdB*'s second crRNA buys coverage worth the name — 20 genomes of 2,720 — while the rest are insurance against a bad oligo batch (D49). See `fig2_toxin_loci` and `fig9_protein_domains` for where these sit.
 

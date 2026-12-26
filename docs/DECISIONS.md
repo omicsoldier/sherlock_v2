@@ -4006,3 +4006,49 @@ rejects a candidate, because no published work establishes where the line is.
 Saying so is better than inventing a threshold and presenting it as a criterion.
 
 ---
+
+## D80 — The direct repeat now matches the project form at position 21
+
+**Decision.** `config/config.yaml` carries
+`GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC`: the project form's base at position 21
+(C, not U), with the poly-G stretch at the four G every natural *L. wadei* repeat
+has rather than the six the form carries. All eleven crRNA were regenerated.
+
+**Why this reversed D74's conclusion.** D74 declined to switch position 21,
+measured: the two variants fold identically, −6.70 kcal/mol either way, and only
+two of eleven constructs differed, by 0.40 kcal/mol. Against that, switching meant
+regenerating eleven published oligos. That reasoning was sound on the evidence it
+had — which did not include the project form. The form settles it: the team's
+protocol says C, D08 recommended C, and four isolates in the natural catalogue
+carry C against one carrying U. Matching the document the laboratory will order
+from outweighs avoiding churn, and the churn turned out to be free.
+
+**What the change cost, measured rather than assumed.**
+
+| | Before | After |
+|---|---|---|
+| Repeat hairpin | −6.70 kcal/mol | **−6.70, identical structure** |
+| Constructs keeping the hairpin | 11/11 | **11/11** |
+| *tcdA* cocktail dimerisation | 4.400 % | **4.412 %** |
+| Unit tests | pass | **pass** |
+
+Nothing improved and nothing degraded. The sequence is now a verbatim natural
+*L. wadei* repeat, the one present in four isolates rather than the one present in
+one.
+
+**A step that would have left the panel inconsistent.** Regenerating modules 07,
+09 and 13 updated only **six** of the eleven crRNA. The five cocktail guides come
+from module 21, which had not been re-run, so the panel briefly held six guides
+with C and five with U — a panel that would have been ordered as a mixture of two
+repeat variants. Caught by comparing every oligo against the previous commit
+instead of assuming the regeneration was complete. The full chain is modules 07,
+21, 09, then everything downstream: provenance, both reports, figures, the
+sequence package, the published panel, and the two dimer checks.
+
+**What this does not settle.** Whether an engineered repeat would work better, and
+whether the 5′ uridinylate overhang raises collateral cleavage sevenfold. Both
+need papers this session could not reach, and both are bench comparisons rather
+than design changes. What is settled is that the oligo about to be synthesised
+matches the protocol it will be synthesised from.
+
+---

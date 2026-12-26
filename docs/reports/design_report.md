@@ -1,6 +1,6 @@
 # crRNA panel for toxigenic *Clostridioides difficile*
 
-Generated on 2026-12-24 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
+Generated on 2026-12-26 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
 
 ## Summary: one candidate per gene
 
@@ -11,7 +11,7 @@ Generated on 2026-12-24 by the sherlock_v2 pipeline. Every figure in this report
 | gluD | species marker, the GDH antigen of clinical screening | 2 | 329/329 (100.0 %) | 4 | 92 nt | 3.408 |
 | tcdA | toxin A, enterotoxin | 3 | 242/242 (100.0 %) | 8 | 93 nt | 3.5758 |
 | tcdB | toxin B, cytotoxin | 7 | 271/274 (98.91 %) | 3 | 123 nt | 3.403 |
-| tcdC | negative regulator of the PaLoc | 2 | 269/269 (100.0 %) | 6 | 96 nt | 3.4759 |
+| tcdC | negative regulator of the PaLoc | 1 | 269/269 (100.0 %) | 5 | 93 nt | 3.4499 |
 
 **Coverage**: isolates of the set in which the spacer appears without a single mismatch. **Margin**: minimum mismatches against the 66 non-target species of the exclusion database; the higher the better. A margin of 0 means the crRNA does not tell the species apart on its own.
 
@@ -91,11 +91,11 @@ The project commits to 4 crRNA. In order of justification (D06):
 |---|---|---|---|
 | 1 | **tcdB** | toxin B, cytotoxin | 271/274 isolates, margin 3 |
 | 2 | **tcdA** | toxin A, enterotoxin | 242/242 isolates, margin 8 |
-| 3 | **control_16S** | reaction control (species confirmation withdrawn, D33) | 320/320 genomes — universal primers: si; amplicon 121 nt |
+| 3 | **control_16S** | reaction control (species confirmation withdrawn, D33) | 320/320 genomes — universal primers: si; amplicon 92 nt |
 | 4 | **tcdC_RT027** | discriminates ribotype 027 | 67/67 of the group, 202/202 of the rest — site at position 524, 1 mismatch against its own allele and 2 against the other |
 | 5 | cdtB *(beyond the 4)* | binary toxin, binding component | 112/112 isolates, margin 8 |
 | 6 | cdtA *(beyond the 4)* | binary toxin, enzymatic component | 110/111 isolates, margin 8 |
-| 7 | tcdC *(beyond the 4)* | negative regulator of the PaLoc | 269/269 isolates, margin 6 |
+| 7 | tcdC *(beyond the 4)* | negative regulator of the PaLoc | 269/269 isolates, margin 5 |
 
 ## Eligible candidates per gene
 
@@ -123,7 +123,7 @@ The project commits to 4 crRNA. In order of justification (D06):
 | gluD | 3º | 3 | 329/329 | 99.90 % | 3 | 0 | 100 % | 3.2244 | margin at the minimum |
 | gluD | 4º | 4 | 289/329 | 89.78 % | 6 | 1 | 100 % | 3.2371 | — |
 | tcdA | 1º **←** | 3 | 242/242 | 99.93 % | 8 | 0 | 100 % | 3.5758 | 1 primer(s) with low GC; homopolymer of 5 |
-| tcdA | 2º | 2 | 242/242 | 99.93 % | 6 | 0 | 0 % | 3.5935 | hairpin at 0 %; 2 primer(s) with low GC; homopolymer of 6 |
+| tcdA | 2º | 2 | 242/242 | 99.93 % | 6 | 0 | 100 % | 3.5935 | 2 primer(s) with low GC; homopolymer of 6 |
 | tcdA | 3º | 7 | 242/242 | 99.59 % | 4 | 0 | 100 % | 3.512 | 1 primer(s) with low GC |
 | tcdA | 4º | 10 | 242/242 | 99.34 % | 4 | 0 | 100 % | 3.4805 | 1 primer(s) with low GC |
 | tcdA | 5º | 4 | 242/242 | 89.72 % | 8 | 0 | 100 % | 3.5573 | — |
@@ -134,8 +134,8 @@ The project commits to 4 crRNA. In order of justification (D06):
 | tcdB | 2º **←** | 7 | 271/274 | 98.64 % | 3 | 0 | 100 % | 3.403 | margin at the minimum; 1 primer(s) with low GC |
 | tcdB | 3º | 3 | 272/274 | 97.94 % | 3 | 0 | 100 % | 3.1728 | margin at the minimum; 1 primer(s) with low GC |
 | tcdB | 4º | 8 | 207/274 | 86.18 % | 7 | 0 | 100 % | 3.2179 | 2 primer(s) with low GC |
-| tcdC | 1º **←** | 2 | 269/269 | 99.82 % | 6 | 0 | 100 % | 3.4759 | 1 primer(s) with low GC |
-| tcdC | 2º | 1 | 269/269 | 99.96 % | 5 | 0 | 100 % | 3.4499 | 1 primer(s) with low GC; homopolymer of 6 |
+| tcdC | 1º **←** | 1 | 269/269 | 99.96 % | 5 | 0 | 100 % | 3.4499 | 1 primer(s) with low GC; homopolymer of 6 |
+| tcdC | 2º | 2 | 269/269 | 99.82 % | 6 | 0 | 0 % | 3.4759 | hairpin at 0 %; 1 primer(s) with low GC |
 | tcdC | 3º | 3 | 233/269 | 88.49 % | 6 | 0 | 100 % | 3.4328 | 1 primer(s) with low GC |
 
 ### Why there are no more candidates in each gene
@@ -180,7 +180,7 @@ Those dropped for risk are the ones module 08 flags because both layers coincide
 | gluD | 5 | 327/329 | 100.00 % | 2 | 2 | 3.3812 | 0 % | 36 % | 0.0024 | ok |
 | gluD | 4 | 289/329 | 89.78 % | 6 | 1 | 3.2371 | 100 % | 71 % | 0.0000 | ok |
 | tcdA | 1 | 242/242 | 99.96 % | 2 | 0 | 3.6507 | 44 % | 61 % | 0.0001 | ok |
-| tcdA | 2 | 242/242 | 99.93 % | 6 | 0 | 3.5935 | 0 % | 32 % | 0.0033 | ok |
+| tcdA | 2 | 242/242 | 99.93 % | 6 | 0 | 3.5935 | 100 % | 64 % | 0.0033 | ok |
 | tcdA | 3 **←** | 242/242 | 99.93 % | 8 | 0 | 3.5758 | 100 % | 71 % | 0.0000 | ok |
 | tcdA | 4 | 242/242 | 89.72 % | 8 | 0 | 3.5573 | 100 % | 71 % | 0.0000 | ok |
 | tcdA | 5 | 242/242 | 90.72 % | 2 | 0 | 3.5339 | 100 % | 71 % | 0.0008 | ok |
@@ -199,8 +199,8 @@ Those dropped for risk are the ones module 08 flags because both layers coincide
 | tcdB | 6 | 221/274 | 79.41 % | 2 | 2 | 3.4206 | 100 % | 100 % | 0.0000 | RIESGO |
 | tcdB | 8 | 207/274 | 86.18 % | 7 | 0 | 3.2179 | 100 % | 75 % | 0.0000 | ok |
 | tcdB | 2 | 74/274 | 14.67 % | 1 | 1 | 3.5274 | 100 % | 100 % | 0.0002 | RIESGO |
-| tcdC | 2 **←** | 269/269 | 99.82 % | 6 | 0 | 3.4759 | 100 % | 100 % | 0.0001 | ok |
-| tcdC | 1 | 269/269 | 99.96 % | 5 | 0 | 3.4499 | 100 % | 43 % | 0.0004 | ok |
+| tcdC | 2 | 269/269 | 99.82 % | 6 | 0 | 3.4759 | 0 % | 68 % | 0.0001 | ok |
+| tcdC | 1 **←** | 269/269 | 99.96 % | 5 | 0 | 3.4499 | 100 % | 43 % | 0.0004 | ok |
 | tcdC | 3 | 233/269 | 88.49 % | 6 | 0 | 3.4328 | 100 % | 57 % | 0.0001 | ok |
 | tpiA | 1 | 329/329 | 100.00 % | 3 | 9 | 3.4718 | 100 % | 64 % | 0.0000 | RIESGO |
 | tpiA | 2 | 326/329 | 99.01 % | 1 | 0 | 3.53 | 100 % | 100 % | 0.0005 | ok |
