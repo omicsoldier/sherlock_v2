@@ -4222,3 +4222,49 @@ solve pass is a pin that no longer describes what was tested, and the next perso
 inherits an environment nobody has run.
 
 ---
+
+## D85 — The real cause: a barrnap version that is not barrnap
+
+**Decision.** `barrnap=0.9`, verified by installing the environment for real
+rather than by solving it.
+
+**Why D84's fix was not enough.** Pinning `barrnap=1.10.6` and adding
+`nodefaults` removed the third channel — the second attempt resolved with only
+conda-forge and bioconda — but still failed, now on
+`nothing provides boost 1.57* needed by augustus-3.2.3`. busco was still in the
+tree, which meant the pin had not reached the cause.
+
+**What that version actually is.** The package installed here as
+`barrnap-1.10.6` declares these dependencies: `aragorn`, `bedtools`, `diamond`,
+`infernal`, `mmseqs2`, `pyrodigal`, `transtermhp`, `taxonkit`, `any2fasta`.
+**None of those belongs to barrnap**, which is a Perl script wrapping HMMER —
+they are bakta's. The installed binary reports **1.10.5**, conda's metadata says
+1.10.6, and bioconda's index tops out at 1.10.5: three different answers for one
+package.
+
+`conda list --export` was read as ground truth when writing D84's pins, and it
+gave a version string that does not resolve elsewhere. When the solver cannot
+place `barrnap=1.10.6` it falls back through the version list into builds old
+enough to depend on busco, and from there the cascade that filled two error logs.
+
+**The fix.** `barrnap=0.9` — the canonical version of Seemann's tool, whose
+dependencies are exactly `bedtools`, `hmmer` and `perl`. It is also all this
+project needs: module 11 uses barrnap only as a fallback for genomes whose 16S is
+not annotated, and returns an empty list if it is absent.
+
+**Verified the way D84 said it should be.** Not with `--dry-run`, which passed
+before and proved nothing, but by creating the environment for real in a fresh
+prefix. It installs; the versions match the reference environment exactly
+(Python 3.11.18, numpy 2.4.6, pandas 3.1.2, matplotlib 3.11.2, scipy 1.17.1,
+biopython 1.88); mafft, ViennaRNA 2.8.0, blast, seqkit, primer3, bowtie2,
+datasets and barrnap 0.9 all present and reporting; unit tests pass under it; six
+pipeline modules run to completion.
+
+**One false alarm from that test, recorded.** Three ViennaRNA-dependent modules
+first failed with `FileNotFoundError: 'RNAfold'`. That was the test's fault, not
+the environment's: they were invoked as `$PREFIX/bin/python3 module.py` without
+the prefix on `PATH`, so the subprocess calls could not find the binaries. With
+the environment activated, as anyone would use it, all three pass. A failure in a
+test harness is not a failure in the thing being tested.
+
+---

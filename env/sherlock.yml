@@ -22,7 +22,13 @@ dependencies:
   - pyyaml=6.0.5
   - mafft=7.526
   - viennarna=2.8.0
-  - barrnap=1.10.6
+  # barrnap 0.9 y no la serie 1.10.x: esta última arrastra aragorn, diamond,
+  # mmseqs2 y bedtools, que no son dependencias de barrnap, y en una máquina
+  # donde esa versión no esté en el índice el solver cae en builds antiguos que
+  # piden busco y rompen el entorno entero. La 0.9 necesita bedtools, hmmer y
+  # perl, que es lo que la herramienta de Seemann realmente usa. Aquí barrnap es
+  # además solo el respaldo del módulo 11, no un requisito (D84, D85).
+  - barrnap=0.9
   - blast=2.17.0
   - bowtie2=2.5.5
   - seqkit=2.14.0
