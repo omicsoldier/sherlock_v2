@@ -3792,3 +3792,63 @@ BLAST with an alignment-coverage floor separates "truncated fragment" from
 assembly quality rather than biology.
 
 ---
+
+## D76 — The panel-wide dimer matrix: clean in six tubes, three pairs to watch if ever merged
+
+**Decision.** Module 34 computes what AOAC Appendix Q asks for and this pipeline
+did not have: every oligo of the panel against every other, plus the folding
+energy of every amplicon. Nothing in the panel changes. Three pairs are now named
+as conditional risks, and the condition is one the current design does not meet.
+
+**What was missing and why it mattered.** Until now the only dimer figure was
+PrimedRPA's per-primer `dimerisation_pct` — a number for one oligo, which says
+nothing about what happens when 24 oligos share a workflow. Appendix Q asks
+specifically to "check all possible primer-dimer interactions", to compute
+cross-hybridisation of every primer against every amplicon, and to verify the
+positive control is compatible with the singleplex reactions.
+
+**Two method decisions that changed the numbers.**
+
+- **DNA parameters, not ViennaRNA's defaults.** One panel pair reads −10.00
+  kcal/mol with RNA parameters and **−7.20 with DNA**: a 39 % overestimate. Every
+  primer pair is now computed with `dna_mathews2004.par`; the crRNA keep RNA
+  parameters, and the 143 crRNA-primer pairs are RNA-DNA hybrids that ViennaRNA
+  does not model, so their energies are flagged unreliable and only their geometry
+  is used.
+- **Position over magnitude.** A strong dimer in the middle of an oligo consumes
+  primer; a weak one occupying the 3′ end prevents extension — Appendix Q puts it
+  as "a two-base mismatch at the 3′ end of the primer will result in PCR failure".
+  Every pair is therefore reported with its energy *and* with whether it reaches
+  the last three nucleotides of a primer.
+
+**Result: 300 pairs, and the answer depends on a question nobody had asked.**
+Seventy-seven pairs are stronger than −9 kcal/mol and seventeen touch a primer's
+3′ end, but only three are both at once:
+
+| Pair | ΔG | Same channel? |
+|---|---|---|
+| `cdtB_fw1` + `tcdA_rv1` | −10.20 | no |
+| `cdtB_rv1` + `tcdB_fw1` | −9.40 | no |
+| `cdtB_fw1` + `gluD_rv1` | −9.00 | no |
+
+**All three are between different channels, and the panel runs as six separate
+reactions (D44), so none of these oligos ever meets the other.** Of the 37 pairs
+that do share a tube, **zero** are critical. The strongest same-tube interaction
+is `crRNA_cdtA` with itself at −20.00 kcal/mol, which does not touch a 3′ end and
+is a guide rather than a primer, so extension does not apply.
+
+That makes this a conditional finding, and the condition is exactly the
+multiplexing question from D44 and the research report: if channels are ever
+merged into one tube to cut reagent cost, these three pairs are what to check
+first, and *cdtB*'s primers appear in all three.
+
+**Amplicon folding, now measured for all 46.** The most structured is *tcdA*
+rank 3 at −10.60 kcal/mol over 93 nt (−11.40 per 100 nt) — and that is the rank
+in the panel. RPA runs at 37–42 °C, where secondary structure persists in a way
+it does not in PCR, so this is worth watching at the pilot. **No published
+threshold exists** for what amplicon folding energy is too much in RPA, so this is
+a ranked list to compare against bench behaviour, not a pass/fail criterion. The
+honest statement is that *tcdA*'s amplicon is the most structured of the 46 and
+nobody can say from computation whether that matters.
+
+---
