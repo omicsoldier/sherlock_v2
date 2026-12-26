@@ -3852,3 +3852,70 @@ honest statement is that *tcdA*'s amplicon is the most structured of the 46 and
 nobody can say from computation whether that matters.
 
 ---
+
+## D77 — The Cas13a-specific checks, and the one they found: *tcdA*'s cocktail
+
+**Decision.** Module 35 adds the checks that belong to this chemistry rather than
+to PCR. Two come out clean, one found something, and the something points at how
+the cocktail partner is chosen rather than at a bad oligo.
+
+**Why this was needed, and it was asked as a question about the system's nature.**
+Module 34 implements AOAC Appendix Q, which is written for PCR: its hard criterion
+is pairing at a primer's 3′ end, because that is where the polymerase extends.
+Three things decide whether a SHERLOCK assay works that no PCR framework looks at,
+and the first two had never been checked here.
+
+**1. Cis-cleavage of the reporter — clean.** Cas13a's reporter is poly-U. A spacer
+rich in A would hybridise with it and cleave it **in cis**, giving signal with no
+target: a false positive that collateral activity does not explain and that no
+primer analysis detects. The worst spacer in the panel has **4 consecutive A**
+(*tcdA* and *tcdB*), below the 5 a 5-nt poly-U reporter would need to pair fully.
+No risk.
+
+**2. The shared direct repeat — clean, once the question was asked properly.** All
+eleven crRNA carry the same 36 nt, so if those paired between molecules instead of
+folding on themselves, pooling crRNA would make them sequester each other. The
+naive comparison says they would: the dimer of two repeats is −16.00 kcal/mol
+against −13.40 for two folded monomers, a −2.60 advantage, and by that measure
+**all 55 crRNA pairs "prefer" to dimerise**. That is an artefact of the method, not
+a finding — two molecules together always have more nucleotides available to pair
+than two apart. What decides is the equilibrium fraction at assay concentration,
+and at 45 nM the direct repeat's dimer fraction is **0.000 %**. It only reaches
+7 % at 1 mM, four orders of magnitude above the assay.
+
+**3. crRNA interference — this one is real.** Computed as equilibrium fractions at
+45 nM, eleven of 55 pairs exceed 1 % dimer. Ten of the eleven involve the same
+oligo, and the cocktails tell the story:
+
+| Channel's cocktail | Dimer fraction |
+|---|---|
+| ***tcdA*** | **4.400 %** |
+| *cdtA* | 0.074 % |
+| *cdtB* | 0.004 % |
+| *tcdB* | 0.003 % |
+| *tcdC* | 0.001 % |
+
+Four of five cocktails are clean below 0.1 %. *tcdA*'s is **sixty times** the next
+one, and `tcdA_crRNA_b` appears in 10 of the 11 high pairs — it is the sticky oligo
+of the panel.
+
+**What this actually points at.** `tcdA_crRNA_b` is **not among the gene's eight
+eligible candidates**: the cocktail module picks a second guide by non-overlap with
+the first and by coverage, and does not consider folding, dimerisation, or whether
+the candidate passed the eligibility filters at all. That is the same narrowness
+D75 found from the other side, where *tcdB*'s second crRNA adds nothing against
+divergent toxinotypes. **The cocktail criterion optimises one property and ignores
+the rest.**
+
+Among *tcdA*'s eligible alternatives, rank 2 dimerises with the primary guide at
+**0.288 %** — fifteen times less than the current partner — while covering
+**99.93 %** at RefSeq scale, the same as the primary. It is a better second guide
+by both measures, if it clears the non-overlap requirement.
+
+**Not applied.** Changing a cocktail partner changes a published oligo, and 4.4 %
+of guide sequestered is a measurable loss but not a broken channel. The finding is
+recorded with the number so the bench can weigh it, and the real fix — widening the
+cocktail module's criterion — is a design change that belongs to the next
+iteration, not to a panel already out.
+
+---

@@ -259,6 +259,7 @@ files worth opening are these:
 | 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
 | 33 | `data/33_toxinotype/por_toxinotipo.tsv` | coverage by identity stratum: 100 % down to 95 % identity, 46/50 at the 85–95 % divergent edge of *tcdB* |
 | 34 | `data/34_panel_dimers/dimeros.tsv`, `amplicones.tsv` | 300 oligo pairs with ΔG and 3'-end involvement, and the folding energy of all 46 amplicons |
+| 35 | `data/35_crrna_interference/pares_crrna.tsv`, `reportero.tsv` | dimer fraction of all 55 crRNA pairs at 45 nM, and each spacer's poly-A run against the reporter |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
 `data/` is excluded from version control in full: it holds the downloaded
@@ -322,6 +323,7 @@ itself is published, in `docs/panel/` (D61).
 | `32_clade_coverage.py` | Breaks coverage down by *tcdB* clade, because an aggregate figure can hide a small lineage entirely |
 | `33_toxinotype_check.py` | Checks the *tcdA* and *tcdB* sites against NCBI sequences outside this project's genome set, stratified by identity to the reference gene |
 | `34_panel_dimers.py` | The panel-wide dimer matrix AOAC Appendix Q asks for: every oligo against every other, with DNA parameters and 3'-end involvement, plus each amplicon's folding |
+| `35_crrna_interference.py` | The checks that belong to Cas13a rather than PCR: whether a spacer could cleave the poly-U reporter in cis, and crRNA dimerisation as an equilibrium fraction at assay concentration |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -801,7 +803,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D76)
+  evidence and its citation (D01–D77)
 
 ---
 
