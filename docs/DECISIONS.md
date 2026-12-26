@@ -3732,3 +3732,63 @@ orthogonal to spacer choice and would apply to every channel at once — but it 
 a bench comparison, not a design change, and it needs the PDF read first.
 
 ---
+
+## D75 — Conserved in the toxinotypes, except at the divergent edge of *tcdB*
+
+**Decision.** Module 33 checks the panel's *tcdA* and *tcdB* sites against
+sequences deposited in NCBI independently of this project's genome set, stratified
+by how far each diverges from the reference gene. The panel does not change; a
+limit is now quantified instead of assumed.
+
+**Why it was needed.** Every coverage figure up to here is computed over genomes
+this pipeline downloaded itself. Mansfield et al. 2020
+(doi:10.1371/journal.ppat.1009181) resolve *tcdB* into 12 subtypes and *tcdA* into
+7 from 8,839 genomes and state that toxin variation "poses major challenges for
+diagnostic assays". A site conserved across 329 RefSeq genomes is not thereby
+conserved across the toxinotypes that typing studies deposit separately. DiffBase,
+which catalogues them, is not reachable from this environment, so the check was
+built from NCBI, which is.
+
+**Result.**
+
+| Gene | Identity stratum | n | Covered by at least one crRNA |
+|---|---|---|---|
+| *tcdB* | ≥99 % | 21 | **21/21 (100 %)** |
+| *tcdB* | 95–99 % | 40 | **40/40 (100 %)** |
+| *tcdB* | **85–95 %** | **50** | **46/50 (92 %)** |
+| *tcdA* | ≥99 % | 62 | **62/62 (100 %)** |
+| *tcdA* | 95–99 % | 6 | **6/6 (100 %)** |
+
+Three things follow, and the third is the useful one.
+
+*tcdA* is clean: 100 % in both strata, and no sequence in the set diverges below
+95 %, so the question of divergent *tcdA* does not arise with this data.
+
+*tcdB* is complete down to 95 % identity and loses 4 of 50 at the divergent edge.
+Those four are complete genes aligning over 90 % or more of their length at 85–95 %
+identity — real toxinotype variants, not fragments. No sequence fell below 85 %,
+so nothing here represents the cryptic clades, whose TcdB shares under 83 % amino
+acid identity (D69 records that they need a channel of their own, not a widened
+one).
+
+**The finding worth acting on: the second *tcdB* crRNA adds nothing at the
+divergent edge.** Within the 85–95 % stratum the first guide covers 46 of 50 and
+the second only 34, and the pair together still cover 46 — the second rescues none
+of the four the first misses. Its value, the 20 genomes it recovers at RefSeq scale
+(D48), is entirely inside the common diversity. So the cocktail is insurance
+against *drift*, not against *divergence*, and the reports should say which of the
+two it buys.
+
+**Two false alarms this check produced, recorded because both were mine.** The
+first version searched `nuccore` and compared the sites against whatever came
+back, which is **contigs of assemblies, not trimmed genes** — many shorter than the
+gene itself and truncated by construction. That read as 84.5 % coverage for *tcdB*
+and 83.1 % for *tcdA*, and would have been reported as a serious gap. Restricting
+to sequences that contain the whole gene gives 100 %. The second was the inverse
+error: anchoring on the reference gene's exact ends excluded the divergent variants
+themselves, which is precisely the group the check exists to interrogate. Only
+BLAST with an alignment-coverage floor separates "truncated fragment" from
+"complete divergent variant", and until that was used the analysis was measuring
+assembly quality rather than biology.
+
+---

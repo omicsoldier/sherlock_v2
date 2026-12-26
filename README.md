@@ -257,6 +257,7 @@ files worth opening are these:
 | 30 | `docs/reports/activity_features.md` | activity features across the 34 candidates: ADAPT is blind to homopolymers |
 | 31 | `docs/reports/fu_activity.md` | the trained model's verdict: *cdtB* stays at rank 2, which reverses the recommendation module 30 raised |
 | 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
+| 33 | `data/33_toxinotype/por_toxinotipo.tsv` | coverage by identity stratum: 100 % down to 95 % identity, 46/50 at the 85–95 % divergent edge of *tcdB* |
 | 21 | `coctel.tsv` | each gene's second crRNA and what it adds |
 
 `data/` is excluded from version control in full: it holds the downloaded
@@ -318,6 +319,7 @@ itself is published, in `docs/panel/` (D61).
 | `30_activity_features.py` | Measures the feature families that carry Cas13a activity prediction across all 34 eligible candidates, beside ADAPT's own score |
 | `31_fu_activity.py` | Scores the candidates with the dual-branch model of Fu et al. 2025, trained locally because the authors publish architecture and data but not weights |
 | `32_clade_coverage.py` | Breaks coverage down by *tcdB* clade, because an aggregate figure can hide a small lineage entirely |
+| `33_toxinotype_check.py` | Checks the *tcdA* and *tcdB* sites against NCBI sequences outside this project's genome set, stratified by identity to the reference gene |
 | `21_cocktail.py` | A second crRNA per gene, inside the existing amplicon: rescue where the first one misses isolates, backup everywhere else. Where no window qualifies, it reports the alternative amplicons instead |
 
 ---
@@ -797,7 +799,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D74)
+  evidence and its citation (D01–D75)
 
 ---
 
