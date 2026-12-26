@@ -4052,3 +4052,75 @@ than design changes. What is settled is that the oligo about to be synthesised
 matches the protocol it will be synthesised from.
 
 ---
+
+## D81 — The coverage figures are conservative: every gap is one mismatch
+
+**Decision.** Module 36 measures coverage with 0, ≤1 and ≤2 mismatches instead of
+exact matching only, and records where each mismatch falls. The panel does not
+change. What changes is how its numbers should be read and reported.
+
+**Why exact matching understates the panel.** Every coverage figure this pipeline
+reports counts a genome as covered only if the site appears letter for letter.
+Cas13a does not require that. Molina Vargas et al. 2024
+([DOI](https://doi.org/10.1093/nar/gkad1132)) profile its mismatch tolerance and
+show that **where** a mismatch falls matters more than how many there are, and
+Leski et al. 2023 locate the unforgiving regions: the HEPN switch at spacer
+positions 5–8 and the central seed at 9–16.
+
+**Result, over the 329 design genomes.** With one mismatch tolerated, **all eleven
+channels reach 100 %**. Only three were below it on exact matching:
+
+| Channel | Exact | ≤1 mismatch | Gain |
+|---|---|---|---|
+| `crRNA_tcdB` | 98.91 % | **100 %** | +1.09 pp |
+| `crRNA_cdtA` | 99.10 % | **100 %** | +0.90 pp |
+| `tcdB_crRNA_b` | 99.64 % | **100 %** | +0.36 pp |
+
+Five genomes in total are not matched exactly, and **every one of them differs by
+a single base**. There is no genome in the design set that the panel misses by
+two or more.
+
+**Where those five mismatches fall — the part that decides anything.** Four are at
+spacer positions 3, 3, 3 and 24, all **outside** both critical regions, where the
+literature says Cas13a tolerates a mismatch. **One** is at position 9 in
+`crRNA_tcdB` against `GCF_018885045.1`, inside the central seed, and that is the
+only genome in the set with a real chance of being missed by that guide.
+
+**What this means for how the numbers are stated.** Saying "*tcdB* covers 98.64 %
+at RefSeq scale" is accurate but reads as though 1.36 % were undetectable. The
+honest statement is that the uncovered fraction is a single mismatch, mostly in
+positions the enzyme forgives, and that the panel's effective coverage is
+probably higher than the figure it reports. The reports should carry both numbers.
+
+**What this does not establish.** The tolerance is from the literature, not from
+this assay: no bench work here has measured whether these specific guides detect
+these specific single-mismatch targets. And the measurement is over the 329 design
+genomes, because the 3,547 RefSeq genomes are downloaded to a temporary directory
+and not kept — re-running module 17 with mismatch tolerance is a local job worth
+doing, and the expected direction is the same.
+
+---
+
+## D82 — Repository hygiene: ViennaRNA dot plots had been committed
+
+**Decision.** Five `.ps` files were removed from the repository and the pattern
+added to `.gitignore`.
+
+**What they were.** `AAdot5.ps`, `ABdot5.ps`, `BBdot5.ps`, `Adot5.ps`,
+`Bdot5.ps` — dot plots that RNAcofold writes into the working directory when it
+runs with `-c`. They came from exploratory commands run by hand during D77's
+analysis, not from any module, and a `git add -A` swept them in. They had been
+tracked since then.
+
+**Checked rather than assumed.** Modules 34 and 35 were run with the directory
+clean afterwards: **zero** `.ps` files appear, because both call ViennaRNA with
+`--noPS` and inside a temporary directory. The four modules that name RNAfold or
+RNAplfold without `--noPS` — 05, 09, 20 and 27 — only mention them in comments or
+in the provenance manifest; none executes them. The pipeline was never the source.
+
+**The general lesson, which has now cost something twice.** `git add -A` adds
+whatever is in the tree, including the residue of interactive exploration. The
+`.gitignore` now covers `*.ps`, `*_dp.ps` and `*_ss.ps`, but the habit worth
+keeping is looking at `git status` before committing rather than after.
+
+---

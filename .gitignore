@@ -26,3 +26,10 @@ __pycache__/
 .snakemake/
 *.log
 .DS_Store
+
+# Dot plots que ViennaRNA deja en el directorio de trabajo cuando se le olvida
+# --noPS o se le deja correr fuera de un temporal. Se colaron una vez al
+# repositorio (D81).
+*.ps
+*_dp.ps
+*_ss.ps
