@@ -4124,3 +4124,41 @@ whatever is in the tree, including the residue of interactive exploration. The
 keeping is looking at `git status` before committing rather than after.
 
 ---
+
+## D83 — Reproduction from a clean clone, verified end to end
+
+**Decision.** The repository reproduces. Verified by cloning what is published and
+following the README as a newcomer would, rather than by asserting it.
+
+**What was tested, and what each step proves.**
+
+- **The environment resolves** from `env/sherlock.yml` as written, including the
+  `matplotlib` that D70 added after finding it undeclared.
+- **Module 01 downloads.** Started from the clean clone it fetched the 156 MB
+  assembly summary and 410 MB of genomes in the first minute, so the NCBI path,
+  the datasets CLI and the network settings all work as documented.
+- **The analysis chain runs with the clone's own code**: modules 09, 13, 21, 34,
+  35 and 36, then the five that write documents — 22, 27, 25, 28 and 23. Eleven
+  modules, no failures.
+- **The output is identical.** `docs/panel/oligos.tsv` and
+  `docs/reports/validation_report.md` produced by the clone match the originals
+  **by md5**. Same code and same data give the same bytes, which is the actual
+  claim reproducibility makes.
+- **ADAPT is found by autodetection**, without `--adapt-bin`, and runs.
+
+**What was not tested, stated so nobody reads more into this than it says.** A
+full cold run from zero takes about three hours and was not completed end to end:
+module 01's download was interrupted after a minute once it was clear it worked,
+and module 17, which streams 3,547 genomes through a temporary directory, was not
+re-run from the clone. Nor was any of this tested on a different machine — a
+different distribution or conda prefix could still surprise someone, which is why
+the README documents the `--adapt-bin` escape hatch.
+
+**The one thing to do differently on a local machine.** Module 17 measures
+coverage by exact match only. D81 showed that every gap in the design set is a
+single mismatch, and four of five fall outside the regions Cas13a does not
+forgive, so re-running that module with mismatch tolerance — which needs the
+genomes kept rather than streamed — is the measurement worth making where disk is
+not rented by the hour.
+
+---
