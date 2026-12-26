@@ -4162,3 +4162,63 @@ genomes kept rather than streamed — is the measurement worth making where disk
 not rented by the hour.
 
 ---
+
+## D84 — The environment did not install on another machine, and D83 missed it
+
+**Decision.** Both environment files now pin exact patch versions and declare
+`nodefaults`. The failure was reported from a real machine, not found here.
+
+**What happened.** D83 claimed the repository reproduces, having verified the
+environment with `--dry-run` **on this container**, and said explicitly that a
+different distribution or conda prefix could still surprise someone. It did, the
+same day. On the user's machine `conda env create -f env/sherlock.yml` failed
+with `LibMambaUnsatisfiableError`, a dependency tree hundreds of lines long, and
+at its root:
+
+```
+package busco-1.2-py27_0 requires python 2.7*, but none of the providers can be installed
+```
+
+**Why busco, which this project does not use.** It never appears in either YAML
+and no module calls it. It arrives through **`barrnap`, which was declared
+without a version**. Unpinned, the solver may reach barrnap builds old enough to
+depend on busco, which depends on augustus, which depends on boost and r-base —
+and from there every pin in the file becomes unsatisfiable. The error blamed
+`python=3.11`, `numpy=2.4`, `matplotlib=3.11` and `viennarna=2.8.0` in turn,
+none of which was the cause.
+
+**The second half of the cause, visible in the user's own log.** Their conda
+resolved with three channels:
+
+```
+Channels:
+ - conda-forge
+ - bioconda
+ - defaults
+```
+
+The file declared only the first two. `defaults` was added by their global
+configuration, and it is where the old builds live. The same file solves here
+because this container's conda does not add it — which is exactly the class of
+difference `--dry-run` on one machine cannot detect.
+
+**The fix, verified under the failing conditions rather than the passing ones.**
+`barrnap=1.10.6` was tested with `defaults` deliberately enabled, and resolves.
+Every other package now carries its patch version, read from the environment
+that actually works, and both files declare `nodefaults` so that a third channel
+in someone's configuration cannot change what gets installed.
+
+**What this says about D83's claim.** It was not wrong about what it tested — the
+clone does reproduce, byte for byte, given a working environment. It was wrong
+about how much that proved. "The environment resolves" was verified on the only
+machine where it was already known to work, which is the weakest possible place
+to test an installation. The lesson is specific: an environment file is tested by
+installing it somewhere that has never had it, and `--dry-run` on the machine
+that built it tests almost nothing.
+
+**A note for whoever hits the next one.** The README now says to report the
+package the error names rather than relax the pins. A pin loosened to make the
+solve pass is a pin that no longer describes what was tested, and the next person
+inherits an environment nobody has run.
+
+---

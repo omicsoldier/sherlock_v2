@@ -155,6 +155,15 @@ cd sherlock_v2
 conda env create -f env/sherlock.yml
 ```
 
+The environment files pin exact patch versions and declare `nodefaults`. Both
+are deliberate: on a machine whose conda configuration adds the `defaults`
+channel, an unpinned `barrnap` lets the solver reach old builds that drag in
+busco, augustus and boost, and the conflict cascades until the whole environment
+is unsolvable (D84). If your conda still refuses, the error names the first
+package it could not place — report it rather than relaxing the pins, because a
+pin that was loosened to make the solve pass is a pin that no longer describes
+what was tested.
+
 ```bash
 conda env create -f env/adapt.yml
 ```
@@ -805,7 +814,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D83)
+  evidence and its citation (D01–D84)
 
 ---
 

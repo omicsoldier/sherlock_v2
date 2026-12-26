@@ -2,7 +2,13 @@
 # Por eso vive en un entorno separado: sus dependencias son incompatibles
 # con las del entorno principal. Metsky et al. 2022, doi:10.1038/s41587-022-01213-5
 name: adapt
-channels: [conda-forge, bioconda]
+# `nodefaults` por la misma razón que en sherlock.yml: si la configuración de
+# conda de quien instala añade el canal `defaults`, el solver explora versiones
+# que aquí no se quieren (D84).
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
   - python=3.8
   - mafft=7.526

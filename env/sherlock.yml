@@ -1,20 +1,30 @@
 # Entorno principal: alineamiento, estructura de RNA, BLAST, utilidades.
-# Versiones fijadas segun la instalacion verificada en diciembre de 2026.
+#
+# Las versiones llevan su parche exacto y el canal `nodefaults` es deliberado.
+# Sin una y otra cosa el solve falla en máquinas cuya configuración de conda
+# añade el canal `defaults`, porque entonces el solver explora versiones
+# antiguas de barrnap que arrastran busco, augustus y boost, y el conflicto se
+# propaga hasta hacer irresoluble el entorno entero (D84).
+#
+# Verificado en diciembre de 2026 sobre linux-64.
 name: sherlock
-channels: [conda-forge, bioconda]
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
 dependencies:
-  - python=3.11
+  - python=3.11.18
   - biopython=1.88
-  - numpy=2.4
-  - pandas=3.1
-  - matplotlib=3.11
-  - scipy=1.17
+  - numpy=2.4.6
+  - pandas=3.1.2
+  - matplotlib=3.11.2
+  - scipy=1.17.1
+  - pyyaml=6.0.5
   - mafft=7.526
   - viennarna=2.8.0
-  - barrnap
+  - barrnap=1.10.6
   - blast=2.17.0
   - bowtie2=2.5.5
   - seqkit=2.14.0
   - primer3=2.6.1
   - ncbi-datasets-cli
-  - pyyaml
