@@ -155,6 +155,22 @@ cd sherlock_v2
 conda env create -f env/sherlock.yml
 ```
 
+**If the solve fails naming a package this project does not use** — busco,
+augustus, boost — check your own conda configuration before anything else:
+
+```bash
+conda config --show create_default_packages
+```
+
+Anything listed there is added by conda to **every** environment you create,
+including this one, and it will be in the error tree as a top-level requirement
+even though no file here mentions it. Either clear it, or create the environment
+without it:
+
+```bash
+CONDA_CREATE_DEFAULT_PACKAGES= conda env create -f env/sherlock.yml
+```
+
 The environment files pin exact patch versions and declare `nodefaults`. Both
 are deliberate: on a machine whose conda configuration adds the `defaults`
 channel, an unpinned `barrnap` lets the solver reach old builds that drag in
