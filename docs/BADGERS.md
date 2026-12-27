@@ -40,16 +40,15 @@ conda env create -f env/badgers.yml && conda activate badgers
 ```
 
 ```bash
-git lfs clone https://github.com/broadinstitute/badgers-cas13 ~/badgers_work/badgers-cas13
+bash tools/badgers/00_setup_and_run.sh
 ```
 
-```bash
-cd ~/badgers_work/badgers-cas13 && ./setup.sh
-```
-
-```bash
-python design_guides.py diff both <input dir printed above> ~/badgers_work/resultados
-```
+That clones their repository, pulls the LFS objects, installs their
+dependencies and runs the design, checking three things first that fail quietly
+otherwise: that `git-lfs` is present, that the input FASTA files are aligned **to
+one another** as `diff` requires, and that the WGAN weights came down as models
+rather than as LFS pointers — a pointer is ~130 bytes of text, installs without
+complaint, and only fails when the model is loaded. It is idempotent.
 
 Running module 37 again then converts each design to a crRNA — reverse
 complement, DNA to RNA, direct repeat prepended — and reports how many mismatches

@@ -4423,11 +4423,14 @@ without an NVIDIA driver conda does not declare the virtual package `__cuda`, so
 the solve fails with `nothing provides __cuda`. That message means no GPU here,
 not a broken file.
 
-**What this does not fix.** Minor-version compatibility should let a CUDA 13.4
-build run on a driver reporting 13.0, but that is an inference from how CUDA
-versioning works, not something measured. The check in `tools/fu_model/README.md`
-— `torch.cuda.is_available()` before training — is there because that inference
-is the kind that should be tested rather than trusted.
+**The inference, and then the measurement.** Minor-version compatibility should
+let a CUDA 13.4 build run on a driver reporting 13.0. That was an inference from
+how CUDA versioning works, flagged as such because it is the kind that should be
+tested rather than trusted. It has now been tested on the machine itself:
+`torch.cuda.is_available()` returns `True` and the device reports as *NVIDIA
+GeForce RTX 4060 Laptop GPU*. The environment resolves to a real CUDA build, and
+the check stays in the README because a CPU build would have installed just as
+quietly.
 
 ---
 
@@ -4498,5 +4501,33 @@ tool, since it has not been run.
 **The caveat that belongs in any paper using this.** BADGERS was built for viral
 sequence diversity, and ADAPT's activity models were trained on viral targets.
 Using it on a bacterial gene is an extrapolation.
+
+---
+
+## D92 — Three quiet failures, checked before they happen
+
+**Decision.** `tools/badgers/00_setup_and_run.sh` sets BADGERS up and runs it.
+
+**The three things it checks first**, each of which fails later and confusingly
+if left alone:
+
+1. **git-lfs present.** Their repository stores the WGAN weights as LFS objects.
+   Clone without the filter and you get text pointers; nothing complains until
+   the model is loaded, by which time the cause is several steps behind.
+2. **The WGAN weights are models, not pointers.** Checked directly, by reading
+   the first 40 bytes of every `.pt`, `.pth`, `.h5` and `.pkl` and looking for
+   the LFS pointer header. If any are pointers it runs `git lfs pull` rather
+   than reporting a problem it can fix.
+3. **The input FASTA files are aligned to one another.** `diff` requires it, and
+   each file being internally aligned is not enough. Verified against the real
+   input: two files, every sequence 699 nt.
+
+**One correction to their README.** It says `git lfs clone`, which has been
+deprecated since git-lfs 2.x. The script runs `git lfs install` and then a plain
+`git clone`, which fetches the objects through the filter.
+
+**Verified.** Syntax checks pass and the alignment check was run against
+`data/37_badgers/entrada` — it passes on the real input. The rest has not been
+executed: their tool needs their environment, which is on the other machine.
 
 ---
