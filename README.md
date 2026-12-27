@@ -840,7 +840,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D106)
+  evidence and its citation (D01–D107)
 
 ---
 
@@ -1032,6 +1032,11 @@ What each step needs, if you are running them one at a time:
 
 Two consequences worth knowing before re-running anything:
 
+- **Module 17's first pass needs `--candidatos`.** Without it, it measures only
+  the six panel probes, so module 09 has no RefSeq-scale coverage for the other
+  candidates — and that figure is the **first** criterion in §3 of the design
+  rules. Module 09 handles the gap correctly, falling back to design-set coverage,
+  but the panel then gets chosen without its stated primary criterion (D107).
 - **Module 17 also runs twice, for the same reason.** The first pass measures the
   six panel crRNAs; module 21 then adds a second crRNA per channel, and module 17
   knows how to measure the cocktail but on the first pass it does not yet exist.

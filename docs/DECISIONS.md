@@ -5090,3 +5090,46 @@ o menos · 1 tocan HEPN o la semilla`. One mismatch, in the seed: a real loss, a
 now legible as one.
 
 ---
+
+## D107 — The ranking's first criterion was never applied
+
+**What §3 of the design rules declares.** Candidates are ranked by, in order:
+coverage at RefSeq scale (module 17), specificity margin, direct repeat hairpin,
+primer composition. Coverage at scale is **first**.
+
+**What actually happened.** Module 17 measures the six panel probes by default.
+It has a `--candidatos` flag — "medir todos los diseños del módulo 07, no solo el
+panel, para ver si alguno cubre mejor a esta escala" — and **`run_all.sh` never
+passed it**. So module 09 found a scale figure for the six already-chosen designs
+and none for the other forty. Its `orden_de()` handles that correctly: when the
+measure is missing for any candidate it sets `con_escala` false and falls back to
+design-set coverage, deliberately scoring a missing measurement as -1 so that
+absence of data is not rewarded over a measured value.
+
+The code was right at every step. The pipeline simply never gave it the data its
+first criterion needs. **The panel has been chosen by its second criterion all
+along.**
+
+**Why it matters here and not only in principle.** *tcdA* sits at 89.69 % at
+RefSeq scale, the weakest channel by far, and D105 established that its 286
+failures are real losses — 5 to 8 mismatches, every one of them in the HEPN switch
+or the central seed, beyond what Cas13a forgives and beyond what the cocktail
+rescues. There are nine other *tcdA* candidates and not one has been measured at
+this scale. If any covers those 286, the channel goes from 89.69 % to something
+near the rest of the panel, and the change costs one oligo swap rather than any
+new design.
+
+**Fixed.** `run_all.sh` passes `--candidatos` on module 17's first pass only. The
+second pass measures the chosen panel with its cocktail, which is what it is for.
+
+**Verified** on 40 genomes: the module reports `sondas a medir: 46` and gives
+coverage per rank. Even in that small sample the elected `cdtA:r2` reads 92.31 %
+where r1, r3 and r4 read 100 % — noise at that size, but the mechanism works.
+
+**What I got wrong while finding this.** I first concluded the pipeline did not
+use scale coverage for ranking at all, and said so. It does: `orden_de()` puts
+`escala_tramo` first. The defect was one layer down, in which data the run
+supplies. Reading the ranking function before announcing its absence would have
+cost less than the correction did.
+
+---

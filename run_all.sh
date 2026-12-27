@@ -75,7 +75,19 @@ for m in "${MODULOS[@]}"; do
   echo "  $m"
   echo "=============================================================="
   inicio=$SECONDS
-  if ! python3 "workflow/${m}.py"; then
+  # El modulo 17 necesita --candidatos en su primera pasada. Sin esa bandera
+  # mide solo las seis sondas del panel, y entonces el modulo 09 no tiene
+  # cobertura a escala para los demas candidatos, de modo que su primer
+  # criterio de ranking -- el que la seccion 3 de DESIGN_RULES declara como
+  # numero uno -- queda sin aplicar y el orden cae al de respaldo. En la
+  # segunda pasada no hace falta: ahi lo que se mide es el panel ya elegido,
+  # con su coctel (D107).
+  extra=()
+  if [ "$m" = "17_refseq_scale" ] && [ "${hecho_17:-}" != "si" ]; then
+    extra=(--candidatos)
+    hecho_17=si
+  fi
+  if ! python3 "workflow/${m}.py" "${extra[@]}"; then
     echo
     echo "FALLÓ en $m. El pipeline se detiene aquí a propósito: los módulos"
     echo "siguientes usan su salida y seguir daría resultados sin sentido."
