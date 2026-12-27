@@ -1011,6 +1011,15 @@ publish the scoring equation and a re-runnable parameter file; that document is
 this project's answer, and it names the two places where the design departs from
 the project form and why.
 
+Two companion documents carry what does not belong in a rules file.
+[`docs/FAECAL_MATRIX.md`](docs/FAECAL_MATRIX.md) collects what has been measured
+about the gut background — zero spurious amplicons for the panel across 66
+species, why a 10³–10⁷ abundance excess does not change that, and the species
+confirmation that measurement withdrew from the 16S control — and states the
+three things only the bench can settle.
+[`docs/BADGERS.md`](docs/BADGERS.md) holds the one tool deliberately kept in
+reserve, with the bench result that would call for it.
+
 ## What to do next
 
 [`docs/roadmap/README.md`](docs/roadmap/README.md) is the design's own
