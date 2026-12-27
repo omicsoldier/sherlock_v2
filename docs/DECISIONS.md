@@ -4430,3 +4430,27 @@ versioning works, not something measured. The check in `tools/fu_model/README.md
 is the kind that should be tested rather than trusted.
 
 ---
+
+## D90 — One command for the GPU step, and two paths left undiscovered
+
+**Decision.** `tools/fu_model/00_train_and_score.sh` runs the whole Fu-model
+workflow.
+
+**Why a script and not instructions.** One of the six steps is uncommenting a
+`torch.save` line in somebody else's training script. Without it the training
+runs to completion and saves nothing, which costs however long training took and
+leaves no sign of what went wrong. That is the kind of step that should not be
+left to a reader following a list.
+
+**What it does not assume.** The name of the weights file and the location of the
+encoding script inside Fu et al.'s repository are found with `find`, not written
+in. This repository has never had their tree open to read — the earlier attempt
+to attach it was declined, and the later one was for the model, not the layout —
+so a hardcoded path would be a guess dressed as a fact. If either is missing the
+script stops and names what to look for.
+
+**Verified only as far as it can be here.** Syntax checks pass, and the control
+flow was read through. It has not been executed: there is no GPU in this
+container, and the first thing it does is refuse to continue without one.
+
+---

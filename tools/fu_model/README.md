@@ -101,3 +101,22 @@ Then follow the steps above, with their training script pointed at the GPU. On a
 RTX 4060 the 150 epochs are minutes rather than the two hours that got 27 epochs
 on a cloud CPU, which is the difference between a score worth reporting and the
 half-trained one in `../../docs/reports/fu_activity.md`.
+
+### Doing all of it in one command
+
+```bash
+conda activate fu-gpu
+```
+
+```bash
+bash tools/fu_model/00_train_and_score.sh
+```
+
+That runs the six steps above in order, and exists because one of them is editing
+somebody else's file, which is easy to forget. It is idempotent: it will not
+re-clone or re-train. To re-train, delete the `.pt` it found.
+
+Two paths inside Fu et al.'s repository are discovered rather than assumed — the
+weights file their training script writes, and their encoding script — because
+this repository was written without their tree available to read. If either
+cannot be found, the script stops and says what to look for instead of guessing.
