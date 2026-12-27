@@ -99,7 +99,12 @@ no published work establishes a threshold:
 
 - **Target accessibility** (RNAplfold, module 05) — computed on a local window
   because Cas13a meets the RT-RPA transcript, not the full mRNA. No published
-  study relates any accessibility metric to Cas13a cleavage rate.
+  study relates any accessibility metric to Cas13a cleavage rate. That local
+  window was a reasoned approximation; module 40 now measures the real thing, by
+  folding each amplicon as the RNA it becomes. Eight of the eleven sites come out
+  **more** accessible in the true transcript than in the gene — up to 19× for
+  tcdC — so the approximation was the conservative one. All values sit between
+  1e-6 and 1e-2 either way, which is why this is reported and not scored.
 - **PFS identity** (module 06) — recorded as a covariate, not a hard filter. The
   literature is genuinely contradictory for LwaCas13a and nothing since
   Abudayyeh 2017 has re-measured it.

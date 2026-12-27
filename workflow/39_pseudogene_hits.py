@@ -18,6 +18,9 @@ falso positivo no es un detalle de implementación.
 Este módulo mide exactamente eso: cuántas de las secuencias rechazadas contienen
 cada sonda del panel.
 
+Va después del módulo 09, no después del 03: mide las sondas del panel, y el
+panel sale de la síntesis que escribe el 09.
+
     python3 workflow/39_pseudogene_hits.py [--config RUTA]
 """
 from __future__ import annotations

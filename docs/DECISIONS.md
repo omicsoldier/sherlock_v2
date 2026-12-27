@@ -4669,3 +4669,44 @@ that matters. Adding a 3 GB annotation dependency to fix a working filter would
 be cost without benefit.
 
 ---
+
+## D96 — The accessibility assumption, measured instead of reasoned
+
+**What was already right.** `DESIGN_RULES.md` has said all along that module 05
+uses a local RNAplfold window "because Cas13a meets the RT-RPA transcript, not the
+full mRNA". The reasoning was there and it was correct. What was missing is that
+nobody had folded the actual transcript.
+
+**Module 40 does that.** For each panel amplicon it takes the sequence the T7 step
+produces, folds it as RNA with no window at all — the transcript is short enough
+to fold whole, and imposing a window would reimpose the very assumption being
+tested — and reads the probability that the crRNA site is unpaired.
+
+**The result.** Eight of eleven sites are **more** accessible in the real
+transcript than in the gene, by up to **19.3x** for tcdC. Three are less so, all
+three being cocktail guides: tcdA (1e-6 to 0), cdtA (0.7x) and cdtB (0.7x). So the
+worry that motivated the module — a site open in the gene getting sequestered in a
+hairpin once the only RNA present is a 92 nt amplicon — does not hold. A short RNA
+has less partner available, and the amplicon releases the site rather than
+hiding it.
+
+**What the first version of this measurement got wrong.** It reported the
+transcript probabilities alone: 0.0000 to 0.0101, which reads as alarming and
+means nothing. The probability that 28 consecutive nucleotides are all unpaired is
+tiny in any RNA. Only the comparison against what module 05 measured for the same
+site carries information, and the module now computes that pairing itself rather
+than leaving it to whoever reads the output.
+
+**Why none of this changes a decision.** Accessibility is in section 6 of the
+design rules — checked, reported, never scored — because no published work ties
+any accessibility metric to Cas13a cleavage rate. Every value here, in either
+context, sits between 1e-6 and 1e-2, so the metric does not discriminate between
+candidates even if one wanted it to. The three cocktail guides that come out worse
+do so at magnitudes where the difference is numerically meaningless.
+
+**What it is worth, then.** A stated assumption is now a measured one, and it
+turned out to be the conservative direction. For a paper, "we verified that site
+accessibility does not degrade in the transcript that the assay actually forms" is
+a sentence that can be written because the number exists.
+
+---
