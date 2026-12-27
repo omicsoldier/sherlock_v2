@@ -4740,3 +4740,38 @@ An output that invites the wrong conclusion is a defect even when every number i
 it is right.
 
 ---
+
+## D98 — BADGERS: a good tool, and not yet the right time
+
+**The question.** Whether to run BADGERS (Mantena et al. 2025,
+doi:10.1038/s41587-024-02422-w) on this panel.
+
+**The answer: not before the bench.** One number from module 07 on the project
+machine settles it. **tcdC rango 1 and rango 2 both cover 269/269** design
+genomes and pass every check. As a detector, that channel is already perfect, and
+an artificial guide cannot improve on 100 %.
+
+**What BADGERS would actually address** is a different problem: discriminating the
+Δ117 deletion. Module 10 already produces a guide for that, with a synthetic
+mismatch placed by hand in the seed region. Whether it discriminates well enough
+is a bench question, and no in-silico work answers it.
+
+**The order that costs least.** Synthesise the panel; test module 10's
+discriminant against the RT027 and RT010 controls; run BADGERS for that channel
+**only if that fails**. Deferring costs nothing — module 37 and `env/badgers.yml`
+are written and will keep. Running it now costs something real: an artificial
+guide carries several mismatches to every natural sequence, so it needs more
+characterisation than a natural one, and a pilot with 25 samples a month pays for
+that out of the same budget as a panel that is already finished.
+
+**Recorded so the decision is not re-litigated.** The trigger for running it is
+named: insufficient separation between RT027 and non-RT027 on the bench. BADGERS
+is a good tool for exactly that, from the group whose activity models ADAPT
+already uses here, published in Nature Biotechnology. The question was never
+whether the tool is good.
+
+**Why this entry exists at all.** D91 integrated BADGERS and listed its caveats
+but never said whether to use it. A list of considerations is not a
+recommendation, and leaving the decision implicit meant it got asked twice.
+
+---

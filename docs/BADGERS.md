@@ -21,6 +21,39 @@ converge on the same tactic — the discriminating SNP lands in Cas13a's
 mismatch-sensitive region — but reached by search rather than by eye. That is a
 like-for-like comparison worth running.
 
+## The recommendation: not yet, and here is the test that decides
+
+**Do not run this before the bench.** The reasoning changed once module 07 ran on
+the project machine, and it comes down to one number: **tcdC rango 1 and rango 2
+both cover 269/269** design genomes, and both pass every check. The tcdC channel,
+*as a detector*, is already perfect. BADGERS cannot improve on 100 %.
+
+What BADGERS would address is a different problem — discriminating the Δ117
+deletion, telling RT027 apart from everything else — and module 10 already
+produces a guide for that, with a hand-placed synthetic mismatch in the seed
+region. Whether that guide discriminates well enough is a bench question. No
+amount of in-silico work answers it.
+
+So the order that costs least:
+
+1. Synthesise the panel as it stands.
+2. Test module 10's discriminant against the RT027 and RT010 controls.
+3. **Only if it fails to discriminate**, run BADGERS for that one channel.
+
+The cost of deferring is zero — module 37 and `env/badgers.yml` are written and
+will keep — while the cost of running it now is real: an artificial guide carries
+several mismatches to every natural sequence, so it needs more characterisation
+than a natural one, and a pilot with 25 samples a month has to pay for that out of
+the same budget as the panel that is already finished.
+
+**When it would be the right call**, stated plainly so the decision is not
+re-litigated from scratch: if the natural discriminant gives insufficient
+separation between RT027 and non-RT027 on the bench. That is precisely the
+objective BADGERS optimises, by the same group whose activity models ADAPT
+already uses here, published in *Nature Biotechnology*. It is a good tool for
+that job. The question was never whether it is good; it is whether that job needs
+doing yet.
+
 ## When to run it
 
 **After the pipeline, not before.** Module 37 reads
