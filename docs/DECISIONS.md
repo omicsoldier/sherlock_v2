@@ -4891,3 +4891,52 @@ scope, not its specificity: D69 already records that the cryptic clades would ne
 a channel of their own. Left for the project to decide.
 
 ---
+
+## D102 — The cryptic clades: the panel would call them non-toxigenic
+
+**Measured, on the eight `Clostridioides` sp. assemblies in RefSeq.** These are
+isolates in the target genus not identified to species, which is what the cryptic
+clades look like in an assembly database. Module 33 stratified by identity but
+searched by species name, so they had never entered the pipeline.
+
+**What they carry**, by homology rather than exact match:
+
+| | identity | coverage of the gene |
+|---|---|---|
+| *gluD* | 97.7-98.4 % | 100 % |
+| *tcdB* | 88.3-90.7 % | 100 % in five of eight |
+| *cdtB* | 83.2-83.5 % | 99-100 % |
+| *tcdA* | 89 % | 88 % in one |
+
+A *tcdB* at 88.6 % identity over 100 % of its length is a complete gene, not a
+remnant.
+
+**What the panel sees.** *gluD* matches exactly in six of the eight. **No toxin
+site matches at all.** The *tcdB* site carries 3 to 6 mismatches, and they fall in
+the HEPN switch and the central seed — the two regions Cas13a does not forgive
+(Molina Vargas et al. 2024, doi:10.1093/nar/gkad1132; Leski et al. 2023, PMID
+37081092). Mismatch tolerance does not rescue this.
+
+**So the laboratory report would read: *gluD* positive, toxins negative = "C.
+difficile, non-toxigenic".** The organism carries a complete *tcdB*. That is a
+false negative with a clinical consequence, not a coverage gap.
+
+**This does not contradict the design; it quantifies what D69 already said** — the
+cryptic clades need a channel of their own, not a widened one. What is new is the
+number: a widened *tcdB* guide cannot reach them, because the distance is 3-6
+mismatches in exactly the positions that matter.
+
+**A bug found in this module before it was published.** `best_match()` returns a
+**1-based position**, and the first version used it as an index. Every mismatch
+position was shifted by one nucleotide, which showed up as *gluD* reporting zero
+mismatches and twelve mismatch positions in the same row. The contradiction was
+visible in the output; the claim that mismatches fall in HEPN and the seed was
+first made on those wrong positions. Corrected, re-measured, and the conclusion
+holds — but it held by luck, not by rigour.
+
+**Scope statement this earns the paper.** Not "the panel covers C. difficile", but
+"the panel covers the *C. difficile* sensu stricto clades, and would classify an
+isolate from the cryptic clades as non-toxigenic despite a complete tcdB at ~89 %
+identity". That is a sentence worth having before the bench rather than after.
+
+---

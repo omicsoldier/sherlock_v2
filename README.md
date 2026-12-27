@@ -186,6 +186,10 @@ Two modules sit outside `run_all.sh` on purpose, and are run by hand:
 | 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
 | 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
 
+`33b_cryptic_clades.py` is run by hand with `--genomas`, pointed at the
+*Clostridioides* sp. assemblies; it is not in the default run because the eight
+accessions would age into the config.
+
 Modules 39 and 40 do run by default, after module 09: the first checks whether
 the panel would fire on a pseudogene, the second folds each amplicon as the RNA
 the T7 step actually produces.
@@ -836,7 +840,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D101)
+  evidence and its citation (D01–D102)
 
 ---
 
