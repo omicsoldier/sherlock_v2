@@ -4454,3 +4454,43 @@ flow was read through. It has not been executed: there is no GPU in this
 container, and the first thing it does is refuse to continue without one.
 
 ---
+
+## D91 — BADGERS, for one channel and not the panel
+
+**Decision.** Module 37 runs Mantena et al. 2025 (doi:10.1038/s41587-024-02422-w)
+against the tcdC RT027 channel only, as a comparison against module 10's design,
+not as a replacement for anything.
+
+**Why not the whole panel.** The five genes already reach 100 % coverage down to
+95 % identity with natural guides (D75). An artificial guide cannot improve on
+100 %, and every artificial oligo costs synthesis and validation that the pilot's
+25 samples a month have to absorb.
+
+**Why this channel.** Discriminating tcdC Δ117 is telling one base apart. Module
+10 does it by placing a synthetic mismatch in the seed region, chosen by hand
+from a short list. BADGERS searches for exactly that, and the paper reports its
+designs converging on the same tactic — the discriminating SNP in Cas13a's
+mismatch-sensitive region. Same idea, reached by search instead of by eye, which
+makes it a fair comparison rather than a different approach.
+
+**How it is wired in.** Not invoked. BADGERS needs Python 3.7 and carries ADAPT
+as a dependency, so module 37 prepares its input and reads its output — the same
+two-phase split module 29 uses for PrimedRPA, for the same reason.
+
+**Verified.** On the existing tcdC alignment the module partitions 67 RT027
+sequences from 202 others and writes both as FASTA, all 269 at 699 nt, which is
+the mutual alignment `diff` requires. Compiles, passes ruff, and the 31 tests
+still pass.
+
+**Not verified, and worth saying.** Whether BADGERS' own `requirements.txt` still
+installs on a 2026 package index. Python 3.7, pip and git-lfs resolve; their pip
+dependencies were left to their setup script rather than pinned here, because
+pinning them would mean guessing which versions they expect, and D87 is what
+guessing versions costs. Also unverified: everything downstream of running their
+tool, since it has not been run.
+
+**The caveat that belongs in any paper using this.** BADGERS was built for viral
+sequence diversity, and ADAPT's activity models were trained on viral targets.
+Using it on a bacterial gene is an extrapolation.
+
+---

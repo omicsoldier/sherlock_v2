@@ -1,0 +1,23 @@
+# Entorno para BADGERS (Mantena et al. 2025, doi:10.1038/s41587-024-02422-w),
+# que el módulo 37 usa para proponer guías artificiales en el canal de tcdC
+# RT027. Aparte de los demás por obligación, no por gusto: su README pide
+# Python 3.7, que lleva fuera de soporte desde junio de 2023 y no convive con el
+# 3.11 del entorno principal.
+#
+# Aquí solo van el intérprete, pip y git-lfs. Sus dependencias reales —ADAPT y
+# flexs— las instala su propio setup.sh desde su requirements.txt, y se dejan en
+# sus manos a propósito: fijarlas aquí sería adivinar qué versiones espera, y
+# este proyecto ya aprendió lo que cuesta adivinar versiones (D87).
+#
+# git-lfs no es opcional: su README clona con `git lfs clone`, porque el
+# repositorio guarda los pesos del WGAN como objetos LFS. Sin él la clonación
+# deja punteros de texto en lugar de modelos, y el fallo aparece más tarde, al
+# cargar los pesos.
+name: badgers
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.7
+  - pip
+  - git-lfs
