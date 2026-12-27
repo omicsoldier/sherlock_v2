@@ -1001,6 +1001,42 @@ et al. 2017.
 
 ---
 
+## Running it step by step
+
+`run_all.sh` has the order right, including the part that is not obvious: **module
+09 runs twice.** It reads from modules 10, 11, 13, 17 and 21 — all numbered after
+it — so a first pass builds the synthesis those modules need, and a second pass
+folds their results back in. A single pass yields 19 oligos; the full panel is 24.
+
+What each step needs, if you are running them one at a time:
+
+| Module | Reads from |
+|---|---|
+| 02 typing | 01 |
+| 03 extract_cds | 01, 02 |
+| 04 align | 03 |
+| 05 accessibility | 04 |
+| 06 design | 04 |
+| 07 oligos | 03, 06 |
+| 08 specificity | 07 |
+| **09 report (first pass)** | 04, 05, 07, 08 |
+| 10 discriminant | 03 |
+| 11 control | 01, **08** |
+| 12 controls | 01, 03, 07, 08, 09, 10, 11 |
+| 13 folding | 07 |
+| 17 refseq_scale | 07 |
+| 21 cocktail | 03, 06, 08, 09 |
+| **09 report (second pass)** | + 10, 11, 13, 17, 21 |
+
+Two consequences worth knowing before re-running anything:
+
+- **Module 10 does not read the exclusion base**; module 11 does. Change the
+  exclusion species and module 11 needs re-running, module 10 does not.
+- **Module 08 caches its database.** Adding species to the config and re-running
+  it screens against the old database and says so — `base de exclusión ya
+  construida: N especies`. Pass `--rebuild`, or the result will look exactly like
+  a change that did nothing (D103).
+
 ## The design rules
 
 [`docs/DESIGN_RULES.md`](docs/DESIGN_RULES.md) declares them: what the funded
