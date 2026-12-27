@@ -4268,3 +4268,62 @@ the environment activated, as anyone would use it, all three pass. A failure in 
 test harness is not a failure in the thing being tested.
 
 ---
+
+## D86 — The interpreter was pinned too tightly, and busco was never the problem
+
+**Decision.** `python=3.11` instead of `python=3.11.18`. Libraries keep their
+patch pins.
+
+**How this was finally diagnosed.** By noticing that every verification so far
+had used the wrong tool. The `conda` in this container is a shell script
+wrapping **micromamba**; the failing machine runs conda with the **libmamba**
+solver. Three rounds of fixes were tested against a solver that was never the
+one failing. Miniconda was installed here (conda 26.10) and the user's command
+reproduced properly, which is what should have happened before D84.
+
+**What the error was actually saying.** busco, augustus and boost 1.57 are
+noise — they appear because mamba prints every package in the conflict cycle,
+not the ones requested. Nothing in this repository asks for them, and the user's
+`create_default_packages` is empty, and clearing the index cache changed
+nothing. The root is three lines further down:
+
+```
+python =3.11.18 is not installable because it requires
+  libsqlite >=3.54.1,<4.0a0 but there are no viable options
+    libsqlite would require icu ... which conflicts
+```
+
+Pinning the interpreter to an exact patch forces one `libsqlite` range, which
+forces one `icu` range, which collides with what `matplotlib`'s `libharfbuzz`
+needs. The solver then walks backwards through every package that could relax
+the constraint — including, eventually, ancient blast builds that busco depends
+on — and reports the wreckage.
+
+**Verified.** With `python=3.11` and every other pin unchanged, conda 26.10 with
+libmamba resolves the full fifteen-package spec, and **selects python 3.11.18
+anyway**. The pin was not buying the version; it was only removing the solver's
+room to reach it.
+
+**The rule this leaves.** Pin libraries to the patch, because that is what
+changes results — numpy, pandas, matplotlib, scipy, biopython, and the
+bioinformatics tools. Do not pin the interpreter past its minor version: it
+constrains the whole dependency graph through libsqlite, openssl and icu, and
+buys nothing, since the solver converges on the same build when left alone.
+
+**What is still unverified.** `conda env create -f` could not be run here
+against the file itself: this conda demands acceptance of the Anaconda channels'
+Terms of Service before it will read any environment file, and accepting terms
+on someone else's behalf is not mine to do. The fifteen specifications were
+verified with `conda create --override-channels -c conda-forge -c bioconda`,
+which exercises the same solver on the same packages but not the file-reading
+path.
+
+**On the three previous attempts.** `nodefaults` was a real improvement and the
+user's channel list shrank to two because of it. The barrnap pin was not the
+cause, though 0.9 is the right version and the 1.10.x series genuinely does
+declare bakta's dependencies. Both were reasonable inferences from the error
+text, and both were wrong, because the error text was describing a cycle rather
+than a cause. Reading the first line of a mamba conflict tree is how that
+happens; the useful line was the one about python near the end.
+
+---

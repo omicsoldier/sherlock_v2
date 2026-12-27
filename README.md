@@ -166,6 +166,11 @@ grep barrnap env/sherlock.yml
 
 That must read `barrnap=0.9`. If it says anything else, the pull did not land.
 
+And read the error to its **end**, not its first line. A mamba conflict tree
+prints every package in the cycle, so it opens with names this project never
+requested — busco, augustus, boost. The line that matters is usually the one
+naming a package the file does pin. Here it was `python`, three screens down.
+
 ```bash
 conda clean --index-cache
 ```
@@ -848,7 +853,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D85)
+  evidence and its citation (D01–D86)
 
 ---
 
