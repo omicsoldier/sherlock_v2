@@ -257,6 +257,34 @@ specificity:
     - Terrisporobacter vanillatitrophus
 
 # Módulo 09: integración y selección final.
+    # --- Añadidas por el contexto de muestra: heces de pacientes con diarrea ---
+    #
+    # El complejo Klebsiella oxytoca, que es el diagnóstico diferencial directo
+    # de la ICD: causa colitis hemorrágica asociada a antibióticos, el mismo
+    # cuadro —diarrea tras antibióticos— que trae al paciente a esta prueba. No
+    # es una especie sino nueve, y distinguirlas exige análisis genómico, así
+    # que entran las cinco nombradas con genoma completo en RefSeq (Yang et al.
+    # 2022, doi:10.1128/CMR.00006-21). K. spallanzanii se queda fuera: no tiene
+    # ninguno. La base ya traía K. pneumoniae, que es otra cosa.
+    - Klebsiella oxytoca
+    - Klebsiella michiganensis
+    - Klebsiella grimontii
+    - Klebsiella pasteurii
+    - Klebsiella huaxiensis
+    #
+    # Y los enteropatógenos bacterianos que los paneles sindrómicos de
+    # referencia buscan en la misma muestra y que faltaban aquí (Suleiman et
+    # al. 2024, doi:10.3390/microorganisms12112282, compara los 23 blancos de
+    # BioFire FilmArray y QIAstat-Dx). Shigella entra por sí misma además de
+    # por E. coli: la base traía K-12, que es comensal de laboratorio, no un
+    # patotipo.
+    - Shigella flexneri
+    - Shigella sonnei
+    - Yersinia enterocolitica
+    - Plesiomonas shigelloides
+    - Vibrio parahaemolyticus
+    - Aeromonas caviae
+    - Aeromonas hydrophila
 report:
   # Filtros duros: un diseño que no los pase no se recomienda, da igual su
   # actividad. Ver D19.

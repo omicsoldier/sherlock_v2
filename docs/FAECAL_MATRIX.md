@@ -7,19 +7,29 @@ think about the gut background?" deserves one place to look.
 
 ## What the background does to specificity
 
-**Nothing, as far as 66 species can tell.** Module 08 screens every oligo against
+**Nothing, as far as 78 species can tell.** Module 08 screens every oligo against
 a base of 66 species — the near Clostridia, the genera reclassification split off
 from *Clostridioides*, the abundant gut residents and the enteric pathogens — with
 a two-layer criterion: a risk counts only where one species yields both a spurious
 amplicon and a spacer that recognises it. For the six channels that reach the
 panel, **module 18 finds zero spurious amplicons** in that entire base.
 
+**Twelve species were added for this sample type and changed nothing** (D103):
+the *Klebsiella oxytoca* complex, because antibiotic-associated haemorrhagic
+colitis is the direct differential diagnosis (Yang et al. 2022,
+[doi](https://doi.org/10.1128/CMR.00006-21)), and seven enteric pathogens the
+reference syndromic panels look for in the same stool (Suleiman et al. 2024,
+[doi](https://doi.org/10.3390/microorganisms12112282)). The six channels and their
+margins came back identical. One number moved in 46 designs: *cdtB* rango 9, whose
+nearest non-target goes from 9 mismatches to 7, and which is not in the panel.
+
 That the base is well chosen rather than merely large is visible in what it
 catches: every risk it has ever flagged — *Faecalimicrobium dakarense*,
 *Romboutsia hominis*, *Peptacetobacter hiranonis* — is a **close relative**, not
 an abundant commensal. Of the 23 species in *C. difficile*'s own family with a
 complete RefSeq genome, 18 are already in the base, and the rest are `sp.`
-isolates. There are no more close relatives to add (D101).
+isolates. There are no more close relatives to add (D101) — which is why those
+twelve are about the clinical differential and the specimen, not about phylogeny.
 
 ## What abundance does, and does not, change
 

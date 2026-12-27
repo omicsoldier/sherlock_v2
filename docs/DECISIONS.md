@@ -4940,3 +4940,49 @@ isolate from the cryptic clades as non-toxigenic despite a complete tcdB at ~89 
 identity". That is a sentence worth having before the bench rather than after.
 
 ---
+
+## D103 — Twelve species for the specimen, and the panel did not move
+
+**The exclusion base goes from 66 to 78 species.** Not more relatives — D101
+established there are none left with a genome — but organisms that share the
+*specimen* and the *clinical presentation*.
+
+**The *Klebsiella oxytoca* complex, five species.** It causes antibiotic-associated
+haemorrhagic colitis: diarrhoea after antibiotics, the same presentation that
+brings a patient to this test. It is the direct differential diagnosis of CDI, and
+the base held *K. pneumoniae*, a different organism. It is also nine species
+rather than one, and phenotypic tests cannot separate them (Yang et al. 2022,
+doi:10.1128/CMR.00006-21). The five named ones with a complete RefSeq genome are
+in; *K. spallanzanii* has none.
+
+**Seven enteric pathogens** the reference syndromic panels look for in the same
+stool and this base did not cover: *Shigella flexneri*, *S. sonnei*, *Yersinia
+enterocolitica*, *Plesiomonas shigelloides*, *Vibrio parahaemolyticus*, *Aeromonas
+caviae*, *A. hydrophila* (Suleiman et al. 2024,
+doi:10.3390/microorganisms12112282). *Shigella* enters on its own account: the base
+carried *E. coli* K-12, a laboratory commensal, not a pathotype.
+
+**Result: the panel does not move.** 1,550,081 alignments against 1,471,359 — 78,722
+more — and the six channels, their margins (8, 8, 4, 8, 5, 6) and the two risks are
+identical. Neither risk is in the panel.
+
+**One number changed in 46 designs.** *cdtB* rango 9: the nearest non-target goes
+from 9 mismatches to **7**, so one of the twelve sits closer to that spacer than
+anything in the old base. It stays `ok` and it is not in the panel, but it is the
+only evidence the addition touched anything at all.
+
+**This is the outcome that was predicted, and it is the useful one.** These
+organisms are phylogenetically remote and the panel's only recorded risks are
+close relatives. What the run buys is not a finding but a sentence: the screen now
+covers the differential diagnosis and the syndromic panel's bacterial targets, and
+the panel survives it unchanged.
+
+**A cache that made the first attempt meaningless.** The first run reported 78
+species in the config and screened against 66, because module 08 reuses a built
+database unless `--rebuild` is passed. It printed `base de exclusión ya
+construida: 66 especies`, which is honest, and the result was identical to the
+previous run — which is exactly what a reader would expect to see if the addition
+had genuinely changed nothing. Two ways of getting the same table, one of them
+vacuous.
+
+---
