@@ -339,6 +339,31 @@ def main() -> int:
         w.writeheader()
         w.writerows([previas[k] for k in sorted(previas)])
     if fallos:
+        # El resumen va aquí y no en un script aparte: un porcentaje sin
+        # desglose no deja decidir nada, y tener que escribir el analisis cada
+        # vez que se mira garantiza que no se mire (D106).
+        log("")
+        porgen: Dict[str, List[dict]] = {}
+        for f in fallos:
+            porgen.setdefault(f["gen"], []).append(f)
+        log("Por qué falla cada uno:")
+        for gen, rs in sorted(porgen.items(), key=lambda x: -len(x[1])):
+            mm = [int(r["desajustes"]) for r in rs
+                  if str(r["desajustes"]) not in ("", "-1")]
+            if not mm:
+                log(f"  {gen}: {len(rs)} fallos, sin medir")
+                continue
+            leves = sum(1 for x in mm if x <= 2)
+            criticas = sum(1 for r in rs
+                           if "HEPN" in r["regiones"] or "semilla" in r["regiones"])
+            log(f"  {gen}: {len(rs)} fallos · desajustes {min(mm)}-{max(mm)}, "
+                f"mediana {sorted(mm)[len(mm)//2]}")
+            log(f"      {leves} con 2 o menos · {criticas} tocan HEPN o la semilla")
+            if leves and criticas < leves:
+                log(f"      hasta {leves - criticas} podrían detectarse igual: "
+                    "pocos desajustes y fuera de las regiones que Cas13a no "
+                    "perdona")
+        log("")
         with open(out / "fallos.tsv", "w", newline="") as fh:
             w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                                 fieldnames=["acc", "gen", "desajustes",

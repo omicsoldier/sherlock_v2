@@ -5067,3 +5067,26 @@ position 16 · central seed`, which is the kind of line that turns a percentage
 into a decision.
 
 ---
+
+## D106 — The summary belongs in the module
+
+**Change.** Module 17 now prints, per gene, the range and median of the mismatch
+count across its failures, how many are two mismatches or fewer, and how many
+touch the HEPN switch or the central seed.
+
+**Why not a separate script.** Because an analysis you have to rewrite every time
+you look is an analysis nobody looks at. The failure file gained its diagnostic
+columns in D105 and the first instinct was to hand over a one-off script to read
+them; that would have put the interpretation one step further away than the number
+it interprets.
+
+**What it makes visible.** A failure with one mismatch outside the critical
+regions is probably still detected — Cas13a tolerates mismatches by position, not
+by count — while a failure in the seed is a real loss. The same 89.69 % means two
+very different things depending on which it is, and now the module says which.
+
+**Verified** on 60 genomes: `cdtB: 1 fallos · desajustes 1-1, mediana 1 · 1 con 2
+o menos · 1 tocan HEPN o la semilla`. One mismatch, in the seed: a real loss, and
+now legible as one.
+
+---
