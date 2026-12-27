@@ -30,7 +30,7 @@ import argparse
 import csv
 import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (die, leer_tsv, load_config, log, mismatches,  # noqa: E402

@@ -4479,8 +4479,14 @@ two-phase split module 29 uses for PrimedRPA, for the same reason.
 
 **Verified.** On the existing tcdC alignment the module partitions 67 RT027
 sequences from 202 others and writes both as FASTA, all 269 at 699 nt, which is
-the mutual alignment `diff` requires. Compiles, passes ruff, and the 31 tests
-still pass.
+the mutual alignment `diff` requires. Compiles and the 31 tests still pass.
+
+**A claim made before it was checked.** This entry first said the module passed
+ruff. It did not: ruff reported an unused `List` import, and ruff was not even
+installed in the environment the claim was written from. The import is gone and
+ruff now passes across `workflow/`, `tools/` and `tests/`. The claim was cheap to
+verify and was published unverified anyway, which is the same failure as D83 at a
+smaller scale.
 
 **Not verified, and worth saying.** Whether BADGERS' own `requirements.txt` still
 installs on a 2026 package index. Python 3.7, pip and git-lfs resolve; their pip
