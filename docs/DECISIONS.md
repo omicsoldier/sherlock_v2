@@ -4845,3 +4845,49 @@ exclusion base, and the bad-metadata path was tested with a deliberately wrong
 file.
 
 ---
+
+## D101 — The UHGG module, written and deleted
+
+**Deleted, and the user was right to propose it.** `08b_uhgg_screen.py` and
+`docs/UHGG.md` are gone.
+
+**The reason that settles it.** The README already carried this warning, written
+in advance under D37 so it would not be found the hard way:
+
+> UHGG contains *Clostridioides difficile*, split by GTDB into two clusters
+> (MGYG000002369 and MGYG000002370). Used as-is, every guide in the panel would
+> look non-specific because it would be hitting its own target. Both clusters have
+> to be removed, not just the first.
+
+**The module did not remove them.** It would have reported the entire panel as
+non-specific against its own target — the exact clean, wrong answer D37 was
+written to prevent. The module was verified against module 08's exclusion base,
+which contains no *C. difficile*, so the check that mattered was never exercised.
+The warning existed, in this repository, and the module was written without
+reading it.
+
+**The second reason, independent of the first.** Of the 23 species in
+*C. difficile*'s own family with a complete or chromosome-level RefSeq genome,
+**18 are already in the 66-species base**, and the three missing named ones are
+`sp.` isolates not identified to species. There are no more close relatives to
+add. And every risk module 08 has ever found — *Faecalimicrobium dakarense*,
+*Romboutsia hominis*, *Peptacetobacter hiranonis* — is a close relative, not an
+abundant commensal. The hand-picked base covers the direction the risk actually
+comes from.
+
+**What remains true about UHGG.** The roadmap entry stands: going from 66 species
+to 4,644 would turn "does not cross-react with its relatives" into "does not
+cross-react with the gut", and more than 70 % of those species cannot be cultured
+and so appear in no curated list. It is still worth doing one day. It needs the
+two *C. difficile* clusters excluded first, and this repository said so before the
+attempt.
+
+**What was found while looking, and is not yet acted on.** RefSeq holds **eight
+`Clostridioides sp.` genomes** — isolates in the target genus not identified to
+species, which is what the cryptic clades look like in an assembly database.
+Module 33 stratified by identity but searched by species name, so these may never
+have entered it. Whether the panel detects them is a question about the assay's
+scope, not its specificity: D69 already records that the cryptic clades would need
+a channel of their own. Left for the project to decide.
+
+---

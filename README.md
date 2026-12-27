@@ -185,7 +185,6 @@ Two modules sit outside `run_all.sh` on purpose, and are run by hand:
 |---|---|---|
 | 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
 | 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
-| 08b | ~12 GB of downloads | the specificity screen against the UHGG, 4,644 gut species against the 66 hand-picked ones — see `docs/UHGG.md` |
 
 Modules 39 and 40 do run by default, after module 09: the first checks whether
 the panel would fire on a pseudogene, the second folds each amplicon as the RNA
@@ -837,7 +836,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D100)
+  evidence and its citation (D01–D101)
 
 ---
 
