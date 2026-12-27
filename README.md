@@ -156,7 +156,25 @@ conda env create -f env/sherlock.yml
 ```
 
 **If the solve fails naming a package this project does not use** — busco,
-augustus, boost — check your own conda configuration before anything else:
+augustus, boost — the cause is on your machine, not in these files. The
+environment has been verified to solve with conda 26.10 and the libmamba solver
+against conda-forge and bioconda only. Three things to check, in this order:
+
+```bash
+grep barrnap env/sherlock.yml
+```
+
+That must read `barrnap=0.9`. If it says anything else, the pull did not land.
+
+```bash
+conda clean --index-cache
+```
+
+A stale repodata cache makes the solver reason over a package index that no
+longer matches bioconda, and the errors it produces name packages that have
+nothing to do with the request.
+
+Then check whether conda is adding packages of its own:
 
 ```bash
 conda config --show create_default_packages
