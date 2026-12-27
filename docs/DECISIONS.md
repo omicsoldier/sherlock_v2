@@ -4775,3 +4775,46 @@ but never said whether to use it. A list of considerations is not a
 recommendation, and leaving the decision implicit meant it got asked twice.
 
 ---
+
+## D99 — The gut background, screened against 4,644 species instead of 66
+
+**Where the UHGG belongs: module 08.** The exclusion base is 66 hand-picked
+species and the assay runs on stool. The UHGG (Almeida et al. 2021,
+doi:10.1038/s41587-020-0603-3) holds 204,938 non-redundant genomes from 4,644 gut
+prokaryotes, and the decisive figure is that **over 70 % of those species have no
+cultured representative** — they are in no curated list and still in the sample.
+Module 41 repeats the screen against that catalogue.
+
+**It applies module 08's criterion, and that was verified rather than claimed.**
+Run against module 08's own exclusion base, module 41 reproduces its verdict on
+**30 of 30 designs**, including all six risks, down to the species named.
+
+**Four things had to match, and all four were wrong in the first version.**
+
+1. **Group by contig, not by species.** Two primers on different contigs of one
+   genome cannot give an amplicon.
+2. **Pair forward with reverse.** The first version paired any two distinct
+   primers, forward with forward included, which amplifies nothing.
+3. **`-dust no -soft_masking false`**, as module 08 uses. At 28.9 % GC nearly
+   every probe is low-complexity, and leaving the filter on makes BLAST mask part
+   of the query and return a different mismatch count from the same data.
+4. **Key designs by guide number as well as range.** One range can hold several
+   guides with their own primers; keying by gene and range alone mixes primers
+   from guides that never share a tube.
+
+**And a column-name error that would have been invisible.** The first version
+read `partidor_fw` and `partidor_rv`, which do not exist — module 07 writes
+`primer_fw_T7` and `primer_rv`. With those names it would have found no primers at
+all, so no spurious amplicon would ever be possible and every design would have
+come back `ok`. A screen that cannot fail is worse than no screen.
+
+**Where the time actually went, stated plainly.** Four of those fixes were made
+while chasing a discrepancy that did not exist: module 41 kept reporting six
+risks where the project machine's run of module 08 reported two, and the
+comparison was invalid, because this container's `data/` is from an earlier run
+with a different candidate set. Against the module 08 output that matches these
+data, the six agree exactly. The fixes are all correct and all defensible — none
+of them changed the verdict on this base. The right move was to diff the two
+BLAST outputs directly, and it came four attempts late.
+
+---
