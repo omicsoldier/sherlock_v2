@@ -4783,10 +4783,10 @@ species and the assay runs on stool. The UHGG (Almeida et al. 2021,
 doi:10.1038/s41587-020-0603-3) holds 204,938 non-redundant genomes from 4,644 gut
 prokaryotes, and the decisive figure is that **over 70 % of those species have no
 cultured representative** — they are in no curated list and still in the sample.
-Module 41 repeats the screen against that catalogue.
+Module 08b repeats the screen against that catalogue.
 
 **It applies module 08's criterion, and that was verified rather than claimed.**
-Run against module 08's own exclusion base, module 41 reproduces its verdict on
+Run against module 08's own exclusion base, module 08b reproduces its verdict on
 **30 of 30 designs**, including all six risks, down to the species named.
 
 **Four things had to match, and all four were wrong in the first version.**
@@ -4809,12 +4809,39 @@ all, so no spurious amplicon would ever be possible and every design would have
 come back `ok`. A screen that cannot fail is worse than no screen.
 
 **Where the time actually went, stated plainly.** Four of those fixes were made
-while chasing a discrepancy that did not exist: module 41 kept reporting six
+while chasing a discrepancy that did not exist: module 08b kept reporting six
 risks where the project machine's run of module 08 reported two, and the
 comparison was invalid, because this container's `data/` is from an earlier run
 with a different candidate set. Against the module 08 output that matches these
 data, the six agree exactly. The fixes are all correct and all defensible — none
 of them changed the verdict on this base. The right move was to diff the two
 BLAST outputs directly, and it came four attempts late.
+
+---
+
+## D100 — Renamed to 08b, and a silent failure closed
+
+**Renamed.** `41_uhgg_screen.py` is now `08b_uhgg_screen.py`. It is an extension
+of the specificity screen, not a late addition, and the name should say so.
+
+**Modules 08 and 09 do not need re-running.** Nothing between the project
+machine's run and now touched either of them. The module 07 change was to how it
+prints its table, not to the file it writes, so `oligos.tsv` is byte-identical and
+everything downstream of it stands.
+
+**UHGG v2 needs no code change.** The module reads whatever directory of FASTA it
+is given, so the release only decides what gets downloaded.
+
+**One silent failure closed before it could bite.** The metadata reader used to
+fall back to an empty map when the column names were not the ones it expected.
+An empty map raises nothing: every hit is then named by its genome identifier,
+and since risk is grouped by species, grouping would silently become per-genome.
+The criterion would change, nobody would see it, and the output would look
+entirely reasonable. Column names have changed between UHGG releases, so this is
+not a hypothetical. It now stops and prints the columns it did find.
+
+**Verified after the rename**: 30 of 30 verdicts still match module 08 on its own
+exclusion base, and the bad-metadata path was tested with a deliberately wrong
+file.
 
 ---

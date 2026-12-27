@@ -21,7 +21,7 @@ espurio Y un spacer que lo reconoce.
 Los genomas no se descargan desde aquí: son unos 12 GB y la ruta del EBI cambia
 entre versiones. Se le pasa el directorio que ya se tenga.
 
-    python3 workflow/41_uhgg_screen.py --genomas RUTA [--metadatos RUTA]
+    python3 workflow/08b_uhgg_screen.py --genomas RUTA [--metadatos RUTA]
 
 Cómo conseguirlos está en docs/UHGG.md.
 """
@@ -45,13 +45,32 @@ def abrir(f: Path):
 
 
 def taxonomia(metadatos: Path) -> Dict[str, str]:
-    """Del metadato de UHGG: genoma -> especie. Sin esto los aciertos salen con
-    identificadores MGYG que no dicen nada."""
+    """Del metadato del UHGG: genoma -> especie.
+
+    Si las columnas no son las esperadas, muere en vez de devolver un mapa
+    vacío. Un mapa vacío no da error: hace que cada acierto se nombre con su
+    identificador de genoma, y como el riesgo se agrupa por especie, pasaría a
+    agruparse por genoma. El criterio cambiaría sin que nadie lo note, y el
+    resultado parecería correcto. Entre versiones del UHGG estos nombres han
+    cambiado, así que la comprobación no es teórica (D100)."""
     mapa: Dict[str, str] = {}
     with abrir(metadatos) as fh:
-        for row in csv.DictReader(fh, delimiter="\t"):
-            g = row.get("Genome") or row.get("genome")
-            lin = (row.get("Lineage") or row.get("lineage") or "")
+        lector = csv.DictReader(fh, delimiter="\t")
+        campos = lector.fieldnames or []
+        col_g = next((c for c in campos if c.lower() in
+                      ("genome", "genome_accession", "genome_id")), None)
+        col_l = next((c for c in campos if c.lower() in
+                      ("lineage", "taxonomy", "gtdb_taxonomy")), None)
+        if not col_g or not col_l:
+            die(f"{metadatos.name} no trae las columnas esperadas. Hacen falta "
+                f"una de genoma (Genome, Genome_accession, Genome_id) y una de "
+                f"linaje (Lineage, Taxonomy, GTDB_taxonomy). Las que trae: "
+                f"{', '.join(campos[:12])}. Sin ellas los riesgos se agruparían "
+                "por genoma en vez de por especie, que no es el criterio del "
+                "módulo 08.")
+        for row in lector:
+            g = (row.get(col_g) or "").strip()
+            lin = (row.get(col_l) or "")
             if not g:
                 continue
             sp = ""
@@ -59,6 +78,10 @@ def taxonomia(metadatos: Path) -> Dict[str, str]:
                 if parte.startswith("s__"):
                     sp = parte[3:].strip()
             mapa[g] = sp or lin or g
+    if not mapa:
+        die(f"{metadatos.name} no dio ninguna correspondencia genoma-especie "
+            f"pese a tener las columnas {col_g} y {col_l}. Mirar si el fichero "
+            "está vacío o truncado.")
     return mapa
 
 
@@ -74,7 +97,7 @@ def main() -> int:
 
     cfg = load_config(Path(args.config) if args.config else None)
     data = Path(cfg["paths"]["data"])
-    out = stage_dir(cfg, "41_uhgg_screen")
+    out = stage_dir(cfg, "08b_uhgg_screen")
     sp_cfg = cfg["specificity"]
     max_mm_sp = int(sp_cfg["max_mismatches_spacer"])
     max_mm_pr = int(sp_cfg["max_mismatches_primer"])

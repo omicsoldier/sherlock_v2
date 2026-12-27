@@ -12,7 +12,7 @@ matters here is a different one: **more than 70 % of those species have no
 cultured representative**. They are in no curated list, not in RefSeq, and still
 in the sample.
 
-Module 41 repeats module 08's screen against that catalogue, with the same
+Module 08b repeats module 08's screen against that catalogue, with the same
 two-layer criterion: a risk is declared only where one species gives both a
 spurious amplicon and a spacer that recognises it.
 
@@ -26,6 +26,14 @@ the module at them.
 mkdir -p ~/uhgg && cd ~/uhgg
 ```
 
+**v2 is out, and the module takes it without changes** — it reads whatever
+directory of FASTA files you point it at, so the release only decides what you
+download. The one thing that can differ between releases is the metadata file's
+column names; the module checks for them and stops with the list of columns it
+actually found rather than carrying on. That matters because a silently empty
+taxonomy map makes risks group by genome instead of by species, which is not
+module 08's criterion, and the output would look fine.
+
 The current release is listed at
 `https://ftp.ebi.ac.uk/pub/databases/metagenomics/mgnify_genomes/human-gut/` —
 take the newest version directory, then its `species_catalogue/` (one
@@ -34,7 +42,7 @@ subdirectory per species, each with the representative genome) and
 into species names; without it the output names genomes instead of species.
 
 ```bash
-python3 workflow/41_uhgg_screen.py --genomas ~/uhgg --metadatos ~/uhgg/genomes-all_metadata.tsv
+python3 workflow/08b_uhgg_screen.py --genomas ~/uhgg --metadatos ~/uhgg/genomes-all_metadata.tsv
 ```
 
 It concatenates the genomes once, builds one BLAST database, and screens every
@@ -51,7 +59,7 @@ against the UHGG is the finding worth having.
 
 ## Why this module can be trusted to be comparable
 
-Because it was checked. Run against module 08's own exclusion base, module 41
+Because it was checked. Run against module 08's own exclusion base, module 08b
 reproduces its verdict on **30 of 30 designs**, including all six risks, down to
 the species named. Four things had to match for that, and each was wrong at first:
 grouping by contig rather than by species, pairing forward primers with reverse
