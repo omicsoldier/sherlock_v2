@@ -297,9 +297,22 @@ def main() -> int:
                                        "regiones": regiones})
             hechos += 1
 
-        pct = ", ".join(
-            f"{g} {acierta[g]}/{presentes[g]}" for g in genes)
-        log(f"  {hechos}/{len(accs)} genomas · {pct}")
+        # Con --candidatos son 46 sondas y enumerarlas da una linea de medio
+        # millar de caracteres que no se lee. Entonces se resume: cuantos
+        # diseños van perfectos y cual es el peor, que es lo que se mira
+        # mientras corre (D108).
+        if len(genes) > 10:
+            peor = min(((acierta[g] / presentes[g], g) for g in genes
+                        if presentes[g]), default=(1.0, "-"))
+            perfectos = sum(1 for g in genes
+                            if presentes[g] and acierta[g] == presentes[g])
+            log(f"  {hechos}/{len(accs)} genomas · {perfectos}/{len(genes)} "
+                f"diseños al 100 % · el peor: {peor[1]} "
+                f"{100 * peor[0]:.1f} %")
+        else:
+            pct = ", ".join(
+                f"{g} {acierta[g]}/{presentes[g]}" for g in genes)
+            log(f"  {hechos}/{len(accs)} genomas · {pct}")
         shutil.rmtree(tmp, ignore_errors=True)
 
     log(f"\nComprobados {hechos} genomas de RefSeq no usados antes.\n")

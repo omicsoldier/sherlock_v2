@@ -5133,3 +5133,28 @@ supplies. Reading the ranking function before announcing its absence would have
 cost less than the correction did.
 
 ---
+
+## D108 — Progress you can read, and a cache that does not exist
+
+**Two things about module 17 under `--candidatos`.**
+
+**The progress line.** It enumerated every probe, which is fine for six and
+unreadable for forty-six — half a thousand characters per line. It now summarises:
+how many designs are at 100 % and which is worst, which is what anyone watching
+it run actually wants. Verified on 40 genomes: `28/46 diseños al 100 % · el peor:
+tcdB:r2 27.5 %`.
+
+**And a claim of mine that was simply false.** I told the user the genomes were
+cached and the run would be quick. They are not: module 17 calls
+`shutil.rmtree(tmp)` after every batch, deliberately, so that 3,207 genomes never
+accumulate on disk. Every run re-downloads all of them. With `--candidatos` the
+search work also multiplies by about eight, since each genome is scanned for 46
+probes instead of 6. Fifteen minutes with no output is the first batch of 200
+still running, not a hang — but it was presented as a quick re-run and it is not
+one.
+
+**Not changed: the deletion stays.** Keeping 3,207 assemblies would cost tens of
+gigabytes for a measurement that runs rarely. The honest fix was to stop calling
+it cached, and to make the waiting legible.
+
+---
