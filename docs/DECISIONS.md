@@ -4584,3 +4584,39 @@ panel against different catalogues must read the panel the same way; copying tha
 function is how the two would drift apart.
 
 ---
+
+## D94 — Step 1 on the lab machine, and a question closed about Chilean strains
+
+**What ran.** Module 01 on the project machine: 38,624 NCBI assemblies consulted,
+312 passing the filter, plus 12 Chilean and 5 anchors, **329/329 complete**. The
+quality audit reproduces D35 exactly: 15 of 329 below a common threshold, four
+with the ANI taxonomy check at `Failed`. Those four stay, for the reason D35
+measured — excluding them changes no candidate.
+
+**A question that was worth closing.** This is a Chilean project and the config
+pins 12 Chilean strains, so: has anything new been deposited since that list was
+written? Checked two ways against ENA.
+
+By country, `country="Chile"` returns **6 samples** for the taxon. Five are
+SAMEA5418172-176; resolving three of them through NCBI gives **PUC47, PUC51 and
+PUC99** — already in the config. The sixth is SAMN48030537, **PUC_256**, also
+already there.
+
+By strain name, `strain="PUC*"` or `"ICC*"` returns **two samples** in all of ENA:
+PUC_256 again, and **ICC-45 from Fortaleza, Brazil**.
+
+**So the 12 pinned strains are, as far as public archives go, the whole deposited
+set.** That is worth stating in the paper rather than leaving implicit: the
+regional representation is not a sample of what exists, it is what exists.
+
+**One strain found and deliberately not added.** ICC-45 (SAMN04011654) is
+Brazilian, and the only other Latin American isolate with a comparable strain
+name. Adding it would widen the design set, which is a scope decision rather than
+a fix, so it is recorded here and left to the project.
+
+**A caveat on both searches.** ENA's `country` field is sparsely populated — 6
+records out of tens of thousands for this taxon — so absence of a country
+annotation is not absence of the isolate. The strain-name search is the firmer of
+the two, and only because these strains carry a distinctive prefix.
+
+---
