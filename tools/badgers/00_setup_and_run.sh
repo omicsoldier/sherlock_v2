@@ -29,7 +29,12 @@ git lfs version >/dev/null 2>&1 \
   || fallar "falta git-lfs. Su repositorio guarda los pesos del WGAN como objetos LFS: sin el, la clonacion deja punteros de texto y el fallo no aparece hasta cargar el modelo. Esta en env/badgers.yml."
 
 paso "Comprobando la entrada del modulo 37"
-[ -d "$ENTRADA" ] || fallar "no existe $ENTRADA. Ejecuta antes:  python3 workflow/37_badgers_tcdc.py"
+if [ ! -d "$ENTRADA" ]; then
+  if [ -f "$REPO_RAIZ/data/04_align/tcdC.aln.fasta" ]; then
+    fallar "no existe $ENTRADA, pero el alineamiento de tcdC si esta. Desde el entorno sherlock:  python3 workflow/37_badgers_tcdc.py"
+  fi
+  fallar "no existe $ENTRADA, y tampoco data/04_align/tcdC.aln.fasta, que es de donde el modulo 37 saca las secuencias. BADGERS va despues del pipeline, no antes. Desde el entorno sherlock:  bash run_all.sh  (unas 3 horas en frio) y luego  python3 workflow/37_badgers_tcdc.py"
+fi
 N="$(find "$ENTRADA" -name '*.fasta' | wc -l)"
 [ "$N" -ge 2 ] || fallar "el objetivo 'diff' necesita dos o mas FASTA en $ENTRADA, y hay $N"
 python - "$ENTRADA" <<'PY' || fallar "los FASTA de la entrada no tienen todos la misma longitud. El objetivo 'diff' los exige alineados entre si."

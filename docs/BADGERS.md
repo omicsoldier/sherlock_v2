@@ -21,6 +21,13 @@ converge on the same tactic — the discriminating SNP lands in Cas13a's
 mismatch-sensitive region — but reached by search rather than by eye. That is a
 like-for-like comparison worth running.
 
+## When to run it
+
+**After the pipeline, not before.** Module 37 reads
+`data/04_align/tcdC.aln.fasta`, so modules 01 to 04 have to have run first. On a
+fresh clone that means `bash run_all.sh` — about three hours cold — before any of
+what follows.
+
 ## How it fits the pipeline
 
 Module 37 does not invoke BADGERS: it lives in its own Python 3.7 environment
