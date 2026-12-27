@@ -315,7 +315,7 @@ def gene_profile(
     seqs = asm.sequences()
     feats = find_genes(asm.gff, wanted)
     out: dict = {"genes": {}, "pseudo": {}, "partial": {}, "feature": {},
-                 "source": {}, "rejected": {}}
+                 "source": {}, "rejected": {}, "rejected_seq": {}}
     for gene, found in feats.items():
         if not found:
             continue
@@ -325,6 +325,7 @@ def gene_profile(
             score = containment(seq, refs.get(gene, []), k)
             if score < min_containment:
                 out["rejected"][gene] = (best.product, score, len(seq))
+                out["rejected_seq"][gene] = seq
                 continue
         out["genes"][gene] = seq
         out["pseudo"][gene] = best.is_pseudo

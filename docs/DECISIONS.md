@@ -4620,3 +4620,52 @@ annotation is not absence of the isolate. The strain-name search is the firmer o
 the two, and only because these strains carry a distinctive prefix.
 
 ---
+
+## D95 — Whether the panel fires on a broken gene
+
+**The question nobody had asked.** Module 03 rejects, per gene, sequences that the
+annotation called by the target name but whose sequence does not resemble the
+reference. In cdtA that is 99 of 329, and the report already separates them well:
+84 are fragments that do share sequence with the reference — the degenerate gene,
+which the CdtLoc is known to carry (Carter et al. 2007,
+doi:10.1128/JB.00731-07) — and 15 are normal-length sequences with no homology,
+other genes the annotation gave the same product.
+
+The fragments matter clinically, and that had never been measured. If the cdtA
+crRNA site falls inside what survives in a pseudogene, the assay reports binary
+toxin in a strain that cannot produce it. For an assay whose purpose is telling
+toxigenic *C. difficile* apart, that is not an implementation detail.
+
+**What was wrong with the first answer.** Module 39 first reported **0 of 99**,
+which reads as a clean result and is mostly an artefact: the rejected sequences
+have a median length of 526 nt, the site ends at position 1027 of the 1,392 nt
+gene, and **only 14 of the 99 are long enough to reach it at all**. The other 85
+could not contain the site whatever their sequence. Counting them in the
+denominator turns a length limit into a finding — the same shape of error as the
+false 84.5 % for tcdB (D72) and the dimer comparison of D76.
+
+**The honest numbers.** cdtA: **0 of 14** among the sequences that could carry it.
+tcdB: **0 of 0** — all six rejected sequences stop short of position 7022, so
+nothing was measured there and the module now says so instead of reporting a zero
+that means nothing.
+
+**So: the cdtA site sits in a region the pseudogenes have lost.** That is real and
+worth having, and it is a statement about 14 sequences, not 99.
+
+**What had to change to measure it.** The rejected sequences were being
+discarded. `gene_profile()` now returns them and module 03 writes them to
+`<gene>.rechazados.fasta`: cdtA 99, cdtR 65, tcdE 53, tcdR 53, tcdB 6. The module
+03 counts are unchanged — 111 cdtA, 112 cdtB, and so on, identical to the run on
+the project machine.
+
+**On the tool that is not needed.** The obvious reading of "99 misidentified" is
+that NCBI annotation is unreliable and the fix is uniform reannotation with Bakta
+or Prokka. The arithmetic says otherwise: module 02 finds 114 genomes carrying
+binary toxin, so 215 lack the CDT locus, and cdtB reports exactly 215 unannotated
+while cdtA reports 115 unannotated plus 99 rejected, which is 214. The rejects
+are genomes **without the locus** whose annotation attached the product name to
+something else, and the containment filter caught them. Nothing is misannotated
+that matters. Adding a 3 GB annotation dependency to fix a working filter would
+be cost without benefit.
+
+---

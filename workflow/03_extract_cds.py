@@ -71,6 +71,7 @@ def main() -> int:
 
     kept: Dict[str, Dict[str, str]] = defaultdict(dict)
     report: List[dict] = []
+    rechazadas: Dict[str, Dict[str, str]] = {}
     tally: Counter = Counter()
 
     for i, (acc, asm) in enumerate(sorted(assemblies.items()), 1):
@@ -111,6 +112,14 @@ def main() -> int:
                                "length": 0, "orf_completo": "", "anotado_pseudo": "",
                                "incluido": "no", "motivo": motivo})
                 tally[(gene, "rechazado" if rej else "no anotado")] += 1
+                # La secuencia de lo rechazado se guarda aparte en vez de
+                # tirarse. Un fragmento de cdtA que comparte secuencia con la
+                # referencia es el gen degenerado, y si un sitio del panel cae
+                # dentro de lo que queda, el ensayo daría toxina binaria
+                # positiva en una cepa que no la produce. Eso no se puede medir
+                # sobre una secuencia que no se conservó (D95).
+                if rej and prof["rejected_seq"].get(gene):
+                    rechazadas.setdefault(gene, {})[acc] = prof["rejected_seq"][gene]
                 continue
 
             orf = check_orf(seq)
@@ -160,6 +169,15 @@ def main() -> int:
         w.writeheader()
         w.writerows(report)
 
+
+    # Lo rechazado, por si hace falta medirlo: el módulo 39 lo usa para ver si
+    # algún sitio del panel sobrevive en los pseudogenes de cdtAB.
+    for gene, seqs in sorted(rechazadas.items()):
+        if seqs:
+            write_fasta(out / f"{gene}.rechazados.fasta", seqs)
+    if rechazadas:
+        log(f"  secuencias rechazadas guardadas: "
+            f"{', '.join(f'{g} ({len(v)})' for g, v in sorted(rechazadas.items()))}")
     log(f"\nInforme: {rep}")
     log(f"\n{'gen':<8}{'rol':<9}{'incluidos':>10}{'excluidos':>11}"
         f"{'no anotado':>12}{'mal id.':>9}")
