@@ -1,0 +1,26 @@
+# Entorno aparte para el modelo de actividad de Cas13a de Fu et al. 2025, que es
+# lo único de este proyecto que usa GPU. Va separado del entorno principal a
+# propósito: arrastra PyTorch y el runtime de CUDA, unos 3 GB, que ninguno de los
+# 36 módulos del pipeline necesita.
+#
+# La variante de PyTorch se pide por build (`=cuda*`) y no por versión. Sin eso,
+# el solver elige una compilación de CPU, que instala sin quejarse y entrena a la
+# misma velocidad que no tener GPU.
+#
+# Verificado con conda 26.10 y libmamba simulando el driver con
+# CONDA_OVERRIDE_CUDA=13.0: resuelve a PyTorch 2.15 con CUDA 13.4 sobre Python
+# 3.11. No se pudo verificar contra una GPU real, porque la máquina donde se
+# escribió no tiene ninguna y conda no declara el paquete virtual `__cuda` sin
+# driver NVIDIA; el solve falla ahí con «nothing provides __cuda», que no es un
+# problema del fichero (D89).
+name: fu-gpu
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pytorch=*=cuda*
+  - numpy
+  - pandas
+  - scikit-learn
+  - scipy

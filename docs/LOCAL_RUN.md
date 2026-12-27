@@ -16,7 +16,9 @@ With CUDA 13 installed the GPU is invisible to it, and forcing the issue would
 mean a container with the old toolkit. Module 06 runs on CPU; that is expected,
 not a misconfiguration.
 
-**The Fu et al. 2025 activity model will.** It is PyTorch, and training it was
+**The Fu et al. 2025 activity model will**, in `env/fu-gpu.yml` — a separate
+environment, because PyTorch and the CUDA runtime are ~3 GB that no pipeline
+module needs. It is PyTorch, and training it was
 the slowest thing attempted in the cloud container — epoch 27 of 150 after two
 hours on CPU, never converged. On this GPU it is minutes, and that is the one
 step where the hardware changes the answer rather than the wait (D67, D81).

@@ -4401,3 +4401,32 @@ and never converged, so every guide score from it rests on a half-trained net
 the hardware changes an answer rather than a wait.
 
 ---
+
+## D89 — A separate environment for the one GPU step
+
+**Decision.** `env/fu-gpu.yml`, apart from the main environment.
+
+**Why separate.** PyTorch and the CUDA runtime are roughly 3 GB, and not one of
+the 36 pipeline modules imports torch. Putting them in `sherlock.yml` would make
+every install of this project carry a dependency that only `tools/fu_model/`
+uses.
+
+**The one thing that matters in the file.** PyTorch is requested by build,
+`pytorch=*=cuda*`, not by version. Asked for by name alone, the solver picks a
+CPU build: it installs without any warning and trains at exactly the speed of
+having no GPU, which is a failure that looks like success.
+
+**Verified, and how far.** conda 26.10 with libmamba, simulating the driver with
+`CONDA_OVERRIDE_CUDA=13.0`, resolves to PyTorch 2.15 with CUDA 13.4 on Python
+3.11. It was **not** verified against a real GPU: this container has none, and
+without an NVIDIA driver conda does not declare the virtual package `__cuda`, so
+the solve fails with `nothing provides __cuda`. That message means no GPU here,
+not a broken file.
+
+**What this does not fix.** Minor-version compatibility should let a CUDA 13.4
+build run on a driver reporting 13.0, but that is an inference from how CUDA
+versioning works, not something measured. The check in `tools/fu_model/README.md`
+— `torch.cuda.is_available()` before training — is there because that inference
+is the kind that should be tested rather than trusted.
+
+---

@@ -71,3 +71,33 @@ python workflow/31_fu_activity.py --predicciones "$FU_WORKDIR/predicciones_fu.cs
   epoch 19 the aggregate metric did not move while within-gene rank order changed
   in four of six genes. Score at two epochs and compare before trusting any fine
   ordering (D68).
+
+## Running the training on a GPU
+
+`../../env/fu-gpu.yml` is a separate environment for exactly this. It is separate
+on purpose: PyTorch and the CUDA runtime are about 3 GB, and none of the 36
+pipeline modules need them.
+
+```bash
+conda env create -f env/fu-gpu.yml
+```
+
+```bash
+conda activate fu-gpu
+```
+
+Check the GPU is actually visible before training anything, because a CPU build
+of PyTorch installs without complaint and trains at the speed of no GPU at all:
+
+```bash
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+That must print `True` and the card's name. If it prints `False`, the environment
+resolved to a CPU build; recreate it and check that `conda list pytorch` shows a
+build string starting with `cuda`.
+
+Then follow the steps above, with their training script pointed at the GPU. On an
+RTX 4060 the 150 epochs are minutes rather than the two hours that got 27 epochs
+on a cloud CPU, which is the difference between a score worth reporting and the
+half-trained one in `../../docs/reports/fu_activity.md`.

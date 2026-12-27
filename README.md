@@ -179,6 +179,11 @@ prefix is elsewhere, pass the path explicitly rather than moving anything:
 conda env list   # read the adapt row, append /bin/design.py
 ```
 
+A third environment, `env/fu-gpu.yml`, is needed only for the Cas13a activity
+model in `tools/fu_model/`, which is the one step that uses a GPU. It is separate
+because PyTorch and the CUDA runtime are ~3 GB that no pipeline module imports.
+Create it only if you intend to run that step; see that folder's README.
+
 ```bash
 python3 workflow/06_design.py --adapt-bin /your/prefix/envs/adapt/bin/design.py
 ```
@@ -817,7 +822,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D88)
+  evidence and its citation (D01–D89)
 
 ---
 
