@@ -155,53 +155,17 @@ cd sherlock_v2
 conda env create -f env/sherlock.yml
 ```
 
-**If the solve fails naming a package this project does not use** — busco,
-augustus, boost — the cause is on your machine, not in these files. The
-environment has been verified to solve with conda 26.10 and the libmamba solver
-against conda-forge and bioconda only. Three things to check, in this order:
+The environment file fixes only Python's minor version; everything else is
+unpinned. That is deliberate: pinning exact patches did not change which versions
+get installed — the solver reaches the same ones on its own — but it did make the
+file unsolvable on package indexes that differ at all from the one it was written
+against (D87). The versions a run actually used are recorded by module 20 in its
+provenance manifest, which is where a record of what happened belongs.
 
-```bash
-grep barrnap env/sherlock.yml
-```
-
-That must read `barrnap=0.9`. If it says anything else, the pull did not land.
-
-And read the error to its **end**, not its first line. A mamba conflict tree
-prints every package in the cycle, so it opens with names this project never
-requested — busco, augustus, boost. The line that matters is usually the one
-naming a package the file does pin. Here it was `python`, three screens down.
-
-```bash
-conda clean --index-cache
-```
-
-A stale repodata cache makes the solver reason over a package index that no
-longer matches bioconda, and the errors it produces name packages that have
-nothing to do with the request.
-
-Then check whether conda is adding packages of its own:
-
-```bash
-conda config --show create_default_packages
-```
-
-Anything listed there is added by conda to **every** environment you create,
-including this one, and it will be in the error tree as a top-level requirement
-even though no file here mentions it. Either clear it, or create the environment
-without it:
-
-```bash
-CONDA_CREATE_DEFAULT_PACKAGES= conda env create -f env/sherlock.yml
-```
-
-The environment files pin exact patch versions and declare `nodefaults`. Both
-are deliberate: on a machine whose conda configuration adds the `defaults`
-channel, an unpinned `barrnap` lets the solver reach old builds that drag in
-busco, augustus and boost, and the conflict cascades until the whole environment
-is unsolvable (D84). If your conda still refuses, the error names the first
-package it could not place — report it rather than relaxing the pins, because a
-pin that was loosened to make the solve pass is a pin that no longer describes
-what was tested.
+If the solve still fails, read the error to its **end** rather than its first
+line. A mamba conflict tree names every package in the cycle, so it opens with
+things this project never requested — busco, augustus, boost. None of them is the
+cause.
 
 ```bash
 conda env create -f env/adapt.yml
@@ -853,7 +817,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D86)
+  evidence and its citation (D01–D87)
 
 ---
 

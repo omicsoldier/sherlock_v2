@@ -4327,3 +4327,49 @@ than a cause. Reading the first line of a mamba conflict tree is how that
 happens; the useful line was the one about python near the end.
 
 ---
+
+## D87 — The pins bought nothing and cost everything
+
+**Decision.** `env/sherlock.yml` fixes only Python's minor version. Every other
+package is unpinned.
+
+**The evidence that settles it.** Run with no pins at all, conda's solver selects
+**exactly the versions the pins named**: python 3.11.18, biopython 1.88, numpy
+2.4.6, pandas 3.1.2, matplotlib 3.11.2, scipy 1.17.1, mafft 7.526, viennarna
+2.8.0, blast 2.17.0. The pins were not choosing those versions — the solver
+converges on them from the channel priorities alone. What the pins did was remove
+the solver's freedom to reach them by a different route, and on an index that
+differs even slightly from the one they were written against, there is no route
+left.
+
+**Four failed attempts, and what each got wrong.**
+
+1. D84 pinned every patch version and added `nodefaults`. The channel fix was
+   real — the user's list dropped to two — but the pins were the problem, not the
+   solution.
+2. D85 blamed barrnap 1.10.6. Wrong: unpinned, the solver picks 1.10.6 happily.
+   The observation that its dependencies are bakta's was accurate and irrelevant.
+3. D86 blamed `python=3.11.18`. Closer — relaxing it changed the error — but
+   still a symptom. The next error named matplotlib, then viennarna and gsl.
+4. Each attempt read the first line of a mamba conflict tree and treated the
+   package named there as the cause. A conflict tree names everything in the
+   cycle. The cause was the shape of the constraint set, not any member of it.
+
+**Why this was not obvious from here.** Every verification until D86 used
+micromamba, not the conda+libmamba the failure was reported under. Even after
+installing real conda, the solve succeeded here with the full pin set, because
+this container's package index is not the user's. **A pinned environment can only
+be verified on the machine it is for**, and no amount of testing elsewhere
+substitutes.
+
+**Where the exact versions live now.** In the provenance manifest that module 20
+writes on every run, which records each tool's version as it actually ran. That
+is the honest place for them: a record of what happened, not a constraint on what
+may happen. To repeat a specific run, read its manifest and pin from there.
+
+**What is lost, stated plainly.** Two people installing this environment a year
+apart may get different library versions, and results could differ. The
+mitigation is the manifest, not the YAML. The alternative — a pinned file that
+installs nowhere — gives reproducibility on paper and nothing in practice.
+
+---

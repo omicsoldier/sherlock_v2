@@ -1,42 +1,35 @@
 # Entorno principal: alineamiento, estructura de RNA, BLAST, utilidades.
 #
-# Las versiones llevan su parche exacto y el canal `nodefaults` es deliberado.
-# Sin una y otra cosa el solve falla en máquinas cuya configuración de conda
-# añade el canal `defaults`, porque entonces el solver explora versiones
-# antiguas de barrnap que arrastran busco, augustus y boost, y el conflicto se
-# propaga hasta hacer irresoluble el entorno entero (D84).
+# Solo se fija la versión menor de Python. El resto va sin fijar, y no por
+# descuido: fijar los parches exactos no cambiaba lo que se instala —el solver
+# llega a las mismas versiones por sí solo— pero sí cerraba el grafo hasta
+# dejarlo irresoluble en índices que no fueran idénticos al de la máquina donde
+# se escribieron. Un entorno que no instala no reproduce nada (D87).
 #
-# Verificado en diciembre de 2026 sobre linux-64.
+# El canal nodefaults se queda: sin él, una configuración de conda que añada
+# `defaults` mete en el grafo compilaciones antiguas que no se quieren (D84).
+#
+# Las versiones con las que el pipeline está verificado quedan registradas en el
+# manifiesto de procedencia que escribe el módulo 20 en cada corrida, que es
+# donde tienen sentido: allí describen lo que de verdad se ejecutó.
 name: sherlock
 channels:
   - conda-forge
   - bioconda
   - nodefaults
 dependencies:
-  # El intérprete va por versión menor y no por parche: fijar 3.11.18 cierra
-  # el espacio de búsqueda hasta dejar al solver sin salida en índices donde
-  # libsqlite e icu no ofrecen la misma combinación de builds, y el error que
-  # produce nombra busco, augustus y boost, que no tienen nada que ver. Con
-  # 3.11 el solver elige 3.11.18 por sí mismo. Las librerías sí van fijadas al
-  # parche, porque son las que cambian resultados (D86).
   - python=3.11
-  - biopython=1.88
-  - numpy=2.4.6
-  - pandas=3.1.2
-  - matplotlib=3.11.2
-  - scipy=1.17.1
-  - pyyaml=6.0.5
-  - mafft=7.526
-  - viennarna=2.8.0
-  # barrnap 0.9 y no la serie 1.10.x: esta última arrastra aragorn, diamond,
-  # mmseqs2 y bedtools, que no son dependencias de barrnap, y en una máquina
-  # donde esa versión no esté en el índice el solver cae en builds antiguos que
-  # piden busco y rompen el entorno entero. La 0.9 necesita bedtools, hmmer y
-  # perl, que es lo que la herramienta de Seemann realmente usa. Aquí barrnap es
-  # además solo el respaldo del módulo 11, no un requisito (D84, D85).
-  - barrnap=0.9
-  - blast=2.17.0
-  - bowtie2=2.5.5
-  - seqkit=2.14.0
-  - primer3=2.6.1
+  - biopython
+  - numpy
+  - pandas
+  - matplotlib
+  - scipy
+  - pyyaml
+  - mafft
+  - viennarna
+  - barrnap
+  - blast
+  - bowtie2
+  - seqkit
+  - primer3
   - ncbi-datasets-cli
