@@ -4379,3 +4379,25 @@ were made at this; the one that worked removed constraints rather than adding
 them.
 
 ---
+
+## D88 — Threads raised to 16, and what the GPU does not buy
+
+**Decision.** `threads: 16`, and module 06 stays on CPU.
+
+**Why 16 and not 24.** The machine has 16 physical cores and 24 logical threads.
+MAFFT and BLAST, the only consumers, do their work on the physical cores; the
+remaining logical threads keep the machine usable through a three-hour cold run.
+
+**Why the GPU does not help the design step.** ADAPT pins TensorFlow 2.3.2, which
+requires CUDA 10.1. The installed toolkit is CUDA 13, so the GPU is invisible to
+it, and reaching it would mean a container carrying the old toolkit — for a step
+that is single-threaded regardless. Module 06 on CPU is correct, not
+misconfigured.
+
+**Where the GPU does change something.** The Fu et al. 2025 activity model is
+PyTorch. Training it in the cloud container reached epoch 27 of 150 in two hours
+and never converged, so every guide score from it rests on a half-trained net
+(D67). On this GPU that training is minutes, which makes it the one step where
+the hardware changes an answer rather than a wait.
+
+---

@@ -817,7 +817,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D87)
+  evidence and its citation (D01–D88)
 
 ---
 

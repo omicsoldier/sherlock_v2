@@ -9,8 +9,17 @@ paths:
   data: "data"          # descargas y resultados intermedios (no versionado)
   results: "results"    # salidas finales (no versionado)
 
-threads: 8
+# 16 y no 24: la máquina tiene 16 núcleos físicos y 24 hilos lógicos, y MAFFT
 
+# y BLAST, que son quienes consumen esto, rinden con los físicos. Los 8
+
+# restantes quedan para el sistema y para que la máquina siga usable durante
+
+# las tres horas de una corrida en frío. Bajar a 8 si se ejecuta en un
+
+# portátil más modesto; subir no compensa (D88).
+
+threads: 16
 download:
   assembly_levels: ["Complete Genome", "Chromosome"]
   require_refseq: true          # solo GCF para el conjunto global
