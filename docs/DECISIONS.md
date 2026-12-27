@@ -5022,3 +5022,48 @@ hairpin check applied. The complete run has always applied it; the partial run
 looked finished and was not.
 
 ---
+
+## D105 — What the cocktail actually recovers, and a failure count without a diagnosis
+
+**The cocktail measured at RefSeq scale for the first time** (D104 fixed the order
+that prevented it). Against 3,207 genomes:
+
+| Gene | gene present | first crRNA | with cocktail | gained |
+|---|---|---|---|---|
+| cdtA | 725 | 723 (99.72 %) | 723 | **+0** |
+| cdtB | 730 | 727 (99.59 %) | 730 (100 %) | +3 |
+| gluD | 3,205 | 3,204 (99.97 %) | — | no cocktail |
+| **tcdA** | 2,774 | **2,488 (89.69 %)** | **2,488** | **+0** |
+| tcdB | 2,779 | 2,741 (98.63 %) | 2,761 (99.35 %) | +20 |
+| tcdC | 2,778 | 2,777 (99.96 %) | 2,778 (100 %) | +1 |
+
+**The finding: the tcdA cocktail recovers nothing.** Not one genome of the 286
+that carry the gene and are not detected — and tcdA is the panel's weakest channel
+by a wide margin. The cdtA cocktail recovers nothing either.
+
+**Why, structurally.** A cocktail shares the panel's primers, so the second crRNA
+sits inside the same amplicon: at offsets of 2 to 91 nt from the first. For tcdA
+that is 63 nt inside a 92 nt amplicon. Whatever breaks the first guide in those 286
+genomes affects that window, so the second falls with it. A cocktail buys
+redundancy against a guide failing *in the tube*; it does not buy coverage against
+sequence the amplicon does not reach.
+
+**That makes the per-channel cost explicit.** Two of the five cocktail oligos —
+tcdA and cdtA — add no coverage at RefSeq scale. They may still be worth
+synthesising for experimental redundancy, but that is now a stated trade-off
+rather than an assumed benefit.
+
+**And a failure count with no diagnosis.** `fallos.tsv` recorded `acc` and `gen`:
+**which** design failed on **which** genome, and nothing else. An 89.69 % that
+cannot be explained cannot be acted on. Module 17 now records, for every failure,
+how many mismatches separate the site from what the genome carries, their
+positions, and which regions they fall in — the HEPN switch at 5-8 and the central
+seed at 9-16, where Cas13a does not forgive them (Leski et al. 2023, PMID
+37081092; Molina Vargas et al. 2024, doi:10.1093/nar/gkad1132). This is what D81
+established for the 329 design genomes and what was missing for the 3,207.
+
+**Verified** on 60 genomes: the single failure reports `cdtB · 1 mismatch ·
+position 16 · central seed`, which is the kind of line that turns a percentage
+into a decision.
+
+---

@@ -37,7 +37,7 @@ from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
-from common import busca, log, revcomp, sondas_del_panel
+from common import best_match, busca, log, revcomp, sondas_del_panel
 
 API = ("https://api.ncbi.nlm.nih.gov/datasets/v2alpha/genome/taxon/1496/"
        "dataset_report?filters.assembly_source=refseq&page_size=1000")
@@ -48,6 +48,20 @@ API = ("https://api.ncbi.nlm.nih.gov/datasets/v2alpha/genome/taxon/1496/"
 # como fallo del diseño algo que es un defecto del ensamblado.
 MIN_COMPLETITUD = 95.0
 MAX_CONTAMINACION = 5.0
+
+# Las dos regiones del spacer que Cas13a no perdona: el interruptor de la
+# nucleasa HEPN en 5-8 y la semilla central en 9-16 (Leski et al. 2023,
+# PMID 37081092; Molina Vargas et al. 2024, doi:10.1093/nar/gkad1132).
+_HEPN = range(5, 9)
+_SEMILLA = range(9, 17)
+
+
+def _region(pos: int) -> str:
+    if pos in _HEPN:
+        return "interruptor HEPN"
+    if pos in _SEMILLA:
+        return "semilla central"
+    return "fuera de las criticas"
 
 
 def catalogo(cache: Path) -> List[dict]:
@@ -256,7 +270,31 @@ def main() -> int:
                     if sitio_de[clave]:
                         acierta[clave] += 1
                     else:
-                        fallos.append({"acc": acc, "gen": clave})
+                        # No basta con anotar que fallo: un 89,69 %% sin
+                        # diagnostico no se puede actuar. Se mide cuantos
+                        # desajustes separan el sitio de lo que el genoma lleva
+                        # y donde caen, porque Cas13a tolera desajustes segun
+                        # su posicion y no segun su numero. Es lo que D81 midio
+                        # para los 329 del diseno, y faltaba para estos miles
+                        # (D105).
+                        sitio = sondas[clave].get("sitio", "")
+                        mm, donde, regiones = -1, "", ""
+                        if sitio:
+                            m1, p1 = best_match(sitio, texto)
+                            m2, p2 = best_match(sitio, revcomp(texto))
+                            hebra, mm, pos1 = ((texto, m1, p1) if m1 <= m2
+                                               else (revcomp(texto), m2, p2))[0:3]
+                            if pos1 > 0:
+                                frag = hebra[pos1 - 1:pos1 - 1 + len(sitio)]
+                                dif = [i + 1 for i, (a, b)
+                                       in enumerate(zip(sitio, frag)) if a != b]
+                                donde = ";".join(map(str, dif[:12]))
+                                regiones = ";".join(sorted(
+                                    {_region(x) for x in dif})) or "ninguna"
+                        fallos.append({"acc": acc, "gen": clave,
+                                       "desajustes": mm,
+                                       "posiciones": donde,
+                                       "regiones": regiones})
             hechos += 1
 
         pct = ", ".join(
@@ -303,7 +341,8 @@ def main() -> int:
     if fallos:
         with open(out / "fallos.tsv", "w", newline="") as fh:
             w = _csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
-                                fieldnames=["acc", "gen"])
+                                fieldnames=["acc", "gen", "desajustes",
+                                            "posiciones", "regiones"])
             w.writeheader()
             w.writerows(fallos)
         log(f"\n{len(fallos)} casos en que el gen está y el sitio cambió: "
