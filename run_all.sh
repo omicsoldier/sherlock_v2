@@ -17,6 +17,13 @@ cd "$(dirname "$0")"
 # que el 09 se ejecuta antes de calcularlos y otra vez para recogerlos. La
 # segunda pasada es de segundos: no vuelve a medir nada (D48, D49).
 #
+# El modulo 17 aparece dos veces por la misma razon que el 09. La primera pasada
+# mide los seis crRNA del panel; el modulo 21 anade luego el segundo crRNA de
+# cada canal, y el 17 sabe medir el coctel pero en la primera pasada todavia no
+# existe. Sin la segunda, la cobertura a escala RefSeq que el informe publica es
+# la del primer crRNA solo, que en tcdA es el 89,69 % frente a lo que el par
+# alcanza (D104).
+#
 # Los módulos 37 y 38 no están en esta lista a propósito. El 37 necesita BADGERS,
 # que vive en otro entorno, y el 38 descarga unos 31 GB de AllTheBacteria. Quien
 # quiera reproducir el diseño no debería tener que pagar ninguna de las dos
@@ -24,7 +31,7 @@ cd "$(dirname "$0")"
 MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
          06_design 07_oligos 08_specificity 09_report 10_discriminant
          11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes
-         17_refseq_scale 18_amplicon_insilico 19_paralogs 21_cocktail 09_report
+         17_refseq_scale 18_amplicon_insilico 19_paralogs 21_cocktail 09_report 17_refseq_scale 09_report
          20_provenance 24_strain_metadata 26_domains 22_public_report
          27_full_report 25_figures 23_package 28_publish_panel 32_clade_coverage 33_toxinotype_check 34_panel_dimers 35_crrna_interference 36_mismatch_tolerance 39_pseudogene_hits 40_transcript_accessibility)
 

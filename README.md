@@ -840,7 +840,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D103)
+  evidence and its citation (D01–D104)
 
 ---
 
@@ -1027,9 +1027,16 @@ What each step needs, if you are running them one at a time:
 | 17 refseq_scale | 07 |
 | 21 cocktail | 03, 06, 08, 09 |
 | **09 report (second pass)** | + 10, 11, 13, 17, 21 |
+| **17 refseq_scale (second pass)** | the panel *with* its cocktail |
+| **09 report (third pass)** | the coverage the pair actually reaches |
 
 Two consequences worth knowing before re-running anything:
 
+- **Module 17 also runs twice, for the same reason.** The first pass measures the
+  six panel crRNAs; module 21 then adds a second crRNA per channel, and module 17
+  knows how to measure the cocktail but on the first pass it does not yet exist.
+  Without the second pass, the RefSeq-scale coverage in the report is the first
+  guide alone — 89.69 % for *tcdA* — rather than what the pair reaches (D104).
 - **Module 10 does not read the exclusion base**; module 11 does. Change the
   exclusion species and module 11 needs re-running, module 10 does not.
 - **Module 08 caches its database.** Adding species to the config and re-running

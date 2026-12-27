@@ -4986,3 +4986,39 @@ had genuinely changed nothing. Two ways of getting the same table, one of them
 vacuous.
 
 ---
+
+## D104 — The cocktail was never measured at RefSeq scale
+
+**The defect.** `run_all.sh` ran module 17 before module 21. Module 17 knows how
+to measure a cocktail — it has `con_coctel`, and `sondas_del_panel()` returns the
+second guide under `sitios_coctel` — but on that pass the cocktail does not exist
+yet, because module 21 is what creates it. So in a complete run, **the
+RefSeq-scale coverage the report publishes has always been the first crRNA
+alone**.
+
+**What that hides, and where it matters.** On the project machine module 17
+reported `sondas a medir: 6` and gave *tcdA* **89.69 %** — 2,488 of 2,774 genomes
+that carry the gene. That is the lowest figure in the panel by a wide margin, and
+it is exactly the channel whose cocktail guide was chosen with margin 8 and an
+intact hairpin. Whether the pair recovers those 286 genomes is the question the
+second guide exists to answer, and it had never been asked at this scale.
+
+**The fix.** Module 17 runs twice, like module 09 and for the same reason: once
+before the cocktail exists, once after. The order is now 17 → 09 → 21 → 09 → 17 →
+09.
+
+**A change in the panel on this run, and the filter that caused it.** The tcdC
+channel moved from rango 2 to **rango 1**. Module 13 found that rango 2
+**destroys the direct repeat hairpin — 0 % conserved — with 9 spacer bases paired
+into the repeat**. Without that hairpin Cas13a does not recognise the crRNA at
+all, so the guide would be inert whatever its coverage. The hairpin is a hard
+filter (§3 of the design rules) and it did its job. Rango 1 keeps the hairpin at
+100 % with zero crossings, at the cost of margin 5 instead of 6 and only 43 % of
+the spacer left unpaired.
+
+**Why this had not shown up before.** Module 13 runs after module 09's first
+pass, so a step-by-step run that stops at 09 sees a panel chosen without the
+hairpin check applied. The complete run has always applied it; the partial run
+looked finished and was not.
+
+---
