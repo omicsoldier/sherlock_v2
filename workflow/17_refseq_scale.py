@@ -37,7 +37,7 @@ from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).parent))
 import common
-from common import die, log, revcomp
+from common import busca, log, revcomp, sondas_del_panel
 
 API = ("https://api.ncbi.nlm.nih.gov/datasets/v2alpha/genome/taxon/1496/"
        "dataset_report?filters.assembly_source=refseq&page_size=1000")
@@ -86,57 +86,6 @@ def de_calidad(g: dict) -> bool:
             and a == "OK")
 
 
-def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
-    """Del panel: por gen, el sitio del crRNA y un partidor, en DNA."""
-    import csv
-    f_sint = data / "09_report" / "sintesis.tsv"
-    if not f_sint.is_file():
-        die("falta data/09_report/sintesis.tsv: ejecuta antes el módulo 09")
-    sint = list(csv.DictReader(open(f_sint), delimiter="\t"))
-    cfg = common.load_config()
-    dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
-    t7 = cfg["oligos"].get("t7_promoter", "TAATACGACTCACTATAG").upper()
-
-    sondas: Dict[str, Dict[str, str]] = {}
-    for r in sint:
-        gen = r["gen"]
-        seq = r["secuencia"].upper().replace("U", "T")
-        d = sondas.setdefault(gen, {})
-        if r.get("tipo") == "crRNA":
-            # El spacer es el complemento reverso del sitio en el RNA, de modo
-            # que el sitio tal cual está en el genoma es su revcomp.
-            spacer = seq[len(dr):] if seq.startswith(dr) else seq
-            d["sitio"] = revcomp(spacer)
-        elif r.get("tipo") == "crRNA_canal2":
-            # Segundo canal: su propio amplicón y sus propios partidores, así
-            # que se mide como una sonda aparte del gen, no como cóctel. Sin
-            # esto el módulo volvería a medir un panel que no es el que se
-            # sintetiza, que es el error de D48 (D50).
-            spacer = seq[len(dr):] if seq.startswith(dr) else seq
-            sondas[f"{gen}:canal2"] = {"sitio": revcomp(spacer)}
-        elif r.get("tipo") == "partidor_fw_T7_canal2":
-            sondas.setdefault(f"{gen}:canal2", {})["partidor"] = (
-                seq.split(t7)[-1] if t7 in seq else seq)
-        elif r.get("tipo") == "partidor_rv_canal2":
-            sondas.setdefault(f"{gen}:canal2", {})["partidor_rv"] = seq
-        elif r.get("tipo") == "crrna_coctel":
-            # El segundo crRNA del cóctel, aparte. Se mide junto al primero para
-            # saber qué añade de verdad a esta escala, sin mezclarlo con él: la
-            # cobertura del panel que se sintetiza es la de los dos juntos, pero
-            # conviene ver cuánto pone cada uno (D48).
-            spacer = seq[len(dr):] if seq.startswith(dr) else seq
-            d.setdefault("sitios_coctel", []).append(revcomp(spacer))
-        elif r.get("tipo") == "partidor_fw_T7":
-            d["partidor"] = seq.split(t7)[-1] if t7 in seq else seq
-        elif r.get("tipo") == "partidor_rv":
-            # Hace falta también el reverso: un amplicón necesita los dos, y
-            # con uno solo se declaraba presente un gen que no está (D46).
-            d["partidor_rv"] = seq
-    return sondas
-
-
-def busca(texto: str, sonda: str) -> bool:
-    return sonda in texto or revcomp(sonda) in texto
 
 
 def main() -> int:

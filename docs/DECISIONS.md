@@ -4531,3 +4531,56 @@ deprecated since git-lfs 2.x. The script runs `git lfs install` and then a plain
 executed: their tool needs their environment, which is on the other machine.
 
 ---
+
+## D93 — AllTheBacteria, 23,690 genomes instead of 3,547
+
+**Decision.** Module 38 measures panel coverage against AllTheBacteria (Hunt et
+al. 2026, doi:10.1101/2024.03.08.584059). Module 17 and RefSeq stay as they are.
+
+**The numbers, measured rather than estimated.** The species-call table was
+downloaded and counted: AllTheBacteria holds 2,763,297 samples, of which **32,262
+are Clostridioides difficile** and **23,690 pass their quality filter**. RefSeq,
+which module 17 uses, holds 3,547 of the species. ENA separately reports 35,323
+assemblies and 32,572 raw WGS runs for the taxon, so the AllTheBacteria figure is
+the raw data reassembled uniformly rather than a different collection.
+
+**Why the design set does not change.** Modules 01-07 keep the 306 complete and
+chromosome-level genomes. Short-read assemblies average 272 contigs here and
+reach 1,175; feeding those into per-gene MAFFT would reintroduce exactly the
+truncated-gene artefact that produced the false 84.5 % for tcdB (D72), and
+aligning 8 kb of tcdB across tens of thousands of sequences is not a tractable
+job anyway. More genomes help validation, not design.
+
+**How the access works, and that it was tested.** Not through LexicMap: their
+prebuilt index is 5.24 TiB, and their own documentation recommends queries over
+100 bp, where this panel's probes are 28 nt. Not through the per-species
+tarballs either: the files were deliberately renamed to drop species names, and
+each holds ~4,000 mixed-species FASTA. What works is the per-sample S3 path,
+`s3://allthebacteria-assemblies/<SAMPLE>.fa.gz`, unsigned. That was verified
+end-to-end from here: the species table downloads, filters to 32,262 rows, and
+three sample genomes fetched as HTTP 200 at ~1.3 MB each, unpacking to 104-144
+contigs and 4.1-4.5 Mb, which is the right size for the organism.
+
+**Run on real data.** Twelve AllTheBacteria genomes: gluD, tcdA, tcdB and tcdC at
+100 %, cdtA at 83.33 %, cdtB at 91.67 %. The binary-toxin figures are expected to
+sit lower — the CDT locus is present in a subset of strains, so this measures its
+prevalence, not a defect in those guides. Twelve genomes is not a result; it is
+evidence the module works.
+
+**The limit it inherits, and what the module does about it.** Presence is exact
+match, so a site falling on a contig boundary counts as absent even when the
+strain carries it. That happens more with hundred-contig assemblies than with
+closed genomes, so the module reports the mean contig count of the assemblies
+where each probe was missing alongside the mean for the whole set, and flags a
+probe when the missing ones are more than half again as fragmented. A coverage
+drop that concentrates in the most broken assemblies is an artefact.
+
+**Not in run_all.sh.** It downloads about 31 GB. Reproducing the design should
+not cost that, so modules 37 and 38 are both run by hand.
+
+**Shared code, not copied.** `sondas_del_panel()` and `busca()` moved from module
+17 to `common.py`, and module 17 now imports them. Two modules measuring the same
+panel against different catalogues must read the panel the same way; copying that
+function is how the two would drift apart.
+
+---

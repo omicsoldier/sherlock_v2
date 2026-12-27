@@ -16,6 +16,11 @@ cd "$(dirname "$0")"
 # los cócteles que el 21 propone. Esa dependencia va en los dos sentidos, así
 # que el 09 se ejecuta antes de calcularlos y otra vez para recogerlos. La
 # segunda pasada es de segundos: no vuelve a medir nada (D48, D49).
+#
+# Los módulos 37 y 38 no están en esta lista a propósito. El 37 necesita BADGERS,
+# que vive en otro entorno, y el 38 descarga unos 31 GB de AllTheBacteria. Quien
+# quiera reproducir el diseño no debería tener que pagar ninguna de las dos
+# cosas; se ejecutan a mano cuando hacen falta (D93).
 MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
          06_design 07_oligos 08_specificity 09_report 10_discriminant
          11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes

@@ -179,6 +179,16 @@ prefix is elsewhere, pass the path explicitly rather than moving anything:
 conda env list   # read the adapt row, append /bin/design.py
 ```
 
+Two modules sit outside `run_all.sh` on purpose, and are run by hand:
+
+| Module | What it needs | What it gives |
+|---|---|---|
+| 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
+| 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
+
+Neither is needed to reproduce the design, which is why neither is in the
+default run.
+
 A third environment, `env/fu-gpu.yml`, is needed only for the Cas13a activity
 model in `tools/fu_model/`, which is the one step that uses a GPU. It is separate
 because PyTorch and the CUDA runtime are ~3 GB that no pipeline module imports.
@@ -822,7 +832,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D92)
+  evidence and its citation (D01–D93)
 
 ---
 
