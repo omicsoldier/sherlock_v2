@@ -279,10 +279,23 @@ def main() -> int:
         w.writerows(rows)
 
     log(f"\nOligos: {path}")
-    log(f"\n{'gen':<7}{'rango':>6}{'actividad':>11}{'cobertura 0mm':>15}{'amplicón':>10}")
-    for r in sorted(rows, key=lambda r: (r["gene"], -float(r["actividad_esperada"]))):
-        log(f"{r['gene']:<7}{r['rango']:>6}{float(r['actividad_esperada']):>11.3f}"
-            f"{r['cobertura_0mm']:>15}{r['amplicon_largo']:>10}")
+    # Ordenado por cobertura y no por actividad. El orden de esta tabla no es el
+    # de selección —eso lo deciden los módulos 08, 09 y 17—, pero poner la
+    # actividad arriba invita a leer la primera fila como la mejor, y la
+    # actividad de ADAPT no entra en el ranking a propósito (§3 de
+    # DESIGN_RULES). Con tcdB eso era un error esperando a ocurrir: su rango 2
+    # es el segundo por actividad y cubre 74 de 274 (D97).
+    log(f"\n{'gen':<7}{'rango':>6}{'cobertura 0mm':>15}{'actividad':>11}{'amplicón':>10}")
+    log("(ordenado por cobertura; la actividad de ADAPT no decide el panel)")
+    for r in sorted(rows, key=lambda r: (
+            r["gene"],
+            -(int(str(r["cobertura_0mm"]).split("/")[0])
+              / max(1, int(str(r["cobertura_0mm"]).split("/")[1])))
+            if "/" in str(r["cobertura_0mm"]) else 0.0,
+            -float(r["actividad_esperada"]))):
+        log(f"{r['gene']:<7}{r['rango']:>6}{str(r['cobertura_0mm']):>15}"
+            f"{float(r['actividad_esperada']):>11.3f}"
+            f"{r['amplicon_largo']:>10}")
 
     if fatal:
         log("\nCOMPROBACIONES FALLIDAS:")

@@ -4710,3 +4710,33 @@ accessibility does not degrade in the transcript that the assay actually forms" 
 a sentence that can be written because the number exists.
 
 ---
+
+## D97 — The output that invited the wrong reading
+
+**What happened.** Reading module 07 output on the project machine, the second
+row for tcdB was rango 2 — second by predicted activity, and covering **74 of
+274** design genomes. That looks like the pipeline about to pick a guide covering
+27 % of the set.
+
+**It was not.** §3 of the design rules puts coverage first and states that ADAPT's
+predicted activity is deliberately **not** an input to the ranking; modules 08, 09
+and 17 decide the panel, and the panel in fact carries tcdB rango 7, at 271/274.
+The pipeline was doing exactly what it says it does.
+
+**But the table was sorted by activity**, with activity in the second column, so
+the first row read as the best candidate. It is not a ranking, it is a listing,
+and nothing said so. The failure mode is not hypothetical: the author of this
+pipeline read its own output and briefly believed a guide covering 27 % was about
+to be selected.
+
+**The fix.** Sort by coverage, put coverage before activity, and print one line
+saying the order is not the selection. Three changes, no logic touched, and the
+output now agrees with the rules the project already wrote down.
+
+**The general point.** Everything about the ranking was correctly decided,
+correctly implemented and correctly documented. The defect was entirely in how the
+numbers were presented, and it was enough to mislead someone who knew the rules.
+An output that invites the wrong conclusion is a defect even when every number in
+it is right.
+
+---
