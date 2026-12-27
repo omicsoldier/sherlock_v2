@@ -4372,4 +4372,10 @@ apart may get different library versions, and results could differ. The
 mitigation is the manifest, not the YAML. The alternative — a pinned file that
 installs nowhere — gives reproducibility on paper and nothing in practice.
 
+**Verified on the machine that was failing.** Both environments now build there:
+`sherlock` solves and installs, and `adapt` installs with its pip dependencies,
+including the protobuf 3.19.6 downgrade TensorFlow 2.3.2 needs. Five attempts
+were made at this; the one that worked removed constraints rather than adding
+them.
+
 ---
