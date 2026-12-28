@@ -5562,3 +5562,37 @@ that reports a fake hit is worse than one that reports nothing, because it gets
 believed.
 
 ---
+
+## D119 — A manifest for archiving that omitted the tool that does the designing
+
+**What module 20 printed on the project machine:**
+
+```
+adapt           no instalado  (entorno aparte)
+```
+
+**ADAPT is what chooses the guides.** A provenance manifest whose closing line is
+*"para archivar el diseño: este fichero, la lista de accesiones y el commit que
+nombra"* and which does not record ADAPT's version does not do what it says.
+
+**The cause was a hardcoded path from this container.** It looked for the
+interpreter at `/opt/mm/envs/adapt/bin/python` only — my environment. On the
+project machine ADAPT lives under `~/miniconda3`, which is where module 06 already
+knows to look for `design.py`. The detection logic existed one module away and
+this one did not use it.
+
+**Fixed two ways.** It now checks the four usual prefixes and falls back to the
+`design.py` on `PATH`; and when the environment genuinely is not present, it reads
+the pinned version from `env/adapt.yml` and says so: `1.6.0 (segun env/adapt.yml,
+no comprobado)`. Asking the package is better evidence than reading the file that
+pins it, but reading that file is much better than recording nothing.
+
+**Verified both branches**: with the environment present it reports `v1.6.0`; the
+fallback path yields `1.6.0 (segun env/adapt.yml, no comprobado)`.
+
+**Noted but not changed.** The manifest also reports `código: f6b693837c7f (con
+cambios sin confirmar)`. That is correct and it is the right thing to print, but a
+manifest naming a commit plus uncommitted changes does not identify a
+reproducible state. Whatever is archived should be archived from a clean tree.
+
+---

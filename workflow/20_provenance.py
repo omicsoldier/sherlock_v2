@@ -22,6 +22,7 @@ import hashlib
 import json
 import platform
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -118,8 +119,27 @@ def main() -> int:
         log(f"  {mod:<16}{herr[mod]}")
     # ADAPT vive en un entorno aparte, con su propio intérprete, porque sus
     # dependencias no conviven con las del resto (D06).
-    adapt_py = Path("/opt/mm/envs/adapt/bin/python")
-    if adapt_py.exists():
+    # Se busca donde el módulo 06 busca su design.py, no en una sola ruta: con
+    # `/opt/mm/envs/adapt` fijo, el manifiesto decía "no instalado" en cualquier
+    # máquina cuyo conda no viva ahí — es decir, en casi todas. ADAPT es la
+    # herramienta que elige las guías, así que un manifiesto que dice servir para
+    # archivar el diseño sin su versión no sirve para eso (D119).
+    adapt_py = None
+    for cand in (Path("/opt/mm/envs/adapt/bin/python"),
+                 Path.home() / "miniconda3/envs/adapt/bin/python",
+                 Path.home() / "anaconda3/envs/adapt/bin/python",
+                 Path.home() / "micromamba/envs/adapt/bin/python"):
+        if cand.exists():
+            adapt_py = cand
+            break
+    if adapt_py is None:
+        d = shutil.which("design.py")
+        if d:
+            c = Path(d).with_name("python")
+            adapt_py = c if c.exists() else None
+
+    herr["adapt"] = ""
+    if adapt_py is not None:
         try:
             r = subprocess.run(
                 [str(adapt_py), "-c",
@@ -128,8 +148,18 @@ def main() -> int:
             herr["adapt"] = r.stdout.strip() or "?"
         except Exception:
             herr["adapt"] = "?"
-    else:
-        herr["adapt"] = "no instalado"
+    if not herr["adapt"] or herr["adapt"] == "?":
+        # Sin el entorno a mano, la versión está declarada en su fichero: vale
+        # menos que preguntarle al paquete, pero más que no anotar nada.
+        yml = Path(__file__).resolve().parent.parent / "env" / "adapt.yml"
+        fijada = ""
+        if yml.is_file():
+            for ln in yml.read_text().splitlines():
+                if "adapt-diagnostics==" in ln:
+                    fijada = ln.split("==")[1].strip().strip('"\'')
+                    break
+        herr["adapt"] = (f"{fijada} (segun env/adapt.yml, no comprobado)"
+                         if fijada else "no instalado")
     log(f"  {'adapt':<16}{herr['adapt']}  (entorno aparte)")
 
     man["herramientas"] = herr
