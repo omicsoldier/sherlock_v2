@@ -5205,3 +5205,39 @@ templates in module 12 were built from the previous selection. Two channels move
 so both need regenerating before anything is ordered.
 
 ---
+
+## D110 — The panel regenerated, and what the new selection changed downstream
+
+**The panel after the ranking was finally applied with its first criterion:**
+
+| Gene | rank | design set | margin | RefSeq scale | cocktail |
+|---|---|---|---|---|---|
+| cdtA | **r1** | 110/111 | 8 | **100.00 %** | rescues the 1 |
+| cdtB | r2 | 112/112 | 8 | 99.59 % | +3 |
+| gluD | r2 | 329/329 | 4 | 99.97 % | none possible |
+| **tcdA** | **r3** | 242/242 | 8 | **99.93 %** | — |
+| tcdB | r7 | 271/274 | 5 | 98.63 % | reaches all 3 |
+| tcdC | r1 | 269/269 | 5 | 99.96 % | — |
+
+**The cdtA cocktail stopped being free.** Its primary guide now covers 110 of 111
+design genomes rather than 111 — the ranking traded one genome in the design set
+for 0.28 points at RefSeq scale, correctly, since scale is the first criterion —
+and the second crRNA recovers exactly that genome, taking the pair to 111/111.
+D105 had recorded the cdtA cocktail as adding nothing; with this selection it adds
+the one thing its channel is missing.
+
+**The tcdA amplicon moved to a different part of the gene entirely**, from
+5888-5980 to 1327-1420, and its cocktail was re-chosen there with margin 9 and an
+intact hairpin.
+
+**All nine synthetic templates and the published panel were regenerated**, and the
+orthogonality check still passes: no primer pair amplifies another template.
+
+**What is measured and what is not.** The RefSeq-scale figures above come from the
+`--candidatos` run, which measured the 46 designs **before** the panel changed.
+They are correct for each guide on its own. What has not been measured is the new
+panel *with its new cocktails* — that is module 17's second pass, and until it
+runs, the pair coverage for cdtA and tcdA at RefSeq scale is unknown rather than
+assumed.
+
+---
