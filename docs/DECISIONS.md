@@ -5158,3 +5158,50 @@ gigabytes for a measurement that runs rarely. The honest fix was to stop calling
 it cached, and to make the waiting legible.
 
 ---
+
+## D109 — The ranking applied, and the weakest channel gained ten points
+
+**The panel changed.** With module 17 finally measuring all 46 candidates at
+RefSeq scale, module 09 ranked them by its declared first criterion for the first
+time (D107):
+
+| Gene | before | after | gain |
+|---|---|---|---|
+| cdtA | r2, 99.72 % | **r1, 100.00 %** | +0.28 |
+| cdtB | r2, 99.59 % | r2 | — |
+| gluD | r2, 99.97 % | r2 | — |
+| **tcdA** | **r4, 89.69 %** | **r3, 99.93 %** | **+10.24** |
+| tcdB | r7, 98.63 % | r7 | — |
+| tcdC | r1, 99.96 % | r1 | — |
+
+**The *tcdA* channel goes from 89.69 % to 99.93 %.** That is 284 of the 3,207
+RefSeq genomes recovered, and it costs a different oligo — not a redesign, not an
+extra channel, not a cocktail. D105 had established those 286 failures were real
+losses beyond Cas13a's tolerance and beyond what the cocktail rescues; they were
+never unavoidable, only unmeasured.
+
+**Two choices in that table are worth reading, because both show filters working
+in order.**
+
+*Why tcdA:r3 and not r1, which measures 99.96 %.* Coverage enters the ranking as a
+half-point band: `round(pct * 2)`. Both land on 200, so they tie on the first
+criterion and the second decides — specificity margin. The difference between
+them is one genome in 2,774, which is not a distinguishable quantity, and the
+banding exists so it is not treated as one.
+
+*Why tcdB stays at r7, 98.63 %, when r9 measures 99.89 % and bands higher.*
+Because module 13 found r9 deforms the direct repeat hairpin to 44 % with seven
+spacer bases paired into the repeat. The hairpin is what the enzyme reads to load
+the guide, so a guide that destroys it is inert whatever it covers. Criterion
+three overrode criterion one, exactly as §3 says it should.
+
+**What this says about the cocktail, in hindsight.** The *tcdA* cocktail was
+chosen to rescue the 286 genomes its primary guide missed, and recovered none
+(D105). The reason is now plain: the gap was not sequence variation the second
+guide could reach from inside the same amplicon — it was the wrong amplicon.
+
+**What is now stale.** The published panel in `docs/panel/` and the synthetic
+templates in module 12 were built from the previous selection. Two channels moved,
+so both need regenerating before anything is ordered.
+
+---
