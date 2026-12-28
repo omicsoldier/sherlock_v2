@@ -5823,3 +5823,38 @@ column stays as information, but it did not reduce the 36 by one, and I reported
 as a fix before the project machine had run it.
 
 ---
+
+## D128 — One crRNA dimerises with everything, and the module listed pairs instead
+
+With the DNA table in place (D127) module 34 dropped from 36 critical pairs to
+four, and `tcdC_rv1 + tcdC_rv1` at -17.90 kcal/mol matches what module 18 found
+independently with primer3 at -13.32. Two programs, two parameter sets, the same
+oligo in front.
+
+Module 35 then showed 19 crRNA pairs at 1 % dimer or more, and the eight worst all
+contained `tcdC_crRNA_b`, between 24.8 % and 27.4 %, paired with every other crRNA
+in the panel. **That is one oligo, not nineteen pairings**, and a list of pairs is
+the wrong shape for it: replacing one oligo removes most of the list at once.
+
+**Checked first whether it was the shared repeat.** All eleven crRNA carry the same
+36-nt direct repeat, so the obvious suspicion is that the repeat does the pairing
+and the spacer is innocent. Measured on the panel's own sequences:
+
+| | dG |
+|---|---|
+| full crRNA | -22.90 |
+| spacers alone | -9.00 |
+| repeat against repeat | -16.00 |
+
+The repeat contributes most of the energy, but **on its own it does not dimerise**
+at 45 nM — the module measures 0.000 % for it. The spacer's -9.00 is what pushes
+the equilibrium over the threshold. So the finding is real and depends on which
+spacer was chosen: a different one would avoid it. My first guess, that this was a
+repeat artefact like the T7 in the primers, was wrong, and the measurement is what
+settled it.
+
+**Fixed.** Module 35 now counts how often each oligo appears among the high pairs
+and names the repeat offenders, with a direct recommendation when one accounts for
+half the list or more.
+
+---

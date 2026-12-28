@@ -161,6 +161,30 @@ def main() -> int:
         log(f"   el peor: {peor['oligo_a']} + {peor['oligo_b']}, "
             f"{peor['dimero_pct']} % dímero")
         log(f"   pares con 1 % o más de dímero: {len(altos)}")
+
+        # Cuando un oligo sale en casi todos los pares malos, el problema es él y
+        # no la combinación: cambiarlo arregla la lista entera, mientras que leer
+        # los pares de uno en uno no lleva a ninguna parte. En la máquina del
+        # proyecto tcdC_crRNA_b encabezaba los ocho peores, con todos los demás
+        # crRNA, entre el 24,8 y el 27,4 % (D128).
+        if altos:
+            from collections import Counter
+            cuenta = Counter()
+            for f in altos:
+                cuenta[f["oligo_a"]] += 1
+                cuenta[f["oligo_b"]] += 1
+            reincidentes = [(o, n) for o, n in cuenta.most_common()
+                            if n >= max(3, len(altos) // 3)]
+            if reincidentes:
+                log("")
+                log("   oligos que aparecen en varios de esos pares:")
+                for o, n in reincidentes:
+                    log(f"     {o:<20} en {n} de {len(altos)}")
+                peor_o = reincidentes[0]
+                if peor_o[1] >= len(altos) // 2:
+                    log(f"   -> {peor_o[0]} dimeriza con casi todo lo demás, así "
+                        "que es ese oligo y no los pares: sustituirlo quita la")
+                    log("      mayor parte de la lista de una vez")
         if not altos:
             log("   -> a la concentración del ensayo nada dimeriza de forma "
                 "apreciable")
