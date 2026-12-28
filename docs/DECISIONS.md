@@ -895,8 +895,10 @@ gene, and named the genera to check: *Romboutsia*, *Paraclostridium*,
 *Terrisporobacter*, *Intestinibacter*. Checked against the 27,657 type-strain
 sequences from NCBI (module 15), **the crRNA is not exclusive to
 *C. difficile***: two further species carry the site and both primers, and one of
-them is *Romboutsia hominis*, exactly the genus this decision pointed at. The
-detail is in D33.
+them is a human gut inhabitant from *C. difficile*'s own family — *Romboutsia
+hominis* when first measured, *Intestinibacter bartlettii* on re-measurement
+(D115) — exactly the kind of organism this decision pointed at. The detail is in
+D33.
 
 **What stands and what does not.** The first role — reaction control — is
 confirmed and solid: the forward primer is exact in 8,567 species from 1,491
@@ -1408,25 +1410,35 @@ and both primers, which are the only ones that could give full signal.
 
 | Element | Species with partial alignment | With exact match |
 |---|---|---|
-| crRNA site (28 nt) | 3,447 | **5** |
-| Forward primer | 20,720 | **8,567** |
-| Reverse primer | 2,253 | **7** |
+| crRNA site (28 nt) | 2,899 | **22** |
+| Forward primer | 2,345 | **6** |
+| Reverse primer | 16,507 | **544** |
 
 **The result that matters: three species carry all three elements.**
 
 > *Clostridioides difficile*, ***Asaccharospora irregularis*** and
-> ***Romboutsia hominis***.
+> ***Intestinibacter bartlettii***.
 
-Allowing one mismatch in any of the three adds *Intestinibacter bartlettii*,
-*Peptacetobacter hiranonis* and *Peptacetobacter hominis*: **six in total**. All
-are Peptostreptococcaceae, *C. difficile*'s own family, which was to be expected
-and confirms the result is not an artefact.
+Allowing one mismatch in any of the three brings the total to **five**, adding
+*Terrisporobacter glycolicus* and *Terrisporobacter mayombei*. All are
+Peptostreptococcaceae, *C. difficile*'s own family, which was to be expected and
+confirms the result is not an artefact.
 
-**Why this matters clinically.** *Romboutsia hominis* is not just any
-environmental bacterium: it is *"the first human gut-derived representative of
-the genus Romboutsia, isolated from ileostoma effluent"* (Gerritsen et al. 2018,
-doi:10.1099/ijsem.0.003012). It lives in the human gut, which is precisely the
-sample where *C. difficile* is sought. A crRNA that does not distinguish it
+**These figures were re-measured on 2026-12-28 and the third species changed**,
+from *Romboutsia hominis* to *Intestinibacter bartlettii*. The earlier numbers
+came from an older 16S control; this run used the one module 11 currently selects
+(position 609, 3,513 of 3,521 copies). The conclusion is unchanged, because the
+argument never depended on which species it was: *I. bartlettii* is as much a
+human gut inhabitant as *R. hominis*, isolated from human faeces and named for
+it. What changed is a name, not a finding (D115).
+
+**Why this matters clinically.** Neither species is an environmental passer-by.
+*Intestinibacter bartlettii*, the current third, was described from human faeces
+— the genus name says where it lives — and *Romboutsia hominis*, the previous
+one, is *"the first human gut-derived representative of the genus Romboutsia,
+isolated from ileostoma effluent"* (Gerritsen et al. 2018,
+doi:10.1099/ijsem.0.003012). Either way the organism lives in precisely the
+sample where *C. difficile* is sought, and a crRNA that does not distinguish it
 cannot be presented as species confirmation.
 
 **Consequence for the design.** None for the control itself: it remains valid and
@@ -5385,5 +5397,39 @@ three files without closing them, so every `run_all.sh` run printed three
 `ResourceWarning` blocks between the dots. The script version never did, because
 it exits before the garbage collector notices. Fixed with `with`; the suite passes
 under `-W error::ResourceWarning`.
+
+---
+
+## D115 — The 16S control re-measured, and a name that changed
+
+**Module 15 was re-run on the current 16S control** and returned different
+numbers from those recorded in D33. The earlier figures came from a catalogue
+built on 2026-12-23, against a different control site; this run used the one
+module 11 currently selects — position 609, present in 3,513 of 3,521 copies.
+
+| Element | hits (partial) | exact species | old exact |
+|---|---|---|---|
+| crRNA site | 2,899 | **22** | 5 |
+| Forward primer | 2,345 | **6** | 8,567 |
+| Reverse primer | 16,507 | **544** | 7 |
+
+**The third species changed**, from *Romboutsia hominis* to *Intestinibacter
+bartlettii*. Both carry the site and both primers alongside *C. difficile*.
+
+**The conclusion does not change, and it never depended on the name.** D23
+withdrew the 16S control's species-confirmation claim because *some* human gut
+inhabitant from *C. difficile*'s own family matches all three elements. *I.
+bartlettii* was described from human faeces — the genus name says where it lives —
+so the argument holds identically. What moved is a species name in two decision
+entries, now corrected, along with the figures.
+
+**One number is worth noting.** Species one mismatch from the crRNA site went from
+17 to **303**. For a control that no longer claims species identity that changes
+nothing, but it is a large enough shift to record rather than leave implicit.
+
+**Why the stale numbers survived this long.** They were measured once, written
+down correctly, and never re-measured, because module 15 only runs inside
+`run_all.sh` — the same reason D113's broken test went unnoticed. Running the
+pipeline a module at a time is what surfaced both.
 
 ---
