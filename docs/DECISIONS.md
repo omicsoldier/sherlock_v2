@@ -5858,3 +5858,29 @@ and names the repeat offenders, with a direct recommendation when one accounts f
 half the list or more.
 
 ---
+
+## D129 — Naming one offender when there were two
+
+The D128 message read `tcdA_crRNA_b dimeriza con casi todo lo demás`, picking
+whichever name the counter returned first. But **two oligos tie at 10 of 19**:
+`tcdA_crRNA_b` and `tcdC_crRNA_b`. Recommending one of them would have meant
+reordering a single oligo and finding the problem still there.
+
+**Fixed, and made quantitative.** The module now names every oligo at the top
+count and says how many pairs go away if they are replaced:
+
+```
+-> tcdA_crRNA_b y tcdC_crRNA_b dimerizan con casi todo lo demás
+   quitando los dos se van 19 de los 19 pares
+```
+
+**All nineteen involve one of those two.** Replacing both leaves the crRNA set
+clean at assay concentration. That is the whole finding, and it is about two
+cocktail crRNA — not the six primary channels, which are unaffected.
+
+**What this means for ordering.** The six primary channels can be synthesised as
+they stand. The cocktails can wait for a second batch, once the bench says whether
+they are needed at all, and two of them should be redesigned before that batch
+regardless.
+
+---

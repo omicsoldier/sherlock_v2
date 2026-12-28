@@ -180,11 +180,23 @@ def main() -> int:
                 log("   oligos que aparecen en varios de esos pares:")
                 for o, n in reincidentes:
                     log(f"     {o:<20} en {n} de {len(altos)}")
-                peor_o = reincidentes[0]
-                if peor_o[1] >= len(altos) // 2:
-                    log(f"   -> {peor_o[0]} dimeriza con casi todo lo demás, así "
-                        "que es ese oligo y no los pares: sustituirlo quita la")
-                    log("      mayor parte de la lista de una vez")
+                # Cuántos pares desaparecen al quitar cada uno, que es la
+                # pregunta que se hace quien va a encargar los oligos. Y si dos
+                # empatan, se nombran los dos: la versión anterior señalaba al
+                # primero que devolvía el contador, así que con tcdA_crRNA_b y
+                # tcdC_crRNA_b a 10 de 19 cada uno recomendaba cambiar uno solo,
+                # y cambiar uno solo no arregla la lista (D129).
+                tope = reincidentes[0][1]
+                cabeza = [o for o, n in reincidentes if n == tope]
+                if tope >= len(altos) // 2:
+                    quien = " y ".join(cabeza)
+                    verbo = "dimerizan" if len(cabeza) > 1 else "dimeriza"
+                    log(f"   -> {quien} {verbo} con casi todo lo demás: el "
+                        "problema son esos oligos y no los pares")
+                    juntos = {f"{f['oligo_a']}|{f['oligo_b']}" for f in altos
+                              if f["oligo_a"] in cabeza or f["oligo_b"] in cabeza}
+                    log(f"      quitando {'los dos' if len(cabeza) > 1 else 'ese'}"
+                        f" se van {len(juntos)} de los {len(altos)} pares")
         if not altos:
             log("   -> a la concentración del ensayo nada dimeriza de forma "
                 "apreciable")
