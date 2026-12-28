@@ -5241,3 +5241,41 @@ runs, the pair coverage for cdtA and tcdA at RefSeq scale is unknown rather than
 assumed.
 
 ---
+
+## D111 — The panel measured with its cocktails: 331 failures became 45
+
+**The closing figures**, module 17 second pass, 3,207 RefSeq genomes the design
+never saw:
+
+| Gene | first crRNA | with cocktail |
+|---|---|---|
+| cdtA | 100.00 % | 100.00 % |
+| cdtB | 99.59 % | **100.00 %** |
+| gluD | 99.97 % | no cocktail possible |
+| tcdA | 99.93 % | **99.96 %** |
+| tcdB | 98.63 % | **99.35 %** |
+| tcdC | 99.96 % | 99.96 % |
+
+**Failures went from 331 to 45.** That single number is what applying the
+ranking's declared first criterion was worth (D107, D109).
+
+**What the 45 are.** Thirty-eight belong to tcdB, at a median of one mismatch, and
+up to 34 of those fall outside the HEPN switch and the central seed — Cas13a
+tolerates mismatches by position, not by count, so those are likely detected
+anyway. The other seven (cdtB 3, tcdA 2, gluD 1, tcdC 1) carry mismatches in the
+regions that do not forgive them. **Roughly eleven genomes out of 3,207 are
+genuinely beyond this panel**, and that figure is measured rather than estimated.
+
+**The cocktail now earns its oligos in three channels**: cdtB to 100 %, tcdB from
+98.63 to 99.35, cdtA rescuing the one genome its primary guide concedes. In tcdA
+and tcdC it adds 0.03 and nothing respectively — redundancy in the tube, not
+coverage, and now stated as such.
+
+**Still carrying the old panel.** Every analysis module downstream of module 09 —
+panel dimers (34), crRNA interference (35), mismatch tolerance (36), pseudogene
+hits (39), transcript accessibility (40), spurious amplicons (18), clade coverage
+(32), toxinotypes (33) — last ran against the previous selection. Two channels
+moved and one amplicon moved to a different part of its gene, so none of their
+numbers describe what would now be synthesised.
+
+---
