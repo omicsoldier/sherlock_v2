@@ -5756,3 +5756,33 @@ agrees with them. Those four are not a defect to patch; they are the known limit
 a panel built on conserved sites, and they belong in whatever the assay claims.
 
 ---
+
+## D126 — Thirty-six critical dimers, eleven of them the T7 promoter
+
+Module 34 reported 36 critical pairs on the project machine, led by
+`gluD_fw1 + gluD_fw1` at -27.60 kcal/mol. The six forward primers share their
+first 28 nucleotides — `AATTCTAATACGACTCACTATAGGGTCCA`, the T7 promoter the
+protocol requires — so **any pair of them hybridises by construction, not by
+design**. Eleven of the 36 are fw+fw pairs; 3 are rv+rv, which carry no promoter
+and are real; 22 are mixed.
+
+**Why this mattered.** A list of 36 criticals with no way to tell which are
+inevitable is a list nobody can act on. The eleven cannot be fixed by choosing
+different primers: every forward primer in an RT-RPA assay carries T7. They are a
+property of the format, and the only decisions available are to accept them or to
+change the format — for instance by moving T7 to the reverse primer, or by
+splitting the reaction.
+
+**Fixed.** A new column, `apareamiento_en_el_T7`, marks pairs whose duplex falls
+entirely inside the promoter on both sides; those stop counting as findings. The
+test is strict: if the pairing extends past the promoter it is not marked, so a
+primer that dimerises through its own sequence as well is still reported.
+
+**What I cannot tell you from here.** This container's `sintesis.tsv` still holds
+the wrong panel, from when module 09 ran against the `cobertura.tsv` I had
+corrupted (D120). Its oligos are not the project's, and neither are its energies —
+`tcdC_rv1` reads -17.90 here against -24.60 there. The filter drops 36 criticals to
+2 in this copy, but that number belongs to the wrong panel and should not be
+quoted. The real count has to come from a run on the project machine.
+
+---

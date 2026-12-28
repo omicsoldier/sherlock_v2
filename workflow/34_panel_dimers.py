@@ -70,6 +70,23 @@ def toca_3p(coord: str, largo: int) -> bool:
     return fin > largo - NT_3P
 
 
+def _en_el_t7(oligo: dict, region: str, t7: str) -> bool:
+    """True si la región apareada de este oligo queda dentro del promotor T7.
+
+    Solo se aplica a los partidores forward, que son los que lo llevan. La región
+    viene como "inicio-fin" en base 1 sobre la secuencia del oligo.
+    """
+    if not t7 or oligo.get("clase") != "fw":
+        return False
+    if not oligo["seq"].upper().startswith(t7):
+        return False
+    try:
+        ini, fin = (int(v) for v in str(region).split("-")[:2])
+    except (ValueError, TypeError):
+        return False
+    return fin <= len(t7)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--umbral", type=float, default=-9.0,
@@ -105,6 +122,8 @@ def main() -> int:
         log("  reportero, que va en todos: los pares entre canales distintos se")
         log("  marcan pero no cuentan como hallazgo (D112).")
 
+    t7 = str(cfg["oligos"].get("t7_promoter", "")).upper()
+
     def coexisten(a: dict, b: dict) -> bool:
         """Si los dos oligos llegan a encontrarse en algún tubo."""
         if formato != "singleplex":
@@ -123,6 +142,14 @@ def main() -> int:
         t3 = ((x["clase"] in ("fw", "rv") and toca_3p(ca, len(x["seq"])))
               or (y["clase"] in ("fw", "rv") and toca_3p(cb, len(y["seq"]))))
         juntos = coexisten(x, y)
+        # ¿El apareamiento cae en el promotor T7 que todos los forward llevan?
+        # Los seis fw comparten sus primeros 28 nt, así que cualquier pareja de
+        # ellos hibrida por construcción y no por su diseño. Sin distinguirlo, la
+        # lista de críticos salía con 36 entradas de las que 11 eran ese artefacto
+        # y nada decía cuáles. El T7 es obligatorio en RT-RPA, de modo que esos
+        # pares no se arreglan cambiando un partidor: o se acepta el formato o se
+        # cambia el formato (D126).
+        en_t7 = _en_el_t7(x, ca, t7) and _en_el_t7(y, cb, t7)
         filas.append({
             "oligo_a": x["nombre"], "oligo_b": y["nombre"],
             "mismo_canal": "si" if x["gen"] == y["gen"] else "no",
@@ -130,6 +157,7 @@ def main() -> int:
             "dg_kcal_mol": f"{dg:.2f}",
             "energia_fiable": "no (híbrido RNA-DNA)" if hibrido else "si",
             "toca_extremo_3p": "si" if t3 else "no",
+            "apareamiento_en_el_T7": "si" if en_t7 else "no",
             "region_a": ca, "region_b": cb,
         })
 
