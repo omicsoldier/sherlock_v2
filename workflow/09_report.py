@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Dict, List
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import repo_root, die, load_config, log, read_fasta, stage_dir
+from common import escribir_si_cambia, repo_root, die, load_config, log, read_fasta, stage_dir
 
 
 def cargar(data: Path) -> List[dict]:
@@ -600,7 +600,7 @@ def main() -> int:
             publico.append(linea)
     docs = repo_root() / "docs" / "reports"
     docs.mkdir(parents=True, exist_ok=True)
-    (docs / "design_report.md").write_text("\n".join(publico))
+    escribir_si_cambia(docs / "design_report.md", "\n".join(publico))
     log(f"Informe publicable: {docs / 'design_report.md'}")
 
     # --- HTML, el mismo contenido, para compartir ---

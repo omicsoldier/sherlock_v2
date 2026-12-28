@@ -418,3 +418,18 @@ def sondas_del_panel(data: Path) -> Dict[str, Dict[str, str]]:
 
 def busca(texto: str, sonda: str) -> bool:
     return sonda in texto or revcomp(sonda) in texto
+
+def escribir_si_cambia(ruta: Path, texto: str) -> bool:
+    """Escribe `texto` en `ruta` solo si difiere de lo que ya hay.
+
+    Los informes de docs/ están versionados y tres módulos los regeneran, así que
+    cada corrida los marcaba como modificados aunque el contenido fuera idéntico.
+    Con dos máquinas eso hace fallar `git pull` en cada vuelta, por un cambio que
+    no es un cambio. Devuelve True si tocó el fichero (D123).
+    """
+    ruta = Path(ruta)
+    if ruta.is_file() and ruta.read_text() == texto:
+        return False
+    ruta.write_text(texto)
+    return True
+

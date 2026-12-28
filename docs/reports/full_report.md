@@ -25,7 +25,7 @@ Conservation is measured per gene over that set, and the panel is then validated
 | Channel | Role | Design coverage | At RefSeq scale | Margin | Domain |
 |---|---|---|---|---|---|
 | *cdtA* | binary toxin, enzymatic component | 110/111 | 100.0 % | 8 | not in an annotated domain |
-| *cdtB* | binary toxin, binding component | 112/112 | 94.12 % | 8 | not in an annotated domain |
+| *cdtB* | binary toxin, binding component | 112/112 | 94.12 % | 6 | not in an annotated domain |
 | *gluD* | species marker, the GDH antigen of clinical screening | 329/329 | 100.0 % | 4 | not in an annotated domain |
 | *tcdA* | toxin A, enterotoxin | 242/242 | 100.0 % | 8 | Glucosyltransferase |
 | *tcdB* | toxin B, cytotoxin | 271/274 | 100.0 % | 3 | Receptor-binding (CROPS) |

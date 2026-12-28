@@ -5665,3 +5665,34 @@ criterion that decides. Module 30 does not measure coverage, so I had compared o
 half the information.
 
 ---
+
+## D123 — Generated reports under version control broke `git pull` every round
+
+Running `git pull` on the project machine failed:
+
+```
+error: Los cambios locales de los siguientes archivos serán sobrescritos al fusionar:
+	docs/reports/design_report.md
+	docs/reports/full_report.md
+	docs/reports/validation_report.md
+```
+
+Those three files are generated — by modules 09, 22 and 27 — **and versioned**, so
+each machine's run marks them modified and the next pull refuses. With work moving
+between two machines this happens on every round, for a change that is often not a
+change at all.
+
+**Fixed where it can be.** `escribir_si_cambia` in `common.py` compares the new
+text with what is on disk and writes only on difference. Verified: a second
+consecutive run of module 27 leaves the file's mtime untouched. The reports stay
+versioned on purpose — they are meant to be read on GitHub without running the
+pipeline (D40) — but regenerating them no longer dirties the tree for nothing.
+
+**Not fixed, and worth a decision.** `docs/figures/` holds eighteen versioned PNG
+and PDF files. Matplotlib embeds a creation timestamp, so every run of module 25
+rewrites all eighteen with different bytes even when the plots are identical.
+Content comparison cannot help there. Either those binaries leave version control,
+or every figure run keeps producing a dirty tree. That is a call about what the
+repository is for, not a defect to patch quietly.
+
+---

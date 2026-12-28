@@ -24,7 +24,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
+from common import escribir_si_cambia, leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
 
 
 def main() -> int:
@@ -303,7 +303,7 @@ def main() -> int:
 
     out = repo_root() / "docs" / "reports" / "full_report.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(L) + "\n")
+    escribir_si_cambia(out, "\n".join(L) + "\n")
     log(f"escrito en {out}  ({len(L)} líneas)")
     return 0
 
