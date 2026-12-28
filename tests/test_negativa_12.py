@@ -42,12 +42,18 @@ class VerificadorDeMoldes(unittest.TestCase):
         if not (f_c.is_file() and f_o.is_file() and f_s.is_file()):
             self.skipTest("sin datos de los módulos 07, 09 y 12")
         self.m12 = _m12()
-        self.mol = next(
-            x for x in csv.DictReader(open(f_c), delimiter="\t")
-            if x["nombre"] == "POS_tcdB")["secuencia"].upper()
-        ol = list(csv.DictReader(open(f_o), delimiter="\t"))
-        sin = [x for x in csv.DictReader(open(f_s), delimiter="\t")
-               if x["gen"] == "tcdB" and x["tipo"] == "crRNA"]
+        # Con `with`, no con open() suelto: unittest recolecta los objetos
+        # durante la corrida y Python avisa de cada fichero sin cerrar, lo que
+        # llenaba la salida de run_all.sh de ResourceWarning (D114).
+        with open(f_c) as fh:
+            self.mol = next(
+                x for x in csv.DictReader(fh, delimiter="\t")
+                if x["nombre"] == "POS_tcdB")["secuencia"].upper()
+        with open(f_o) as fh:
+            ol = list(csv.DictReader(fh, delimiter="\t"))
+        with open(f_s) as fh:
+            sin = [x for x in csv.DictReader(fh, delimiter="\t")
+                   if x["gen"] == "tcdB" and x["tipo"] == "crRNA"]
         crrna = sin[0]["secuencia"].upper().replace("U", "T")
         d = next(x for x in ol if x["gene"] == "tcdB"
                  and x["spacer_dna"].upper() in crrna)

@@ -5351,3 +5351,39 @@ coherence tests. The suite goes from 39 to 44. The original script stays, since
 `run_all.sh` calls it and it prints a readable report.
 
 ---
+
+## D114 — The warning that never reached whoever orders the oligos
+
+**What the panel's own module 13 says about the channels it selected:**
+
+| Channel | verdict | why |
+|---|---|---|
+| cdtA r1 | **revisar** | 1 spacer base pairs into the repeat |
+| cdtB r2 | ok | |
+| gluD r2 | ok | |
+| tcdA r3 | ok | |
+| tcdB r7 | ok | |
+| tcdC r1 | **revisar** | only 43 % of the spacer stays unpaired |
+
+**Two of six channels carry a folding warning, and `docs/panel/oligos.tsv` — the
+table used to order synthesis — had six columns and none of them said so.** The
+alternatives catalogue carries an `a_tener_en_cuenta` column; the table of what
+actually gets paid for did not. Added as `plegamiento`.
+
+**The join was not where it looked.** `sintesis.tsv` carries gen, tipo, nombre,
+secuencia, largo and quimica — **no rango**. Keying `(gen, rango)` against the
+folding table returned empty for every row, and an empty column is worse than no
+column because it reads as an answer. The link goes through the spacer instead:
+crRNA → strip the direct repeat → module 07's design → module 13's verdict.
+
+**Neither warning blocks anything**, and both are mild — one base and 43 % rather
+than a deformed hairpin, which is the hard filter. They are worth knowing before
+ordering, not after.
+
+**And a mess of mine.** The unittest version of the template test (D113) opened
+three files without closing them, so every `run_all.sh` run printed three
+`ResourceWarning` blocks between the dots. The script version never did, because
+it exits before the garbage collector notices. Fixed with `with`; the suite passes
+under `-W error::ResourceWarning`.
+
+---

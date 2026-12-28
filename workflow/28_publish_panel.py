@@ -60,9 +60,44 @@ def main() -> int:
     out = repo_root() / "docs" / "panel"
     out.mkdir(parents=True, exist_ok=True)
 
+    # El veredicto del módulo 13 por crRNA. Va en esta tabla y no solo en la de
+    # alternativas porque esta es la que se usa para encargar: dos canales del
+    # panel llevan aviso de plegamiento, y quien pide los oligos no tenía cómo
+    # saberlo (D114).
+    # La síntesis no lleva el rango, solo gen y secuencia, así que el enlace va
+    # por el spacer: del crRNA al diseño del módulo 07, y de ahí al veredicto
+    # del 13. Emparejar por (gen, rango) devolvía siempre vacío, y una columna
+    # vacía es peor que ninguna porque parece una respuesta (D114).
+    dr_dna = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+    fold = {}
+    for r in leer(data / "13_folding" / "folding.tsv"):
+        g = r.get("gene") or r.get("gen")
+        if g:
+            fold[(g, str(r.get("rango", "")))] = (
+                r.get("veredicto", ""), r.get("avisos", ""))
+    diseno = {}
+    for r in leer(data / "07_oligos" / "oligos.tsv"):
+        sp = (r.get("spacer_dna") or "").upper()
+        if sp:
+            diseno[sp] = (r.get("gene", ""), str(r.get("rango", "")))
+
+    def aviso_de(r: dict) -> str:
+        if "crRNA" not in r.get("tipo", ""):
+            return ""
+        seq = r.get("secuencia", "").upper().replace("U", "T")
+        spacer = seq[len(dr_dna):] if seq.startswith(dr_dna) else seq
+        clave = diseno.get(spacer)
+        if not clave:
+            return ""
+        v, m = fold.get(clave, ("", ""))
+        return (m or v) if v and v != "ok" else ""
+
     # --- el TSV, para pedir a síntesis ---
     filas = sorted(sint, key=lambda r: (r["gen"], ORDEN.get(r["tipo"], 9)))
-    campos = ["gen", "tipo", "nombre", "secuencia", "largo", "quimica"]
+    for r in filas:
+        r["plegamiento"] = aviso_de(r)
+    campos = ["gen", "tipo", "nombre", "secuencia", "largo", "quimica",
+              "plegamiento"]
     with open(out / "oligos.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                            fieldnames=campos)
