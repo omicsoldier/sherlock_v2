@@ -128,6 +128,7 @@ def main() -> int:
 
     vistos = {k: 0 for k in sondas}
     contigs_por_sonda = {k: [] for k in sondas}
+    con_huella = {k: 0 for k in sondas}
     n, fallos, contigs = 0, 0, []
     tmp = out / "_descarga"
 
@@ -152,13 +153,25 @@ def main() -> int:
             contigs.append(nc)
             for nombre, s in sondas.items():
                 partes = [s[k] for k in ("sitio", "partidor", "partidor_rv") if s.get(k)]
-                ok = all(busca(texto, p) for p in partes) if partes else False
+                hay = [busca(texto, p) for p in partes] if partes else []
+                ok = all(hay) if hay else False
                 if not ok and s.get("sitios_coctel"):
                     ok = any(busca(texto, p) for p in s["sitios_coctel"])
                 if ok:
                     vistos[nombre] += 1
                 else:
                     contigs_por_sonda[nombre].append(nc)
+                # Si no está ninguna de las tres huellas, lo más probable es que
+                # la cepa no lleve el gen; si está alguna y faltan otras, el gen
+                # está y lo que falla es la detección. Sin esa distinción, el
+                # 83,80 % de tcdA mezclaba cepas no toxigénicas con fallos del
+                # panel, y el 17, que sí divide por los genomas que llevan el
+                # gen, daba 99,93 % para lo mismo (D130).
+                # `ok` puede venir de la rama del cóctel, que no toca `hay`, así
+                # que contar solo any(hay) daba más detectados que portadores y
+                # una cobertura del 104,55 %.
+                if ok or any(hay):
+                    con_huella[nombre] += 1
 
         hechos = i + len(lote)
         log(f"  {hechos}/{len(accs)} pedidos, {n} leídos, {fallos} sin descargar")
@@ -174,24 +187,32 @@ def main() -> int:
     log("")
 
     filas_out = []
+    log("  canal          del total   entre los que lo llevan   portadores")
     for nombre in sorted(sondas):
         v = vistos[nombre]
+        cg = con_huella[nombre]
         perdidos = contigs_por_sonda[nombre]
         # Si lo que falta se concentra en los ensamblados más troceados, es el
         # artefacto del borde de contig y no una pérdida del panel.
         medio_perdidos = (sum(perdidos) / len(perdidos)) if perdidos else 0.0
+        pct_tot = 100.0 * v / n
+        pct_gen = (100.0 * v / cg) if cg else 0.0
         filas_out.append({
             "sonda": nombre,
             "presente": v,
             "medidos": n,
             "cobertura_pct": round(100.0 * v / n, 2),
+            "con_alguna_huella": cg,
+            "cobertura_entre_los_que_lo_llevan_pct": (
+                round(100.0 * v / cg, 2) if cg else ""),
             "contigs_medios_de_los_ausentes": round(medio_perdidos, 1),
             "contigs_medios_del_conjunto": round(medio, 1),
         })
         marca = ""
         if perdidos and medio_perdidos > medio * 1.5:
             marca = "  <- lo ausente está en ensamblados más troceados que la media"
-        log(f"  {nombre:<22} {v:>6}/{n}  {100.0*v/n:>6.2f} %{marca}")
+        log(f"  {nombre:<14} {pct_tot:6.2f} %      {pct_gen:6.2f} %         "
+            f"{cg:>5}/{n}{marca}")
 
     dest = out / "cobertura_atb.tsv"
     with dest.open("w", newline="") as fh:

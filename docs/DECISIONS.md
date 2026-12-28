@@ -5884,3 +5884,45 @@ they are needed at all, and two of them should be redesigned before that batch
 regardless.
 
 ---
+
+## D130 — The AllTheBacteria figures were not comparable with module 17's
+
+A 500-sample probe of module 38 returned:
+
+```
+cdtA   164/500   32.80 %
+cdtB   454/500   90.80 %
+gluD   500/500  100.00 %
+tcdA   419/500   83.80 %
+tcdB   417/500   83.40 %
+tcdC   419/500   83.80 %
+```
+
+Read beside module 17's 99.93 % for *tcdA*, those look like a collapse. They are
+not. **Module 38 divided by every genome measured; module 17 divides by the genomes
+that carry the gene.** The three PaLoc channels landing within 0.4 points of each
+other, and *gluD* at 100 %, say what is going on: around a sixth of the samples are
+non-toxigenic strains with no PaLoc at all, and *cdtA*'s 32.80 % is the known
+prevalence of the CDT locus, not a design failure.
+
+AllTheBacteria includes clinical isolates that were never deposited as assemblies,
+so it is the more representative set — and the one whose number would end up being
+quoted. Reporting it on a different denominator than module 17 invited exactly the
+wrong reading.
+
+**Fixed.** The module now counts, per channel, how many genomes carry any of the
+three footprints at all, and reports coverage both ways:
+
+```
+canal          del total   entre los que lo llevan   portadores
+cdtA            91.67 %      100.00 %            22/24
+gluD           100.00 %      100.00 %            24/24
+```
+
+**Two mistakes of mine inside the fix**, both caught by running it: counting only
+`any(hay)` ignored the cocktail branch, which sets `ok` without touching `hay`, and
+produced `cdtB 104.55 %` — more detections than carriers. And I left the old
+per-channel log line in place, so every channel printed twice. The figures above
+are from 24 samples and prove the method, not the panel.
+
+---
