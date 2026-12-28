@@ -178,6 +178,13 @@ def main() -> int:
     # midió la ortogonalidad del cóctel contra ellos. El defecto no estaba en
     # esos módulos sino en meter dos clases de fichero en una carpeta (D118).
     rech_dir = out / "rechazados"
+    # Y se barren los de la versión anterior, que los dejaba sueltos aquí. Sin
+    # esto el arreglo solo vale para una instalación nueva: en una que ya había
+    # corrido, los ficheros viejos siguen en el directorio de genes y el módulo
+    # 19 sigue reportando su falso parálogo. Verificar tras borrarlos a mano fue
+    # verificar el caso que no era (D118).
+    for viejo in out.glob("*.rechazados.fasta"):
+        viejo.unlink()
     for gene, seqs in sorted(rechazadas.items()):
         if seqs:
             rech_dir.mkdir(parents=True, exist_ok=True)

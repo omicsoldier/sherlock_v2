@@ -5543,6 +5543,12 @@ put a second class of file in it. Fixed at the cause: module 03 now writes to
 `03_cds/rechazados/`, module 39 reads from there, and the globbing modules need no
 change.
 
+**The first fix was incomplete, and the verification is why.** Module 03 wrote the
+new files to `rechazados/` but left the old `*.rechazados.fasta` where they were,
+so on a machine that had already run the pipeline module 19 kept reporting the
+same false paralogue. I had deleted them by hand before verifying, which tested
+the case that does not occur: a fresh install. Module 03 now removes them.
+
 **Verified after the move.** Module 19 lists ten genes instead of fifteen and
 reports *"ningún par de genes blanco alcanza el 70 % de identidad"* — the false
 paralogue is gone. Module 21's orthogonality now names only real channels: cdtB,
