@@ -5596,3 +5596,72 @@ manifest naming a commit plus uncommitted changes does not identify a
 reproducible state. Whatever is archived should be archived from a clean tree.
 
 ---
+
+## D120 — A test run overwrote the real measurement, and changed the panel
+
+While checking module 17 I ran it with `--limite 40` and `--limite 60`. Each run
+wrote its coverage into `cobertura.tsv`, replacing the full 3,207-genome
+measurement with figures from 13 to 20 genomes. Nothing warned: the file keeps
+previous keys and overwrites the ones each run measured (D48), which is right for
+a partial *panel* and wrong for a partial *sample*, since a run over 20 genomes
+measures every key.
+
+**The consequence was worse than a wrong report.** With every tranche reading
+100 % off a 20-genome sample, criterion #1 ties and the selection falls elsewhere:
+*cdtB* moved from r2 to r8. A corrupted `cobertura.tsv` **changes which oligos get
+ordered**. I first described the damage as confined to reports; it was not.
+
+**Fixed.** With `--limite` the module measures, prints, and does not write the
+file, saying so. Verified by md5: byte-identical before and after a `--limite 20`
+run. The project machine was unaffected — its runs were complete.
+
+---
+
+## D121 — Two more figures written into the report generator
+
+Same shape as D73, found by grepping module 27 for literal numbers after the panel
+changed:
+
+1. *"20 genomes of 2,720"* for the *tcdB* cocktail. The +20 is right; **2,720 is
+   not a figure this pipeline produces** — *tcdB* has 2,779 genomes carrying the
+   gene at RefSeq scale.
+2. *"in 1 of 111 and 3 of 274 isolates"*. Correct for the current panel, but
+   **false for the panel in place when I read them**, where cdtA r2 covered 111 of
+   111. A sentence that was false and became true by coincidence is not a
+   measurement.
+
+Both now read from the data: the cocktail gain from `cobertura.tsv`, the haplotype
+counts from `oligos.tsv` joined through the spacer, as D114 needed. The report now
+reads *"4 of the 6 chosen sites have a single haplotype … The others vary, in 3 of
+274 and 1 of 111 isolates"*, computed rather than typed.
+
+**A mistake of mine in the fix:** the first version emitted Spanish inside an
+English report, because I wrote it in the language of the code comments rather
+than the language of the output. Corrected.
+
+---
+
+## D122 — The homopolymer warning never looked at the spacer
+
+Module 30 reported `cdtB r2: 6 bases (en el panel)` while the published
+alternatives table said of that same design only *"1 primer(s) with low GC"*. The
+reason: `homopolimero_max` was computed over `todos_primers` alone. **The spacer
+— the oligo that carries the modified chemistry and costs most to resynthesise —
+was never measured.**
+
+Seven designs carry one: four of five bases, three of six.
+
+**The panel does not change on this account.** ADAPT does not penalise it (3.5027
+for r2 against 3.5214 for r1), and a PubMed search found no evidence that a
+homopolymer in the spacer reduces Cas13a activity. The known risk is polymerase
+slippage during oligo synthesis, which belongs to whoever places the order — so
+it belongs in the table, which is what was missing. The warning now distinguishes
+`homopolymer of N in a primer` from `homopolymer of N in the spacer`, and
+`homopolimero_spacer` stays out of the ranking key.
+
+**Also corrected here:** I claimed cdtB r1 was "better on everything measured".
+It is not. Its RefSeq coverage is 96.20 % against r2's 99.58 %, and that is the
+criterion that decides. Module 30 does not measure coverage, so I had compared on
+half the information.
+
+---
