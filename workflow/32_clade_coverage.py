@@ -115,11 +115,33 @@ def main() -> int:
         log(linea)
 
     # lo que importa: ¿algún clado queda por debajo del resto?
-    peor = min(filas, key=lambda f: float(f["cobertura_pct"]))
+    # "ausente" se excluye de las dos cuentas, no solo de una. Antes salía como
+    # "peor cobertura de un clado: cdtA en ausente, 75.00 %" y acto seguido
+    # "ningún clado por debajo del 95 %", porque el aviso lo descartaba y el
+    # mínimo no. Y ese 75 % eran 3 genomas de 4: el porcentaje daba empaque de
+    # medición a un solo genoma (D125).
+    cuentan = [f for f in filas if f["clado"] != "ausente"]
+    peor = min(cuentan, key=lambda f: float(f["cobertura_pct"]))
+    n_peor = peor.get("detectados") or peor.get("con_sitio") or "?"
+    d_peor = peor.get("con_el_gen") or "?"
     log(f"\n  peor cobertura de un clado: {peor['gen']} en {peor['clado']}, "
-        f"{peor['cobertura_pct']} %")
-    bajos = [f for f in filas if float(f["cobertura_pct"]) < 95
-             and f["clado"] != "ausente"]
+        f"{peor['cobertura_pct']} % ({n_peor}/{d_peor})")
+
+    # Un porcentaje sobre pocos genomas no mide nada, y conviene decirlo donde se
+    # lee, no en una nota al pie.
+    flojos = []
+    for f in cuentan:
+        try:
+            if int(f.get("con_el_gen") or 0) < 10:
+                flojos.append(f)
+        except (TypeError, ValueError):
+            pass
+    if flojos:
+        log(f"  {len(flojos)} de {len(cuentan)} estratos tienen menos de 10 "
+            "genomas, así que su porcentaje no distingue un fallo de un genoma "
+            "suelto")
+
+    bajos = [f for f in cuentan if float(f["cobertura_pct"]) < 95]
     if bajos:
         log("  AVISO: clados por debajo del 95 %")
         for f in bajos:

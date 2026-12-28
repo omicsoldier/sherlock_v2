@@ -5726,3 +5726,33 @@ table: seven designs carry a spacer homopolymer, four of five bases and three of
 six.
 
 ---
+
+## D125 — Module 32 contradicted itself in consecutive lines
+
+What it printed on the project machine:
+
+```
+  peor cobertura de un clado: cdtA en ausente, 75.00 %
+  ningún clado por debajo del 95 %: el panel no está afinado sobre un linaje
+```
+
+Both lines cannot be true. The cause: the warning list excluded `clado != "ausente"`
+and the minimum did not, so the same stratum was simultaneously the worst clade and
+not a clade at all.
+
+**And the 75 % was three genomes out of four.** A percentage over four samples
+cannot tell a design failure from one unusual isolate, and printing it as
+`75.00 %` gave two decimal places of authority to a single genome.
+
+**Fixed.** `ausente` is excluded from both counts, the line now carries the raw
+counts — `tcdB en divergente, 96.72 % (59/61)` — and any stratum with fewer than
+ten genomes is flagged where it is read rather than in a footnote.
+
+**What module 33 found, which is real.** *tcdB* in the divergent stratum (85-95 %
+gene identity) reaches 92.0 %: four of fifty NCBI sequences carry no site the panel
+can see. That is the same population as the cryptic clades of D102, measured from a
+different angle — independent sequences from NCBI rather than assemblies — and it
+agrees with them. Those four are not a defect to patch; they are the known limit of
+a panel built on conserved sites, and they belong in whatever the assay claims.
+
+---
