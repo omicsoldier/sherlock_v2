@@ -3609,8 +3609,17 @@ to run first; with data it still produces what it produced before.
 not are recorded so they are not chased again.
 
 **The figure that was wrong in thirteen places.** The RefSeq-scale set was quoted
-as "3,134 genomes" in the README, the decision log and the full report — a figure
-that corresponds to nothing the pipeline measures. The catalogue holds 3,547
+as "3,134 genomes" in the README, the decision log and the full report.
+
+*Correction, 2026-12-28.* This entry said the figure "corresponds to nothing the
+pipeline measures". That was wrong: module 17 prints exactly it, as **"a comprobar
+aquí"** — the catalogue minus the genomes the pipeline has already used. What makes
+it the wrong figure to quote is not that nothing measures it but that **it moves**:
+with 329 genomes used it reads 3,207, and once module 14 has taken its 150-genome
+holdout sample it reads 3,134. A number that changes with how much of the pipeline
+has run is not a property of the set, which is why 3,132 — the genomes carrying
+*gluD*, the largest stable denominator — is the one the documents should carry. The
+correction stands; the reason given for it did not. The catalogue holds 3,547
 assemblies, 51 were unreadable, and **3,132** carry *gluD*. Other documents
 already said 3,132, so the repository stated two different sizes for the same set
 depending on which file a reader opened. Now 3,132 everywhere, with the table in
@@ -5471,5 +5480,41 @@ none is wrong as written.
 **Verified after the removal:** ruff clean on F, E9 and ARG001; 44 tests pass
 under `-W error::ResourceWarning`; the negative template script reports 4 of 4
 defects caught; module 12 runs and writes its templates.
+
+---
+
+## D117 — The environment declared the tool and not the one the code imports
+
+**The gap.** `env/sherlock.yml` listed `primer3`, which is the **executable**.
+Module 18 imports `primer3`, the **Python binding**, which conda packages as
+`primer3-py`. Different packages. So module 18 printed `primer3-py no está
+instalado: se omite el análisis de dímeros` and skipped that section — honestly,
+but every run, on any machine built from this file.
+
+**It went unnoticed here because this container happens to carry primer3-py
+2.4.0**, pulled in by something else. The module never skipped anything in my
+copy, so the message only appeared on the machine that built its environment from
+the file as written. Added `primer3-py`, verified to resolve with conda 26.10 and
+libmamba.
+
+**What the restored analysis found, and why it matters.** It converges with
+module 34 on the same oligo, by a completely different method:
+
+| | method | worst pair | ΔG |
+|---|---|---|---|
+| module 34 | ViennaRNA, DNA parameters | tcdC_rv1 + tcdC_rv1 | **-17.90** |
+| module 18 | primer3-py | tcdC_rv1 / tcdC_rv1 | **-13.32** |
+
+Two independent thermodynamic implementations rank the same homodimer first. D112
+flagged it from ViennaRNA alone; it is not an artefact of that tool's parameters.
+
+**And one the other module did not surface:** `gluD_fw1` against itself at **-10.24
+kcal/mol**, Tm 33.4 °C. Module 34 ranked it below its threshold; primer3 puts it
+second. That is what a second method is for.
+
+**Neither is a hard failure.** As the module says, there is no validated ΔG
+threshold for RPA, so nothing is discarded on this basis. But two oligos of the
+thirteen now carry a self-dimer that two methods agree on, and that belongs in the
+synthesis conversation.
 
 ---

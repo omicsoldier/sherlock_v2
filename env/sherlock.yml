@@ -32,4 +32,9 @@ dependencies:
   - bowtie2
   - seqkit
   - primer3
+  # primer3-py es el enlace de Python, un paquete distinto del ejecutable
+  # primer3. El módulo 18 importa `primer3` y sin este paquete se salta su
+  # análisis de dímeros diciéndolo, así que el entorno declaraba la herramienta
+  # y no la que el código usa (D117).
+  - primer3-py
   - ncbi-datasets-cli
