@@ -5696,3 +5696,33 @@ or every figure run keeps producing a dirty tree. That is a call about what the
 repository is for, not a defect to patch quietly.
 
 ---
+
+## D124 — Asking for module 09 ran it three times
+
+On the project machine `bash run_all.sh 07 09` printed the module 09 block three
+times over, writing the same six-channel panel each time.
+
+**The repetition is deliberate in a full run.** Module 09 appears three times in
+`MODULOS` and module 17 twice, because each pass sees data the previous one did
+not: 09 picks the panel, 17 measures it at RefSeq scale, 21 builds the cocktails,
+09 integrates them. That is a fixed-point iteration written out by hand.
+
+**It is noise when specific modules are asked for.** Those intermediate results are
+already on disk, so the second and third passes recompute an identical answer. Now
+a request for specific modules keeps each one once, at its last position — the one
+that sees the most complete inputs. Verified: `run_all.sh 09` runs one pass,
+`run_all.sh 07 09` keeps the order, and a full run still has 38 passes with 09
+three times and 17 twice.
+
+**Still not fixed**, and noted here so it is not forgotten: `bash run_all.sh 17`
+passes `--candidatos` because `hecho_17` starts empty on each invocation (D113).
+Deduplication does not touch that.
+
+**What the panel run confirmed.** The six channels came out unchanged — cdtA r1,
+cdtB r2, gluD r2, tcdA r3, tcdB r7, tcdC r1 — which means the project machine's
+`cobertura.tsv` is intact and the *cdtB* r2→r8 move I saw here was entirely an
+artefact of the file I had corrupted (D120). The new warning reaches the published
+table: seven designs carry a spacer homopolymer, four of five bases and three of
+six.
+
+---

@@ -57,7 +57,21 @@ if [ $# -gt 0 ]; then
       exit 1
     fi
   done
-  MODULOS=("${pedidos[@]}")
+  # Sin repeticiones. El 09 figura tres veces en la lista y el 17 dos, porque en
+  # una corrida completa cada pasada ve datos que la anterior no tenía: el 09
+  # elige el panel, el 17 lo mide a escala RefSeq, el 21 arma los cócteles y el
+  # 09 vuelve a integrar. Pedido suelto, eso ya está en disco, así que repetirlo
+  # solo reescribe lo mismo tres veces (D124). Se conserva la última aparición,
+  # que es la que ve los datos más completos.
+  unicos=()
+  for i in "${!pedidos[@]}"; do
+    ultimo=1
+    for ((j=i+1; j<${#pedidos[@]}; j++)); do
+      [ "${pedidos[j]}" = "${pedidos[i]}" ] && ultimo=0 && break
+    done
+    [ "$ultimo" = 1 ] && unicos+=("${pedidos[i]}")
+  done
+  MODULOS=("${unicos[@]}")
 fi
 
 # Comprueba las herramientas antes de empezar, no a mitad: un fallo en el
