@@ -5786,3 +5786,40 @@ corrupted (D120). Its oligos are not the project's, and neither are its energies
 quoted. The real count has to come from a run on the project machine.
 
 ---
+
+## D127 — The dimer module was using RNA parameters for DNA oligos
+
+The project machine reported `gluD_fw1 + gluD_fw1` at **-27.60 kcal/mol** and 36
+critical pairs. This container reported -17.90 and 2. Same panel, same module,
+same ViennaRNA version.
+
+**The cause was one hardcoded path:**
+
+```python
+PAR_DNA = Path("/opt/mm/envs/sherlock/share/ViennaRNA/dna_mathews2004.par")
+```
+
+That is this container. Anywhere else the file is absent, `is_file()` returns
+false, and RNAduplex runs **with RNA parameters on DNA oligos, silently**. DNA-RNA
+hybrids were already flagged as unreliable; DNA-DNA pairs were computed with the
+wrong thermodynamic table and presented as fact. Energies come out close to twice
+as negative, which is why a module that decides whether 25 oligos can share a tube
+produced a list nobody could act on.
+
+**Fixed two ways.** The table is now looked for beside the `RNAduplex` actually on
+`PATH` — which is what matters — then under `CONDA_PREFIX` and the usual prefixes.
+And when it is not found the module says so at the top of its output, in the place
+where the numbers are read, rather than carrying on in silence. The run now prints
+`tabla de ADN: <path>` so it is on the record which table produced the figures.
+
+**This is the third hardcoded `/opt/mm` path** after D119, and the first where the
+consequence was wrong numbers rather than a missing label. Both earlier ones were
+cosmetic; this one changed every energy in the file.
+
+**And the fix in D126 did nothing.** `apareamiento_en_el_T7` marked no pair at all,
+because the duplex of two forward primers spans positions 4-61 — the whole oligo,
+not just the promoter — so the strict test correctly declined to mark it. The
+column stays as information, but it did not reduce the 36 by one, and I reported it
+as a fix before the project machine had run it.
+
+---

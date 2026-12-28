@@ -40,14 +40,47 @@ from typing import List, Optional, Tuple
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import die, leer_tsv, log, stage_dir, load_config  # noqa: E402
 
-PAR_DNA = Path("/opt/mm/envs/sherlock/share/ViennaRNA/dna_mathews2004.par")
+def _par_dna() -> Optional[Path]:
+    """Dónde está la tabla termodinámica de ADN de ViennaRNA, si está.
+
+    Estaba fijada a `/opt/mm/envs/sherlock/...`, que es el contenedor donde se
+    escribió el módulo. En cualquier otra máquina el fichero no existe, así que
+    `is_file()` daba falso y RNAduplex calculaba oligos de ADN con los parámetros
+    de ARN **sin decir una palabra**: en la máquina del proyecto gluD_fw1 consigo
+    mismo salía a -27,60 kcal/mol donde con la tabla correcta son -17,90, y la
+    lista de dímeros críticos pasaba de 2 a 36. Un módulo que decide si los oligos
+    conviven en el tubo no puede calcular con la tabla equivocada en silencio
+    (D127).
+    """
+    import os
+    import shutil
+    rel = "share/ViennaRNA/dna_mathews2004.par"
+    cands = []
+    # Junto al RNAduplex que se va a usar, que es lo que de verdad importa.
+    exe = shutil.which("RNAduplex")
+    if exe:
+        cands.append(Path(exe).resolve().parent.parent / rel)
+    for base in (os.environ.get("CONDA_PREFIX"), "/opt/mm/envs/sherlock",
+                 "/usr", "/usr/local"):
+        if base:
+            cands.append(Path(base) / rel)
+    home = Path.home()
+    for env in ("miniconda3", "anaconda3", "micromamba"):
+        cands.append(home / env / "envs/sherlock" / rel)
+    for c in cands:
+        if c.is_file():
+            return c
+    return None
+
+
+PAR_DNA = _par_dna()
 NT_3P = 3          # cuántas bases del extremo 3' cuentan como "el extremo"
 
 
 def duplex(a: str, b: str, dna: bool) -> Optional[Tuple[float, str, str]]:
     """Energía y coordenadas del mejor dúplex entre dos oligos."""
     cmd = ["RNAduplex"]
-    if dna and PAR_DNA.is_file():
+    if dna and PAR_DNA is not None:
         cmd += ["-P", str(PAR_DNA)]
     r = subprocess.run(cmd, input=f"{a}\n{b}\n", capture_output=True, text=True)
     ln = [x for x in r.stdout.strip().splitlines() if "(" in x]
@@ -117,6 +150,18 @@ def main() -> int:
                        "quimica": "RNA", "clase": "reportero"})
     formato = str(cfg.get("proyecto", {}).get("formato", "multiplex")).lower()
     log(f"Oligos en la matriz: {len(oligos)}   ·   formato: {formato}")
+    # Sin esta línea, una máquina sin la tabla de ADN calcula con la de ARN y
+    # nada lo indica. Las cifras cambian casi al doble, así que el aviso va
+    # arriba, donde se leen.
+    if PAR_DNA is None:
+        log("")
+        log("  AVISO: no se encontró dna_mathews2004.par, así que los dúplex de")
+        log("  ADN se calculan con los parámetros de ARN. Las energías salen")
+        log("  bastante más negativas de lo que corresponde y no son comparables")
+        log("  con las de una máquina que sí tenga la tabla. Instálala con")
+        log("  `conda install -c bioconda viennarna` en el entorno sherlock.")
+    else:
+        log(f"  tabla de ADN: {PAR_DNA}")
     if formato == "singleplex":
         log("  en singleplex solo coexisten los oligos de un mismo canal, más el")
         log("  reportero, que va en todos: los pares entre canales distintos se")
