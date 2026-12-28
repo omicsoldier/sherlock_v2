@@ -29,14 +29,15 @@ def main():
         print("falta data/12_controls/controles.tsv: ejecuta antes "
               "workflow/12_controls.py")
         return 2
-    r = next(x for x in csv.DictReader(open(f_c), delimiter="\t")
-             if x["nombre"] == "POS_tcdB")
+    with open(f_c) as fh:
+        r = next(x for x in csv.DictReader(fh, delimiter="\t")
+                 if x["nombre"] == "POS_tcdB")
     mol = r["secuencia"].upper()
-    ol = list(csv.DictReader(open(data / "07_oligos" / "oligos.tsv"),
-                             delimiter="\t"))
-    sin = [x for x in csv.DictReader(open(data / "09_report" / "sintesis.tsv"),
-                                     delimiter="\t")
-           if x["gen"] == "tcdB" and x["tipo"] == "crRNA"]
+    with open(data / "07_oligos" / "oligos.tsv") as fh:
+        ol = list(csv.DictReader(fh, delimiter="\t"))
+    with open(data / "09_report" / "sintesis.tsv") as fh:
+        sin = [x for x in csv.DictReader(fh, delimiter="\t")
+               if x["gen"] == "tcdB" and x["tipo"] == "crRNA"]
     crrna = sin[0]["secuencia"].upper().replace("U", "T")
     d = next(x for x in ol if x["gene"] == "tcdB"
              and x["spacer_dna"].upper() in crrna)
@@ -52,7 +53,7 @@ def main():
     spacer = d["spacer_dna"].upper()
     sitio = common.revcomp(spacer)
 
-    fallos = m12.verifica("control", mol, t7, fw, rv, spacer, sitio)
+    fallos = m12.verifica(mol, t7, fw, rv, spacer, sitio)
     if fallos:
         print(f"el molde correcto no pasa: {fallos}")
         return 1
@@ -71,7 +72,7 @@ def main():
                       + cuerpo[i + len(sitio):]))
     det = 0
     for nom, m in casos:
-        f = m12.verifica(nom, m, t7, fw, rv, spacer, sitio)
+        f = m12.verifica(m, t7, fw, rv, spacer, sitio)
         det += bool(f)
         print(f"{nom}: {'detectado' if f else 'NO DETECTADO'}")
         for x in f:

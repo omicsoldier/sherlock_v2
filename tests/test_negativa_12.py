@@ -66,7 +66,7 @@ class VerificadorDeMoldes(unittest.TestCase):
         self.sitio = common.revcomp(self.spacer)
 
     def _verifica(self, molde):
-        return self.m12.verifica("prueba", molde, self.t7, self.fw, self.rv,
+        return self.m12.verifica(molde, self.t7, self.fw, self.rv,
                                  self.spacer, self.sitio)
 
     def test_el_molde_bueno_pasa(self):

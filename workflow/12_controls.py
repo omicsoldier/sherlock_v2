@@ -76,7 +76,7 @@ def transcrito(mol, t7):
     return mol[i + len(t7):] if i >= 0 else ""
 
 
-def verifica(nombre, mol, t7, fw, rv, spacer, sitio):
+def verifica(mol, t7, fw, rv, spacer, sitio):
     """Las cuatro comprobaciones. Devuelve la lista de fallos."""
     fallos = []
     tr = transcrito(mol, t7)
@@ -217,7 +217,7 @@ def main():
         fw, rv = fws[0], rvs[0]
         spacer = r["spacer_dna"].upper()
         sitio = revcomp(spacer)
-        fallos = verifica(gen, mol, t7, fws, rvs, spacer, sitio)
+        fallos = verifica(mol, t7, fws, rvs, spacer, sitio)
         moldes[gen] = mol
         partidores[gen] = (fw, rv)
         filas.append({
@@ -247,7 +247,7 @@ def main():
             rv = r["primer_rv"].upper().split()[0]
             mol, a, b = molde(ref, ini, fin, t7)
             sitio = revcomp(natural)
-            fallos = verifica("RT027", mol, t7, fw, rv, natural, sitio)
+            fallos = verifica(mol, t7, fw, rv, natural, sitio)
             moldes["tcdC_RT027"] = mol
             partidores["tcdC_RT027"] = (fw, rv)
             filas.append({
@@ -389,7 +389,7 @@ def main():
                 rv = mejor["primer_rv"].upper().split()[0]
                 spacer = mejor["spacer"].upper().replace("U", "T")
                 sitio = mejor["secuencia_blanco"].upper()
-                fallos = verifica("control_16S", mol, t7, fw, rv, spacer, sitio)
+                fallos = verifica(mol, t7, fw, rv, spacer, sitio)
                 moldes["control_16S"] = mol
                 partidores["control_16S"] = (fw, rv)
                 filas.append({

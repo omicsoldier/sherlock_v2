@@ -1493,19 +1493,27 @@ flagged however small it is, because it is a blind spot and not a rounding error
 
 **Result:**
 
+Re-measured on 2026-12-28 against the panel the re-ranking selected (D109):
+
 | Gene | Sequences | Groups | Groups fully covered | Coverage |
 |---|---|---|---|---|
-| *tpiA* | 329 | 13 | **13/13** | 100.0 % |
+| *gluD* | 329 | 6 | **6/6** | 100.0 % |
 | *tcdC* | 269 | 6 | **6/6** | 100.0 % |
 | *tcdA* | 242 | 4 | **4/4** | 100.0 % |
 | *cdtB* | 112 | 4 | **4/4** | 100.0 % |
-| *cdtA* | 111 | 3 | **3/3** | 100.0 % |
-| *tcdB* | 274 | 8 | 6/8 | 99.3 % |
+| *cdtA* | 111 | 3 | 2/3 | 99.1 % |
+| *tcdB* | 274 | 8 | 6/8 | 98.9 % |
 
-No blind spots. In *tcdB*, the gene the literature singles out as the most
-recombinant, the two groups that fail are **singleton sequences**, not lineages:
-272 of 274 carry the site. *tpiA* spreads across thirteen groups and covers them
-all, which reinforces its role as species marker (D28).
+In *tcdB*, the gene the literature singles out as the most recombinant, the two
+groups that fail are **tiny**: group 6 holds two sequences, and 271 of 274 carry
+the site. *cdtA* lost a group when the ranking moved it to rango 1 — the trade
+that bought 0.28 points at RefSeq scale costs one sequence of 38 in one group
+here, and the cocktail guide recovers it (D110).
+
+**The previous version of this table was stale**, showing *cdtA* at 3/3 and
+listing *tpiA*, which the panel no longer carries as a channel. Like D33's
+figures, it was measured once and never re-measured, because module 16 only runs
+inside `run_all.sh` (D115).
 
 **What this module does not do.** It does not reproduce either of the two
 published subtyping schemes, and it is worth saying why. They are **amino acid**
@@ -5431,5 +5439,37 @@ nothing, but it is a large enough shift to record rather than leave implicit.
 down correctly, and never re-measured, because module 15 only runs inside
 `run_all.sh` — the same reason D113's broken test went unnoticed. Running the
 pipeline a module at a time is what surfaced both.
+
+---
+
+## D116 — Dead code, and the 57 findings that are not
+
+**Removed, because it is genuinely dead.** `verifica()` in module 12 took a
+`nombre` parameter that nothing in its body ever read; three call sites passed
+`gen`, `"RT027"` and `"control_16S"` into it, and both test files passed strings
+too. Gone, with all five call sites updated.
+
+**Fixed, because it is where the defect shows.** Three more unclosed files in
+`tests/prueba_negativa_12.py`, the same class of problem as D114. In `tests/`
+that matters: unittest collects objects mid-run and Python warns on every file
+left open, which is what filled `run_all.sh` output with `ResourceWarning`.
+
+**Not fixed, and the reason is the point.** Ruff reports **57** `SIM115` findings
+— `open()` without a context manager — across the workflow modules. They are not
+dead code and they are not a defect: in a script that reads a file and exits,
+the interpreter closes it, and nothing in this pipeline holds one open long
+enough to matter. Rewriting 57 call sites would be a large diff with no measured
+benefit, in a project that has spent this session removing claims that were not
+measured. The three in `tests/` were different because the warning was visible in
+the output.
+
+**Also left alone:** four implicit returns in modules 04, 05 and 06, which are
+`main()` functions whose fall-through is the success path, and a handful of SIM
+suggestions about collapsible ifs and needless bools. None changes behaviour and
+none is wrong as written.
+
+**Verified after the removal:** ruff clean on F, E9 and ARG001; 44 tests pass
+under `-W error::ResourceWarning`; the negative template script reports 4 of 4
+defects caught; module 12 runs and writes its templates.
 
 ---
