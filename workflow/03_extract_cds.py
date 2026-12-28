@@ -172,11 +172,18 @@ def main() -> int:
 
     # Lo rechazado, por si hace falta medirlo: el módulo 39 lo usa para ver si
     # algún sitio del panel sobrevive en los pseudogenes de cdtAB.
+    # En un subdirectorio, no junto a los genes. Mezclados, cualquier módulo que
+    # recorra 03_cds/*.fasta los toma por genes: el 19 reportó «cdtA /
+    # cdtA.rechazados, 93.7 % de identidad» como si fuera un parálogo, y el 21
+    # midió la ortogonalidad del cóctel contra ellos. El defecto no estaba en
+    # esos módulos sino en meter dos clases de fichero en una carpeta (D118).
+    rech_dir = out / "rechazados"
     for gene, seqs in sorted(rechazadas.items()):
         if seqs:
-            write_fasta(out / f"{gene}.rechazados.fasta", seqs)
+            rech_dir.mkdir(parents=True, exist_ok=True)
+            write_fasta(rech_dir / f"{gene}.fasta", seqs)
     if rechazadas:
-        log(f"  secuencias rechazadas guardadas: "
+        log(f"  secuencias rechazadas en {rech_dir.name}/: "
             f"{', '.join(f'{g} ({len(v)})' for g, v in sorted(rechazadas.items()))}")
     log(f"\nInforme: {rep}")
     log(f"\n{'gen':<8}{'rol':<9}{'incluidos':>10}{'excluidos':>11}"

@@ -5518,3 +5518,41 @@ thirteen now carry a self-dimer that two methods agree on, and that belongs in t
 synthesis conversation.
 
 ---
+
+## D118 — Two classes of file in one folder, and the paralogue that was not
+
+**What module 19 reported:**
+
+```
+genes con secuencia de referencia: cdtA, cdtA.rechazados, cdtB, cdtR,
+  cdtR.rechazados, gluD, tcdA, tcdB, tcdB.rechazados, tcdC, tcdE, ...
+
+Pares de genes blanco emparentados entre sí (identidad >= 70 % sobre >= 100 nt):
+  cdtA / cdtA.rechazados      93.7%       541       38.9%
+```
+
+**That is not a paralogue.** It is *cdtA* against its own rejected sequences,
+which D95 added to `03_cds/` as `<gene>.rechazados.fasta`. Any module globbing
+`03_cds/*.fasta` picked them up as genes. Module 19 reported a 93.7 % relative of
+*cdtA* inside the genome; module 21 measured the cocktail's orthogonality against
+`cdtA.rechazados` and `cdtR.rechazados` as if they were channels.
+
+**The defect was mine and it was not in those modules.** They read every FASTA in
+the gene directory, which is correct behaviour for a directory that holds genes. I
+put a second class of file in it. Fixed at the cause: module 03 now writes to
+`03_cds/rechazados/`, module 39 reads from there, and the globbing modules need no
+change.
+
+**Verified after the move.** Module 19 lists ten genes instead of fifteen and
+reports *"ningún par de genes blanco alcanza el 70 % de identidad"* — the false
+paralogue is gone. Module 21's orthogonality now names only real channels: cdtB,
+tcdB, tcdA, gluD. Module 39 still finds the rejected sequences and still reports
+0 of 14 for cdtA.
+
+**What it cost while it lasted.** Two modules printed a finding that was an
+artefact of file placement, and one of them — the paralogue check — exists
+precisely to catch a crRNA recognising something other than its gene. A check
+that reports a fake hit is worse than one that reports nothing, because it gets
+believed.
+
+---

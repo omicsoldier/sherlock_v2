@@ -46,9 +46,9 @@ def main() -> int:
     out = stage_dir(cfg, "39_pseudogene_hits")
 
     cds = data / "03_cds"
-    rechazados = sorted(cds.glob("*.rechazados.fasta"))
+    rechazados = sorted((cds / "rechazados").glob("*.fasta"))
     if not rechazados:
-        die(f"no hay ficheros *.rechazados.fasta en {cds}; ejecuta antes el "
+        die(f"no hay ficheros en {cds}/rechazados/; ejecuta antes el "
             "módulo 03 (si ya lo hiciste con una versión anterior, vuelve a "
             "ejecutarlo: antes no guardaba estas secuencias)")
 
@@ -57,7 +57,7 @@ def main() -> int:
 
     filas = []
     for f in rechazados:
-        gene = f.name.split(".")[0]
+        gene = f.stem
         seqs = read_fasta(f)
         # Solo las sondas de ese gen: una sonda de tcdA no tiene por qué
         # aparecer en un fragmento de cdtA, y contarlo sería ruido.
