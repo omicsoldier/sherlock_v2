@@ -98,7 +98,19 @@ def main() -> int:
     if rep:
         oligos.append({"nombre": "reportero", "gen": "-", "seq": rep.upper(),
                        "quimica": "RNA", "clase": "reportero"})
-    log(f"Oligos en la matriz: {len(oligos)}")
+    formato = str(cfg.get("proyecto", {}).get("formato", "multiplex")).lower()
+    log(f"Oligos en la matriz: {len(oligos)}   ·   formato: {formato}")
+    if formato == "singleplex":
+        log("  en singleplex solo coexisten los oligos de un mismo canal, más el")
+        log("  reportero, que va en todos: los pares entre canales distintos se")
+        log("  marcan pero no cuentan como hallazgo (D112).")
+
+    def coexisten(a: dict, b: dict) -> bool:
+        """Si los dos oligos llegan a encontrarse en algún tubo."""
+        if formato != "singleplex":
+            return True
+        # El reportero comparte tubo con todo; el resto, solo dentro de su gen.
+        return (a["gen"] == b["gen"] or "-" in (a["gen"], b["gen"]))
 
     filas = []
     for x, y in combinations_with_replacement(oligos, 2):
@@ -110,9 +122,11 @@ def main() -> int:
         dg, ca, cb = d
         t3 = ((x["clase"] in ("fw", "rv") and toca_3p(ca, len(x["seq"])))
               or (y["clase"] in ("fw", "rv") and toca_3p(cb, len(y["seq"]))))
+        juntos = coexisten(x, y)
         filas.append({
             "oligo_a": x["nombre"], "oligo_b": y["nombre"],
             "mismo_canal": "si" if x["gen"] == y["gen"] else "no",
+            "coexisten": "si" if juntos else "no",
             "dg_kcal_mol": f"{dg:.2f}",
             "energia_fiable": "no (híbrido RNA-DNA)" if hibrido else "si",
             "toca_extremo_3p": "si" if t3 else "no",
@@ -185,7 +199,15 @@ def main() -> int:
     log(f"  pares evaluados: {len(filas)} ({len(fiables)} con energía fiable)")
     log(f"  más fuertes que {args.umbral} kcal/mol: {len(fuertes)}")
     log(f"  que tocan un extremo 3' de partidor: {len(duros)}")
-    criticos = [f for f in duros if float(f["dg_kcal_mol"]) <= args.umbral]
+    # Un dímero duro entre oligos que nunca comparten tubo no es un hallazgo:
+    # se queda en el fichero pero no se cuenta (D112).
+    criticos = [f for f in duros if float(f["dg_kcal_mol"]) <= args.umbral
+                and f["coexisten"] == "si"]
+    descartados = [f for f in duros if float(f["dg_kcal_mol"]) <= args.umbral
+                   and f["coexisten"] == "no"]
+    if descartados:
+        log(f"  {len(descartados)} par(es) duro(s) entre canales que no "
+            "coexisten en singleplex: quedan en el fichero, no cuentan")
     if criticos:
         log("\n  CRÍTICOS (fuertes y en el extremo 3'):")
         for f in sorted(criticos, key=lambda x: float(x["dg_kcal_mol"])):

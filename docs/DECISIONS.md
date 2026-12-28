@@ -5279,3 +5279,37 @@ moved and one amplicon moved to a different part of its gene, so none of their
 numbers describe what would now be synthesised.
 
 ---
+
+## D112 — Whether the oligos share a tube, and the homodimer that does not care
+
+**The gap.** Module 34 evaluated every pair of the 24 panel oligos as if they all
+shared one tube, following AOAC Appendix Q. But the config declares the readout,
+the genes, the target time — and not whether the panel is **multiplexed**. Of the
+276 pairs among 24 oligos, only **16 coexist** if each channel runs in its own
+tube, plus the reporter, which goes in all of them. **Ninety-four percent of the
+analysis depended on a protocol decision the project had never written down.**
+
+**Added.** `proyecto.formato`, either `multiplex` or `singleplex`. Module 34 reads
+it, records a `coexisten` column per pair, and excludes from its findings any hard
+dimer between oligos that never meet. The default is `multiplex`, which is the
+conservative reading: it over-analyses rather than under-analyses, and nothing in
+the current output changes until someone states otherwise.
+
+**The difference it makes, measured both ways on the current panel:** four
+critical pairs under multiplex, **one** under singleplex, with three set aside as
+between channels that never share a tube.
+
+**And the one that survives either way.** `tcdC_rv1` against itself: a
+**homodimer** at **-17.90 kcal/mol**, positions 16-31 of a 32 nt primer, reaching
+the 3' end. That is the strongest interaction in the matrix by seven kcal/mol, it
+is within a single channel, and no protocol choice makes it go away. Appendix Q is
+blunt about why the 3' end matters: a two-base mismatch there will fail the PCR.
+This is the finding of the new panel, and it belongs to the tcdC channel that the
+re-ranking selected (D109).
+
+**Not resolved here.** Whether that homodimer actually suppresses the tcdC channel
+is a bench question — -17.90 kcal/mol is a strong prediction, not a measured
+failure — but it is the one result from this module that should reach whoever
+orders the oligos.
+
+---

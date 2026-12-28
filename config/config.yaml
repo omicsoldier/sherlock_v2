@@ -346,6 +346,13 @@ panel:
 proyecto:
   enzima: "LwaCas13a, del vector pC013-huLwCas13a"
   amplificacion: "RT-RPA, kit TwistAmp Basic RT (TwistDx)"
+  # Si los seis canales corren en un tubo o cada uno en el suyo. Lo decide el
+  # protocolo y no el diseño, pero cambia qué mide el módulo 34: de los 276
+  # pares posibles entre los 24 oligos, solo 16 coexisten si cada canal va
+  # aparte. El 94 % restante no se encuentra nunca, y un dímero fuerte entre
+  # oligos de canales distintos sería irrelevante. Mientras no se declare, se
+  # asume multiplex, que es lo conservador: analiza de más, no de menos (D112).
+  formato: "multiplex"      # multiplex | singleplex
   lectura: "fluorescencia (RNase Alert) y tira de flujo lateral (HybriDetect)"
   extraccion: "RNeasy PowerFecal Pro Kit, desde heces"
   control_interno_comprometido: "16S rRNA de C. difficile"
