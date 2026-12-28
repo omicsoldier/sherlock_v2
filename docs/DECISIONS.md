@@ -5313,3 +5313,41 @@ failure — but it is the one result from this module that should reach whoever
 orders the oligos.
 
 ---
+
+## D113 — A test that verified nothing, and only one full run found it
+
+**What `run_all.sh 14` printed after the tests passed:**
+
+```
+el molde correcto no pasa: ['la huella del partidor rv no está completa']
+```
+
+**The bug.** `tests/prueba_negativa_12.py` split the primer field on `;`. The
+separator is a **space**. For tcdB rango 7, whose reverse primer has two variants
+because the site is polymorphic, `split(";")[0]` returned both concatenated — a 65
+nt string present in no template — and it passed that string where the module
+expects a list.
+
+**Module 12 was right all along.** `verifica()` takes a list of variants and
+requires that **some** variant be present, because a design may carry several
+while the template is built from one strain that carries one of them. D38 wrote
+that down and the code implements it. The template for POS_tcdB carries the
+footprint of **rv2**; the test demanded rv1.
+
+**The consequence was worse than a false alarm.** The test exists to confirm that
+the verifier catches broken templates. Failing on its *first* step, it never
+reached the negative cases — so for as long as designs have carried multiple
+primer variants, **the check on the checker has been checking nothing**. Fixed,
+it reports `4 de 4 moldes defectuosos detectados`.
+
+**Why it took until now to surface.** The file is a script with a `main()`, not a
+unittest case, so `unittest discover` never collected it; only `run_all.sh` runs
+it, and this session had been running modules one at a time. The user's first
+full-script invocation of the whole sequence is what printed it.
+
+**So it now runs with the others.** `tests/test_negativa_12.py` carries the same
+five checks as unittest cases, skipping cleanly without data like the panel
+coherence tests. The suite goes from 39 to 44. The original script stays, since
+`run_all.sh` calls it and it prints a readable report.
+
+---

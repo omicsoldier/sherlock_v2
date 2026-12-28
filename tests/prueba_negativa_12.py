@@ -40,8 +40,15 @@ def main():
     crrna = sin[0]["secuencia"].upper().replace("U", "T")
     d = next(x for x in ol if x["gene"] == "tcdB"
              and x["spacer_dna"].upper() in crrna)
-    fw = d["primer_fw_T7"].upper().split(";")[0].replace(t7, "")
-    rv = d["primer_rv"].upper().split(";")[0]
+    # Las variantes van separadas por espacios, no por punto y coma, y se le
+    # pasan a verifica() como lista: el módulo acepta que **alguna** esté en el
+    # molde, porque un diseño puede llevar varias y el molde se construye de una
+    # cepa, que lleva una de ellas (D38). Partir por ';' devolvía las dos
+    # pegadas en una cadena de 65 nt que no está en ningún molde, así que esta
+    # prueba fallaba en su primer paso y nunca llegaba a probar los casos
+    # negativos, que son su único cometido (D113).
+    fw = [x.replace(t7, "") for x in d["primer_fw_T7"].upper().split()]
+    rv = d["primer_rv"].upper().split()
     spacer = d["spacer_dna"].upper()
     sitio = common.revcomp(spacer)
 
