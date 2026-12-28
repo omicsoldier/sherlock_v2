@@ -145,12 +145,30 @@ def main() -> int:
             reg = dentro[0] if dentro else "not in an annotated domain"
         A(f"| *{g}* | {papel} | {cob} | {pct} | {m} | {reg} |")
     A("")
+    # Lo que cada cóctel añade se lee de la medición, no se escribe aquí: el
+    # texto decía "20 genomes of 2,720" y ese denominador no correspondía a
+    # ninguna cifra del pipeline. Es el mismo fallo que D73 (D121).
+    gana = []
+    for r in leer(data / "17_refseq_scale" / "cobertura.tsv"):
+        g = r.get("gen", "")
+        if ":" in g or not r.get("con_coctel"):
+            continue
+        try:
+            solo = int(r["sitio_intacto"])
+            coc = int(str(r["con_coctel"]).split()[0])
+            pres = int(r["genomas_con_el_gen"])
+        except (KeyError, ValueError, IndexError):
+            continue
+        if coc > solo:
+            gana.append(f"*{g}* {coc - solo} of {pres}")
+    detalle = ("; ".join(gana) if gana
+               else "nothing measurable at this scale")
     A("Every channel carries a **second crRNA** inside the same amplicon, "
       "sharing its primers, except where no window qualified. That is backup "
-      "for the channel, not extra sensitivity: only *tcdB*'s second crRNA buys "
-      "coverage worth the name — 20 genomes of 2,720 — while the rest are "
-      "insurance against a bad oligo batch (D49). See `fig2_toxin_loci` and "
-      "`fig9_protein_domains` for where these sit.")
+      "for the channel, not extra sensitivity: at RefSeq scale the cocktail "
+      f"adds {detalle}, while the rest are insurance against a bad oligo batch "
+      "(D49, D105). See `fig2_toxin_loci` and `fig9_protein_domains` for where "
+      "these sit.")
     A("")
 
     # 4. cómo se eligió
@@ -206,10 +224,38 @@ def main() -> int:
       f"the whole of Peptostreptococcaceae — the panel produces "
       f"**{len(amp)} spurious amplicons**.")
     A("")
-    A("**The sites themselves (`fig8_site_haplotypes`).** Four of the six "
-      "chosen sites have a single haplotype across the entire design set: "
-      "every isolate identical over all 28 nt. The other two vary at one "
-      "position each, in 1 of 111 and 3 of 274 isolates.")
+    # Igual: cuántos sitios son de haplotipo único y cuánto varían los demás
+    # sale de la cobertura del propio panel, no de un recuento escrito a mano.
+    # La cobertura por canal vive en 07_oligos, y el panel elegido se reconoce
+    # por el spacer que la síntesis lleva: sintesis.tsv solo guarda gen, tipo,
+    # nombre, secuencia, largo y química.
+    dr_dna = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+    elegidos = set()
+    for r in sint:
+        if r.get("tipo") != "crRNA":
+            continue
+        seq = r["secuencia"].upper().replace("U", "T")
+        elegidos.add(seq[len(dr_dna):] if seq.startswith(dr_dna) else seq)
+    unicos, varios = [], []
+    for r in ol:
+        if r.get("spacer_dna", "").upper() not in elegidos:
+            continue
+        cob = str(r.get("cobertura_0mm", ""))
+        if "/" not in cob:
+            continue
+        try:
+            a, b = (int(x) for x in cob.split("/")[:2])
+        except ValueError:
+            continue
+        (unicos if a == b else varios).append((r.get("gene", "?"), b - a, b))
+    txt = (f"{len(unicos)} of the {len(unicos) + len(varios)} chosen sites have "
+           "a single haplotype across the entire design set: every isolate "
+           "identical over all 28 nt.")
+    if varios:
+        txt += (" The others vary, in "
+                + " and ".join(f"{d} of {t}" for _g, d, t in varios)
+                + " isolates.")
+    A(f"**The sites themselves (`fig8_site_haplotypes`).** {txt}")
     A("")
 
     # 6. lo que no se sostiene

@@ -235,7 +235,14 @@ def main() -> int:
         crrna = to_rna(dr) + to_rna(spacer)
         todos_primers = [x for x in fws] + [revcomp(x) for x in rvs]
         gcs = [gc_frac(x) for x in todos_primers]
+        # El spacer cuenta aquí. Antes solo se miraban los partidores, así que
+        # cdtB r2 llegó al panel con seis U seguidas y la tabla publicada decía
+        # de él únicamente "1 primer with low GC". No hay evidencia de que eso
+        # reduzca la actividad de Cas13a, y ADAPT no lo penaliza; el riesgo
+        # conocido está en la síntesis del oligo, y quien lo encarga debe
+        # saberlo (D122).
         homos = [homopolimero(x) for x in todos_primers]
+        homo_spacer = homopolimero(spacer)
 
         rows.append({
             "gene": gene,
@@ -270,6 +277,7 @@ def main() -> int:
             "gc_max_primer": round(max(gcs), 3) if gcs else "",
             "primers_gc_bajo_30": sum(1 for g in gcs if g < 0.30),
             "homopolimero_max": max(homos) if homos else 0,
+            "homopolimero_spacer": homo_spacer,
         })
 
     path = out / "oligos.tsv"

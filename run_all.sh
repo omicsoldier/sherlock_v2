@@ -38,9 +38,24 @@ MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
 if [ $# -gt 0 ]; then
   pedidos=()
   for n in "$@"; do
+    antes=${#pedidos[@]}
     for m in "${MODULOS[@]}"; do
       [[ "$m" == "$n"* ]] && pedidos+=("$m")
     done
+    if [ "${#pedidos[@]}" -eq "$antes" ]; then
+      echo "ERROR: '$n' no corresponde a ningún módulo de este guion." >&2
+      echo >&2
+      echo "Los que no están aquí se ejecutan directamente, porque necesitan" >&2
+      echo "otro entorno o no forman parte de la corrida normal:" >&2
+      echo "  python3 workflow/29_primedrpa_crosscheck.py   (entorno prpa)" >&2
+      echo "  python3 workflow/30_activity_features.py" >&2
+      echo "  python3 workflow/31_fu_activity.py            (entorno fu-gpu)" >&2
+      echo "  python3 workflow/33b_cryptic_clades.py --genomas RUTA" >&2
+      echo "  python3 workflow/37_badgers_tcdc.py           (entorno badgers)" >&2
+      echo >&2
+      echo "Los de este guion: ${MODULOS[*]}" >&2
+      exit 1
+    fi
   done
   MODULOS=("${pedidos[@]}")
 fi

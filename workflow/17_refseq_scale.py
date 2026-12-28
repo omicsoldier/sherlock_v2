@@ -337,8 +337,19 @@ def main() -> int:
     # conjunto de diseño y recuperaba los diseños que esa misma comparación había
     # descartado. Cada clave se reescribe con la medida nueva y las que esta
     # pasada no ha medido se conservan (D48).
-    previas = {}
+    # Con --limite el fichero no se toca. Una corrida de prueba sobre 40 o 60
+    # genomas escribia su cobertura encima de la medicion completa, y entonces el
+    # modulo 09 rankeaba con cifras de 13 genomas y el informe publico publicaba
+    # "tcdA 59/59, 100 %" como si fuera el resultado. Lo hice yo mismo mientras
+    # probaba este modulo, y el fichero quedo inservible sin que nada avisara
+    # (D120).
     cob = out / "cobertura.tsv"
+    if args.limite:
+        log(f"\n  --limite {args.limite}: no se escribe {cob.name}, para no "
+            "sustituir la medicion completa por una parcial")
+        return 0
+
+    previas = {}
     if cob.exists():
         for r in _csv.DictReader(open(cob), delimiter="\t"):
             if r.get("gen"):

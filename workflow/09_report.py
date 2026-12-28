@@ -110,6 +110,7 @@ def cargar(data: Path) -> List[dict]:
         f["margen_sat"] = min(f["margen"], 5) if f["margen"] >= 0 else -1
         f["gc_bajo"] = int(f.get("primers_gc_bajo_30") or 0)
         f["homopol"] = int(f.get("homopolimero_max") or 0)
+        f["homopol_sp"] = int(f.get("homopolimero_spacer") or 0)
 
     # Plegado del crRNA (módulo 13). A diferencia de la accesibilidad, aquí hay
     # un mecanismo conocido detrás: la horquilla del repeat es lo que la enzima
@@ -474,7 +475,11 @@ def main() -> int:
             if f["gc_bajo"]:
                 avisos.append(f"{f['gc_bajo']} primer(s) with low GC")
             if f["homopol"] >= 5:
-                avisos.append(f"homopolymer of {f['homopol']}")
+                avisos.append(f"homopolymer of {f['homopol']} in a primer")
+            # El del spacer se dice aparte: es el oligo que lleva la química
+            # modificada y el que más caro sale resintetizar.
+            if f["homopol_sp"] >= 5:
+                avisos.append(f"homopolymer of {f['homopol_sp']} in the spacer")
             aviso = "; ".join(avisos) if avisos else "—"
             A(f"| {gene} | {i}º{marca} | {f['rango']} | {f['cobertura_0mm']} | "
               f"{esc_txt} | {m} | {f['amplicones_espurios']} | {hq} | "
