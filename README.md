@@ -229,6 +229,10 @@ module 11 proceeds with the genomes that ship annotated rRNA and says so (D32).
 ./run_all.sh
 ```
 
+For a step-by-step walkthrough on the project machine, including the modules that
+run outside `run_all.sh` and what each one is for, see
+[`docs/LOCAL_RUN.md`](docs/LOCAL_RUN.md).
+
 Modules can be run individually, by prefix, in any combination:
 
 ```bash
@@ -844,7 +848,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D147)
+  evidence and its citation (D01–D148)
 
 ---
 

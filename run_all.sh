@@ -133,7 +133,6 @@ echo "=============================================================="
 echo "  pruebas"
 echo "=============================================================="
 python3 -m unittest discover -s tests
-python3 tests/prueba_negativa_12.py
 
 echo
 echo "Pipeline completo en $(( (SECONDS - inicio_total) / 60 )) min."

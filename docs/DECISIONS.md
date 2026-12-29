@@ -6605,3 +6605,31 @@ T7 promoter prepended as the other channels do. Confirmed against the catalogue 
 project machine published at 3cec0ac: **zero 16S rows before, three after**.
 
 ---
+
+## D148 — Dead code: one test with no assertions, and a near-miss
+
+**Removed.** `tests/prueba_negativa_12.py` had **zero assertions**. It printed
+`4 de 4 moldes defectuosos detectados` on every run and could not fail — it was the
+file that split primers on `;` where the separator is a space (D-earlier), so it
+never reached the negative cases at all. Its five cases are covered with assertions
+in `tests/test_negativa_12.py`, and `run_all.sh` was executing both. A test that
+cannot fail while reporting success is D139's problem in its purest form.
+
+**Nearly removed by mistake.** My first sweep reported `find_genes` as dead. It is
+not: it is called inside `common.py` itself, by `gene_profile`, which modules 02 and
+03 use. The sweep excluded `common.py` — the one file where the answer was. Redone
+without that blind spot, **no function in `common.py` is unused**.
+
+That is the fifth search-shaped mistake of the session, and the same shape as the
+others: a query that excludes where the answer lives returns nothing, and nothing
+reads as a finding. The difference here is the direction of the error — the others
+missed a defect, this one would have deleted working code.
+
+**Also:** `docs/LOCAL_RUN.md` existed without anything linking to it. Now referenced
+from the README's Running section.
+
+**Checked and kept:** every module in `workflow/` appears in `run_all.sh`, the
+README or DECISIONS; `tools/badgers` and `tools/fu_model` are both documented and
+runnable; ruff reports no unused imports anywhere.
+
+---
