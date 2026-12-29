@@ -326,6 +326,27 @@ def main() -> int:
              "si alguna sonda cae en un pseudogén anotado")):
         if not (data / mod / fichero).is_file():
             pendientes.append((mod, para_que))
+    # Si el 41 o el 42 marcaron algo y aquí no casó con ninguna fila, hay que
+    # decirlo: un emparejamiento que falla en silencio deja el oligo malo en el
+    # catálogo sin marca, que es justo lo que esta columna venía a impedir
+    # (D144).
+    casadas = {(r.get("gen", ""),
+                "_b" in (r.get("nombre") or "")
+                or "coctel" in (r.get("nombre") or ""))
+               for r in filas if r.get("veredicto")}
+    sin_casar = [k for k in malas if k not in casadas]
+    if sin_casar:
+        log("")
+        log(f"  ATENCIÓN: {len(sin_casar)} veredicto(s) de los módulos 41/42 no")
+        log("  encontraron su oligo en la lista de síntesis:")
+        for g, coc in sin_casar:
+            log(f"    {g} ({'cóctel' if coc else 'primario'}): {malas[(g, coc)][:80]}")
+        log("    Los nombres de oligo que hay en sintesis.tsv:")
+        for r in filas:
+            if "crRNA" in r.get("tipo", "") and r.get("gen") in {g for g, _ in sin_casar}:
+                log(f"      {r['nombre']}")
+        log("    Comprobar a mano antes de encargar nada.")
+
     cuantas_malas = sum(1 for r in filas if r.get("veredicto"))
     if cuantas_malas:
         log("")

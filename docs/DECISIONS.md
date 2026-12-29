@@ -6438,3 +6438,40 @@ someone orders from. It must come from the machine with the real measurements, w
 is the project's, not this one.
 
 ---
+
+## D144 — The verdict column matched nothing, and said nothing
+
+The project machine ran module 28 after D142 and printed `publicados 24 oligos`
+with no `NO SINTETIZAR` line, although module 41 had flagged `cdtB cóctel 1` at
++55.00 pp on that same machine. The column was there; the match was not.
+
+The verdict is keyed on `(gen, is_cocktail)`, with `is_cocktail` read from module
+41's probe name (`"cóctel" in sonda`) on one side and from the oligo name (`"_b" in
+nombre`) on the other. If those two disagree for any reason, **nothing matches and
+nothing is reported** — the bad oligo stays in the catalogue unmarked, which is
+precisely what the column exists to prevent.
+
+**Fixed by making the failure loud.** Module 28 now reports any verdict from modules
+41 or 42 that found no oligo to attach to, and prints the crRNA names that are in
+`sintesis.tsv` for the genes concerned, so the mismatch can be read rather than
+guessed:
+
+```
+ATENCIÓN: 1 veredicto(s) de los módulos 41/42 no encontraron su oligo
+  cdtB (cóctel): NO SINTETIZAR: en el 79.69 % de las cepas frente al 28.91 %
+  Los nombres de oligo que hay en sintesis.tsv:
+    crRNA_cdtB
+  Comprobar a mano antes de encargar nada.
+```
+
+**This is the fourth silent-join failure today**, after D114 (plegamiento joined on
+`(gen, rango)` and always came back empty), D126 (the T7 test marked no pair at all)
+and this one. In each, code that looked correct produced an empty result that read
+as "nothing to report". A join that cannot match should say so; a count of zero is
+not evidence of zero.
+
+**Still unresolved on the project machine.** I cannot see which names its
+`sintesis.tsv` carries for the cocktail crRNA, so I cannot say yet why the key
+disagrees there. The new message will show it on the next run.
+
+---
