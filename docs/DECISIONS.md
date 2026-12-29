@@ -6831,3 +6831,32 @@ came from reading an upstream file instead of the deliverable: the same shape as
 measuring a design's coverage in the gene when the assay sees the transcript (D140).
 
 ---
+
+## D155 — Figures rebuilt to journal conventions
+
+**Typography and geometry.** Nature's column widths — 89 mm, 120 mm, 183 mm — are
+now constants, and every figure is sized to one of them. Body sizes dropped to
+6–7 pt, line weights to 0.25–0.5 pt. They look small on screen because they are
+meant to look right *after* the figure is scaled to a column. 600 dpi on the PNG as
+asked, `fonttype 42` so the PDF carries live text.
+
+**The palette is now validated, not chosen.** The previous one failed the
+visualization guide's checks: two hues below the chroma floor (they read as grey)
+and the yellow under 3:1 against white. Replaced with **Okabe-Ito**, the reference
+colourblind-safe set for scientific publication, which passes all four checks; the
+one contrast warning is relieved by the base letter inside each cell.
+
+**Overlaps fixed where they were real.** In `fig4`, candidates sharing a coordinate
+were offset in one direction with a small step, leaving eight points stacked at
+100 % coverage; it is a symmetric fan now, and the caption says a dot slightly past
+100 % is that spread and not a value. The legend moved above the axes, where it
+stops covering the low-margin candidates the figure exists to show. In `fig0`, the
+number and its unit collided because I placed the unit at the edge and the number
+against an *estimate* of its width — estimating text width by character count does
+not work, so they are stacked and the collision becomes impossible.
+
+**The stage figure now carries its own headline number** per stage, read from the
+run like everything else. I had written `"25"` as a literal for the dimer matrix
+while doing exactly this review; it reads from `dimeros.tsv` now.
+
+---

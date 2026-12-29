@@ -43,31 +43,64 @@ from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # n
 # Colores de nucleótido. Los cuatro de uso común en visores de alineamientos,
 # que mucha gente ya tiene aprendidos, y que siguen distinguiéndose impresos en
 # gris porque su luminancia es distinta.
-BASES = {"A": "#3f7a4e", "C": "#2b5d8a", "G": "#c9a227", "T": "#b3412c",
-         "-": "#d5d9dd"}
+# Okabe-Ito, la paleta de referencia para daltonismo en publicación científica.
+# Validada con el script de la guía de visualización: pasa banda de luminosidad,
+# suelo de croma, separación CVD y visión normal. El único aviso es el contraste
+# del naranja sobre blanco, cubierto porque cada celda lleva su letra dentro.
+BASES = {"A": "#009E73", "C": "#0072B2", "G": "#E69F00", "T": "#D55E00",
+         "-": "#DDDDDD"}
 
 AZUL, GRIS, ROJO, VERDE, CLARO = (
-    "#2b5d8a", "#9aa0a6", "#b3412c", "#3f7a4e", "#dfe3e8")
+    "#0072B2", "#999999", "#D55E00", "#009E73", "#E8E8E8")
+# Convenciones de figura de revista. Los anchos son los de Nature: 89 mm una
+# columna, 120 mm una y media, 183 mm el ancho de página. Los cuerpos de letra
+# son los que esas guías piden (5-7 pt una vez impresa la figura a su tamaño
+# final), y por eso aquí parecen pequeños: una figura con letra de presentación
+# se encoge al maquetarla y deja de leerse. 600 dpi por petición (D155).
+ANCHO_1COL = 3.50     # 89 mm
+ANCHO_15COL = 4.72    # 120 mm
+ANCHO_2COL = 7.20     # 183 mm
+
 plt.rcParams.update({
     "figure.dpi": 110,
-    "savefig.dpi": 300,
+    "savefig.dpi": 600,
     "savefig.bbox": "tight",
-    "savefig.pad_inches": 0.03,
-    "font.size": 8.5,
-    "axes.titlesize": 9.5,
+    "savefig.pad_inches": 0.02,
+    "font.size": 7,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "axes.titlesize": 7.5,
     "axes.titleweight": "bold",
-    "axes.labelsize": 8.5,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
+    "axes.titlelocation": "left",
+    "axes.titlepad": 4.0,
+    "axes.labelsize": 7,
+    "axes.labelpad": 2.5,
+    "axes.linewidth": 0.5,
+    "xtick.labelsize": 6.5,
+    "ytick.labelsize": 6.5,
+    "xtick.major.width": 0.5,
+    "ytick.major.width": 0.5,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "xtick.major.pad": 2.0,
+    "ytick.major.pad": 2.0,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "axes.grid": True,
-    "grid.alpha": 0.2,
-    "grid.linewidth": 0.5,
+    "grid.alpha": 0.18,
+    "grid.linewidth": 0.35,
+    "lines.linewidth": 1.0,
+    "lines.markersize": 3.2,
+    "patch.linewidth": 0.5,
     "legend.frameon": False,
-    "legend.fontsize": 7.5,
+    "legend.fontsize": 6.5,
+    "legend.handlelength": 1.2,
+    "legend.handletextpad": 0.5,
+    "legend.columnspacing": 1.0,
+    "legend.borderaxespad": 0.3,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
+    "svg.fonttype": "none",
 })
 
 
@@ -135,7 +168,7 @@ def fig_loci(cfg, data: Path, out: Path, hechas: list, faltan: list) -> None:
 
     loci = [("PaLoc", ["tcdR", "tcdB", "tcdE", "tcdA", "tcdC"], "19.6 kb"),
             ("CdtLoc", ["cdtR", "cdtA", "cdtB"], "6.3 kb")]
-    fig, axes = plt.subplots(2, 1, figsize=(7.1, 3.4))
+    fig, axes = plt.subplots(2, 1, figsize=(ANCHO_2COL, 3.2))
     for ax, (nombre, orden, tam) in zip(axes, loci, strict=True):
         presentes = [g for g in orden if g in genes]
         if not presentes:
@@ -189,7 +222,7 @@ def fig_cepas(data: Path, out: Path, hechas: list, faltan: list) -> None:
     if not cepas:
         faltan.append("cepas: falta `24_strain_metadata/cepas.tsv`")
         return
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.1, 2.7),
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(ANCHO_2COL, 2.6),
                                  gridspec_kw={"width_ratios": [1, 1.15]})
     paises = Counter(c["pais"].split(":")[0].strip() for c in cepas if c["pais"])
     top = paises.most_common(8)
@@ -261,7 +294,7 @@ def fig_mapa_candidatos(data: Path, out: Path, hechas: list,
         if trozos:
             largos[g] = len("".join(trozos))
 
-    fig, ax = plt.subplots(figsize=(7.1, 0.46 * len(genes) + 1.0))
+    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.40 * len(genes) + 0.85))
     for i, g in enumerate(genes):
         L = largos.get(g, 0)
         if L:
@@ -311,7 +344,7 @@ def fig_cobertura_margen(cfg, data: Path, out: Path, hechas: list,
         return
     cob = {(r["gene"], r["rango"]): r for r in ol}
     minm = int(cfg["report"]["min_margen_spacer"])
-    fig, ax = plt.subplots(figsize=(5.3, 3.5))
+    fig, ax = plt.subplots(figsize=(ANCHO_15COL, 3.3))
     vistos: Counter = Counter()
     for r in esp:
         k = (r["gene"], r["rango"])
@@ -328,24 +361,36 @@ def fig_cobertura_margen(cfg, data: Path, out: Path, hechas: list,
         # tapen unos a otros, en vez de confiar en la transparencia.
         clave = (round(x, 1), m)
         vistos[clave] += 1
-        dx = (vistos[clave] - 1) * 0.55
+        # En abanico a los dos lados y no en fila hacia un lado: con ocho
+        # candidatos en cobertura 100 % y el mismo margen entero, un paso de
+        # 0,55 % los dejaba encimados y la nube se salía del eje por la
+        # izquierda. Alternando el signo ocupan la mitad de ancho y ninguno
+        # tapa a otro (D155).
+        k = vistos[clave] - 1
+        dx = ((k + 1) // 2) * 1.15 * (1 if k % 2 else -1)
         riesgo = r["veredicto"] == "RIESGO"
-        ax.scatter(x - dx, m, s=24,
+        ax.scatter(x + dx, m, s=18,
                    color=ROJO if riesgo else (GRIS if m < minm else AZUL),
-                   alpha=0.9, edgecolor="white", linewidth=0.5, zorder=3)
+                   alpha=0.92, edgecolor="white", linewidth=0.4, zorder=3)
     ax.axhspan(-0.4, minm - 0.5, color=ROJO, alpha=0.05, lw=0)
     ax.axhline(minm - 0.5, color=ROJO, linestyle="--", linewidth=0.9)
     ax.set_xlabel("coverage in the design set (%)")
     ax.set_ylabel("specificity margin (mismatches)")
     ax.set_ylim(-0.6, None)
-    ax.set_title("Coverage and specificity do not go together", loc="left")
-    ax.scatter([], [], color=AZUL, label="eligible", s=24)
-    ax.scatter([], [], color=GRIS, label=f"margin < {minm}", s=24)
-    ax.scatter([], [], color=ROJO, label="false-positive risk", s=24)
-    ax.legend(loc="lower left", ncol=1)
+    ax.set_title("Coverage and specificity do not go together", loc="left",
+                 pad=16)
+    ax.scatter([], [], color=AZUL, label="eligible", s=18)
+    ax.scatter([], [], color=GRIS, label=f"margin < {minm}", s=18)
+    ax.scatter([], [], color=ROJO, label="false-positive risk", s=18)
+    # Arriba y fuera del marco: dentro pisaba los candidatos de margen bajo,
+    # que son justo los que la figura quiere que se vean.
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=3,
+              borderaxespad=0)
     fig.tight_layout()
     guarda(fig, out, "fig4_coverage_vs_specificity", hechas,
-           "every candidate placed by coverage and by margin. The red band is "
+           "every candidate placed by coverage and by margin. Points sharing a "
+           "position are spread horizontally so none hides another, so a dot "
+           "slightly past 100 % is that spread and not a value. The red band is "
            "what the panel discards: there are designs with perfect coverage "
            "at margin zero, so the two cannot be traded against each other")
 
@@ -355,7 +400,7 @@ def fig_plegado(data: Path, out: Path, hechas: list, faltan: list) -> None:
     if not fold:
         faltan.append("plegado: falta `13_folding/folding.tsv`")
         return
-    fig, ax = plt.subplots(figsize=(5.3, 3.3))
+    fig, ax = plt.subplots(figsize=(ANCHO_15COL, 3.1))
     vistos: Counter = Counter()
     for r in fold:
         try:
@@ -402,7 +447,7 @@ def fig_candidatos(cfg, data: Path, out: Path, hechas: list,
         riesgo.append(ri)
         bajo.append(ba)
         aptos.append(len(c) - ri - ba)
-    fig, ax = plt.subplots(figsize=(5.6, 2.9))
+    fig, ax = plt.subplots(figsize=(ANCHO_15COL, 2.8))
     x = np.arange(len(genes))
     ax.bar(x, aptos, color=AZUL, label="eligible", width=0.6)
     ax.bar(x, bajo, bottom=aptos, color=GRIS, label=f"margin < {minm}",
@@ -458,7 +503,7 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
         return
 
     fig, axes = plt.subplots(len(datos), 1,
-                             figsize=(6.9, 0.78 * len(datos) + 0.7))
+                             figsize=(ANCHO_2COL, 0.62 * len(datos) + 0.65))
     axes = np.atleast_1d(axes)
     for ax, (g, largo, poli, pos, sitio, amplicon) in zip(
             axes, datos, strict=True):
@@ -555,7 +600,7 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
         return
 
     filas_tot = sum(len(h) for _, h, _, _ in paneles)
-    fig, ax = plt.subplots(figsize=(6.6, 0.33 * filas_tot + 1.5))
+    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.26 * filas_tot + 1.15))
     y = 0
     etiquetas, posiciones = [], []
     for g, haps, var, n_tot in paneles:
@@ -624,9 +669,9 @@ def fig_dominios(data: Path, out: Path, hechas: list, faltan: list) -> None:
     # Una paleta por posición en la proteína, no por nombre: así el mismo
     # dominio sale del mismo color en tcdA y en tcdB, que es lo que permite
     # compararlos de un vistazo.
-    paleta = ["#4a7fb5", "#6aa84f", "#c9a227", "#b3412c", "#7b6ca8", "#4f9a94"]
+    paleta = ["#0072B2", "#009E73", "#E69F00", "#D55E00", "#CC79A7", "#56B4E9"]
     fig, axes = plt.subplots(len(genes), 1,
-                             figsize=(7.0, 1.08 * len(genes) + 0.9))
+                             figsize=(ANCHO_2COL, 0.84 * len(genes) + 0.8))
     axes = np.atleast_1d(axes)
     for ax, g in zip(axes, genes, strict=True):
         regs = sorted(regiones[g], key=lambda r: int(r["nt_inicio"]))

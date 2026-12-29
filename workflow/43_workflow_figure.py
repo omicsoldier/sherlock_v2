@@ -30,22 +30,31 @@ from common import load_config, log, stage_dir  # noqa: E402
 
 plt.rcParams.update({
     "figure.dpi": 110,
-    "savefig.dpi": 300,
+    "savefig.dpi": 600,
     "savefig.bbox": "tight",
-    "savefig.pad_inches": 0.04,
-    "font.size": 7.6,
+    "savefig.pad_inches": 0.05,
+    "font.size": 7,
     "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
+    "svg.fonttype": "none",
 })
+
+ANCHO_2COL = 7.20   # 183 mm, el ancho de página de Nature
 
 # Gris para diseño, azul apagado para validación: la figura argumenta que cada
 # diseño pasa por varias validaciones independientes, así que esa es la única
 # distinción que merece color.
-C_DIS = "#e8e8e8"
-C_VAL = "#d6e4ef"
-C_OUT = "#dfe9dc"
-C_BORDE = "#4a4a4a"
+# Okabe-Ito en dos registros: una barra saturada al borde izquierdo que
+# identifica la etapa y un relleno muy claro del mismo tono que no compite con
+# el texto. Validada con el script de la guía; el contraste del texto va sobre
+# el relleno claro, no sobre la barra.
+C_BARRA = {"dis": "#999999", "val": "#0072B2", "out": "#009E73"}
+C_FONDO = {"dis": "#F2F2F2", "val": "#EAF2F8", "out": "#E8F4EF"}
+C_TEXTO = "#1A1A1A"
+C_SUAVE = "#5A5A5A"
+C_BORDE = "#C8C8C8"
 
 
 def cifra(path: Path, fn, default: str = "—") -> str:
@@ -90,35 +99,48 @@ def recoge(data: Path) -> Dict[str, str]:
     if c["oligos"] == "—":
         c["oligos"] = cifra(data / "09_report" / "sintesis.tsv",
                             lambda r: str(len(r)))
+    c["matriz"] = cifra(
+        data / "34_panel_dimers" / "dimeros.tsv",
+        lambda r: str(len({x.get("oligo_a") for x in r}
+                          | {x.get("oligo_b") for x in r})) if r else "")
     c["pseudo"] = cifra(
         data / "42_annotated_pseudogenes" / "pseudogenes_anotados.tsv",
         lambda r: str(len({x.get("ensamblado") for x in r})) if r else "0")
     return c
 
 
-ETAPAS: List[Tuple[str, str, List[str], str]] = [
+# Cada etapa: título, módulos, la línea de detalle, el color, y la cifra que
+# resume la etapa con su unidad, que va destacada a la derecha. Sin eso la banda
+# quedaba medio vacía y la figura decía menos de lo que sabe.
+ETAPAS: List[Tuple[str, str, List[str], str, str, str]] = [
     ("Genomes",
      "01 download · 02 typing · 03 CDS · 04 align",
-     ["{genomas} assemblies, quality-filtered and clade-typed"], C_DIS),
+     ["quality-filtered, clade-typed, 10 target genes extracted"], "dis",
+     "{genomas}", "assemblies"),
     ("Design",
      "05 accessibility · 06 ADAPT · 07 primers",
-     ["{candidatos} candidate designs: crRNA + RT-RPA primer pair"], C_DIS),
+     ["each one a crRNA with its own RT-RPA primer pair"], "dis",
+     "{candidatos}", "designs"),
     ("Specificity, outward",
      "08 exclusion · 15 16S catalogue · 18 in-silico amplicons",
-     ["{exclusion} exclusion species · 27,657 type-strain 16S sequences"], C_VAL),
+     ["exclusion species, plus 27,657 type-strain 16S sequences"], "val",
+     "{exclusion}", "species"),
     ("Specificity, inward",
      "19 paralogues · 41 site prevalence · 42 annotated pseudogenes",
-     ["probe vs its own gene's prevalence; pseudogenes in {pseudo} assemblies"],
-     C_VAL),
+     ["a probe may not exceed its own gene's prevalence (D132)"], "val",
+     "{pseudo}", "assemblies"),
     ("Scale",
      "14 holdout · 16 subtypes · 17 RefSeq · 38 AllTheBacteria",
-     ["{holdout} held out · {escala} RefSeq · {atb} AllTheBacteria"], C_VAL),
+     ["{holdout} held out · {escala} RefSeq · AllTheBacteria"], "val",
+     "{atb}", "genomes"),
     ("Physical checks",
      "13 crRNA folding · 34 panel dimers · 35 crRNA interference · 40 transcript",
-     ["hairpin of the direct repeat, dimers at assay concentration"], C_VAL),
+     ["repeat hairpin, dimers at assay concentration, seed accessibility"],
+     "val", "{matriz}", "oligos paired"),
     ("Panel",
      "09 selection · 21 cocktails · 10 RT027 discriminant · 11 16S control",
-     ["{oligos} oligos published with per-oligo verdicts (28)"], C_OUT),
+     ["published with a per-oligo verdict by module 28"], "out",
+     "{oligos}", "oligos"),
 ]
 
 
@@ -135,35 +157,70 @@ def main() -> int:
         log(f"    {k:<12} {v}")
 
     n = len(ETAPAS)
-    fig, ax = plt.subplots(figsize=(6.5, 0.78 * n + 0.34))
-    ax.set_xlim(0, 9.0)
-    ax.set_ylim(-0.42, n)
+    # Una banda por etapa, con barra de color al borde izquierdo y numeración
+    # grande a la izquierda del todo. La flecha va entre bandas, estrecha, para
+    # que la lectura caiga por el texto y no por el adorno.
+    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.70 * n + 0.42))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(-0.46, n)
     ax.axis("off")
 
-    for i, (titulo, modulos, lineas, color) in enumerate(ETAPAS):
-        y = n - 1 - i
-        caja = FancyBboxPatch(
-            (0.10, y + 0.12), 8.80, 0.72,
-            boxstyle="round,pad=0.015,rounding_size=0.04",
-            linewidth=0.7, edgecolor=C_BORDE, facecolor=color, zorder=2)
-        ax.add_patch(caja)
-        ax.text(0.30, y + 0.63, titulo, fontsize=8.4, fontweight="bold",
-                va="center", zorder=3)
-        ax.text(0.30, y + 0.42, modulos, fontsize=6.9, va="center",
-                color="#333333", zorder=3, family="monospace")
-        texto = " · ".join(lineas).format(**c)
-        ax.text(0.30, y + 0.23, texto, fontsize=7.0, va="center",
-                color="#1a1a1a", style="italic", zorder=3)
-        if i < n - 1:
-            ax.add_patch(FancyArrowPatch(
-                (4.5, y + 0.12), (4.5, y - 0.04),
-                arrowstyle="-|>", mutation_scale=7,
-                linewidth=0.8, color=C_BORDE, zorder=4))
+    X0, X1 = 0.52, 9.88     # extremos de la banda
+    ALTO = 0.60             # alto de la banda, deja 0.10 de aire entre bandas
 
-    ax.text(4.5, -0.26,
-            "Each design passes outward and inward specificity, three "
-            "independent scales, and physical checks before publication.",
-            ha="center", va="center", fontsize=6.9, color="#444444")
+    for i, (titulo, modulos, lineas, clave, cifra_s, unidad) in enumerate(ETAPAS):
+        y = n - 1 - i
+        yb = y + 0.16
+
+        # el número de etapa, fuera de la banda, como ancla de lectura
+        ax.text(0.20, yb + ALTO / 2, f"{i + 1}", fontsize=10.5,
+                fontweight="bold", color=C_BARRA[clave], ha="center",
+                va="center", zorder=5)
+
+        ax.add_patch(FancyBboxPatch(
+            (X0, yb), X1 - X0, ALTO,
+            boxstyle="round,pad=0.004,rounding_size=0.05",
+            linewidth=0.5, edgecolor=C_BORDE, facecolor=C_FONDO[clave],
+            zorder=2))
+        # barra de identidad al borde izquierdo
+        ax.add_patch(FancyBboxPatch(
+            (X0, yb), 0.07, ALTO,
+            boxstyle="round,pad=0.004,rounding_size=0.03",
+            linewidth=0, facecolor=C_BARRA[clave], zorder=3))
+
+        ax.text(X0 + 0.22, yb + ALTO - 0.15, titulo, fontsize=7.8,
+                fontweight="bold", color=C_TEXTO, va="center", zorder=4)
+        ax.text(X0 + 0.22, yb + ALTO - 0.33, modulos, fontsize=6.2,
+                color=C_SUAVE, va="center", zorder=4, family="monospace")
+        texto = " · ".join(lineas).format(**c)
+        ax.text(X0 + 0.22, yb + ALTO - 0.49, texto, fontsize=6.6,
+                color=C_TEXTO, va="center", zorder=4, style="italic")
+
+        # la cifra de la etapa, a la derecha, donde la banda quedaba vacía
+        val = cifra_s.format(**c)
+        # Cifra y unidad apiladas y alineadas a la derecha. En una sola línea
+        # hay que saber cuánto mide cada una, y estimar el ancho de un texto por
+        # el número de letras falla: con la unidad a la derecha y la cifra
+        # apoyada en una estimación, las dos se montaban. Apiladas no pueden
+        # colisionar, y la unidad larga tampoco se sale del borde.
+        ax.text(X1 - 0.22, yb + ALTO - 0.20, val, fontsize=12.5,
+                fontweight="bold", color=C_BARRA[clave], ha="right",
+                va="center", zorder=4)
+        ax.text(X1 - 0.22, yb + ALTO - 0.42, unidad, fontsize=6.0,
+                color=C_SUAVE, ha="right", va="center", zorder=4)
+
+        if i < n - 1:
+            # centrada entre las dos bandas, no pegada a la barra de color,
+            # donde parecía la cola de la barra y no una flecha
+            ax.add_patch(FancyArrowPatch(
+                ((X0 + X1) / 2, yb - 0.012), ((X0 + X1) / 2, yb - 0.088),
+                arrowstyle="-|>", mutation_scale=6,
+                linewidth=0.9, color="#B0B0B0", zorder=4))
+
+    ax.text(X0, -0.30,
+            "Every design passes outward and inward specificity, three "
+            "independent scales and physical checks before publication.",
+            ha="left", va="center", fontsize=6.3, color=C_SUAVE)
 
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig0_workflow.{ext}")
