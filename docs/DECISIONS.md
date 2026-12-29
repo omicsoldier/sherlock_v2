@@ -5926,3 +5926,45 @@ per-channel log line in place, so every channel printed twice. The figures above
 are from 24 samples and prove the method, not the panel.
 
 ---
+
+## D131 — cdtB comes out 2.8 times more frequent than cdtA, and it should not
+
+The full AllTheBacteria run, 23,544 genomes:
+
+```
+canal          del total   entre los que lo llevan   portadores
+cdtA            30.09 %      100.00 %          7084/23544
+cdtB            83.93 %      100.00 %         19760/23544
+gluD            99.92 %       99.92 %         23544/23544
+tcdA            92.16 %      100.00 %         21699/23544
+tcdB            91.68 %       99.41 %         21715/23544
+tcdC            92.28 %       99.77 %         21778/23544
+```
+
+**The headline result is strong**: among genomes that carry the gene, the panel
+finds it in 99.41 % to 100 % of cases, measured over 23,544 assemblies including
+clinical isolates never deposited as assemblies. The three PaLoc channels agree
+within 79 genomes of each other, as genes of one locus should.
+
+**But cdtA and cdtB share a locus too, and they do not agree.** The gap is 12,676
+genomes. And the pipeline contradicts itself: in the 329-genome design set, module
+03 finds cdtA in 111 assemblies and cdtB in 112 — effectively identical. At
+AllTheBacteria scale cdtB comes out 2.8 times more frequent. Both numbers cannot
+describe the same biology.
+
+**Two explanations, and I cannot separate them from here.** Either the cdtB
+amplicon falls in a region present in most strains rather than one specific to the
+CDT locus — in which case **that channel does not report binary toxin**, which is
+what it exists to do — or module 38 is miscounting for cdtB alone. `busca()` is an
+exact match over 32-nt footprints, so chance hits are not the explanation.
+
+**What this means for the order.** The cdtB oligos should not be synthesised until
+this is settled. Everything else in the panel is corroborated by two independent
+measurements; this channel is contradicted by two.
+
+**The check to run.** Pull a handful of AllTheBacteria assemblies that carry the
+cdtB footprints but not cdtA's, and locate where the amplicon lands — inside a CDT
+locus or somewhere else. That needs the assemblies on disk, which neither module
+keeps, so it is a deliberate piece of work rather than a rerun.
+
+---
