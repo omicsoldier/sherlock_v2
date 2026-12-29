@@ -6592,3 +6592,16 @@ oligo that tells a true negative from a reaction that failed — which in a faec
 matrix is the difference between a result and no result.
 
 ---
+
+**Done.** Module 28 now reads `11_control/control_16S.tsv` and publishes the three
+16S oligos with the rest. The catalogue goes from 24 to 27:
+
+```
+4 cdtA   4 cdtB   3 control_16S   3 gluD   4 tcdA   5 tcdB   4 tcdC
+```
+
+The crRNA is the direct repeat plus the 28-nt spacer, and the forward primer gets the
+T7 promoter prepended as the other channels do. Confirmed against the catalogue the
+project machine published at 3cec0ac: **zero 16S rows before, three after**.
+
+---

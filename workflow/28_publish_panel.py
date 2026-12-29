@@ -50,6 +50,36 @@ def main() -> int:
         log("no hay panel que publicar: ejecuta antes el módulo 09")
         log("no se toca docs/panel/")
         return 0
+    # El control interno de 16S, que el proyecto compromete y que no llegaba al
+    # catálogo: el módulo 11 lo diseña entero —spacer, los dos partidores y un
+    # amplicón de 92 nt presente en 320/320 genomas— y el módulo 15 lo validó
+    # contra 27.657 secuencias de cepas tipo, pero nadie lo añadió a la lista de
+    # síntesis. Sin él, un negativo en matriz fecal no se distingue de una
+    # reacción que falló (D147, D148).
+    ctrl = leer(data / "11_control" / "control_16S.tsv")
+    if ctrl:
+        c = ctrl[0]
+        t7 = cfg["oligos"]["t7_promoter"].upper()
+        dr_rna = cfg["oligos"]["direct_repeat"].upper()
+        sp = (c.get("spacer") or "").upper()
+        fw, rv = (c.get("primer_fw") or ""), (c.get("primer_rv") or "")
+        if sp and fw and rv:
+            ya = {r.get("nombre") for r in sint}
+            nuevos = [
+                ("control_16S", "crRNA", "crRNA_16S",
+                 dr_rna + sp.replace("T", "U"), "RNA"),
+                ("control_16S", "primer_fw", "16S_fw1", t7 + fw.upper(), "DNA"),
+                ("control_16S", "primer_rv", "16S_rv1", rv.upper(), "DNA"),
+            ]
+            for gen, tipo, nombre, seq, quim in nuevos:
+                if nombre in ya:
+                    continue
+                sint.append({"gen": gen, "tipo": tipo, "nombre": nombre,
+                             "secuencia": seq, "largo": str(len(seq)),
+                             "quimica": quim})
+            log(f"  + control interno de 16S (posición {c.get('pos_en_16S')}, "
+                f"{c.get('genomas_completos')} genomas completos)")
+
     alt = leer(data / "09_report" / "alternativas.tsv")
     mol = leer(data / "12_controls" / "controles.tsv")
     disc = leer(data / "10_discriminant" / "discriminant.tsv")
@@ -142,6 +172,32 @@ def main() -> int:
         seq = r.get("secuencia", "").upper().replace("U", "T")
         spacer = seq[len(dr_dna):] if seq.startswith(dr_dna) else seq
         return malas.get(revcomp(spacer), "") or malas.get(spacer, "")
+
+    # El control interno de 16S, que el proyecto financiado compromete y que el
+    # módulo 11 diseña pero nadie llevaba al pedido: estaba solo en
+    # templates.tsv, como molde positivo, de modo que el oligo que distingue un
+    # negativo verdadero de una reacción fallida no se habría sintetizado (D147).
+    f16 = data / "11_control" / "control_16S.tsv"
+    if f16.is_file():
+        c16 = leer(f16)
+        if c16:
+            c = c16[0]
+            t7 = cfg["oligos"].get("t7_promoter", "")
+            dr_rna = cfg["oligos"]["direct_repeat"].upper()
+            sp = (c.get("spacer") or "").upper().replace("T", "U")
+            trio = [
+                ("crRNA", "crRNA_16S", dr_rna + sp, "RNA"),
+                ("partidor_fw_T7", "16S_fw1",
+                 t7 + (c.get("primer_fw") or ""), "DNA"),
+                ("partidor_rv", "16S_rv1", c.get("primer_rv") or "", "DNA"),
+            ]
+            ya = {r.get("nombre") for r in sint}
+            for tipo, nombre, seq, quim in trio:
+                if nombre in ya or not seq:
+                    continue
+                sint.append({"gen": "16S", "tipo": tipo, "nombre": nombre,
+                             "secuencia": seq, "largo": str(len(seq)),
+                             "quimica": quim})
 
     # --- el TSV, para pedir a síntesis ---
     filas = sorted(sint, key=lambda r: (r["gen"], ORDEN.get(r["tipo"], 9)))
