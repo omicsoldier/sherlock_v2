@@ -175,6 +175,20 @@ def main() -> int:
             "comprobar)")
     log("")
 
+    # Lo que hace falta de aquí no es la lista de casos sino la tasa por canal:
+    # en qué fracción de las cepas el gen aparece roto, porque eso es lo que un
+    # resultado positivo de ese canal NO puede afirmar (D136).
+    if hallazgos:
+        por_gen = {}
+        for h in hallazgos:
+            por_gen.setdefault(h["gen"], set()).add(h["ensamblado"])
+        log("  con qué frecuencia aparece roto el gen de cada canal:")
+        for g in sorted(por_gen):
+            k = len(por_gen[g])
+            log(f"    {g:<6} {k:>3}/{n_asm} ensamblados  "
+                f"{100.0 * k / n_asm:5.1f} %")
+        log("")
+
     graves = [h for h in hallazgos if h["clase"].startswith("OTRO")]
     propios = [h for h in hallazgos if not h["clase"].startswith("OTRO")]
 

@@ -6145,3 +6145,41 @@ cocktail shows here as "the gene, broken in this strain", which is correct for t
 assembly, and only module 41 shows it at +55 pp across a sample.
 
 ---
+
+## D136 — tcdC is annotated as a pseudogene in 58 % of strains
+
+Module 42 on 24 assemblies of the design set, 1,276 annotated pseudogenes:
+
+```
+  con qué frecuencia aparece roto el gen de cada canal:
+    cdtB     5/24 ensamblados   20.8 %
+    tcdA     3/24 ensamblados   12.5 %
+    tcdC    14/24 ensamblados   58.3 %
+```
+
+The list of individual hits was the wrong output; this rate is the one that matters,
+because it is what a positive on that channel **cannot** claim.
+
+**tcdC is the striking one, and it is not a surprise.** Deletions and premature stop
+codons in `tcdC` are the classic marker of the hypervirulent lineages, RT027 among
+them. NCBI annotates those as `/pseudo` with `/note = internal stop`. So a tcdC
+positive from this assay reports the gene or its remnant, not a functional
+anti-sigma factor — in most strains there is no functional protein to report.
+
+**This does not break the tcdC channel**, because the project does not use tcdC to
+report a working regulator: it uses a synthetic-mismatch crRNA to tell RT027 apart
+(D09, D10), and RT027's tcdC being altered is the point. But it does set what the
+laboratory report may say, and it raises a question worth answering before the
+bench: the RT027 discriminant rests on a tcdC variant, and if tcdC is disrupted in
+58 % of strains by various independent events, the discriminant's specificity needs
+checking against those events, not only against wild-type tcdC.
+
+**cdtA does not appear in this table** while cdtB does at 20.8 %, which is the same
+asymmetry as D132 seen from the annotation side: the CdtLoc remnant keeps a
+recognisable piece of cdtB.
+
+**What the panel channels report, stated plainly.** Presence of a sequence, not
+production of a protein. For *tcdB* and *gluD* that distinction is nearly academic;
+for *tcdC* it applies to the majority of isolates.
+
+---
