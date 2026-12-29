@@ -6811,3 +6811,23 @@ where one existed, and the sweep in D148 had looked for unused functions, not fo
 two functions doing one job.
 
 ---
+
+## D154 — The figure said 24 where the catalogue says 27
+
+The workflow figure committed from the project machine read *"24 oligos published
+with per-oligo verdicts"*, while `docs/panel/oligos.tsv` in the same commit holds
+27. Module 43 counted `09_report/sintesis.tsv`; module 28 adds the three 16S
+control oligos **when it publishes** (D147), so the count the figure quoted was the
+one before the control was included.
+
+Fixed: module 43 reads the published catalogue, with `sintesis.tsv` as fallback.
+The figure now reads 27.
+
+**Why this is worth a note rather than a quiet fix.** The figure is the artefact
+most likely to be reused outside the repository — in a talk, in a grant report, in
+a paper — and it is the one nobody re-derives. Counting the right file matters more
+here than in a module whose output someone will run again tomorrow. And the error
+came from reading an upstream file instead of the deliverable: the same shape as
+measuring a design's coverage in the gene when the assay sees the transcript (D140).
+
+---

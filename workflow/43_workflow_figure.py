@@ -80,9 +80,16 @@ def recoge(data: Path) -> Dict[str, str]:
     c["atb"] = cifra(
         data / "38_atb_scale" / "cobertura_atb.tsv",
         lambda r: (r[0].get("medidos") or "") if r else "")
+    # Del catálogo publicado, no de sintesis.tsv: el módulo 28 añade los tres
+    # oligos del control de 16S al publicar, así que la figura decía 24 donde el
+    # fichero que se encarga tiene 27 (D154).
+    docs = Path(load_config().get("paths", {}).get("docs", "docs"))
     c["oligos"] = cifra(
-        data / "09_report" / "sintesis.tsv",
+        docs / "panel" / "oligos.tsv",
         lambda r: str(len(r)))
+    if c["oligos"] == "—":
+        c["oligos"] = cifra(data / "09_report" / "sintesis.tsv",
+                            lambda r: str(len(r)))
     c["pseudo"] = cifra(
         data / "42_annotated_pseudogenes" / "pseudogenes_anotados.tsv",
         lambda r: str(len({x.get("ensamblado") for x in r})) if r else "0")
