@@ -148,6 +148,21 @@ def main() -> int:
                 "posición del sitio: "
                 + ", ".join(f"{r['sonda']} ({r['rechazadas']} rechazadas, todas "
                             "más cortas)" for r in sin_medir) + ".")
+
+        # Un cero aquí no es un panel limpio de pseudogenes. Este módulo solo mira
+        # lo que el módulo 03 descartó, es decir, secuencias que la anotación
+        # llamó por el nombre del gen blanco. El pseudogén que importaba —el
+        # remanente del CdtLoc donde cae el crRNA de cóctel de cdtB— está anotado
+        # `/product = iota toxin protein Ib`, no cdtB, así que el 03 ni lo extrae
+        # y aquí no puede aparecer. Quien lea este cero en un módulo que se llama
+        # `pseudogene_hits` puede quedarse tranquilo sin motivo (D135, D139).
+        log("")
+        log("Esto no cubre la pregunta entera. Solo mira lo que el módulo 03")
+        log("descartó, que son secuencias anotadas con el nombre del gen. Un")
+        log("pseudogén anotado con otro producto no llega hasta aquí: así se coló")
+        log("el cóctel de cdtB, que cae en el remanente del CdtLoc anotado como")
+        log("«iota toxin protein Ib» (D132, D134). Para eso está el módulo 42:")
+        log("  python3 workflow/42_annotated_pseudogenes.py")
         if not medidos:
             log("De modo que este módulo no afirma nada sobre el panel todavía: "
                 "no hubo nada que medir.")

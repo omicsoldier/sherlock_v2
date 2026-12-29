@@ -6261,3 +6261,32 @@ silently; with one removed it names the missing check.
   and D21 are the documented ones, noted at the head of the file.
 
 ---
+
+## D139 — Module 39 stays, but no longer reassures
+
+I said I would retire module 39. On reflection the argument against it is not that
+it is dead weight — it produces no false positives, it simply finds nothing. The
+argument is that **it reassures**. Its output reads *"Ningún amplicón completo donde
+se pudo medir: cdtA 0/14"*, and a reader who sees a zero in a module named
+`pseudogene_hits` concludes there is no pseudogene problem. Module 42 showed there
+is one.
+
+Retiring it would also lose the measurement it does make: whether a panel site
+survives in the sequences module 03 rejected for low identity. That is a real
+question, just a narrower one than its name suggests.
+
+So it stays, and it now says what it does not cover:
+
+```
+Esto no cubre la pregunta entera. Solo mira lo que el módulo 03
+descartó, que son secuencias anotadas con el nombre del gen. Un
+pseudogén anotado con otro producto no llega hasta aquí: así se coló
+el cóctel de cdtB ... Para eso está el módulo 42
+```
+
+**A module that answers a narrower question than its name promises is more
+dangerous than one that answers nothing**, because the reader supplies the broader
+meaning. The fix is not deletion but saying where the boundary is, in the output,
+where the number is read.
+
+---
