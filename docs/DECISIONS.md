@@ -6290,3 +6290,54 @@ meaning. The fix is not deletion but saying where the boundary is, in the output
 where the number is read.
 
 ---
+
+## D140 — Accessibility measured over 28 nt cannot discriminate
+
+Module 40 reported figures like `gen 0.000001 -> transcrito 0.000006  5.7x`, and
+`gluD 0.000000 -> 0.000000`. Those are not measurements of a closed site. The
+probability that 28 nucleotides are simultaneously unpaired is tiny in any RNA —
+median 0.000392 across these amplicons:
+
+| window | median accessibility |
+|---|---|
+| 28 nt | 0.000392 |
+| 20 nt | 0.004721 |
+| 14 nt | 0.016729 |
+| 8 nt | 0.082822 |
+
+So the ratios were computed on numbers where rounding to six decimals dominates,
+and a `0.000000` meant "below the rounding", not "inaccessible".
+
+**What limits Cas13a binding is the seed, not the full 28 nt.** Positions 9-16,
+from Leski et al. 2023 (PMID 37081092) and Molina Vargas et al. 2024
+(doi:10.1093/nar/gkad1132) — the same references the pipeline already uses to place
+mismatches by region. Module 40 now reports seed accessibility first:
+
+```
+tcdC          semilla 0.4358
+cdtA          semilla 0.1185
+tcdA          semilla 0.0522
+tcdB          semilla 0.0135
+cdtB          semilla 0.0038
+gluD          semilla 0.0004
+```
+
+Those span three orders of magnitude and can actually be compared.
+
+**And they show something the 1e-6 figures hid: gluD has the least accessible seed
+in the panel.** That is the species control — the channel that must never fail,
+because every other result is read against it. At 0.0004 it is a hundred times
+more closed than *tcdC*'s seed and three times more than *cdtB*'s.
+
+**This reaches further than module 40.** Module 05 measures accessibility the same
+way, over the full probe length, and module 09 ranks on it. So the panel was
+selected partly on a quantity that barely discriminates. Changing module 05 to the
+seed window would change the selection, which is not a change to make quietly — it
+is a decision about the design, and it belongs to whoever owns it.
+
+**What is already true regardless.** Four sites are less accessible in the
+transcript than in the gene, three of them cocktails, which is the fourth
+independent finding today pointing at the cocktails rather than the primary
+channels.
+
+---

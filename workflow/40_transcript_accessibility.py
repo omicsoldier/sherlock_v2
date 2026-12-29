@@ -38,6 +38,11 @@ from common import (die, leer_tsv, load_config, log, read_fasta,  # noqa: E402
                     revcomp, stage_dir)
 
 
+# La semilla central del spacer, posiciones 9-16 (Leski 2023, Molina Vargas
+# 2024), que es lo que de verdad limita la unión.
+_SEMILLA = range(9, 17)
+
+
 def plfold(seq: str, probe: int, workdir: Path) -> List[Optional[float]]:
     """Probabilidad de que cada tramo de `probe` nt esté sin aparear.
 
@@ -148,12 +153,28 @@ def main() -> int:
             continue
 
         with tempfile.TemporaryDirectory() as tmp:
-            vals = plfold(amplicon.replace("T", "U"), len(dentro[0][1]), Path(tmp))
+            largo = len(dentro[0][1])
+            vals = plfold(amplicon.replace("T", "U"), largo, Path(tmp))
+            # Y sobre la semilla sola. La probabilidad de que los 28 nt estén
+            # desapareados a la vez es minúscula en cualquier ARN —mediana de
+            # 0,0004 en estos amplicones—, así que las razones salían calculadas
+            # sobre cifras de 1e-6 donde manda el redondeo, y un 0.000000 decía
+            # "por debajo del redondeo", no "inaccesible". Lo que limita la unión
+            # de Cas13a es la semilla central, no los 28 nt: Leski 2023
+            # (PMID 37081092) y Molina Vargas 2024 (doi:10.1093/nar/gkad1132),
+            # que son las mismas referencias que el pipeline ya usa para las
+            # regiones del spacer (D140).
+            vals_sem = plfold(amplicon.replace("T", "U"), len(_SEMILLA),
+                              Path(tmp))
 
         for clave, sitio in dentro:
             p = amplicon.find(sitio)
             fin = p + len(sitio)
             abierto = vals[fin] if fin < len(vals) else None
+            # La semilla ocupa las posiciones 9-16 del spacer, que en el blanco
+            # caen contadas desde el otro extremo.
+            fin_sem = p + (largo - _SEMILLA.start + 1)
+            sem = vals_sem[fin_sem] if 0 <= fin_sem < len(vals_sem) else None
             gen_v = en_el_gen.get(clave)
             razon = ""
             if abierto is not None and gen_v:
@@ -166,14 +187,17 @@ def main() -> int:
                 "p_sin_aparear_en_el_gen": (f"{gen_v:.6f}" if gen_v is not None else "NA"),
                 "p_sin_aparear_en_el_transcrito": (f"{abierto:.6f}" if abierto is not None else "NA"),
                 "razon_transcrito_entre_gen": razon,
+                "p_semilla_en_el_transcrito": (f"{sem:.4f}" if sem is not None
+                                               else "NA"),
             })
             marca = ""
             if abierto is not None and gen_v and abierto < gen_v:
                 marca = "  <- MENOS accesible en el transcrito que en el gen"
             v = f"{abierto:.6f}" if abierto is not None else "NA"
             g_txt = f"{gen_v:.6f}" if gen_v is not None else "NA"
-            log(f"  {clave:<22} amplicón {len(amplicon):>4} nt   "
-                f"gen {g_txt}  ->  transcrito {v}   {razon}{marca}")
+            s_txt = f"{sem:.4f}" if sem is not None else "  NA  "
+            log(f"  {clave:<22} semilla {s_txt}   "
+                f"28 nt: gen {g_txt} -> transcrito {v}{marca}")
 
     if not filas:
         die("ningún sitio del panel cayó dentro de un amplicón con límites "
