@@ -132,9 +132,13 @@ def main() -> int:
     malas = no_sintetizar()
 
     def veredicto_de(r: dict) -> str:
-        """El sitio del crRNA es el complemento reverso de su spacer."""
-        if "crRNA" not in r.get("tipo", ""):
-            return ""
+        """El sitio del crRNA es el complemento reverso de su spacer.
+
+        Sin filtrar por `tipo`: los crRNA de cóctel no llevan "crRNA" en ese
+        campo, así que el filtro descartaba las cinco filas que había que juzgar
+        y el diagnóstico listaba seis de once (D146). Si la secuencia casa con un
+        sitio marcado, da igual cómo esté clasificada la fila.
+        """
         seq = r.get("secuencia", "").upper().replace("U", "T")
         spacer = seq[len(dr_dna):] if seq.startswith(dr_dna) else seq
         return malas.get(revcomp(spacer), "") or malas.get(spacer, "")
@@ -358,13 +362,11 @@ def main() -> int:
         for k in sin_casar:
             log(f"    {malas[k][:88]}")
             log(f"      sitio: {k}")
-        log("    Los crRNA que hay en sintesis.tsv, con su spacer:")
+        log("    Lo que hay en sintesis.tsv (tipo, nombre y spacer):")
         for r in filas:
-            if "crRNA" not in r.get("tipo", ""):
-                continue
             sq = r.get("secuencia", "").upper().replace("U", "T")
             sp = sq[len(dr_dna):] if sq.startswith(dr_dna) else sq
-            log(f"      {r.get('gen', '?'):<6} {r['nombre']:<18} {sp}")
+            log(f"      {r.get('tipo', '?'):<14} {r['nombre']:<18} {sp[:40]}")
         log("    Comprobar a mano antes de encargar nada.")
 
     cuantas_malas = sum(1 for r in filas if r.get("veredicto"))

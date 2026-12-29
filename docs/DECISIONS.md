@@ -6517,3 +6517,36 @@ twice meant an unflagged oligo in the order.
 column, so module 41 has to run again before module 28 can match.
 
 ---
+
+## D146 — Five rows discarded by capitalisation
+
+The verdict column now attaches:
+
+```
+gen    nombre           tipo           veredicto
+cdtB   cdtB_crRNA_b     crrna_coctel   NO SINTETIZAR: en el 84.38 % de las cepas
+                                       frente al 32.81 % del gen ...
+```
+
+The cause of three failed attempts was not the key. It was `if "crRNA" not in
+r.get("tipo", "")`. The cocktail crRNA carry `tipo = crrna_coctel`, **lower case**,
+so that test discarded exactly the five rows that needed judging — which is also why
+the diagnostic listed six crRNA when module 09 reports eleven. The sequence key had
+been right since D145; the filter in front of it was not.
+
+**Sequence matching needs no filter at all.** If a row's spacer reverse-complements
+to a flagged site, it is that probe, however the row is classified. The filter was
+there out of habit and it was the whole fault.
+
+**What the four joins of this session have in common.** D114 keyed on `(gen,
+rango)`; D126 tested a position range that never held; D145 keyed on `(gen,
+is_cocktail)`; this one filtered on a case-sensitive substring. Every one produced
+an empty result that read as a clean one, and two of them left an oligo unflagged in
+a synthesis list. **The code was never wrong in a way that raised an error.** It was
+wrong in a way that returned nothing, and nothing looks like good news.
+
+**And I nearly repeated D143 while fixing this.** The commit for it included
+`docs/panel/`, regenerated here from the wrong panel. Caught before publishing;
+those files are left to the project machine, as D143 says they must be.
+
+---
