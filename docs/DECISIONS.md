@@ -6341,3 +6341,38 @@ independent finding today pointing at the cocktails rather than the primary
 channels.
 
 ---
+
+## D141 — Not changing module 05, because accessibility has never decided anything
+
+The question from D140 was whether module 05 should measure the seed window instead
+of the full probe, which would change what module 09 ranks on. Checked before
+deciding: **accessibility is the last element of the ordering key**, after scale
+coverage, margin, design coverage, folding, hairpin, GC, homopolymer, raw margin and
+ADAPT activity. It only breaks ties among candidates equal on all nine.
+
+```
+grupos de candidatos que empatan hasta la actividad: 0
+```
+
+**Not one channel of this panel was decided by accessibility.** Changing how it is
+measured would not move the panel at all. The work would alter a number nobody acts
+on.
+
+**The better use of the finding is as a falsifiable prediction.** Seed accessibility
+spans a thousandfold across the panel — *tcdC* at 0.4358, *gluD* at 0.0004. If
+in-silico accessibility predicts Cas13a performance at all, that spread should show
+at the bench: *gluD* should be the slowest or weakest channel, *tcdC* the fastest.
+If the two behave alike, the metric does not predict activity, and this pipeline
+should stop carrying it as a selection criterion — even in last place.
+
+That is a cheaper and more honest experiment than rewriting the ranking on a
+quantity nobody has validated for this enzyme. **The design does not need changing;
+the metric needs testing.** The panel already provides the contrast for free.
+
+**What to record at the bench.** Time to threshold and endpoint signal per channel,
+against the same template concentration. Six channels, one plate. If the ranking by
+seed accessibility and the ranking by performance disagree, D140's table belongs in
+the paper as a negative result about in-silico accessibility, which is worth more
+than a selection criterion nobody can defend.
+
+---
