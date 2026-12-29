@@ -6550,3 +6550,45 @@ wrong in a way that returned nothing, and nothing looks like good news.
 those files are left to the project machine, as D143 says they must be.
 
 ---
+
+## D147 — The 16S control is designed but not in the order
+
+Asked whether the panel meets what the funded project commits to. Checked against
+D06, which quotes it:
+
+> *"multiplexación con 4 crRNAs"* for *tcdA*, *tcdB*, *cdtAB* and *tcdC*, plus
+> *"un crRNA como control interno de especie (rRNA 16s C. difficile)"*
+
+| Committed | In `docs/panel/oligos.tsv` |
+|---|---|
+| 1. *tcdA* | `crRNA_tcdA` |
+| 2. pan-*tcdB* | `crRNA_tcdB` |
+| 3. *cdtA*/*cdtB* | `crRNA_cdtA` **and** `crRNA_cdtB` — two channels where one was asked |
+| 4. *tcdC* pos. 117 | the RT027 discriminant, in `rt027_discriminant.tsv` |
+| IC. 16S | **absent** |
+
+**The 16S crRNA exists and is not in the synthesis list.** Module 11 designs it —
+position 609, spacer `TCCACTCTCCTCTCCTGCACTCAAGTCT`, present in 3,513 of 3,521
+copies — and module 15 validated it against NCBI's 27,657 type-strain 16S sequences,
+finding only two other Peptostreptococcaceae that carry all three elements (D33).
+The work is done. But `oligos.tsv` holds 24 oligos across six genes, and 16S is not
+one of them; it appears only in `templates.tsv`, as a positive control template.
+
+**How this happened.** D23 gave 16S two roles, inhibition control and species
+control. D33 withdrew one. D47 then moved the species marker from *tpiA* to *gluD*.
+What nobody checked is that **the remaining role — the inhibition control the
+project actually commits to — still needed its oligos in the order**. The panel
+carries a species marker the project did not ask for and lacks the internal control
+it did.
+
+**Also worth stating plainly:** *cdtAB* was committed as one crRNA and the panel has
+two, so the multiplex is six channels where four plus a control were promised. That
+is a defensible improvement, but it is a change to what was funded and should be
+declared as such, not presented as compliance.
+
+**What to do before ordering.** Module 28 should publish the 16S crRNA and its
+primers in `oligos.tsv` alongside the rest. Until then the order is missing the one
+oligo that tells a true negative from a reaction that failed — which in a faecal
+matrix is the difference between a result and no result.
+
+---
