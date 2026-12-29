@@ -67,6 +67,8 @@ def recoge(data: Path, docs: Path) -> Dict[str, str]:
                                       key=lambda v: int(v or 0)) if r else "")
     c["canales"] = cifra(docs / "panel" / "oligos.tsv",
                          lambda r: str(len({x["gen"] for x in r})))
+    c["exclusion"] = str(len(load_config().get("specificity", {})
+                             .get("exclusion_species", [])) or "—")
     return c
 
 
@@ -148,6 +150,95 @@ def abstract(c: Dict[str, str], out: Path) -> None:
     plt.close(fig)
 
 
+# El camino del diseño, en el orden en que se recorre, y lo que se comprueba en
+# cada punto. La figura del módulo 43 agrupa en siete etapas para situar el
+# método; esta responde a "cómo se hizo", paso a paso, para quien quiera
+# repetirlo o auditarlo (D158).
+PASOS = [
+    ("01", "Download", "NCBI assemblies of the species",
+     "{genomas} kept after quality and ANI filters", []),
+    ("02", "Typing", "tcdB identity against two clade references",
+     "clade per assembly; binary toxin; tcdC state", []),
+    ("03", "Target CDS", "10 genes pulled from each annotation",
+     "rejected where identity to the reference is too low", []),
+    ("04", "Align", "MAFFT per gene",
+     "28-nt windows identical in every assembly", []),
+    ("05", "Accessibility", "RNAplfold over the reference",
+     "probability each window is unpaired", []),
+    ("06", "ADAPT", "activity model picks guides in conserved windows",
+     "candidate guides per gene", []),
+    ("07", "Oligos", "RT-RPA primer pair around each guide",
+     "{cand} complete designs: crRNA + two primers",
+     ["T7 promoter prepended", "primer composition audited"]),
+    ("08", "Specificity", "BLAST against the exclusion database",
+     "mismatch margin per design",
+     ["{exclusion} species", "spurious amplicons counted"]),
+    ("13", "Folding", "RNAfold on each crRNA",
+     "does the repeat hairpin survive the spacer",
+     ["hairpin is what loads the guide"]),
+    ("09", "Selection", "lexicographic ranking, scale coverage first",
+     "one design per channel",
+     ["coverage", "margin", "folding", "composition"]),
+    ("10", "RT027", "discriminant crRNA on tcdC position 524",
+     "synthetic mismatch at spacer position 5",
+     ["Gootenberg 2017 rule"]),
+    ("11", "16S control", "conserved site with universal primers",
+     "inhibition control for the faecal matrix", []),
+    ("21", "Cocktails", "second crRNA inside the same amplicon",
+     "shares the primers; no extra pair", []),
+    ("41", "Site prevalence", "each probe against its own gene's prevalence",
+     "a probe may not exceed its gene",
+     ["caught the cdtB cocktail (D132)"]),
+    ("28", "Publish", "catalogue with a verdict per oligo",
+     "{oligos} oligos, one marked NO SINTETIZAR", []),
+]
+
+
+def detalle_flujo(c: Dict[str, str], out: Path) -> None:
+    n = len(PASOS)
+    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.40 * n + 0.45))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(-0.5, n)
+    ax.axis("off")
+
+    # La columna de comprobaciones a mitad de ancho, no al borde: el texto de
+    # la izquierda no pasa de ahí y el hueco entre ambas era puro aire.
+    X_MOD, X_TXT, X_CHK = 0.42, 1.00, 5.55
+
+    ax.text(X_MOD, n - 0.42, "step", fontsize=6, color=SUAVE,
+            ha="center", fontweight="bold")
+    ax.text(X_TXT, n - 0.42, "what it does", fontsize=6, color=SUAVE,
+            fontweight="bold")
+    ax.text(X_CHK, n - 0.42, "what it checks", fontsize=6, color=SUAVE,
+            fontweight="bold")
+
+    for i, (mod, titulo, que, sale, checks) in enumerate(PASOS):
+        y = n - 1.3 - i
+
+        # la línea que une los pasos: el camino es una secuencia
+        if i < n - 1:
+            ax.plot([X_MOD, X_MOD], [y - 0.08, y - 0.92], color="#D8D8D8",
+                    linewidth=1.0, zorder=1, solid_capstyle="round")
+        ax.add_patch(Circle((X_MOD, y + 0.18), 0.19, facecolor="white",
+                            edgecolor=AZUL, linewidth=1.0, zorder=3))
+        ax.text(X_MOD, y + 0.18, mod, fontsize=5.6, ha="center",
+                va="center", color=AZUL, fontweight="bold", zorder=4)
+
+        ax.text(X_TXT, y + 0.30, titulo, fontsize=7.2, fontweight="bold",
+                color=TINTA, va="center")
+        ax.text(X_TXT, y + 0.10, que, fontsize=5.9, color=SUAVE, va="center")
+        ax.text(X_TXT, y - 0.10, "\u2192 " + sale.format(**c), fontsize=5.9,
+                color=VERDE, va="center")
+
+        for j, chk in enumerate(checks):
+            ax.text(X_CHK, y + 0.26 - j * 0.185, "\u00b7 " + chk.format(**c),
+                    fontsize=5.5, color=NARANJA, va="center")
+
+    for ext in ("pdf", "png"):
+        fig.savefig(out / f"fig11_pipeline_detail.{ext}")
+    plt.close(fig)
+
+
 def main() -> int:
     cfg = load_config()
     data = stage_dir(cfg, "")
@@ -161,7 +252,9 @@ def main() -> int:
         log(f"  {k:<10} {v}")
 
     abstract(c, out)
-    log(f"\n  escrito {out / 'fig12_graphical_abstract.pdf'} y .png")
+    detalle_flujo(c, out)
+    log(f"\n  escrito {out / 'fig11_pipeline_detail.pdf'}")
+    log(f"  escrito {out / 'fig12_graphical_abstract.pdf'}")
     return 0
 
 

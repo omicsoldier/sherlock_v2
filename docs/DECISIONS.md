@@ -6924,3 +6924,26 @@ in silico does. The remaining checks reduce specific risks; none of them is
 evidence of function. That comes from the bench.
 
 ---
+
+## D158 — Two figures module 43 does not give
+
+`fig11_pipeline_detail` answers *"how was this done"* step by step: the design
+path in the order it is walked, what each module produces, and what it checks.
+Module 43 groups the same work into seven stages, which situates the method but
+does not let anyone repeat it. The detail figure is the one an auditor reads.
+
+It makes one thing visible that the stage figure hides: **the path is not linear**.
+Module 13 runs before module 09 because selection ranks on folding; module 09 runs
+again after module 21 because the cocktails change what is published. The figure
+lists them in execution order rather than numeric order, which is the order that
+matters.
+
+`fig12_graphical_abstract` is the one-look summary: the assay chain from faecal
+sample to cleaved reporter, the seven channels with their role, the scope of the
+validation. For a cover, a talk or the first slide.
+
+**Both read their numbers from the run.** And both were built after D155, so they
+follow its conventions from the start: Okabe-Ito, 600 dpi, column widths, labels
+outside a mark when they do not fit inside it.
+
+---
