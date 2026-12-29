@@ -6678,3 +6678,29 @@ module 09 to module 13 join matches 46 of 46; no unused imports; the full test s
 passes.
 
 ---
+
+## D150 — The workflow figure, with the run's own numbers
+
+`docs/figures/fig0_workflow.pdf` and `.png`, from module 43. Seven stages, the
+modules in each, and the figures each produced — **read from the run's files, not
+written into the script**. A figure with hardcoded numbers ages exactly as a report
+with hardcoded numbers does (D73, D121, D149), and a figure is harder to check
+because nobody re-reads a PNG.
+
+The layout argues one thing: every design passes **outward** specificity (exclusion
+species, the 16S catalogue), **inward** specificity (paralogues, site prevalence,
+annotated pseudogenes), **three independent scales** (holdout, RefSeq,
+AllTheBacteria) and **physical checks** before anything is published. The two
+inward modules are the ones that did not exist this morning, and they are the ones
+that caught the cdtB cocktail.
+
+Conventions follow module 25: `pdf.fonttype 42` so the PDF carries text rather than
+outlines, 300 dpi for the PNG, and colour used only to separate validation stages
+from design stages, because that distinction is the argument.
+
+**Not committed as an image.** The figure built here would carry this container's
+numbers — `24 AllTheBacteria` is a `--limite 24` test run, not 23,544 — and D143 is
+about exactly that. Module 43 is in the repository; the figure belongs to whoever
+runs it on the real data.
+
+---

@@ -185,6 +185,7 @@ Two modules sit outside `run_all.sh` on purpose, and are run by hand:
 |---|---|---|
 | 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
 | 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
+| 43 | matplotlib | the workflow figure, publication-ready, with the run's own numbers read from the files (D150) |
 | 41 | downloads a sample | **run this before ordering oligos**: whether any probe appears in more genomes than its own gene, which is how the cdtB cocktail crRNA was caught (D132, D133) |
 | 42 | downloads GBFF | **run this before ordering oligos too**: panel probes against the pseudogenes RefSeq already annotates, and how often each channel's gene is annotated broken (D135, D136) |
 
@@ -848,7 +849,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D149)
+  evidence and its citation (D01–D150)
 
 ---
 
