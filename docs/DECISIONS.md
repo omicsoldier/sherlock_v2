@@ -6893,3 +6893,34 @@ decisions file. A check whose result lives somewhere the reader will not open is
 check that does not protect anyone — the same reasoning as D142.
 
 ---
+
+## D157 — "PrimedRPA proposes none of them" was two different statements
+
+Asked what checks could still be run to be more confident the panel works. Module
+29 had already run, and its table says **0 of 13** panel primers would also be
+proposed by PrimedRPA. Read plainly that is alarming. Read carefully it is two
+different facts stapled together:
+
+```
+6 of 13  forward primers, 38 nt — PrimedRPA was run with --PrimerLength 32,
+         so it could not propose them whatever their quality
+7 of 13  reverse primers, 32 nt — same length, different position: of the
+         121-244 sets PrimedRPA proposed per gene, none uses this site
+```
+
+The first six are **a comparison that never happened**. The panel uses two primer
+lengths and PrimedRPA searches one at a time; a 38-nt primer is outside its search
+by construction. The other seven are a real disagreement, but a weak one: with
+over a hundred valid sets per gene, two algorithms picking the same coordinates
+would be the surprising outcome, not the expected one.
+
+**Fixed.** The table now carries `motivo_si_no_coincide`, which separates "outside
+the search" from "same length, other position". A bare `no` in a crosscheck column
+invites the reader to supply the worst reading, which is the same failure as D139
+and D148 — an output that does not say what it did not check.
+
+**What this does not do.** It does not make the panel more likely to work. Nothing
+in silico does. The remaining checks reduce specific risks; none of them is
+evidence of function. That comes from the bench.
+
+---

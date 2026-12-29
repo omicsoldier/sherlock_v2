@@ -155,7 +155,24 @@ def main() -> int:
                 v = solapa(m, suyos)
                 if v == "no" and etiqueta == "rv":
                     v = solapa(revcomp(m), suyos)
+                # Por qué no coincide, si no coincide. Un "no" a secas no
+                # distingue un partidor que PrimedRPA rechazaría de uno que
+                # nunca pudo mirar: se le pasa --PrimerLength 32, así que un
+                # forward de 38 nt queda fuera de su búsqueda por construcción,
+                # y el panel usa dos largos. Sin esta columna, 13 de 13 "no lo
+                # propone" se lee como una alarma cuando en su mayor parte es
+                # una comparación que no se hizo (D157).
+                largos = {len(x) for ss in sets for x in ss}
+                if v != "no":
+                    motivo = ""
+                elif largos and len(m) not in largos:
+                    motivo = (f"longitud {len(m)} nt fuera de la búsqueda de "
+                              f"PrimedRPA ({'/'.join(str(x) for x in sorted(largos))} nt)")
+                else:
+                    motivo = ("mismo largo, otra posición: de "
+                              f"{len(sets)} conjuntos ninguno usa este sitio")
                 filas.append({
+                    "motivo_si_no_coincide": motivo,
                     "gen": gen, "partidor": etiqueta, "largo": len(m),
                     "gc_pct": f"{gc(m):.1f}", "homopolimero": homopolimero(m),
                     "primedrpa_lo_propone": v,
