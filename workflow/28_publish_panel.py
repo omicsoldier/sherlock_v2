@@ -278,6 +278,28 @@ def main() -> int:
             w.writerows(alt)
 
     publicado = [f.name for f in sorted(out.iterdir()) if f.is_file()]
+    # Nada comprobaba, antes de publicar el catálogo, que las sondas hubieran
+    # pasado por los módulos 41 y 42. Por ese hueco el crRNA de cóctel de cdtB
+    # llegó a la lista de síntesis apuntando al remanente del CdtLoc (D132, D134).
+    # Quien encarga los oligos lee este catálogo, así que el aviso va aquí (D138).
+    pendientes = []
+    for mod, fichero, para_que in (
+            ("41_site_paralogs", "paralogos_de_sitio.tsv",
+             "si alguna sonda aparece en más genomas que su gen"),
+            ("42_annotated_pseudogenes", "pseudogenes_anotados.tsv",
+             "si alguna sonda cae en un pseudogén anotado")):
+        if not (data / mod / fichero).is_file():
+            pendientes.append((mod, para_que))
+    if pendientes:
+        log("")
+        log("  AVISO: este catálogo no ha pasado todas las comprobaciones")
+        for mod, para_que in pendientes:
+            log(f"    falta el módulo {mod.split('_')[0]}: {para_que}")
+            log(f"      python3 workflow/{mod}.py")
+        log("    Un crRNA puede apuntar a un pseudogén o a un parálogo y pasar")
+        log("    todo lo demás: así llegó el cóctel de cdtB a la lista (D132).")
+        log("")
+
     log(f"publicados {len(sint)} oligos en {out}")
     log("  " + " · ".join(publicado))
     return 0

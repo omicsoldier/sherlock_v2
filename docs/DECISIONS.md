@@ -6217,3 +6217,47 @@ disagreement with an existing measurement is what showed the error, which is the
 same thing that found D132.
 
 ---
+
+## D138 — BADGERS stays unused, and now for a measured reason
+
+Asked whether BADGERS is needed. Module 37 exists to automate what module 10 does
+by hand: Mantena et al. 2025 (doi:10.1038/s41587-024-02422-w) search for guides
+whose mismatches maximise the activity gap between on- and off-target sets, which
+is the reasoning of module 10 done by search rather than by eye.
+
+D98 put it in reserve **until the natural discriminant failed at the bench** — an
+argument from postponement. D137 replaces that with evidence: the natural
+discriminant separates the RT027 allele from the rest across 37 tcdC sequences,
+intact and disrupted, with nothing falling outside the two expected classes. There
+is no failure for BADGERS to fix. It stays in the repository, documented and
+runnable, for the case where bench work contradicts D137.
+
+## The gap that mattered was not the oligo
+
+The cdtB cocktail crRNA was a bad oligo. The real defect was that **nothing checked
+the cocktails before they reached the synthesis list**. Module 21 proposes a second
+crRNA inside the amplicon; modules 08 and 19 look outward and at the other target
+genes; module 28 publishes the catalogue. No step between 21 and 28 asked whether
+the proposed site exists somewhere else in the chromosome.
+
+Module 28 now refuses to publish quietly: if `41_site_paralogs` or
+`42_annotated_pseudogenes` has not been run, the catalogue carries the warning, with
+the command to run, and says that this is how the cdtB cocktail got onto the list.
+Whoever orders the oligos reads that catalogue, so the warning belongs there and not
+in a document they may not open.
+
+**Verified both ways**: with both files present the module publishes 24 oligos
+silently; with one removed it names the missing check.
+
+## Verification round
+
+- 44 tests pass.
+- ruff clean on F, E9 and ARG001 across `workflow/`, `tools/` and `tests/`.
+- No hardcoded `/opt/mm` path remains outside the candidate lists that exist to
+  search several prefixes (D119, D127).
+- Modules 39, 40, 41 and 42 all appear in the README; module 42's rows were missing
+  and have been added.
+- DECISIONS holds 135 entries from D01 to D138 with no duplicates. The gaps at D20
+  and D21 are the documented ones, noted at the head of the file.
+
+---

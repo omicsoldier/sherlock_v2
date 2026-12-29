@@ -186,6 +186,7 @@ Two modules sit outside `run_all.sh` on purpose, and are run by hand:
 | 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
 | 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
 | 41 | downloads a sample | **run this before ordering oligos**: whether any probe appears in more genomes than its own gene, which is how the cdtB cocktail crRNA was caught (D132, D133) |
+| 42 | downloads GBFF | **run this before ordering oligos too**: panel probes against the pseudogenes RefSeq already annotates, and how often each channel's gene is annotated broken (D135, D136) |
 
 `33b_cryptic_clades.py` is run by hand with `--genomas`, pointed at the
 *Clostridioides* sp. assemblies; it is not in the default run because the eight
@@ -294,6 +295,7 @@ files worth opening are these:
 | 31 | `docs/reports/fu_activity.md` | the trained model's verdict: *cdtB* stays at rank 2, which reverses the recommendation module 30 raised |
 | 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
 | 41 | `data/41_site_paralogs/paralogos_de_sitio.tsv` | each probe against its own gene's prevalence: the cdtB cocktail site reads +50.78 pp, every other probe +0.00 |
+| 42 | `data/42_annotated_pseudogenes/pseudogenes_anotados.tsv` | probes inside annotated pseudogenes, split into the gene broken in that strain and another locus entirely; *tcdC* reads broken in 58.3 % of assemblies |
 | 33 | `data/33_toxinotype/por_toxinotipo.tsv` | coverage by identity stratum: 100 % down to 95 % identity, 46/50 at the 85–95 % divergent edge of *tcdB* |
 | 34 | `data/34_panel_dimers/dimeros.tsv`, `amplicones.tsv` | 300 oligo pairs with ΔG and 3'-end involvement, and the folding energy of all 46 amplicons |
 | 35 | `data/35_crrna_interference/pares_crrna.tsv`, `reportero.tsv` | dimer fraction of all 55 crRNA pairs at 45 nM, and each spacer against the reporter |
@@ -842,7 +844,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D137)
+  evidence and its citation (D01–D138)
 
 ---
 
