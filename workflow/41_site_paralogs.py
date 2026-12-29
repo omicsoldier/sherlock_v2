@@ -166,6 +166,12 @@ def main() -> int:
         pv, pg = 100.0 * v / n, 100.0 * gp / n
         exceso = pv - pg
         filas.append({
+            # La secuencia va en el fichero porque es lo único con lo que otro
+            # módulo puede emparejar sin depender de cómo se llamen los oligos.
+            # El módulo 28 intentó casar por (gen, es_cóctel) y no encontró nada
+            # en la máquina del proyecto, donde el cóctel de cdtB no lleva
+            # gen=cdtB (D145).
+            "secuencia": s["seq"],
             "sonda": k, "gen": g, "clase": s["clase"],
             "en_genomas": v, "gen_en_genomas": gp, "medidos": n,
             "sonda_pct": round(pv, 2), "gen_pct": round(pg, 2),

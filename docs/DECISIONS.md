@@ -6475,3 +6475,45 @@ not evidence of zero.
 disagrees there. The new message will show it on the next run.
 
 ---
+
+## D145 — Matching by sequence instead of by name
+
+The project machine showed why the verdict column matched nothing. Its
+`sintesis.tsv` has exactly one crRNA with `gen = cdtB`:
+
+```
+Los nombres de oligo que hay en sintesis.tsv:
+  crRNA_cdtB
+```
+
+The cocktail crRNA exist — module 09 reports eleven — but not under that gene, so a
+key built from `(gen, is_cocktail)` could never match, on that machine or any other.
+Three attempts at this join have now failed: `(gen, rango)` in D114, `(gen,
+is_cocktail)` here, and the T7 position test in D126.
+
+**Modules 41 and 42 now write the probe sequence**, and module 28 keys on it: the
+site of a crRNA is the reverse complement of its spacer, which is the same string on
+both sides by construction, whatever anything is named. Names are written by people
+and change; sequences are the thing itself.
+
+The diagnostic message now prints the site it is looking for and every crRNA spacer
+in the synthesis list, so a mismatch can be read rather than guessed:
+
+```
+NO SINTETIZAR: en el 84.38 % de las cepas frente al 32.81 % del gen ...
+  sitio: AATTAGAAACAACACAAGTAAGTGGAAA
+Los crRNA que hay en sintesis.tsv, con su spacer:
+  cdtA   crRNA_cdtA   CAGTTAAATTAGTTGGAATAGGTTCACG
+  ...
+```
+
+**The lesson, after four of these in one session.** Joining records on a label is
+joining on an accident of naming. Where the records share the actual sequence, that
+is the key. Where they cannot, the join must announce that it matched nothing — a
+quiet empty result is indistinguishable from a clean one, and in this pipeline it
+twice meant an unflagged oligo in the order.
+
+**Note for the project machine.** Its `paralogos_de_sitio.tsv` predates the new
+column, so module 41 has to run again before module 28 can match.
+
+---

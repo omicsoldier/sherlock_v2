@@ -159,6 +159,7 @@ def main() -> int:
                              "OTRO locus, con el gen intacto aparte")
                     hallazgos.append({
                         "clase": clase,
+                        "secuencia": s["seq"],
                         "sonda": k, "gen": s["gen"],
                         "ensamblado": gb.parent.name,
                         "locus_tag": p["locus_tag"],
@@ -233,8 +234,8 @@ def main() -> int:
         log("  Ninguna sonda del panel cae dentro de un pseudogén anotado.")
 
     dest = out / "pseudogenes_anotados.tsv"
-    campos = ["clase", "sonda", "gen", "ensamblado", "locus_tag", "product",
-              "note", "ini", "fin", "largo_pseudogen"]
+    campos = ["clase", "secuencia", "sonda", "gen", "ensamblado", "locus_tag",
+              "product", "note", "ini", "fin", "largo_pseudogen"]
     with dest.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=campos, delimiter="\t")
         w.writeheader()

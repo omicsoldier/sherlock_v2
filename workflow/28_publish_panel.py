@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import leer_tsv as leer, load_config, log, repo_root, stage_dir  # noqa: E402
+from common import leer_tsv as leer, load_config, log, repo_root, revcomp, stage_dir  # noqa: E402
 
 ORDEN = {"crRNA": 0, "crRNA_canal2": 1, "crrna_coctel": 2,
          "partidor_fw_T7": 3, "partidor_fw_T7_canal2": 4,
@@ -97,14 +97,23 @@ def main() -> int:
     # no debe sintetizarse: quien encarga los oligos lee este TSV, así que el
     # veredicto va en la fila de esa sonda (D142).
     def no_sintetizar() -> dict:
+        """Veredictos del 41 y el 42, indexados por la SECUENCIA del sitio.
+
+        Antes se indexaban por (gen, es_cóctel), leyendo "cóctel" del nombre de la
+        sonda por un lado y del nombre del oligo por otro. En la máquina del
+        proyecto el cóctel de cdtB no lleva gen=cdtB, así que la clave no casaba
+        y el oligo quedaba sin marcar en silencio. La secuencia del sitio es la
+        misma a los dos lados por construcción (D145).
+        """
         malas = {}
         f41 = data / "41_site_paralogs" / "paralogos_de_sitio.tsv"
         if f41.is_file():
             for r41 in leer(f41):
                 if (r41.get("parece_paralogo") or "").strip() == "si":
-                    g = (r41.get("gen") or "").strip()
-                    coc = "cóctel" in (r41.get("sonda") or "")
-                    malas[(g, coc)] = (
+                    sq = (r41.get("secuencia") or "").upper()
+                    if not sq:
+                        continue
+                    malas[sq] = (
                         f"NO SINTETIZAR: en el {r41.get('sonda_pct')} % de las "
                         f"cepas frente al {r41.get('gen_pct')} % del gen, "
                         "tiene un homólogo fuera del locus (D132)")
@@ -112,9 +121,10 @@ def main() -> int:
         if f42.is_file():
             for r42 in leer(f42):
                 if (r42.get("clase") or "").startswith("OTRO"):
-                    g = (r42.get("gen") or "").strip()
-                    coc = "cóctel" in (r42.get("sonda") or "")
-                    malas.setdefault((g, coc), (
+                    sq = (r42.get("secuencia") or "").upper()
+                    if not sq:
+                        continue
+                    malas.setdefault(sq, (
                         f"NO SINTETIZAR: cae en el pseudogén "
                         f"{r42.get('locus_tag')} ({r42.get('product')})"))
         return malas
@@ -122,10 +132,12 @@ def main() -> int:
     malas = no_sintetizar()
 
     def veredicto_de(r: dict) -> str:
+        """El sitio del crRNA es el complemento reverso de su spacer."""
         if "crRNA" not in r.get("tipo", ""):
             return ""
-        coc = "_b" in (r.get("nombre") or "") or "coctel" in (r.get("nombre") or "")
-        return malas.get((r.get("gen", ""), coc), "")
+        seq = r.get("secuencia", "").upper().replace("U", "T")
+        spacer = seq[len(dr_dna):] if seq.startswith(dr_dna) else seq
+        return malas.get(revcomp(spacer), "") or malas.get(spacer, "")
 
     # --- el TSV, para pedir a síntesis ---
     filas = sorted(sint, key=lambda r: (r["gen"], ORDEN.get(r["tipo"], 9)))
@@ -330,21 +342,29 @@ def main() -> int:
     # decirlo: un emparejamiento que falla en silencio deja el oligo malo en el
     # catálogo sin marca, que es justo lo que esta columna venía a impedir
     # (D144).
-    casadas = {(r.get("gen", ""),
-                "_b" in (r.get("nombre") or "")
-                or "coctel" in (r.get("nombre") or ""))
-               for r in filas if r.get("veredicto")}
+    casadas = set()
+    for r in filas:
+        if not r.get("veredicto"):
+            continue
+        sq = r.get("secuencia", "").upper().replace("U", "T")
+        sp = sq[len(dr_dna):] if sq.startswith(dr_dna) else sq
+        casadas.add(revcomp(sp))
+        casadas.add(sp)
     sin_casar = [k for k in malas if k not in casadas]
     if sin_casar:
         log("")
         log(f"  ATENCIÓN: {len(sin_casar)} veredicto(s) de los módulos 41/42 no")
         log("  encontraron su oligo en la lista de síntesis:")
-        for g, coc in sin_casar:
-            log(f"    {g} ({'cóctel' if coc else 'primario'}): {malas[(g, coc)][:80]}")
-        log("    Los nombres de oligo que hay en sintesis.tsv:")
+        for k in sin_casar:
+            log(f"    {malas[k][:88]}")
+            log(f"      sitio: {k}")
+        log("    Los crRNA que hay en sintesis.tsv, con su spacer:")
         for r in filas:
-            if "crRNA" in r.get("tipo", "") and r.get("gen") in {g for g, _ in sin_casar}:
-                log(f"      {r['nombre']}")
+            if "crRNA" not in r.get("tipo", ""):
+                continue
+            sq = r.get("secuencia", "").upper().replace("U", "T")
+            sp = sq[len(dr_dna):] if sq.startswith(dr_dna) else sq
+            log(f"      {r.get('gen', '?'):<6} {r['nombre']:<18} {sp}")
         log("    Comprobar a mano antes de encargar nada.")
 
     cuantas_malas = sum(1 for r in filas if r.get("veredicto"))
