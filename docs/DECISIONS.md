@@ -6704,3 +6704,46 @@ about exactly that. Module 43 is in the repository; the figure belongs to whoeve
 runs it on the real data.
 
 ---
+
+## D151 — Correcting D136: the pseudogene rates came from a biased sample
+
+The project machine's full run printed module 02's typing table, and it disagreed
+with D136:
+
+```
+módulo 02, over all 329:   103 of 269 tcdC are pseudo → 38.3 %
+módulo 42, over 24:        14 of 24                   → 58.3 %
+```
+
+**Module 42 was taking the first 24 rows of `calidad.tsv`, not a random sample.**
+Module 41 draws with `random.sample` and a seed; I did not carry that across to 42.
+`calidad.tsv` is not in random order, so the first rows are a slice of whatever NCBI
+returned first, and 58.3 % was a property of that slice.
+
+Fixed — same seeded sampling as module 41. Over 40 random assemblies:
+
+```
+cdtB    20/40    50.0 %
+tcdA     4/40    10.0 %
+tcdB     2/40     5.0 %
+tcdC    14/40    35.0 %
+```
+
+**35.0 % against module 02's 38.3 %**, from two independent methods — module 02
+reads the CDS and checks the ORF, module 42 reads NCBI's `/pseudo` flag — on
+different samples. That is the agreement D136 should have had before I published a
+number from it.
+
+**The cdtB figure is new and consistent with D132.** Half the assemblies carry an
+annotated cdtB pseudogene while only about 30 % carry the functional gene: that is
+the CdtLoc remnant, which D134 found at 81.5 % of strains, seen from the annotation
+side at a smaller sample.
+
+**What D136 claimed and what holds.** The point stands — a tcdC positive reports the
+gene, not a functional anti-sigma factor, and the discriminant is unaffected (D137).
+The rate was wrong: it is about 38 %, not 58 %. **The error was found by the user's
+own run**, because module 02 prints a figure that module 42 contradicted. Three times
+today an internal disagreement has been worth more than a check designed to look for
+something.
+
+---

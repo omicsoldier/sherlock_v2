@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import random
 import shutil
 import subprocess
 import sys
@@ -100,6 +101,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--muestra", type=int, default=24,
                     help="cuántos ensamblados del conjunto mirar")
+    ap.add_argument("--semilla", type=int, default=20261229,
+                    help="semilla del muestreo, para poder repetirlo")
     args = ap.parse_args()
 
     cfg = load_config()
@@ -120,7 +123,13 @@ def main() -> int:
     log(f"sondas a comprobar: {len(sondas)}")
 
     filas = leer_tsv(data / "01_download" / "calidad.tsv")
-    accs = [r["accession"] for r in filas if r.get("accession")][:args.muestra]
+    # Al azar y con semilla, como el módulo 41. Tomar los primeros del fichero
+    # daba el 58,3 % de tcdC roto donde el módulo 02, que mide los 329, da el
+    # 38,3 %: `calidad.tsv` no está en orden aleatorio y los primeros no son una
+    # muestra (D151).
+    todas = [r["accession"] for r in filas if r.get("accession")]
+    random.seed(args.semilla)
+    accs = random.sample(todas, min(args.muestra, len(todas)))
     if not accs:
         die("no hay accesiones: hace falta el módulo 01")
     log(f"ensamblados a mirar: {len(accs)}\n")
