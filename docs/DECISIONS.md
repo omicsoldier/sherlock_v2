@@ -6014,3 +6014,37 @@ between two of the pipeline's own measurements — module 03 putting cdtA and cd
 disagree are worth more than numbers that look right.
 
 ---
+
+## D133 — Module 41: does any probe appear in more genomes than its own gene?
+
+The gap D132 exposed now has a check. The criterion is the one that exposed it: a
+probe belonging to a gene cannot be in more genomes than the gene. Gene presence is
+measured with its two 32-nt primers, which flank the amplicon and so do not depend
+on the site being judged.
+
+On 128 assemblies, which takes minutes:
+
+```
+  sonda                 clase               en genomas   su gen   exceso
+  cdtA sitio            sitio del crRNA      28.91 %   28.91 %   +0.00 pp
+  cdtB sitio            sitio del crRNA      28.91 %   28.91 %   +0.00 pp
+  cdtB cóctel 1         sitio del cóctel     79.69 %   28.91 %  +50.78 pp  <-
+  gluD sitio            sitio del crRNA     100.00 %  100.00 %   +0.00 pp
+  tcdB sitio            sitio del crRNA      85.94 %   88.28 %   -2.34 pp
+```
+
+Every other probe tracks its gene to the hundredth of a point. The one bad oligo
+shows at +50.78 pp on a sample small enough to run while waiting.
+
+**Why a shortfall is not an alarm.** `tcdB sitio` reads -2.34 pp, because exact
+matching against fragmented assemblies loses sites at contig boundaries. That
+lowers a count, never raises it, so it cannot produce a false positive here: the
+check looks for an excess.
+
+**Where it belongs.** It downloads, so like modules 29, 30, 31, 37 and 38 it runs
+directly rather than from `run_all.sh`, and the script's error message now lists it
+with the others. It should run before any synthesis order, on whatever sample size
+the time allows — 128 is enough to catch an oligo like this one, 700 to put a
+number on it.
+
+---
