@@ -39,7 +39,12 @@ if [ $# -gt 0 ]; then
   pedidos=()
   for n in "$@"; do
     antes=${#pedidos[@]}
-    for m in "${MODULOS[@]}"; do
+    veces_17=0
+for _m in "${MODULOS[@]}"; do
+  [ "$_m" = "17_refseq_scale" ] && veces_17=$((veces_17 + 1))
+done
+
+for m in "${MODULOS[@]}"; do
       [[ "$m" == "$n"* ]] && pedidos+=("$m")
     done
     if [ "${#pedidos[@]}" -eq "$antes" ]; then
@@ -114,8 +119,13 @@ for m in "${MODULOS[@]}"; do
   # numero uno -- queda sin aplicar y el orden cae al de respaldo. En la
   # segunda pasada no hace falta: ahi lo que se mide es el panel ya elegido,
   # con su coctel (D107).
+  # Solo en la corrida donde el 17 va dos veces. Antes bastaba con que fuera la
+  # primera, así que `bash run_all.sh 17` disparaba --candidatos y medía los 46
+  # candidatos en vez del panel: media hora larga en lugar de unos minutos, sin
+  # que nadie lo hubiera pedido (D113, D149).
   extra=()
-  if [ "$m" = "17_refseq_scale" ] && [ "${hecho_17:-}" != "si" ]; then
+  if [ "$m" = "17_refseq_scale" ] && [ "$veces_17" -gt 1 ] \
+     && [ "${hecho_17:-}" != "si" ]; then
     extra=(--candidatos)
     hecho_17=si
   fi

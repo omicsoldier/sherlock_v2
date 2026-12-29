@@ -6633,3 +6633,48 @@ README or DECISIONS; `tools/badgers` and `tools/fu_model` are both documented an
 runnable; ruff reports no unused imports anywhere.
 
 ---
+
+## D149 — A claim of verification that was never verified
+
+Two findings from the debugging round.
+
+**Module 21 wrote `"horquilla": "intacta"` as a literal.** Not measured — asserted.
+It went into `coctel.tsv` and into the log line for every cocktail crRNA. The
+direct repeat's hairpin is what the enzyme reads to load the guide (D26), so
+declaring it intact without checking is worse than a hardcoded number: a hardcoded
+number is wrong about a quantity, this was wrong about whether anything had been
+checked.
+
+Measured now, with `horquilla_del_repeat`, which folds the repeat alone and the
+whole crRNA and compares surviving pairs:
+
+```
+Elegido +2:  cóctel 111/111, margen 7, horquilla intacta (9/9), PFS A
+Elegido +0:  cóctel 112/112, margen 9, horquilla intacta (9/9), PFS T
+Elegido +63: cóctel 242/242, margen 9, horquilla intacta (9/9), PFS T
+Elegido +91: cóctel 274/274, margen 4, horquilla intacta (9/9), PFS A
+Elegido +61: cóctel 269/269, margen 7, horquilla intacta (9/9), PFS C
+```
+
+All five keep 9 of 9. **The claim was true.** It was still worth fixing: it had been
+true by luck, and `pares_del_repeat` now records the evidence beside the verdict.
+
+**And nobody was measuring the cocktails' folding at all.** Module 13 reads
+`07_oligos/oligos.tsv`, which holds the 46 candidates; the cocktail crRNA come from
+module 21 and are not among them, so `docs/panel/oligos.tsv` carried an empty
+`plegamiento` for all five. I first blamed the case-sensitive `"crRNA" not in tipo`
+filter in module 28 — the same bug as D146, in the function next door — and checked
+before fixing: the filter is a latent defect, but the cause here was that the data
+did not exist. Measuring it is module 21's job, where it now happens.
+
+**Also fixed:** `bash run_all.sh 17` no longer passes `--candidatos`. It now depends
+on module 17 appearing twice in the list, which only happens in a full run — before,
+being the first occurrence was enough, so asking for module 17 alone measured all 46
+candidates instead of the panel: half an hour instead of minutes, unrequested
+(D113).
+
+**Checked and clean:** no literal figures left in the report generators' text; the
+module 09 to module 13 join matches 46 of 46; no unused imports; the full test suite
+passes.
+
+---
