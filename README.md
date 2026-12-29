@@ -297,7 +297,7 @@ files worth opening are these:
 | 26 | `dominios.tsv` | UniProt domain boundaries per gene, in amino acids and in CDS nucleotides |
 | 27 | `docs/reports/full_report.md` | the long-form report, versioned |
 | 28 | `docs/panel/` | **the oligos themselves**, versioned: `oligos.tsv` to order from, `alternatives.tsv`, and a readable `README.md` |
-| 29 | `docs/reports/primedrpa_crosscheck.md` | the PrimedRPA cross-check: all 13 primers pass its filters, 11 of 13 sit where it also looks, and every channel dimerises above what it accepts |
+| 29 | `data/29_primedrpa/contraste.tsv` | the PrimedRPA cross-check, with `motivo_si_no_coincide`: 6 of 13 primers are 38 nt and were outside its 32-nt search, 7 are the same length at another position (D157) |
 | 30 | `docs/reports/activity_features.md` | activity features across the 34 candidates: ADAPT is blind to homopolymers |
 | 31 | `docs/reports/fu_activity.md` | the trained model's verdict: *cdtB* stays at rank 2, which reverses the recommendation module 30 raised |
 | 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
@@ -387,8 +387,10 @@ flanking site at once. A second channel for it, in a separate amplicon with its
 own primers, was built and measured and then withdrawn — it buys no coverage at
 all, since the single genome its first channel misses is missed by the second too
 (D50). It is listed instead as that gene's third-choice candidate, which is the
-cheap way to keep it available (D51). Twenty-four oligos in total: 11 crRNA and
-13 primers. Priority order and rationale in
+cheap way to keep it available (D51). **Twenty-seven oligos in total**: 11 crRNA,
+13 primers and the three of the 16S internal control, which module 28 adds when it
+publishes (D147). One of them, `cdtB_crRNA_b`, carries a `NO SINTETIZAR` verdict
+(D132). Priority order and rationale in
 D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
@@ -613,10 +615,24 @@ per strain in `data/24_strain_metadata/cepas.tsv`, and the set summarised in
 
 ## Figures
 
-Nine figures in `docs/figures/`, each drawn from the same files the reports
-cite, in PDF (vector) and PNG at 300 dpi. The set was deliberately cut from
-eleven: two figures answered the same question, and two others spent a whole
-panel on six numbers the table already gives (D57).
+Thirteen figures in `docs/figures/`, each drawn from the same files the reports
+cite, in PDF (vector) and PNG at **600 dpi**. The nine numbered `fig1`-`fig9` are
+the result set, deliberately cut from eleven: two answered the same question and
+two others spent a whole panel on six numbers the table already gives (D57). Four
+more were added later and do a different job:
+
+| Figure | Shows | Module |
+|---|---|---|
+| `fig0_workflow` | the pipeline in seven stages, for situating the method | 43 |
+| `fig10_validation_map` | **what a reviewer needs before synthesis**: amplicon to scale with its CDS coordinates, the three ordered oligos inside it, the full crRNA, the PFS, and any overlap between the site and a primer | 44 |
+| `fig11_pipeline_detail` | the design path step by step, in execution order, with what each module produces and checks | 45 |
+| `fig12_graphical_abstract` | the one-look summary: assay chain, channels, scope | 45 |
+
+All of them follow the journal conventions set in D155: Nature column widths,
+6-7 pt type, `fonttype 42` so the PDFs carry live text, and the **Okabe-Ito**
+palette, which passes the colourblind-safety checks the previous one failed.
+Every number in them is read from the run's files, never written into the script
+(D150).
 
 | Figure | Shows |
 |---|---|
@@ -673,7 +689,22 @@ None of them lists the oligos in full; those have a place of their own, in
 ## Limitations
 
 - **Nothing has been tested in the laboratory.** All activity values are
-  predictions.
+  predictions, and no in-silico check is evidence that the assay works.
+- **The panel reports sequence, not protein.** A *tcdC* positive says the gene or
+  its remnant is there, not that a functional anti-sigma factor is: *tcdC* is
+  annotated `/pseudo` in about 38 % of strains by two independent measurements
+  (D151). For *tcdB* and *gluD* the distinction is nearly academic; for *tcdC* it
+  applies to most isolates.
+- **About 8 % of divergent *tcdB* escapes the panel**, measured two ways: 4 of 50
+  NCBI sequences in the 85-95 % identity stratum (module 33) and the eight cryptic
+  *Clostridioides* clades of D102, which carry complete *tcdB* at 88-91 % and are
+  seen by no channel. Those isolates would be reported non-toxigenic.
+- **One cocktail crRNA was withdrawn after the panel was already published.**
+  `cdtB_crRNA_b` targets a site present in 82 % of strains while the CDT locus is
+  in 28 %, because it falls in the truncated CdtLoc remnant annotated as "iota
+  toxin protein Ib" (D132, D134). Modules 08 and 19 could not see it: one compares
+  against other species, the other against the remaining target genes. Module 41
+  exists because of this and must be run before any order.
 - **Target RNA accessibility is unvalidated.** No published study relates
   RNAplfold, or any accessibility measure, to Cas13a cleavage rate or to assay
   limit of detection; ADAPT's own best-performing model used raw sequence with
@@ -735,9 +766,16 @@ silico:
 | RT-RPA primers with T7 | **done** — 13 primers, every forward carrying the promoter, every amplicon 92-149 nt |
 | Synthetic templates for the pilot | **done** — 10 templates including the allele negative and the species negative (D25) |
 
-**So the computational commitment is met, and then some**: six channels instead
-of four, each with a second crRNA where one qualified, validated on 3,132
-genomes the design never saw.
+**The commitment is met, with two departures that should be stated rather than
+glossed.** Six channels instead of the four promised, because *cdtA* and *cdtB*
+were given one each where the project asked for one between them — a defensible
+improvement, but a change to what was funded. And the 16S internal control was
+designed and validated from the start yet **was not in the synthesis list until
+D147**: the panel carried a species marker the project did not ask for (*gluD*,
+D47) and lacked the inhibition control it did.
+
+Validated on 3,205 RefSeq genomes and 23,544 from AllTheBacteria, none of which
+the design saw.
 
 What the project promises that **this repository cannot deliver** is equally
 worth stating. Sensitivity, specificity and limit of detection are experimental
@@ -1098,7 +1136,7 @@ Everything needed to order the assay and to check the design is in
 
 | File | Holds |
 |---|---|
-| `oligos.tsv` | the 24 oligos of the panel, ready to order |
+| `oligos.tsv` | the 27 oligos of the panel, with a `veredicto` column; one is marked NO SINTETIZAR |
 | `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
 | `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
 | `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |
