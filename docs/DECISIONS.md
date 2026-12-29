@@ -6183,3 +6183,37 @@ production of a protein. For *tcdB* and *gluD* that distinction is nearly academ
 for *tcdC* it applies to the majority of isolates.
 
 ---
+
+## D137 — The RT027 discriminant holds against disrupted tcdC
+
+D136 raised the question: the discriminant rests on one tcdC allele, and tcdC is
+annotated `/pseudo` in 58 % of strains by various independent events. Checked
+against 37 tcdC CDS pulled from 40 GBFF records — 21 intact, 16 marked `/pseudo`:
+
+```
+grupo       blanco RT027   alelo del resto   ninguno
+íntegros           0/21            21/21         0
+rotos             11/16             5/16         0
+```
+
+**The discriminant keys on the allele, not on the state of the gene.** All 21 intact
+tcdC carry the other allele and stay negative. Eleven of the sixteen disrupted ones
+carry the RT027 target — and those are the right ones: R20291 and CD196, the RT027
+reference strains, both 680 nt and both annotated `/pseudo` because of RT027's
+premature stop. The remaining five disrupted tcdC carry the other allele and would
+correctly read negative; they are clade *divergente*, 645-660 nt, broken by deletions
+unrelated to RT027.
+
+Nothing falls outside those two classes. The question D136 raised is answered: the
+discriminant does not confuse a disrupted tcdC with RT027, because what it reads is
+position 524, not whether the reading frame survives.
+
+**A mistake of mine inside the check.** The first run reported `0/21` for both
+alleles among intact tcdC, which should have been impossible given module 10's
+`alelo_resto_en_resto = 202/202`. I had built the alternative window with
+`revcomp(base_resto)` instead of `base_resto` — the complement of T where T belonged.
+Corrected, the intact genomes come out 21/21 as module 10 said all along. The
+disagreement with an existing measurement is what showed the error, which is the
+same thing that found D132.
+
+---
