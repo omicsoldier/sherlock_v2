@@ -196,7 +196,11 @@ PASOS = [
 
 def detalle_flujo(c: Dict[str, str], out: Path) -> None:
     n = len(PASOS)
-    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.40 * n + 0.45))
+    # 0,58 por fila: cada paso lleva tres líneas de texto y, con 0,40, los
+    # 0,20 de separación entre ellas valían menos de 6 pt a ese alto, así que
+    # el texto se rozaba. El espaciado en coordenadas de datos no significa
+    # nada hasta que se multiplica por la altura de la figura.
+    fig, ax = plt.subplots(figsize=(ANCHO_2COL, 0.58 * n + 0.50))
     ax.set_xlim(0, 10)
     ax.set_ylim(-0.5, n)
     ax.axis("off")
@@ -205,11 +209,11 @@ def detalle_flujo(c: Dict[str, str], out: Path) -> None:
     # la izquierda no pasa de ahí y el hueco entre ambas era puro aire.
     X_MOD, X_TXT, X_CHK = 0.42, 1.00, 5.55
 
-    ax.text(X_MOD, n - 0.42, "step", fontsize=6, color=SUAVE,
+    ax.text(X_MOD, n - 0.30, "step", fontsize=6, color=SUAVE,
             ha="center", fontweight="bold")
-    ax.text(X_TXT, n - 0.42, "what it does", fontsize=6, color=SUAVE,
+    ax.text(X_TXT, n - 0.30, "what it does", fontsize=6, color=SUAVE,
             fontweight="bold")
-    ax.text(X_CHK, n - 0.42, "what it checks", fontsize=6, color=SUAVE,
+    ax.text(X_CHK, n - 0.30, "what it checks", fontsize=6, color=SUAVE,
             fontweight="bold")
 
     for i, (mod, titulo, que, sale, checks) in enumerate(PASOS):
@@ -217,22 +221,22 @@ def detalle_flujo(c: Dict[str, str], out: Path) -> None:
 
         # la línea que une los pasos: el camino es una secuencia
         if i < n - 1:
-            ax.plot([X_MOD, X_MOD], [y - 0.08, y - 0.92], color="#D8D8D8",
+            ax.plot([X_MOD, X_MOD], [y + 0.02, y - 0.74], color="#D8D8D8",
                     linewidth=1.0, zorder=1, solid_capstyle="round")
-        ax.add_patch(Circle((X_MOD, y + 0.18), 0.19, facecolor="white",
+        ax.add_patch(Circle((X_MOD, y + 0.26), 0.21, facecolor="white",
                             edgecolor=AZUL, linewidth=1.0, zorder=3))
-        ax.text(X_MOD, y + 0.18, mod, fontsize=5.6, ha="center",
+        ax.text(X_MOD, y + 0.26, mod, fontsize=5.8, ha="center",
                 va="center", color=AZUL, fontweight="bold", zorder=4)
 
-        ax.text(X_TXT, y + 0.30, titulo, fontsize=7.2, fontweight="bold",
+        ax.text(X_TXT, y + 0.42, titulo, fontsize=7.2, fontweight="bold",
                 color=TINTA, va="center")
-        ax.text(X_TXT, y + 0.10, que, fontsize=5.9, color=SUAVE, va="center")
-        ax.text(X_TXT, y - 0.10, "\u2192 " + sale.format(**c), fontsize=5.9,
+        ax.text(X_TXT, y + 0.16, que, fontsize=6.0, color=SUAVE, va="center")
+        ax.text(X_TXT, y - 0.10, "\u2192 " + sale.format(**c), fontsize=6.0,
                 color=VERDE, va="center")
 
         for j, chk in enumerate(checks):
-            ax.text(X_CHK, y + 0.26 - j * 0.185, "\u00b7 " + chk.format(**c),
-                    fontsize=5.5, color=NARANJA, va="center")
+            ax.text(X_CHK, y + 0.40 - j * 0.215, "\u00b7 " + chk.format(**c),
+                    fontsize=5.7, color=NARANJA, va="center")
 
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig11_pipeline_detail.{ext}")

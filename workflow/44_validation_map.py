@@ -142,14 +142,17 @@ def main() -> int:
     log(f"canales del panel: {len(filas)}")
 
     n = len(filas)
-    fig, axes = plt.subplots(n, 1, figsize=(ANCHO_2COL, 1.38 * n + 0.5))
+    # 1,72 por panel: cada uno lleva el título, la barra del amplicón, tres
+    # líneas de secuencia y el pie, y con 1,38 las separaciones de 0,20 en
+    # coordenadas de datos valían unos 6 pt, así que el texto se apretaba.
+    fig, axes = plt.subplots(n, 1, figsize=(ANCHO_2COL, 1.72 * n + 0.5))
     if n == 1:
         axes = [axes]
 
     for ax, f in zip(axes, filas, strict=True):
         L = f["largo"]
         ax.set_xlim(-0.055 * L, L * 1.005)
-        ax.set_ylim(-1.45, 1.25)
+        ax.set_ylim(-1.62, 1.30)
         ax.axis("off")
 
         # el amplicón, a escala
@@ -190,13 +193,13 @@ def main() -> int:
             ax.add_patch(Rectangle((x0, -0.10), largo, 0.40,
                                    facecolor=color, edgecolor="none",
                                    zorder=3, alpha=0.88))
-            ax.text(x0 + largo / 2, 0.47, f"{etq}  {largo} nt", fontsize=5.8,
+            ax.text(x0 + largo / 2, 0.52, f"{etq}  {largo} nt", fontsize=5.8,
                     ha="center", va="bottom", color=color, zorder=4)
 
         # el promotor T7, fuera del gen, colgando a la izquierda
         ax.add_patch(Rectangle((-0.052 * L, -0.10), 0.048 * L, 0.40,
                                facecolor=C_T7, edgecolor="none", zorder=3))
-        ax.text(-0.028 * L, 0.47, "T7", fontsize=5.8, ha="center",
+        ax.text(-0.028 * L, 0.52, "T7", fontsize=5.8, ha="center",
                 va="bottom", color=C_T7)
 
         ax.text(0, 1.02, f"{f['gen']}  (rank {f['rango']})", fontsize=8,
@@ -209,27 +212,27 @@ def main() -> int:
         # El crRNA completo, que es lo que se encarga a síntesis: el direct
         # repeat de LwaCas13a y luego el spacer. Sin el repeat delante no es un
         # crRNA, es un oligo suelto, y quien valide tiene que verlo entero.
-        ax.text(0, -0.50, "crRNA (RNA)  5'-", fontsize=6,
+        ax.text(0, -0.56, "crRNA (RNA)  5'-", fontsize=6,
                 family="monospace", color=C_SUAVE, va="center")
-        ax.text(0.145 * L, -0.50, dr_rna, fontsize=6, family="monospace",
+        ax.text(0.145 * L, -0.56, dr_rna, fontsize=6, family="monospace",
                 color=C_T7, va="center")
-        ax.text(0.145 * L + 0.355 * L, -0.50,
+        ax.text(0.145 * L + 0.355 * L, -0.56,
                 f["spacer"].replace("T", "U") + "-3'", fontsize=6,
                 family="monospace", color=C_SITIO, va="center")
-        ax.text(0.145 * L, -0.70, "direct repeat, 36 nt", fontsize=5.2,
+        ax.text(0.145 * L, -0.80, "direct repeat, 36 nt", fontsize=5.2,
                 color=C_T7, va="center")
-        ax.text(0.145 * L + 0.355 * L, -0.70, "spacer, 28 nt", fontsize=5.2,
+        ax.text(0.145 * L + 0.355 * L, -0.80, "spacer, 28 nt", fontsize=5.2,
                 color=C_SITIO, va="center")
 
-        ax.text(0, -0.98, "site on gene  5'-" + f["sitio"] + "-3'",
+        ax.text(0, -1.14, "site on gene  5'-" + f["sitio"] + "-3'",
                 fontsize=6, family="monospace", color=C_SUAVE, va="center")
-        ax.text(0, -1.20,
+        ax.text(0, -1.44,
                 "the spacer is the reverse complement of the site  ·  "
                 f"PFS {f['pfs']}" + ("  (G is unfavourable for LwaCas13a)"
                                      if f["pfs"] == "G" else "  (not G: ok)"),
                 fontsize=5.6, color=C_SUAVE, style="italic", va="center")
 
-    fig.tight_layout(h_pad=1.4)
+    fig.tight_layout(h_pad=1.9)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"fig10_validation_map.{ext}")
     plt.close(fig)
