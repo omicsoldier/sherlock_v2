@@ -1,6 +1,6 @@
 # The panel
 
-*Clostridioides difficile* · 24 oligos · published 2026-12-29
+*Clostridioides difficile* · 27 oligos · published 2026-12-29
 
 These are the oligos the pipeline designed, as they would be ordered. Every figure next to them is measured, and the reasoning behind each choice is in [DECISIONS.md](../DECISIONS.md); the reports in [reports/](../reports/) say how they were validated.
 
@@ -10,7 +10,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## cdtA
 
-*binary toxin, enzymatic component* · 100.0 % of 725 RefSeq genomes carrying the gene
+*binary toxin, enzymatic component* · 100.0 % of 705 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## cdtB
 
-*binary toxin, binding component* · 99.59 % of 730 RefSeq genomes carrying the gene
+*binary toxin, binding component* · 99.58 % of 710 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -30,9 +30,17 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 | `cdtB_fw1` | forward primer, carries the T7 promoter | 61 | DNA | `AATTCTAATACGACTCACTATAGGGTCCATTAAATTAGAAACAACACAAGTAAGTGGAAAT` |
 | `cdtB_rv1` | reverse primer | 32 | DNA | `ATAGTCTGACCAACTATTTCCTTCTGTTACTA` |
 
+## control_16S
+
+| Oligo | What it is | Length | Chemistry | Sequence |
+|---|---|---|---|---|
+| `crRNA_16S` | guide RNA: direct repeat + 28 nt spacer | 64 | RNA | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCCACUCUCCUCUCCUGCACUCAAGUCU` |
+| `16S_fw1` | primer_fw | 61 | DNA | `AATTCTAATACGACTCACTATAGGGTCCACGGCTCAACCGTAGTAAGCTCTTGAAACTGGG` |
+| `16S_rv1` | primer_rv | 32 | DNA | `ATATCTACGCATTTCACCGCTACACTAGGAAT` |
+
 ## gluD
 
-*species marker, the GDH antigen of clinical screening* · 99.97 % of 3205 RefSeq genomes carrying the gene
+*species marker, the GDH antigen of clinical screening* · 99.97 % of 3132 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -42,7 +50,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdA
 
-*toxin A, enterotoxin* · 99.93 % of 2774 RefSeq genomes carrying the gene
+*toxin A, enterotoxin* · 99.93 % of 2715 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -53,7 +61,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdB
 
-*toxin B, cytotoxin* · 98.63 % of 2779 RefSeq genomes carrying the gene
+*toxin B, cytotoxin* · 98.64 % of 2720 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -65,7 +73,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdC
 
-*negative regulator of the PaLoc* · 99.96 % of 2778 RefSeq genomes carrying the gene
+*negative regulator of the PaLoc* · 99.96 % of 2719 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
