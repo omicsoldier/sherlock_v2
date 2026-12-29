@@ -54,6 +54,7 @@ if [ $# -gt 0 ]; then
       echo "  python3 workflow/37_badgers_tcdc.py           (entorno badgers)" >&2
       echo "  python3 workflow/38_atb_scale.py              (descarga, ~4 h)" >&2
       echo "  python3 workflow/41_site_paralogs.py          (descarga, ~10 min)" >&2
+      echo "  python3 workflow/42_annotated_pseudogenes.py  (descarga GBFF)" >&2
       echo >&2
       echo "Los de este guion: ${MODULOS[*]}" >&2
       exit 1

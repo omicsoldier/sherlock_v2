@@ -6090,3 +6090,58 @@ cdtB channel does: its site is absent from 630 and tracks the locus exactly, whi
 is the behaviour the channel needs.
 
 ---
+
+## D135 — Reading the GenBank files, which says it outright
+
+Fausto Cabezas-Mera asked why not use the `.gbff`/`.gbk` files. It is the better
+method and it changed the pipeline.
+
+I had located the cdtB cocktail site by pulling a FASTA, finding the coordinate,
+then crossing it against a GFF and inferring from lengths and position that the CDS
+next to `cdtR` was a remnant. The GenBank record states it:
+
+```
+gene  3013798-3015364
+  /locus_tag = CD630_RS19900
+  /pseudo
+CDS   3013798-3015364
+  /product = iota toxin protein Ib
+  /note = frameshifted; internal stop; incomplete; missing N-terminus
+  /pseudo
+```
+
+Sequence and annotation in one file, with `/pseudo`, `/product` and `/note`. No
+coordinate crossing and no inference.
+
+**What this exposed about module 39.** That module exists for exactly this question
+— *"si un sitio del panel sobrevive en un gen roto, el ensayo miente"* — and cites
+Carter et al. 2007 on CdtLoc pseudogenes. But it searches what module 03 discarded,
+which is sequences the annotation called by the target gene's name. This pseudogene
+is annotated `/product = iota toxin protein Ib`, not cdtB, so module 03 never
+extracts it and module 39 cannot see it. The right intent with the wrong input.
+
+**Module 42.** Downloads GBFF for a sample of the set and checks every panel probe
+against the CDS marked `/pseudo`. On 12 assemblies it found 497 annotated
+pseudogenes and 17 hits, including *tcdA* in a `TcdA/TcdB pore-forming
+domain-containing protein` marked `frameshifted; internal stop`, and *tcdC* in a
+`toxin regulator` marked `internal stop`.
+
+**It separates two things that need separating.** A probe inside a pseudogene when
+the gene is also present intact in that genome means the probe is matching
+something that is not its gene — serious. A probe inside a pseudogene that is the
+gene, broken in that strain, is not fixable by changing the probe: no DNA assay
+tells an intact gene from one with an internal stop codon using 28 nt. That belongs
+in what the laboratory report claims — the gene, not the protein.
+
+**Two mistakes of mine, both caught by running it.** Classifying by comparing the
+gene name against `/product` failed, because NCBI calls cdtB "iota toxin protein
+Ib"; it now tests whether the probe itself is also in an intact CDS of the same
+genome. And some `datasets` GBFF records carry annotation without sequence, which
+raised `UndefinedSequenceError`; those are counted and skipped.
+
+**The two modules are complementary, and module 42 says so.** It reads one genome
+at a time, so it cannot see that a probe is in more strains than its gene — the cdtB
+cocktail shows here as "the gene, broken in this strain", which is correct for that
+assembly, and only module 41 shows it at +55 pp across a sample.
+
+---
