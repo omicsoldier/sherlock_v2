@@ -5968,3 +5968,49 @@ locus or somewhere else. That needs the assemblies on disk, which neither module
 keeps, so it is a deliberate piece of work rather than a rerun.
 
 ---
+
+## D132 — The cdtB cocktail crRNA targets something in 81 % of strains
+
+Resolved, and it is not module 38's arithmetic. Over 700 randomly sampled
+AllTheBacteria assemblies (seed 20261229, HQ only):
+
+```
+cdtA sitio primario       207/699   29.6 %
+cdtA partidor fw          207/699   29.6 %
+cdtA sitio coctel 1       207/699   29.6 %
+cdtB sitio primario       207/699   29.6 %
+cdtB partidor fw          206/699   29.5 %
+cdtB sitio coctel 1       570/699   81.5 %
+```
+
+Everything belonging to the CDT locus sits at 29.6 %, which matches module 38's
+30.09 % for *cdtA* and the published prevalence of binary toxin. **The cocktail
+crRNA site for cdtB sits at 81.5 %**: 363 of those genomes carry that site with no
+CDT locus at all. It has a homologue elsewhere in the genome.
+
+Module 38 accepts a hit when *any* cocktail site matches, so that one oligo pulled
+cdtB from 30 % to 83.93 %. The module was right to report what it found; the oligo
+is what is wrong.
+
+**That oligo is on the synthesis list.** If ordered, it would give signal in four of
+five *C. difficile* strains whether or not they carry binary toxin — in a channel
+whose whole purpose is to report binary toxin.
+
+**The structural gap this exposes.** No module checks the chosen sites against the
+rest of *C. difficile*'s own genome. Module 08 compares against other species;
+module 19 compares the crRNA against the other target genes, and found a minimum of
+7 mismatches there. Neither looks for a paralogue of a site somewhere else in the
+same chromosome. The panel's primary channels happen to be clean — all six sit at
+the prevalence of their own locus — but nothing in the pipeline was checking.
+
+**What to do.** The cdtB cocktail crRNA comes out of the order. The primary cdtB
+channel stays: its site and both primers track the CDT locus exactly. And the
+pipeline needs a check that blasts every chosen site against complete *C. difficile*
+assemblies, not only against the target genes.
+
+**How this was found.** Not by the specificity modules but by an inconsistency
+between two of the pipeline's own measurements — module 03 putting cdtA and cdtB at
+111 and 112 of 329, module 38 putting them at 30 % and 84 % of 23,544. Numbers that
+disagree are worth more than numbers that look right.
+
+---
