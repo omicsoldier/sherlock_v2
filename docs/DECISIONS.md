@@ -6376,3 +6376,29 @@ the paper as a negative result about in-silico accessibility, which is worth mor
 than a selection criterion nobody can defend.
 
 ---
+
+## D142 — The catalogue checked that the modules ran, not what they found
+
+D138 made module 28 warn when `41_site_paralogs` or `42_annotated_pseudogenes` had
+not been run. That is not enough: the files can exist and say that an oligo must not
+be synthesised, and the catalogue would still publish it among the rest with nothing
+to distinguish it.
+
+`docs/panel/oligos.tsv` now carries a `veredicto` column, filled from what those two
+modules actually found:
+
+```
+gen  | nombre        | veredicto
+cdtB | cdtB_crRNA_b  | NO SINTETIZAR: en el 81.5 % de las cepas frente al 29.6 %
+                       del gen, tiene un homólogo fuera del locus (D132)
+```
+
+and the run prints the same thing. Whoever places the order reads that TSV; a
+verdict in a decisions document they may never open is not a safeguard.
+
+**Verified with a synthetic case**, because this container's panel has no cocktail
+crRNA to trigger it: a row marked `parece_paralogo = si` and a matching
+`cdtB_crRNA_b` in the synthesis list produce the warning, and removing them clears
+it. The 44 tests pass and the catalogue returns to 24 oligos.
+
+---

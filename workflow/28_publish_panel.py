@@ -92,12 +92,48 @@ def main() -> int:
         v, m = fold.get(clave, ("", ""))
         return (m or v) if v and v != "ok" else ""
 
+    # Lo que el 41 y el 42 encontraron, no solo que se hayan corrido. Comprobar
+    # que el fichero existe no sirve de nada si su contenido dice que una sonda
+    # no debe sintetizarse: quien encarga los oligos lee este TSV, así que el
+    # veredicto va en la fila de esa sonda (D142).
+    def no_sintetizar() -> dict:
+        malas = {}
+        f41 = data / "41_site_paralogs" / "paralogos_de_sitio.tsv"
+        if f41.is_file():
+            for r41 in leer(f41):
+                if (r41.get("parece_paralogo") or "").strip() == "si":
+                    g = (r41.get("gen") or "").strip()
+                    coc = "cóctel" in (r41.get("sonda") or "")
+                    malas[(g, coc)] = (
+                        f"NO SINTETIZAR: en el {r41.get('sonda_pct')} % de las "
+                        f"cepas frente al {r41.get('gen_pct')} % del gen, "
+                        "tiene un homólogo fuera del locus (D132)")
+        f42 = data / "42_annotated_pseudogenes" / "pseudogenes_anotados.tsv"
+        if f42.is_file():
+            for r42 in leer(f42):
+                if (r42.get("clase") or "").startswith("OTRO"):
+                    g = (r42.get("gen") or "").strip()
+                    coc = "cóctel" in (r42.get("sonda") or "")
+                    malas.setdefault((g, coc), (
+                        f"NO SINTETIZAR: cae en el pseudogén "
+                        f"{r42.get('locus_tag')} ({r42.get('product')})"))
+        return malas
+
+    malas = no_sintetizar()
+
+    def veredicto_de(r: dict) -> str:
+        if "crRNA" not in r.get("tipo", ""):
+            return ""
+        coc = "_b" in (r.get("nombre") or "") or "coctel" in (r.get("nombre") or "")
+        return malas.get((r.get("gen", ""), coc), "")
+
     # --- el TSV, para pedir a síntesis ---
     filas = sorted(sint, key=lambda r: (r["gen"], ORDEN.get(r["tipo"], 9)))
     for r in filas:
         r["plegamiento"] = aviso_de(r)
+        r["veredicto"] = veredicto_de(r)
     campos = ["gen", "tipo", "nombre", "secuencia", "largo", "quimica",
-              "plegamiento"]
+              "plegamiento", "veredicto"]
     with open(out / "oligos.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                            fieldnames=campos)
@@ -290,6 +326,14 @@ def main() -> int:
              "si alguna sonda cae en un pseudogén anotado")):
         if not (data / mod / fichero).is_file():
             pendientes.append((mod, para_que))
+    cuantas_malas = sum(1 for r in filas if r.get("veredicto"))
+    if cuantas_malas:
+        log("")
+        log(f"  {cuantas_malas} oligo(s) marcados NO SINTETIZAR en oligos.tsv:")
+        for r in filas:
+            if r.get("veredicto"):
+                log(f"    {r['nombre']}: {r['veredicto'][:95]}")
+
     if pendientes:
         log("")
         log("  AVISO: este catálogo no ha pasado todas las comprobaciones")

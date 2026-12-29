@@ -1,6 +1,6 @@
 # crRNA panel for toxigenic *Clostridioides difficile*
 
-Generated on 2026-12-28 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
+Generated on 2026-12-29 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
 
 ## Summary: one candidate per gene
 
