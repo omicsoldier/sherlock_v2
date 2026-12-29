@@ -6778,3 +6778,36 @@ someone else's run, and the previous version of the file had been pushed, so the
 breakage reached the project machine before any check did.
 
 ---
+
+## D153 — I added duplication while removing duplication
+
+The project machine's full run printed, on one line:
+
+```
+Elegido +2: cóctel 111/111, margen 7, horquilla intacta (9/9), PFS A
+```
+
+and three lines above, in the same table, `repeat 36/36`. Two measurements of the
+same thing that did not resemble each other.
+
+Module 21 already had `plegado_repeat`, which counts the repeat positions that keep
+their structure and fills the table's `repeat` column. In D149 I added
+`horquilla_del_repeat`, counting base pairs instead, without noticing the existing
+function — **thirty lines of duplicate code, written during the session's
+dead-code sweep**. Removed; the verdict now derives from the measurement the table
+already shows:
+
+```
+Elegido +2: cóctel 111/111, margen 7, horquilla intacta (36/36), PFS A
+```
+
+**The fix broke the module first.** `viables` did not carry `cons`, so the first
+version raised `KeyError: 'repeat'`. Caught by running it, which is the only reason
+this one did not reach the project machine like D152 did.
+
+**The substance of D149 stands**: module 21 was asserting "intacta" without
+measuring, and now it measures. What was wrong was my fix — a second implementation
+where one existed, and the sweep in D148 had looked for unused functions, not for
+two functions doing one job.
+
+---

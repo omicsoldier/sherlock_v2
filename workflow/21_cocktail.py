@@ -65,36 +65,6 @@ def min_desajustes(texto: str, sonda: str) -> int:
     return mejor
 
 
-def horquilla_del_repeat(crrna: str, dr: str) -> tuple:
-    """Cuántos pares de la horquilla del repeat sobreviven en el crRNA entero.
-
-    El módulo escribía `"horquilla": "intacta"` como literal, sin medirlo: una
-    afirmación de verificación que nadie había verificado. La horquilla del
-    direct repeat es lo que la enzima reconoce para cargar la guía (D26), así que
-    decirla intacta sin comprobarlo es la peor clase de cifra fijada (D149).
-
-    Devuelve (veredicto, pares_en_el_crRNA, pares_en_el_repeat_solo).
-    """
-    def plegar(seq: str) -> str:
-        r = subprocess.run(["RNAfold", "--noPS"], input=seq + "\n",
-                           capture_output=True, text=True)
-        ln = [x for x in r.stdout.strip().splitlines() if "(" in x]
-        return ln[-1].split()[0] if ln else ""
-
-    est_dr = plegar(dr)
-    est = plegar(crrna)
-    if not est_dr or not est:
-        return "sin medir", 0, 0
-    pares_dr = est_dr.count("(")
-    pares = est[:len(dr)].count("(")
-    if pares_dr == 0:
-        return "sin medir", pares, pares_dr
-    veredicto = ("intacta" if pares >= pares_dr
-                 else "parcial" if pares >= pares_dr * 0.8
-                 else "deformada")
-    return veredicto, pares, pares_dr
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--gen", help="limitar a un gen")
@@ -236,7 +206,8 @@ def main() -> int:
                 f"{'' if paso else '   descartado'}")
             if paso:
                 viables.append({"offset": i, "sitio": w, "cobertura": len(cw),
-                                "margen": m, "pfs": pfs, "coctel": comb})
+                                "margen": m, "pfs": pfs, "coctel": comb,
+                                "repeat": cons})
         if not viables:
             log("\n  Ninguna ventana pasa los filtros del panel. Las más "
                 "conservadas suelen fallar el margen, porque lo están también "
@@ -268,12 +239,20 @@ def main() -> int:
         entre = min_desajustes(sitio, mejor["sitio"])
         pos = ref.find(mejor["sitio"])
         sep = abs(pos - ref.find(sitio))
-        crrna_coc = (dr + revcomp(mejor["sitio"])).replace("T", "U")
-        verd, pares, pares_dr = horquilla_del_repeat(crrna_coc,
-                                                     dr.replace("T", "U"))
+        # El veredicto sale de la misma medida que la columna `repeat` de la
+        # tabla de arriba. Yo había añadido una segunda función para esto, sin
+        # ver que `plegado_repeat` ya hacía el trabajo: la misma línea decía
+        # entonces "repeat 36/36" y "horquilla intacta (9/9)", dos cifras de lo
+        # mismo que no se parecían. Duplicación introducida mientras retiraba
+        # duplicación (D153).
+        cons = mejor["repeat"]
+        total = len(dr)
+        verd = ("intacta" if cons >= total
+                else "parcial" if cons >= total * 0.8
+                else "deformada")
         log(f"\n  Elegido +{mejor['offset']}: cóctel "
             f"{mejor['coctel']}/{len(seqs)}, margen {mejor['margen']}, "
-            f"horquilla {verd} ({pares}/{pares_dr}), "
+            f"horquilla {verd} ({cons}/{total}), "
             f"PFS {mejor['pfs']}")
         log(f"  ortogonalidad: {peor_gen} desajustes frente a {cual} "
             f"(el pipeline avisa por debajo de {alarma})")
@@ -296,7 +275,7 @@ def main() -> int:
             "cobertura_coctel": f"{mejor['coctel']}/{len(seqs)}",
             "margen": mejor["margen"], "pfs_1": mejor["pfs"],
             "horquilla": verd,
-            "pares_del_repeat": f"{pares}/{pares_dr}",
+            "posiciones_del_repeat": f"{cons}/{total}",
             "desajustes_vs_otro_gen": peor_gen, "gen_mas_proximo": cual,
             "desajustes_entre_los_dos": entre, "separacion_nt": sep,
         })
