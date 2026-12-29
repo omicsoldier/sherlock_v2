@@ -6747,3 +6747,34 @@ today an internal disagreement has been worth more than a check designed to look
 something.
 
 ---
+
+## D152 — My fix for D149 broke the full run
+
+```
+17_refseq_scale
+run_all.sh: línea 127: veces_17: variable sin asignar
+```
+
+The full run stopped at module 17, after thirteen minutes of ADAPT. The counter I
+added to decide whether module 17 gets `--candidatos` was inserted **inside the
+`if [ $# -gt 0 ]` block**, so it is only defined when arguments are given. A full
+run has none, `set -euo pipefail` is in force, and the script dies at exactly the
+module the fix was about. The insertion had also split the deduplication loop in
+two.
+
+Moved outside every conditional, before the execution loop. **Verified both ways
+this time**: `bash run_all.sh` with no arguments reaches module 01 and keeps going,
+`bash run_all.sh 26` runs that module alone.
+
+**What I did wrong, specifically.** The edit found its anchor with `s.index(...)`,
+which returns the *first* occurrence of `for m in "${MODULOS[@]}"` — and there are
+two, the first inside the argument-handling block. I tested the fix with
+`bash run_all.sh 17`, which has arguments, so it passed. The case I had changed the
+code to protect — the full run — was the one case I did not try.
+
+That is the same shape as D118 and D127: verifying in the configuration where the
+bug cannot appear. The difference is cost. This one burned thirteen minutes of
+someone else's run, and the previous version of the file had been pushed, so the
+breakage reached the project machine before any check did.
+
+---

@@ -39,12 +39,7 @@ if [ $# -gt 0 ]; then
   pedidos=()
   for n in "$@"; do
     antes=${#pedidos[@]}
-    veces_17=0
-for _m in "${MODULOS[@]}"; do
-  [ "$_m" = "17_refseq_scale" ] && veces_17=$((veces_17 + 1))
-done
-
-for m in "${MODULOS[@]}"; do
+    for m in "${MODULOS[@]}"; do
       [[ "$m" == "$n"* ]] && pedidos+=("$m")
     done
     if [ "${#pedidos[@]}" -eq "$antes" ]; then
@@ -107,6 +102,14 @@ if [ ${#faltan[@]} -gt 0 ]; then
 fi
 
 inicio_total=$SECONDS
+# Cuántas veces va a correr el 17 en esta invocación. Fuera de cualquier if: con
+# `set -u`, definirla solo cuando hay argumentos mata la corrida completa, que es
+# justo donde hace falta.
+veces_17=0
+for _m in "${MODULOS[@]}"; do
+  [ "$_m" = "17_refseq_scale" ] && veces_17=$((veces_17 + 1))
+done
+
 for m in "${MODULOS[@]}"; do
   echo "=============================================================="
   echo "  $m"
