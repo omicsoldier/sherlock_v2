@@ -7,7 +7,7 @@ None shows sequences: only positions and measurements. That is why this folder i
 - **fig1_strain_set** — where the strains come from and when they were isolated; Chile in red, the project's target population
 - **fig2_toxin_loci** — the two toxin loci with their genes to scale and each channel's target. Shows what the panel covers in each locus and what it leaves out
 - **fig3_target_map** — where every candidate falls along its gene, with the panel's one highlighted and each gene's length annotated
-- **fig4_coverage_vs_specificity** — every candidate placed by coverage and by margin. The red band is what the panel discards: there are designs with perfect coverage at margin zero, so the two cannot be traded against each other
+- **fig4_coverage_vs_specificity** — every candidate placed by coverage and by margin. Points sharing a position are spread horizontally so none hides another, so a dot slightly past 100 % is that spread and not a value. The red band is what the panel discards: there are designs with perfect coverage at margin zero, so the two cannot be traded against each other
 - **fig5_crrna_folding** — the hairpin the enzyme recognises against the available spacer; points away from the green band are guides that may not load
 - **fig6_variation_per_gene** — polymorphic sites per 100 nt along each gene, with the crRNA site marked. The targets sit in the quiet stretches, and tcdB's variation is spread rather than clustered — which is why it has fewest eligible candidates
 - **fig7_candidates_per_gene** — how many designs each gene starts from and which filter the rest fall to. Explains why some genes have ten alternatives and others three
