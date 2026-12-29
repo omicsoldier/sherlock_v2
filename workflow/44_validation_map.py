@@ -57,6 +57,7 @@ def main() -> int:
     out = Path(cfg.get("paths", {}).get("docs", "docs")) / "figures"
     out.mkdir(parents=True, exist_ok=True)
     t7 = str(cfg["oligos"].get("t7_promoter", "")).upper()
+    dr_rna = str(cfg["oligos"]["direct_repeat"]).upper().replace("T", "U")
 
     log("Mapa de validación del panel\n")
 
@@ -105,7 +106,28 @@ def main() -> int:
             log(f"  aviso: {r.get('gene')} rango {r.get('rango')}: el sitio "
                 f"no cae dentro de su amplicón (offset {off}); se omite")
             continue
+        # El PFS: la base que sigue al protospacer en 3'. LwaCas13a prefiere que
+        # no sea G, y es una comprobación propia de Cas13a que quien valide el
+        # diseño debe poder ver. Se lee del CDS de referencia, que es donde está
+        # la respuesta, en vez de deducirla (D156).
+        pfs = "?"
+        fa = data / "03_cds" / f"{r.get('gene', '')}.fasta"
+        if fa.is_file():
+            ref, leyendo = [], False
+            for ln in fa.read_text().splitlines():
+                if ln.startswith(">"):
+                    if leyendo:
+                        break
+                    leyendo = True
+                elif leyendo:
+                    ref.append(ln.strip())
+            refseq = "".join(ref).upper()
+            sitio = revcomp(sp)
+            k = refseq.find(sitio)
+            if k >= 0 and k + len(sitio) < len(refseq):
+                pfs = refseq[k + len(sitio)]
         filas.append({
+            "pfs": pfs,
             "off": off,
             "gen": r.get("gene", "?"), "rango": r.get("rango", ""),
             "ini": ini, "fin": fin, "largo": fin - ini + 1,
@@ -127,7 +149,7 @@ def main() -> int:
     for ax, f in zip(axes, filas, strict=True):
         L = f["largo"]
         ax.set_xlim(-0.055 * L, L * 1.005)
-        ax.set_ylim(-1.35, 1.25)
+        ax.set_ylim(-1.45, 1.25)
         ax.axis("off")
 
         # el amplicón, a escala
@@ -142,6 +164,22 @@ def main() -> int:
         p_fw = 0
         p_rv = L - len(f["rv"])
         p_sitio = f["off"]
+
+        # ¿El sitio del crRNA pisa la huella de un partidor? Ningún módulo lo
+        # comprobaba, y la figura lo enseñó: tcdC rango 1 comparte un nucleótido
+        # con su forward. Con un amplicón de 93 nt y 32+28+32 = 92 el margen es
+        # de una sola base, así que el solape aparece en cuanto el sitio se
+        # corre un nucleótido. Se marca en la figura, que es donde se valida
+        # (D156).
+        sol_fw = max(0, len(f["fw"]) - p_sitio)
+        sol_rv = max(0, (p_sitio + len(f["sitio"])) - p_rv)
+        if sol_fw or sol_rv:
+            cual = "forward" if sol_fw else "reverse"
+            ax.text(L / 2, 0.80,
+                    f"the crRNA site shares {max(sol_fw, sol_rv)} nt with the "
+                    f"{cual} primer footprint",
+                    fontsize=5.8, color="#CC79A7", ha="center", va="center",
+                    style="italic", zorder=5)
 
         for x0, largo, color, etq in (
                 (p_fw, len(f["fw"]), C_FW, "primer fw"),
@@ -168,12 +206,27 @@ def main() -> int:
                 f"coverage {f['cobertura']}",
                 fontsize=6.2, color=C_SUAVE, ha="right", va="center")
 
-        ax.text(0, -0.52, "crRNA spacer  5'-" + f["spacer"] + "-3'",
-                fontsize=6, family="monospace", color=C_SITIO, va="center")
-        ax.text(0, -0.80, "site on gene  5'-" + f["sitio"] + "-3'",
+        # El crRNA completo, que es lo que se encarga a síntesis: el direct
+        # repeat de LwaCas13a y luego el spacer. Sin el repeat delante no es un
+        # crRNA, es un oligo suelto, y quien valide tiene que verlo entero.
+        ax.text(0, -0.50, "crRNA (RNA)  5'-", fontsize=6,
+                family="monospace", color=C_SUAVE, va="center")
+        ax.text(0.145 * L, -0.50, dr_rna, fontsize=6, family="monospace",
+                color=C_T7, va="center")
+        ax.text(0.145 * L + 0.355 * L, -0.50,
+                f["spacer"].replace("T", "U") + "-3'", fontsize=6,
+                family="monospace", color=C_SITIO, va="center")
+        ax.text(0.145 * L, -0.70, "direct repeat, 36 nt", fontsize=5.2,
+                color=C_T7, va="center")
+        ax.text(0.145 * L + 0.355 * L, -0.70, "spacer, 28 nt", fontsize=5.2,
+                color=C_SITIO, va="center")
+
+        ax.text(0, -0.98, "site on gene  5'-" + f["sitio"] + "-3'",
                 fontsize=6, family="monospace", color=C_SUAVE, va="center")
-        ax.text(0, -1.08,
-                "the spacer is the reverse complement of the site",
+        ax.text(0, -1.20,
+                "the spacer is the reverse complement of the site  ·  "
+                f"PFS {f['pfs']}" + ("  (G is unfavourable for LwaCas13a)"
+                                     if f["pfs"] == "G" else "  (not G: ok)"),
                 fontsize=5.6, color=C_SUAVE, style="italic", va="center")
 
     fig.tight_layout(h_pad=1.4)

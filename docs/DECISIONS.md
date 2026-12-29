@@ -6860,3 +6860,36 @@ run like everything else. I had written `"25"` as a literal for the dimer matrix
 while doing exactly this review; it reads from `dimeros.tsv` now.
 
 ---
+
+## D156 — The validation map, and what it found
+
+Lilly asked for *"un mapa de los genes y sus secuencias para validar"* before
+synthesis. Module 25's figures say where each candidate falls inside its gene;
+validating a design needs something else, and module 44 draws it: the amplicon to
+scale with its CDS coordinates, the three ordered oligos inside it, the full crRNA
+(direct repeat plus spacer, as it will be synthesised), the site on the gene below
+it, and the PFS read from the reference CDS.
+
+**Two things it caught before anything was ordered.**
+
+*tcdB* showed `primer rv 65 nt`, which is impossible when primers are 32. Its
+`primer_rv` field carries **two variants** separated by a space and I was measuring
+the whole string. It now draws one and says how many there are.
+
+And in **tcdC rank 1 — the panel's own design — the crRNA site shares one
+nucleotide with the forward primer's footprint.** The site starts at position 31 of
+the amplicon and the primer runs to 32. With a 93-nt amplicon and 32 + 28 + 32 = 92,
+the margin is a single base, so any one-nucleotide shift produces an overlap. **No
+module was checking this.** Module 07 verifies the site is inside the amplicon;
+nothing verified it does not sit on a primer.
+
+**How much it matters.** In SHERLOCK the whole amplicon is transcribed, so the crRNA
+has its target either way; one shared base is unlikely to change anything at the
+bench. But it was unexamined, and it is the kind of thing a validation figure exists
+to surface. It is now marked on the figure itself.
+
+**Why the figure is the right place.** The person validating reads the map, not the
+decisions file. A check whose result lives somewhere the reader will not open is a
+check that does not protect anyone — the same reasoning as D142.
+
+---
