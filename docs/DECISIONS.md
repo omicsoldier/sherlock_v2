@@ -6048,3 +6048,45 @@ the time allows — 128 is enough to catch an oligo like this one, 700 to put a
 number on it.
 
 ---
+
+## D134 — The cdtB cocktail site sits in the truncated CdtLoc remnant
+
+Confirmed on the project machine with its own panel — *cdtB* r2 there, r8 here,
+different amplicons, **same result**: `cdtB cóctel 1` at 82.67 % against 27.67 %
+for the gene, +55.00 pp. Not an accident of which rank was chosen.
+
+**The site does belong to cdtB.** It is present in all 112 cdtB CDS of the design
+set, and in none of the other nine target genes. Module 21 did not pick a wrong
+sequence.
+
+**Located in C. difficile 630, which is CDT-negative:**
+
+```
+3,012,145-3,012,891  cdtR          747 nt   the CDT locus regulator
+3,013,280-3,013,805  unnamed       526 nt
+3,013,798-3,015,364  unnamed     1,567 nt   <- the cocktail site is here
+3,016,016-3,017,017  trpS        1,002 nt   outside the locus
+```
+
+The cdtB primary site is absent from that genome, correctly, because 630 has no CDT
+locus. The cocktail site is there once, inside an unnamed 1,567-nt CDS on the same
+strand immediately downstream of `cdtR`. Intact cdtB is 2,634 nt. **That CDS is the
+truncated CdtLoc remnant** — what survives of the locus in strains that lost binary
+toxin. The site is in a region conserved between the functional gene and its
+remnant, which is why it reads 82.67 % where the locus reads 27.67 %.
+
+**The clinical consequence.** That crRNA would fire on strains carrying only the
+remnant, reporting binary toxin in isolates that cannot produce it. For a channel
+whose purpose is to call binary toxin, that is a false positive by construction, in
+the majority of *C. difficile*.
+
+**Why nothing caught it earlier.** Module 08 compares against other species. Module
+19 compares against the other nine target genes — and `cdtR` is one of them, but the
+site is not in cdtR, it is in the unnamed CDS next door. Only a check against whole
+assemblies could see it, which is module 41 (D133).
+
+**Settled, then.** The cdtB cocktail crRNA does not get synthesised. The primary
+cdtB channel does: its site is absent from 630 and tracks the locus exactly, which
+is the behaviour the channel needs.
+
+---
