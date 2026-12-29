@@ -1,6 +1,6 @@
 # The panel
 
-*Clostridioides difficile* · 24 oligos · published 2026-12-28
+*Clostridioides difficile* · 24 oligos · published 2026-12-29
 
 These are the oligos the pipeline designed, as they would be ordered. Every figure next to them is measured, and the reasoning behind each choice is in [DECISIONS.md](../DECISIONS.md); the reports in [reports/](../reports/) say how they were validated.
 
@@ -10,7 +10,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## cdtA
 
-*binary toxin, enzymatic component* · 100.0 % of 17 RefSeq genomes carrying the gene
+*binary toxin, enzymatic component* · 100.0 % of 725 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## cdtB
 
-*binary toxin, binding component* · 94.12 % of 17 RefSeq genomes carrying the gene
+*binary toxin, binding component* · 99.59 % of 730 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## gluD
 
-*species marker, the GDH antigen of clinical screening* · 100.0 % of 60 RefSeq genomes carrying the gene
+*species marker, the GDH antigen of clinical screening* · 99.97 % of 3205 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdA
 
-*toxin A, enterotoxin* · 100.0 % of 59 RefSeq genomes carrying the gene
+*toxin A, enterotoxin* · 99.93 % of 2774 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdB
 
-*toxin B, cytotoxin* · 100.0 % of 59 RefSeq genomes carrying the gene
+*toxin B, cytotoxin* · 98.63 % of 2779 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ Before ordering, read §*Before ordering synthesis* in [reports/design_report.md
 
 ## tcdC
 
-*negative regulator of the PaLoc* · 100.0 % of 59 RefSeq genomes carrying the gene
+*negative regulator of the PaLoc* · 99.96 % of 2778 RefSeq genomes carrying the gene
 
 | Oligo | What it is | Length | Chemistry | Sequence |
 |---|---|---|---|---|
@@ -83,37 +83,45 @@ Every candidate that passes the panel's hard filters, in the order the selection
 | *cdtA* | 1º **←** | 1 | 110/111 | 100.00 % | 8 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCAGUUAAAUUAGUUGGAAUAGGUUCACG` |
 | *cdtA* | 2º | 4 | 110/111 | 100.00 % | 7 | hairpin at 44 % | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUACUAAUAAAGUUUGGAUAAGACAGUG` |
 | *cdtA* | 3º | 5 | 111/111 | 100.00 % | 3 | margin at the minimum; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUUUUAAAUUUGCUUCCAUGAUUUAAAA` |
-| *cdtA* | 4º | 2 | 111/111 | 99.72 % | 8 | hairpin at 44 %; 1 primer(s) with low GC; homopolymer of 6 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUCAGAUCUUUCAAGUUUUUGCUCUAU` |
-| *cdtA* | 5º | 3 | 104/111 | 94.47 % | 7 | 2 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUACUUACAUUGUUAGUAUUUGUAUAUG` |
-| *cdtB* | 1º **←** | 2 | 112/112 | 99.58 % | 8 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUGUCCAGAACUAUUUUUUGUACCAAA` |
-| *cdtB* | 2º | 3 | 112/112 | 99.58 % | 7 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUGGAGUAAUUGCAUAUAUUCUUAAUUU` |
-| *cdtB* | 3º | 4 | 112/112 | 99.72 % | 9 | 2 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCCAGAAUAUUGUAAAGUAGCUUCAACU` |
-| *cdtB* | 4º | 8 | 112/112 | 99.30 % | 6 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCAUAUGAAUCUGGUAUAUUAUCAUUAUC` |
-| *cdtB* | 5º | 6 | 112/112 | 99.44 % | 8 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUCUGGAAACAGUUUUACCUUGAUCAGU` |
-| *cdtB* | 6º | 7 | 112/112 | 99.72 % | 4 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUAAUAUCUAACAUUUGCAUUUAUAUAU` |
-| *cdtB* | 7º | 1 | 112/112 | 96.20 % | 9 | 1 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUAUGGAUCUCCAGCAGUAUUUGACUCUA` |
-| *cdtB* | 8º | 5 | 105/112 | 94.51 % | 6 | 2 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUUUAACAUUAUAUAUCUUUUUAUCAGA` |
-| *cdtB* | 9º | 9 | 105/112 | 94.65 % | 9 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUCCUUGUUCUGGUACCAAAUAAUCCGU` |
-| *cdtB* | 10º | 10 | 68/112 | 56.34 % | 7 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCAAGUAUUUCAGGAGUACUAUUUAGCU` |
+| *cdtA* | 4º | 2 | 111/111 | 99.72 % | 8 | hairpin at 44 %; 1 primer(s) with low GC; homopolymer of 6 in a primer; homopolymer of 5 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUCAGAUCUUUCAAGUUUUUGCUCUAU` |
+| *cdtA* | 5º | 3 | 104/111 | 94.21 % | 7 | 2 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUACUUACAUUGUUAGUAUUUGUAUAUG` |
+| *cdtB* | 1º **←** | 2 | 112/112 | 99.59 % | 8 | 1 primer(s) with low GC; homopolymer of 6 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUGUCCAGAACUAUUUUUUGUACCAAA` |
+| *cdtB* | 2º | 3 | 112/112 | 99.59 % | 7 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUGGAGUAAUUGCAUAUAUUCUUAAUUU` |
+| *cdtB* | 3º | 4 | 112/112 | 99.73 % | 9 | 2 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCCAGAAUAUUGUAAAGUAGCUUCAACU` |
+| *cdtB* | 4º | 8 | 112/112 | 99.32 % | 6 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCAUAUGAAUCUGGUAUAUUAUCAUUAUC` |
+| *cdtB* | 5º | 6 | 112/112 | 99.45 % | 8 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUCUGGAAACAGUUUUACCUUGAUCAGU` |
+| *cdtB* | 6º | 7 | 112/112 | 99.73 % | 4 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUAAUAUCUAACAUUUGCAUUUAUAUAU` |
+| *cdtB* | 7º | 1 | 112/112 | 96.30 % | 9 | 1 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUAUGGAUCUCCAGCAGUAUUUGACUCUA` |
+| *cdtB* | 8º | 5 | 105/112 | 94.38 % | 6 | 2 primer(s) with low GC; homopolymer of 5 in a primer; homopolymer of 5 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUUUAACAUUAUAUAUCUUUUUAUCAGA` |
+| *cdtB* | 9º | 9 | 105/112 | 94.52 % | 7 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUCCUUGUUCUGGUACCAAAUAAUCCGU` |
+| *cdtB* | 10º | 10 | 68/112 | 56.58 % | 7 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCAAGUAUUUCAGGAGUACUAUUUAGCU` |
 | *gluD* | 1º **←** | 2 | 329/329 | 99.97 % | 4 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUAAAGUUGAUGGAUCUACUAUUAUUCC` |
 | *gluD* | 2º | 1 | 329/329 | 99.97 % | 4 | hairpin at 44 %; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUAAUGCAGCUGGUAUUACUAUAUCAAC` |
-| *gluD* | 3º | 3 | 329/329 | 99.90 % | 3 | margin at the minimum | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCACAUGCAUUUUUUACUUGAGAUUGCGC` |
-| *gluD* | 4º | 4 | 289/329 | 89.78 % | 6 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAACAGCAACACCAAAUCCAGUAGCAGCU` |
-| *tcdA* | 1º **←** | 3 | 242/242 | 99.93 % | 8 | 1 primer(s) with low GC; homopolymer of 5 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGCGAGCUUCUGGCAUAAAACCUACUUG` |
-| *tcdA* | 2º | 2 | 242/242 | 99.93 % | 6 | 2 primer(s) with low GC; homopolymer of 6 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUUAUUUUCUGGGAAUUUAAAUUCUAUU` |
-| *tcdA* | 3º | 7 | 242/242 | 99.59 % | 4 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUAUUAUUGUCACAAAUAAAUUCUACA` |
-| *tcdA* | 4º | 10 | 242/242 | 99.34 % | 4 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGUAUAGUUUUAUACUCAUUUUCUCUUG` |
-| *tcdA* | 5º | 4 | 242/242 | 89.72 % | 8 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUAGCAGUGUCAGGAUUGAAAUAAUACU` |
-| *tcdA* | 6º | 9 | 211/242 | 89.43 % | 5 | 1 primer(s) with low GC; homopolymer of 6 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUCAUCUUUACCAUGUCCAAUAAAGGUU` |
-| *tcdA* | 7º | 6 | 204/242 | 87.85 % | 3 | hairpin at 44 %; margin at the minimum; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUACUAUUUUUAGGAUUUUUAGAAAAUA` |
-| *tcdA* | 8º | 8 | 178/242 | 87.55 % | 3 | hairpin at 44 %; margin at the minimum | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUCUAGAUAUUGUUUUAAAUAAAUCAGA` |
-| *tcdB* | 1º | 10 | 266/274 | 98.68 % | 4 | 4 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUGAUUUAGAUAAUAAAUCAACUUCUAUA` |
-| *tcdB* | 2º **←** | 7 | 271/274 | 98.64 % | 3 | margin at the minimum; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGCAAUAUAUUCAUCUGUAAAAUAAUAUC` |
-| *tcdB* | 3º | 3 | 272/274 | 97.94 % | 3 | margin at the minimum; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAAUACUCUAUUUGGAGCAUUAGGUAAUA` |
-| *tcdB* | 4º | 8 | 207/274 | 86.18 % | 7 | 2 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGUGUAUUAGCUGGGGCAAAAUAUUUAA` |
-| *tcdC* | 1º **←** | 1 | 269/269 | 99.96 % | 5 | 1 primer(s) with low GC; homopolymer of 6 | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCAGACAAUUUGCUAUUUAAAGUUUCUA` |
-| *tcdC* | 2º | 2 | 269/269 | 99.82 % | 6 | hairpin at 0 %; 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUUACCUUUUUGUACUUAUAAUCAUCA` |
-| *tcdC* | 3º | 3 | 233/269 | 88.49 % | 6 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGAAGGAGUUAUUGAUUUUUUAUAACUAC` |
+| *gluD* | 3º | 3 | 329/329 | 99.91 % | 3 | margin at the minimum; homopolymer of 6 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCACAUGCAUUUUUUACUUGAGAUUGCGC` |
+| *gluD* | 4º | 4 | 289/329 | 89.77 % | 6 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAACAGCAACACCAAAUCCAGUAGCAGCU` |
+| *tcdA* | 1º **←** | 3 | 242/242 | 99.93 % | 8 | 1 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGCGAGCUUCUGGCAUAAAACCUACUUG` |
+| *tcdA* | 2º | 2 | 242/242 | 99.93 % | 6 | 2 primer(s) with low GC; homopolymer of 6 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUUAUUUUCUGGGAAUUUAAAUUCUAUU` |
+| *tcdA* | 3º | 1 | 242/242 | 99.96 % | 4 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 6 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUAUUGAUUUGAGAUUUAUAAUAAUUUA` |
+| *tcdA* | 4º | 7 | 242/242 | 99.57 % | 4 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUAUUAUUGUCACAAAUAAAUUCUACA` |
+| *tcdA* | 5º | 10 | 242/242 | 99.35 % | 4 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGUAUAGUUUUAUACUCAUUUUCUCUUG` |
+| *tcdA* | 6º | 5 | 242/242 | 90.66 % | 6 | 1 primer(s) with low GC; homopolymer of 5 in a primer; homopolymer of 6 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCUAUUUUUUACUUGUUCUAUUACUAGG` |
+| *tcdA* | 7º | 4 | 242/242 | 89.69 % | 8 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUAGCAGUGUCAGGAUUGAAAUAAUACU` |
+| *tcdA* | 8º | 9 | 211/242 | 89.40 % | 5 | 1 primer(s) with low GC; homopolymer of 6 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUCAUCUUUACCAUGUCCAAUAAAGGUU` |
+| *tcdA* | 9º | 8 | 178/242 | 87.49 % | 6 | hairpin at 44 % | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUCUAGAUAUUGUUUUAAAUAAAUCAGA` |
+| *tcdA* | 10º | 6 | 204/242 | 87.74 % | 3 | hairpin at 44 %; margin at the minimum; 1 primer(s) with low GC; homopolymer of 5 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUACUAUUUUUAGGAUUUUUAGAAAAUA` |
+| *tcdB* | 1º | 9 | 273/274 | 99.89 % | 4 | hairpin at 44 %; 4 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUGAAGAUAUAUCUCCAGAAUCAUCUAAA` |
+| *tcdB* | 2º **←** | 7 | 271/274 | 98.63 % | 5 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGCAAUAUAUUCAUCUGUAAAAUAAUAUC` |
+| *tcdB* | 3º | 10 | 266/274 | 98.63 % | 4 | 4 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUGAUUUAGAUAAUAAAUCAACUUCUAUA` |
+| *tcdB* | 4º | 3 | 272/274 | 97.91 % | 5 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAAUACUCUAUUUGGAGCAUUAGGUAAUA` |
+| *tcdB* | 5º | 5 | 257/274 | 90.72 % | 8 | 2 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUUGACUUAUAGAUGGCAUUAAUUCUGA` |
+| *tcdB* | 6º | 4 | 256/274 | 89.31 % | 5 | 3 primer(s) with low GC; homopolymer of 5 in a primer; homopolymer of 5 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAAAAACAUUAACAUUAUAAUCACUAUUU` |
+| *tcdB* | 7º | 1 | 237/274 | 87.37 % | 5 | 1 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGUAUUUAAACCAGUACUAAAUAAUUGAG` |
+| *tcdB* | 8º | 8 | 207/274 | 86.07 % | 7 | 2 primer(s) with low GC | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAGUGUAUUAGCUGGGGCAAAAUAUUUAA` |
+| *tcdB* | 9º | 6 | 221/274 | 79.31 % | 5 | 1 primer(s) with low GC; homopolymer of 5 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACAUCUAUAUUUGAAAUAACAUUUAUCUCA` |
+| *tcdB* | 10º | 2 | 74/274 | 14.83 % | 5 | — | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACCUGUUAAAUUUACUGCCAUUAUACCUAU` |
+| *tcdC* | 1º **←** | 1 | 269/269 | 99.96 % | 5 | 1 primer(s) with low GC; homopolymer of 6 in a primer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUCAGACAAUUUGCUAUUUAAAGUUUCUA` |
+| *tcdC* | 2º | 2 | 269/269 | 99.82 % | 6 | hairpin at 0 %; 1 primer(s) with low GC; homopolymer of 5 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACUUUUACCUUUUUGUACUUAUAAUCAUCA` |
+| *tcdC* | 3º | 3 | 233/269 | 88.44 % | 6 | 1 primer(s) with low GC; homopolymer of 6 in the spacer | `GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAACGAAGGAGUUAUUGAUUUUUUAUAACUAC` |
 
 Primers for each alternative are in [alternatives.tsv](alternatives.tsv).
 
@@ -128,10 +136,9 @@ Double-stranded DNA with its own T7 promoter, to be transcribed in vitro. They a
 | `POS_gluD` | gluD | 171 nt | 142 nt | ok |
 | `POS_tcdA` | tcdA | 172 nt | 143 nt | ok |
 | `POS_tcdB` | tcdB | 202 nt | 173 nt | ok |
-| `POS_tcdC` | tcdC | 175 nt | 146 nt | ok |
+| `POS_tcdC` | tcdC | 172 nt | 143 nt | ok |
 | `POS_tcdC_RT027` | tcdC_RT027 | 217 nt | 188 nt | ok |
 | `NEG_tcdC_noRT027` | tcdC_RT027 | 217 nt | 188 nt | ok |
-| `NEG_tcdB_sordellii` | tcdB | 351 nt | 322 nt | ok |
 | `POS_control_16S` | control_16S | 171 nt | 142 nt | ok |
 
 Sequences in [templates.tsv](templates.tsv). They do not fix the positivity threshold; they are what lets the pilot measure it.
