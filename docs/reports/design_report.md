@@ -1,19 +1,19 @@
 # crRNA panel for toxigenic *Clostridioides difficile*
 
-Generated on 2026-12-29 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
+Generated on 2026-12-26 by the sherlock_v2 pipeline. Every figure in this report comes from a check against the downloaded genomes, not from an unverified prediction.
 
 ## Summary: one candidate per gene
 
 | Gene | Role | Rank | Coverage | Margin | Amplicon | Activity |
 |---|---|---|---|---|---|---|
 | cdtA | binary toxin, enzymatic component | 1 | 110/111 (99.1 %) | 8 | 92 nt | 3.4567 |
-| cdtB | binary toxin, binding component | 8 | 112/112 (100.0 %) | 6 | 92 nt | 3.4316 |
+| cdtB | binary toxin, binding component | 2 | 112/112 (100.0 %) | 8 | 92 nt | 3.5027 |
 | gluD | species marker, the GDH antigen of clinical screening | 2 | 329/329 (100.0 %) | 4 | 92 nt | 3.408 |
 | tcdA | toxin A, enterotoxin | 3 | 242/242 (100.0 %) | 8 | 93 nt | 3.5758 |
 | tcdB | toxin B, cytotoxin | 7 | 271/274 (98.91 %) | 3 | 123 nt | 3.403 |
 | tcdC | negative regulator of the PaLoc | 1 | 269/269 (100.0 %) | 5 | 93 nt | 3.4499 |
 
-**Coverage**: isolates of the set in which the spacer appears without a single mismatch. **Margin**: minimum mismatches against the 78 non-target species of the exclusion database; the higher the better. A margin of 0 means the crRNA does not tell the species apart on its own.
+**Coverage**: isolates of the set in which the spacer appears without a single mismatch. **Margin**: minimum mismatches against the 66 non-target species of the exclusion database; the higher the better. A margin of 0 means the crRNA does not tell the species apart on its own.
 
 
 ## Map of the targets along each gene
@@ -93,7 +93,7 @@ The project commits to 4 crRNA. In order of justification (D06):
 | 2 | **tcdA** | toxin A, enterotoxin | 242/242 isolates, margin 8 |
 | 3 | **control_16S** | reaction control (species confirmation withdrawn, D33) | 320/320 genomes — universal primers: si; amplicon 92 nt |
 | 4 | **tcdC_RT027** | discriminates ribotype 027 | 67/67 of the group, 202/202 of the rest — site at position 524, 1 mismatch against its own allele and 2 against the other |
-| 5 | cdtB *(beyond the 4)* | binary toxin, binding component | 112/112 isolates, margin 6 |
+| 5 | cdtB *(beyond the 4)* | binary toxin, binding component | 112/112 isolates, margin 8 |
 | 6 | cdtA *(beyond the 4)* | binary toxin, enzymatic component | 110/111 isolates, margin 8 |
 | 7 | tcdC *(beyond the 4)* | negative regulator of the PaLoc | 269/269 isolates, margin 5 |
 
@@ -105,38 +105,38 @@ The project commits to 4 crRNA. In order of justification (D06):
 |---|---|---|---|---|---|---|---|---|---|
 | cdtA | 1º **←** | 1 | 110/111 | 100.00 % | 8 | 0 | 100 % | 3.4567 | 1 primer(s) with low GC |
 | cdtA | 2º | 4 | 110/111 | 100.00 % | 7 | 0 | 44 % | 3.4014 | hairpin at 44 % |
-| cdtA | 3º | 3 | 104/111 | 100.00 % | 7 | 0 | 100 % | 3.4185 | 2 primer(s) with low GC; homopolymer of 5 in a primer |
-| cdtA | 4º | 5 | 111/111 | 100.00 % | 3 | 0 | 100 % | 3.4825 | margin at the minimum; 1 primer(s) with low GC |
-| cdtA | 5º | 2 | 111/111 | 92.31 % | 8 | 0 | 44 % | 3.4656 | hairpin at 44 %; 1 primer(s) with low GC; homopolymer of 6 in a primer; homopolymer of 5 in the spacer |
-| cdtB | 1º **←** | 8 | 112/112 | 100.00 % | 6 | 0 | 100 % | 3.4316 | 1 primer(s) with low GC |
-| cdtB | 2º | 1 | 112/112 | 100.00 % | 9 | 0 | 100 % | 3.5214 | 1 primer(s) with low GC; homopolymer of 5 in a primer |
-| cdtB | 3º | 6 | 112/112 | 100.00 % | 8 | 0 | 44 % | 3.5174 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 in a primer |
-| cdtB | 4º | 7 | 112/112 | 100.00 % | 4 | 0 | 100 % | 3.459 | — |
-| cdtB | 5º | 2 | 112/112 | 92.31 % | 8 | 0 | 100 % | 3.5027 | 1 primer(s) with low GC; homopolymer of 6 in the spacer |
-| cdtB | 6º | 3 | 112/112 | 92.31 % | 7 | 0 | 100 % | 3.5004 | 1 primer(s) with low GC |
-| cdtB | 7º | 4 | 112/112 | 92.31 % | 9 | 0 | 100 % | 3.4843 | 2 primer(s) with low GC; homopolymer of 5 in a primer |
-| cdtB | 8º | 5 | 105/112 | 92.31 % | 6 | 0 | 100 % | 3.4688 | 2 primer(s) with low GC; homopolymer of 5 in a primer; homopolymer of 5 in the spacer |
-| cdtB | 9º | 9 | 105/112 | 92.31 % | 9 | 0 | 44 % | 3.5599 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 in a primer |
-| cdtB | 10º | 10 | 68/112 | 92.31 % | 7 | 0 | 100 % | 3.3826 | 1 primer(s) with low GC |
-| gluD | 1º **←** | 2 | 329/329 | 100.00 % | 4 | 0 | 100 % | 3.408 | — |
-| gluD | 2º | 1 | 329/329 | 100.00 % | 4 | 0 | 44 % | 3.5202 | hairpin at 44 %; 1 primer(s) with low GC |
-| gluD | 3º | 3 | 329/329 | 100.00 % | 3 | 0 | 100 % | 3.2244 | margin at the minimum; homopolymer of 6 in the spacer |
-| gluD | 4º | 4 | 289/329 | 95.00 % | 6 | 1 | 100 % | 3.2371 | — |
-| tcdA | 1º **←** | 3 | 242/242 | 100.00 % | 8 | 0 | 100 % | 3.5758 | 1 primer(s) with low GC; homopolymer of 5 in a primer |
-| tcdA | 2º | 2 | 242/242 | 100.00 % | 6 | 0 | 100 % | 3.5935 | 2 primer(s) with low GC; homopolymer of 6 in a primer |
-| tcdA | 3º | 7 | 242/242 | 100.00 % | 4 | 0 | 100 % | 3.512 | 1 primer(s) with low GC |
-| tcdA | 4º | 10 | 242/242 | 100.00 % | 4 | 0 | 100 % | 3.4805 | 1 primer(s) with low GC |
-| tcdA | 5º | 4 | 242/242 | 97.50 % | 8 | 0 | 100 % | 3.5573 | — |
-| tcdA | 6º | 9 | 211/242 | 97.50 % | 5 | 0 | 100 % | 3.5084 | 1 primer(s) with low GC; homopolymer of 6 in a primer |
-| tcdA | 7º | 6 | 204/242 | 97.50 % | 3 | 0 | 44 % | 3.5661 | hairpin at 44 %; margin at the minimum; 1 primer(s) with low GC; homopolymer of 5 in the spacer |
-| tcdA | 8º | 8 | 178/242 | 72.50 % | 3 | 0 | 44 % | 3.4958 | hairpin at 44 %; margin at the minimum |
-| tcdB | 1º | 10 | 266/274 | 100.00 % | 4 | 0 | 100 % | 3.4562 | 4 primer(s) with low GC |
-| tcdB | 2º | 3 | 272/274 | 100.00 % | 3 | 0 | 100 % | 3.1728 | margin at the minimum; 1 primer(s) with low GC |
-| tcdB | 3º **←** | 7 | 271/274 | 100.00 % | 3 | 0 | 100 % | 3.403 | margin at the minimum; 1 primer(s) with low GC |
-| tcdB | 4º | 8 | 207/274 | 72.50 % | 7 | 0 | 100 % | 3.2179 | 2 primer(s) with low GC |
-| tcdC | 1º **←** | 1 | 269/269 | 100.00 % | 5 | 0 | 100 % | 3.4499 | 1 primer(s) with low GC; homopolymer of 6 in a primer |
-| tcdC | 2º | 2 | 269/269 | 100.00 % | 6 | 0 | 0 % | 3.4759 | hairpin at 0 %; 1 primer(s) with low GC; homopolymer of 5 in the spacer |
-| tcdC | 3º | 3 | 233/269 | 97.50 % | 6 | 0 | 100 % | 3.4328 | 1 primer(s) with low GC; homopolymer of 6 in the spacer |
+| cdtA | 3º | 5 | 111/111 | 100.00 % | 3 | 0 | 100 % | 3.4825 | margin at the minimum; 1 primer(s) with low GC |
+| cdtA | 4º | 2 | 111/111 | 99.72 % | 8 | 0 | 44 % | 3.4656 | hairpin at 44 %; 1 primer(s) with low GC; homopolymer of 6 |
+| cdtA | 5º | 3 | 104/111 | 94.47 % | 7 | 0 | 100 % | 3.4185 | 2 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 1º **←** | 2 | 112/112 | 99.58 % | 8 | 0 | 100 % | 3.5027 | 1 primer(s) with low GC |
+| cdtB | 2º | 3 | 112/112 | 99.58 % | 7 | 0 | 100 % | 3.5004 | 1 primer(s) with low GC |
+| cdtB | 3º | 4 | 112/112 | 99.72 % | 9 | 0 | 100 % | 3.4843 | 2 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 4º | 8 | 112/112 | 99.30 % | 6 | 0 | 100 % | 3.4316 | 1 primer(s) with low GC |
+| cdtB | 5º | 6 | 112/112 | 99.44 % | 8 | 0 | 44 % | 3.5174 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 6º | 7 | 112/112 | 99.72 % | 4 | 0 | 100 % | 3.459 | — |
+| cdtB | 7º | 1 | 112/112 | 96.20 % | 9 | 0 | 100 % | 3.5214 | 1 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 8º | 5 | 105/112 | 94.51 % | 6 | 0 | 100 % | 3.4688 | 2 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 9º | 9 | 105/112 | 94.65 % | 9 | 0 | 44 % | 3.5599 | hairpin at 44 %; 2 primer(s) with low GC; homopolymer of 5 |
+| cdtB | 10º | 10 | 68/112 | 56.34 % | 7 | 0 | 100 % | 3.3826 | 1 primer(s) with low GC |
+| gluD | 1º **←** | 2 | 329/329 | 99.97 % | 4 | 0 | 100 % | 3.408 | — |
+| gluD | 2º | 1 | 329/329 | 99.97 % | 4 | 0 | 44 % | 3.5202 | hairpin at 44 %; 1 primer(s) with low GC |
+| gluD | 3º | 3 | 329/329 | 99.90 % | 3 | 0 | 100 % | 3.2244 | margin at the minimum |
+| gluD | 4º | 4 | 289/329 | 89.78 % | 6 | 1 | 100 % | 3.2371 | — |
+| tcdA | 1º **←** | 3 | 242/242 | 99.93 % | 8 | 0 | 100 % | 3.5758 | 1 primer(s) with low GC; homopolymer of 5 |
+| tcdA | 2º | 2 | 242/242 | 99.93 % | 6 | 0 | 100 % | 3.5935 | 2 primer(s) with low GC; homopolymer of 6 |
+| tcdA | 3º | 7 | 242/242 | 99.59 % | 4 | 0 | 100 % | 3.512 | 1 primer(s) with low GC |
+| tcdA | 4º | 10 | 242/242 | 99.34 % | 4 | 0 | 100 % | 3.4805 | 1 primer(s) with low GC |
+| tcdA | 5º | 4 | 242/242 | 89.72 % | 8 | 0 | 100 % | 3.5573 | — |
+| tcdA | 6º | 9 | 211/242 | 89.43 % | 5 | 0 | 100 % | 3.5084 | 1 primer(s) with low GC; homopolymer of 6 |
+| tcdA | 7º | 6 | 204/242 | 87.85 % | 3 | 0 | 44 % | 3.5661 | hairpin at 44 %; margin at the minimum; 1 primer(s) with low GC |
+| tcdA | 8º | 8 | 178/242 | 87.55 % | 3 | 0 | 44 % | 3.4958 | hairpin at 44 %; margin at the minimum |
+| tcdB | 1º | 10 | 266/274 | 98.68 % | 4 | 0 | 100 % | 3.4562 | 4 primer(s) with low GC |
+| tcdB | 2º **←** | 7 | 271/274 | 98.64 % | 3 | 0 | 100 % | 3.403 | margin at the minimum; 1 primer(s) with low GC |
+| tcdB | 3º | 3 | 272/274 | 97.94 % | 3 | 0 | 100 % | 3.1728 | margin at the minimum; 1 primer(s) with low GC |
+| tcdB | 4º | 8 | 207/274 | 86.18 % | 7 | 0 | 100 % | 3.2179 | 2 primer(s) with low GC |
+| tcdC | 1º **←** | 1 | 269/269 | 99.96 % | 5 | 0 | 100 % | 3.4499 | 1 primer(s) with low GC; homopolymer of 6 |
+| tcdC | 2º | 2 | 269/269 | 99.82 % | 6 | 0 | 0 % | 3.4759 | hairpin at 0 %; 1 primer(s) with low GC |
+| tcdC | 3º | 3 | 233/269 | 88.49 % | 6 | 0 | 100 % | 3.4328 | 1 primer(s) with low GC |
 
 ### Why there are no more candidates in each gene
 
@@ -152,64 +152,64 @@ A gene with few eligible candidates is not a pipeline failure: it is what ADAPT 
 | tcdC | 3 | **3** | 0 | 0 |
 | tpiA | 2 | **0** | 1 | 1 |
 
-Those dropped for risk are the ones module 08 flags because both layers coincide in some exclusion species: there is a spurious amplicon **and** the spacer recognises it. Those dropped for low margin sit below 3 mismatches against the 78 species, which is the minimum the panel requires. Neither group can be rescued by tuning parameters: they are designs that do not distinguish *C. difficile* from its neighbours.
+Those dropped for risk are the ones module 08 flags because both layers coincide in some exclusion species: there is a spurious amplicon **and** the spacer recognises it. Those dropped for low margin sit below 3 mismatches against the 66 species, which is the minimum the panel requires. Neither group can be rescued by tuning parameters: they are designs that do not distinguish *C. difficile* from its neighbours.
 
 ## Every candidate evaluated
 
 | Gene | Rank | Coverage | At scale | Margin | Spurious amplicons | Activity | Hairpin | Spacer free | Accessibility | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
 | cdtA | 5 | 111/111 | 100.00 % | 3 | 0 | 3.4825 | 100 % | 36 % | 0.0000 | ok |
-| cdtA | 2 | 111/111 | 92.31 % | 8 | 0 | 3.4656 | 44 % | 54 % | 0.0035 | ok |
+| cdtA | 2 | 111/111 | 99.72 % | 8 | 0 | 3.4656 | 44 % | 54 % | 0.0035 | ok |
 | cdtA | 1 **←** | 110/111 | 100.00 % | 8 | 0 | 3.4567 | 100 % | 54 % | 0.0026 | ok |
 | cdtA | 4 | 110/111 | 100.00 % | 7 | 0 | 3.4014 | 44 % | 61 % | 0.0001 | ok |
-| cdtA | 3 | 104/111 | 100.00 % | 7 | 0 | 3.4185 | 100 % | 50 % | 0.0007 | ok |
-| cdtB | 1 | 112/112 | 100.00 % | 9 | 0 | 3.5214 | 100 % | 64 % | 0.0001 | ok |
-| cdtB | 6 | 112/112 | 100.00 % | 8 | 0 | 3.5174 | 44 % | 57 % | 0.0000 | ok |
-| cdtB | 2 | 112/112 | 92.31 % | 8 | 0 | 3.5027 | 100 % | 50 % | 0.0001 | ok |
-| cdtB | 3 | 112/112 | 92.31 % | 7 | 0 | 3.5004 | 100 % | 57 % | 0.0001 | ok |
-| cdtB | 4 | 112/112 | 92.31 % | 9 | 0 | 3.4843 | 100 % | 50 % | 0.0000 | ok |
-| cdtB | 7 | 112/112 | 100.00 % | 4 | 0 | 3.459 | 100 % | 71 % | 0.0006 | ok |
-| cdtB | 8 **←** | 112/112 | 100.00 % | 6 | 0 | 3.4316 | 100 % | 79 % | 0.0008 | ok |
-| cdtB | 9 | 105/112 | 92.31 % | 9 | 0 | 3.5599 | 44 % | 68 % | 0.0007 | ok |
-| cdtB | 5 | 105/112 | 92.31 % | 6 | 0 | 3.4688 | 100 % | 100 % | 0.0003 | ok |
-| cdtB | 10 | 68/112 | 92.31 % | 7 | 0 | 3.3826 | 100 % | 50 % | 0.0002 | ok |
-| gluD | 1 | 329/329 | 100.00 % | 4 | 0 | 3.5202 | 44 % | 36 % | 0.0000 | ok |
-| gluD | 2 **←** | 329/329 | 100.00 % | 4 | 0 | 3.408 | 100 % | 57 % | 0.0000 | ok |
-| gluD | 3 | 329/329 | 100.00 % | 3 | 0 | 3.2244 | 100 % | 50 % | 0.0006 | ok |
+| cdtA | 3 | 104/111 | 94.47 % | 7 | 0 | 3.4185 | 100 % | 50 % | 0.0007 | ok |
+| cdtB | 1 | 112/112 | 96.20 % | 9 | 0 | 3.5214 | 100 % | 64 % | 0.0001 | ok |
+| cdtB | 6 | 112/112 | 99.44 % | 8 | 0 | 3.5174 | 44 % | 57 % | 0.0000 | ok |
+| cdtB | 2 **←** | 112/112 | 99.58 % | 8 | 0 | 3.5027 | 100 % | 50 % | 0.0001 | ok |
+| cdtB | 3 | 112/112 | 99.58 % | 7 | 0 | 3.5004 | 100 % | 57 % | 0.0001 | ok |
+| cdtB | 4 | 112/112 | 99.72 % | 9 | 0 | 3.4843 | 100 % | 50 % | 0.0000 | ok |
+| cdtB | 7 | 112/112 | 99.72 % | 4 | 0 | 3.459 | 100 % | 71 % | 0.0006 | ok |
+| cdtB | 8 | 112/112 | 99.30 % | 6 | 0 | 3.4316 | 100 % | 79 % | 0.0008 | ok |
+| cdtB | 9 | 105/112 | 94.65 % | 9 | 0 | 3.5599 | 44 % | 68 % | 0.0007 | ok |
+| cdtB | 5 | 105/112 | 94.51 % | 6 | 0 | 3.4688 | 100 % | 100 % | 0.0003 | ok |
+| cdtB | 10 | 68/112 | 56.34 % | 7 | 0 | 3.3826 | 100 % | 50 % | 0.0002 | ok |
+| gluD | 1 | 329/329 | 99.97 % | 4 | 0 | 3.5202 | 44 % | 36 % | 0.0000 | ok |
+| gluD | 2 **←** | 329/329 | 99.97 % | 4 | 0 | 3.408 | 100 % | 57 % | 0.0000 | ok |
+| gluD | 3 | 329/329 | 99.90 % | 3 | 0 | 3.2244 | 100 % | 50 % | 0.0006 | ok |
 | gluD | 6 | 328/329 | 100.00 % | 3 | 9 | 3.2726 | 100 % | 57 % | 0.0000 | RIESGO |
 | gluD | 5 | 327/329 | 100.00 % | 2 | 2 | 3.3812 | 0 % | 36 % | 0.0024 | ok |
-| gluD | 4 | 289/329 | 95.00 % | 6 | 1 | 3.2371 | 100 % | 71 % | 0.0000 | ok |
-| tcdA | 1 | 242/242 | 100.00 % | 2 | 0 | 3.6507 | 44 % | 61 % | 0.0001 | ok |
-| tcdA | 2 | 242/242 | 100.00 % | 6 | 0 | 3.5935 | 100 % | 64 % | 0.0033 | ok |
-| tcdA | 3 **←** | 242/242 | 100.00 % | 8 | 0 | 3.5758 | 100 % | 71 % | 0.0000 | ok |
-| tcdA | 4 | 242/242 | 97.50 % | 8 | 0 | 3.5573 | 100 % | 71 % | 0.0000 | ok |
-| tcdA | 5 | 242/242 | 100.00 % | 2 | 0 | 3.5339 | 100 % | 71 % | 0.0008 | ok |
-| tcdA | 7 | 242/242 | 100.00 % | 4 | 0 | 3.512 | 100 % | 64 % | 0.0001 | ok |
-| tcdA | 10 | 242/242 | 100.00 % | 4 | 0 | 3.4805 | 100 % | 57 % | 0.0007 | ok |
-| tcdA | 9 | 211/242 | 97.50 % | 5 | 0 | 3.5084 | 100 % | 50 % | 0.0001 | ok |
-| tcdA | 6 | 204/242 | 97.50 % | 3 | 0 | 3.5661 | 44 % | 57 % | 0.0001 | ok |
-| tcdA | 8 | 178/242 | 72.50 % | 3 | 0 | 3.4958 | 44 % | 71 % | 0.0001 | ok |
-| tcdB | 9 | 273/274 | 100.00 % | 2 | 4 | 3.418 | 44 % | 39 % | 0.0000 | RIESGO |
-| tcdB | 3 | 272/274 | 100.00 % | 3 | 0 | 3.1728 | 100 % | 71 % | 0.0000 | ok |
-| tcdB | 7 **←** | 271/274 | 100.00 % | 3 | 0 | 3.403 | 100 % | 100 % | 0.0004 | ok |
-| tcdB | 10 | 266/274 | 100.00 % | 4 | 0 | 3.4562 | 100 % | 50 % | 0.0000 | ok |
-| tcdB | 5 | 257/274 | 100.00 % | 0 | 0 | 3.6134 | 100 % | 100 % | 0.0003 | ok |
-| tcdB | 4 | 256/274 | 100.00 % | 4 | 1 | 3.4078 | 100 % | 100 % | 0.0000 | RIESGO |
-| tcdB | 1 | 237/274 | 97.50 % | 0 | 0 | 3.4879 | 100 % | 64 % | 0.0003 | ok |
-| tcdB | 6 | 221/274 | 97.50 % | 2 | 2 | 3.4206 | 100 % | 100 % | 0.0000 | RIESGO |
-| tcdB | 8 | 207/274 | 72.50 % | 7 | 0 | 3.2179 | 100 % | 75 % | 0.0000 | ok |
-| tcdB | 2 | 74/274 | 27.50 % | 1 | 1 | 3.5274 | 100 % | 100 % | 0.0002 | RIESGO |
-| tcdC | 2 | 269/269 | 100.00 % | 6 | 0 | 3.4759 | 0 % | 68 % | 0.0001 | ok |
-| tcdC | 1 **←** | 269/269 | 100.00 % | 5 | 0 | 3.4499 | 100 % | 43 % | 0.0004 | ok |
-| tcdC | 3 | 233/269 | 97.50 % | 6 | 0 | 3.4328 | 100 % | 57 % | 0.0001 | ok |
+| gluD | 4 | 289/329 | 89.78 % | 6 | 1 | 3.2371 | 100 % | 71 % | 0.0000 | ok |
+| tcdA | 1 | 242/242 | 99.96 % | 2 | 0 | 3.6507 | 44 % | 61 % | 0.0001 | ok |
+| tcdA | 2 | 242/242 | 99.93 % | 6 | 0 | 3.5935 | 100 % | 64 % | 0.0033 | ok |
+| tcdA | 3 **←** | 242/242 | 99.93 % | 8 | 0 | 3.5758 | 100 % | 71 % | 0.0000 | ok |
+| tcdA | 4 | 242/242 | 89.72 % | 8 | 0 | 3.5573 | 100 % | 71 % | 0.0000 | ok |
+| tcdA | 5 | 242/242 | 90.72 % | 2 | 0 | 3.5339 | 100 % | 71 % | 0.0008 | ok |
+| tcdA | 7 | 242/242 | 99.59 % | 4 | 0 | 3.512 | 100 % | 64 % | 0.0001 | ok |
+| tcdA | 10 | 242/242 | 99.34 % | 4 | 0 | 3.4805 | 100 % | 57 % | 0.0007 | ok |
+| tcdA | 9 | 211/242 | 89.43 % | 5 | 0 | 3.5084 | 100 % | 50 % | 0.0001 | ok |
+| tcdA | 6 | 204/242 | 87.85 % | 3 | 0 | 3.5661 | 44 % | 57 % | 0.0001 | ok |
+| tcdA | 8 | 178/242 | 87.55 % | 3 | 0 | 3.4958 | 44 % | 71 % | 0.0001 | ok |
+| tcdB | 9 | 273/274 | 99.89 % | 2 | 4 | 3.418 | 44 % | 39 % | 0.0000 | RIESGO |
+| tcdB | 3 | 272/274 | 97.94 % | 3 | 0 | 3.1728 | 100 % | 71 % | 0.0000 | ok |
+| tcdB | 7 **←** | 271/274 | 98.64 % | 3 | 0 | 3.403 | 100 % | 100 % | 0.0004 | ok |
+| tcdB | 10 | 266/274 | 98.68 % | 4 | 0 | 3.4562 | 100 % | 50 % | 0.0000 | ok |
+| tcdB | 5 | 257/274 | 90.74 % | 0 | 0 | 3.6134 | 100 % | 100 % | 0.0003 | ok |
+| tcdB | 4 | 256/274 | 89.38 % | 4 | 1 | 3.4078 | 100 % | 100 % | 0.0000 | RIESGO |
+| tcdB | 1 | 237/274 | 87.39 % | 0 | 0 | 3.4879 | 100 % | 64 % | 0.0003 | ok |
+| tcdB | 6 | 221/274 | 79.41 % | 2 | 2 | 3.4206 | 100 % | 100 % | 0.0000 | RIESGO |
+| tcdB | 8 | 207/274 | 86.18 % | 7 | 0 | 3.2179 | 100 % | 75 % | 0.0000 | ok |
+| tcdB | 2 | 74/274 | 14.67 % | 1 | 1 | 3.5274 | 100 % | 100 % | 0.0002 | RIESGO |
+| tcdC | 2 | 269/269 | 99.82 % | 6 | 0 | 3.4759 | 0 % | 68 % | 0.0001 | ok |
+| tcdC | 1 **←** | 269/269 | 99.96 % | 5 | 0 | 3.4499 | 100 % | 43 % | 0.0004 | ok |
+| tcdC | 3 | 233/269 | 88.49 % | 6 | 0 | 3.4328 | 100 % | 57 % | 0.0001 | ok |
 | tpiA | 1 | 329/329 | 100.00 % | 3 | 9 | 3.4718 | 100 % | 64 % | 0.0000 | RIESGO |
-| tpiA | 2 | 326/329 | 97.50 % | 1 | 0 | 3.53 | 100 % | 100 % | 0.0005 | ok |
+| tpiA | 2 | 326/329 | 99.01 % | 1 | 0 | 3.53 | 100 % | 100 % | 0.0005 | ok |
 
 ## Before ordering synthesis
 
 1. **Direct repeat (D08)**: the sequence in use carries one G too many in the poly-G stretch relative to the natural *L. wadei* repeats. It affects every crRNA at once.
 2. **tcdB (D18)**: species discrimination in this gene comes from the primers, not the crRNA. A candidate with margin is preferable.
 3. **tcdC (D05, D40)**: the RT027 discriminating crRNA is designed and verified in module 10, with the synthetic mismatch at position 5 that ADAPT does not produce. That mismatch falls in region 5-8, the HEPN nuclease switch, so it also lowers the signal of its own target: if it proves weak in the pilot, that is the first parameter to move.
-4. **Species control (D47)**: it is *gluD*, the GDH antigen used by clinical screening, not 16S and not *tpiA*. No spurious amplicon in any of the 78 exclusion species.
+4. **Species control (D47)**: it is *gluD*, the GDH antigen used by clinical screening, not 16S and not *tpiA*. No spurious amplicon in any of the 66 exclusion species.
 5. **Negative controls for the pilot (D45)**: *Romboutsia hominis* and *R. maritimum*, the two closest relatives in the family.
 6. **Positivity threshold (D25)**: it does not come from the computer. It is set by measuring the positive templates against the no-template negatives in the pilot itself.

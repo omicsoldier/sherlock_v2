@@ -6402,3 +6402,39 @@ crRNA to trigger it: a row marked `parece_paralogo = si` and a matching
 it. The 44 tests pass and the catalogue returns to 24 oligos.
 
 ---
+
+## D143 — I published a catalogue built from the wrong panel
+
+`docs/panel/oligos.tsv` in the repository carried
+`CAUAUGAAUCUGGUAUAUUAUCAUUAUC` as the cdtB crRNA. That is **cdtB r8, this
+container's panel**, not r2, which is the project's. Anyone ordering oligos from
+that file would have ordered the wrong guide for one of six channels.
+
+Traced to the commit: the catalogue held the correct `UUUGUCCAGAACUAUUUUUUGUACCAAA`
+— r2, the one with the six consecutive uracils found in D122 — up to `34ff373`, and
+my last two commits replaced it. Restored from `34ff373`.
+
+**The cause is a habit, not a slip.** This container's `cobertura.tsv` was corrupted
+in D120, so module 09 picked a different panel here. I knew that; I quoted it as a
+caveat in D126 and D142. And I kept running modules 09 and 28 to verify code
+changes, which regenerates `docs/panel/` and `docs/reports/` from the wrong panel,
+and kept committing the result with `git add -A`.
+
+**Three things follow.**
+
+Generated artefacts should not be committed from a machine whose input data is known
+to differ. Verifying code by running it is right; shipping what that run produced is
+not.
+
+`git add -A` makes this invisible. The commits were about module 28's warning
+column, and they quietly carried four panel files and two reports along with them.
+
+And it explains the `git pull` conflicts on the project machine: those files were
+being regenerated on both sides from different panels, so D123's
+`escribir_si_cambia` could not help — the content genuinely differed every time.
+
+**The repository is the artefact of record.** Whatever is in `docs/panel/` is what
+someone orders from. It must come from the machine with the real measurements, which
+is the project's, not this one.
+
+---
