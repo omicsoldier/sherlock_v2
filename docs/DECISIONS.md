@@ -7420,3 +7420,37 @@ funded, it is what the group published working with this exact protein, and its
 template on it and the transcript starts `GGGG`, which is the good case.
 
 ---
+
+## D172 — The panel was complete and the assay was not: the reporter was missing
+
+Asked whether the design is aligned with the project, the check against the
+proposal's own text found one thing absent from every list this repository
+publishes: **the reporter**.
+
+> el reportero de flujo lateral estará flanqueado por fluoresceína y biotina en
+> extremos separados sintetizado en IDT
+> (5′/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/-3′)
+
+Fourteen nucleotides, a chimera of RNA and 2'-O-methyl, FAM at one end and biotin
+at the other. **It is the molecule Cas13a cuts.** Without it the reaction runs,
+the target is recognised, the collateral activity fires — and nothing can be read,
+because there is nothing to cleave into a signal.
+
+It was in none of the 27 oligos of `oligos.tsv`, nor in the order sheet. Module 46
+now carries it as a 28th entry, with its chemistry, its scale, and the note that
+one serves the whole panel rather than one per channel.
+
+**Why it was missing, which is the part worth keeping.** This pipeline designs
+crRNA and primers, and every check it runs asks whether the crRNA and primers are
+right. None asks whether what is being bought is enough to run the assay. The
+panel was complete on its own terms and the order was not, and no amount of
+checking the design against itself would ever have shown that — only reading the
+protocol end to end and asking what else has to be in the tube.
+
+The same question, asked once more, gives the rest of the list: the TwistAmp Basic
+RT kit, the HybriDetect strips, the purified lwCas13a from pC013-huLwCas13a, and
+T7 for the transcription. Those are reagents rather than oligos and are not this
+repository's to publish, but they belong in whatever document goes to the bench
+alongside the order sheet.
+
+---

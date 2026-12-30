@@ -100,12 +100,35 @@ def main() -> int:
             log(f"  ERROR {f}")
         die("algún molde de IVT no reconstruye su crRNA: no se publica nada")
 
+    # El reportero. Sin él no hay señal: es el oligo que Cas13a corta cuando
+    # reconoce su blanco, y el que se lee en la tira. El proyecto lo especifica
+    # carácter a carácter y no estaba en ninguna lista, porque el pipeline
+    # diseña crRNA y partidores y nadie se preguntó qué más hace falta para
+    # que el ensayo dé una lectura (D172).
+    out.append({
+        "nombre": "reportero_flujo_lateral",
+        "gen": "—",
+        "tipo": "reportero",
+        "quimica_pedida": "RNA/2'-O-metilo, con FAM y biotina",
+        "secuencia_a_pedir": "/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/",
+        "largo": 14,
+        "escala_sugerida": "100 nmol",
+        "purificacion_sugerida": "HPLC",
+        "molde_ivt_dna": "",
+        "oligo_t7_complementario": "",
+        "nota": ("uno para todo el panel, no uno por canal; la lectura en tira "
+                 "necesita además el kit HybriDetect (Milenia Biotec). Tal "
+                 "como lo especifica el proyecto"),
+    })
+
     cr = [f for f in out if f["quimica_pedida"] == "RNA"]
     pr = [f for f in out if f["quimica_pedida"] == "DNA"]
+    rep = [f for f in out if f["tipo"] == "reportero"]
     vetados = [f for f in out if "NO SINTETIZAR" in f["nota"]]
     log(f"  oligos en la hoja:        {len(out)}")
     log(f"    crRNA (ARN o molde):    {len(cr)}")
     log(f"    partidores (ADN):       {len(pr)}")
+    log(f"    reportero:              {len(rep)}  (uno para todo el panel)")
     log(f"  marcados NO SINTETIZAR:   {len(vetados)}")
     for f in vetados:
         log(f"      {f['nombre']}")

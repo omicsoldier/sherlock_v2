@@ -967,7 +967,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D171)
+  evidence and its citation (D01–D172)
 
 ---
 
@@ -1167,7 +1167,7 @@ Everything needed to order the assay and to check the design is in
 | File | Holds |
 |---|---|
 | `oligos.tsv` | the 27 oligos of the panel, with a `veredicto` column; one is marked NO SINTETIZAR |
-| `hoja_de_pedido.tsv` | the same 27 with scale, purification and, per crRNA, the IVT template — ready to send (module 46) |
+| `hoja_de_pedido.tsv` | 28 entries: the 27 oligos with scale and purification, each crRNA with its IVT template, and the reporter the assay cannot run without (modules 46, D172) |
 | `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
 | `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
 | `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |
