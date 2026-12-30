@@ -443,6 +443,36 @@ def main() -> int:
         log("    todo lo demás: así llegó el cóctel de cdtB a la lista (D132).")
         log("")
 
+    # Cada molde tiene que contener el sitio del crRNA de su canal. Los moldes
+    # se generan alrededor del diseño vigente y se versionan, así que un cambio
+    # de panel los deja obsoletos sin que nada avise: tras D169 dos seguían
+    # siendo del diseño anterior, y encargarlos habría dado un canal mudo que
+    # parecería un fallo del diseño en vez de un molde equivocado (D180).
+    f_mol = out / "templates.tsv"
+    if f_mol.is_file():
+        import csv as _cm
+        with f_mol.open() as fh:
+            moldes = list(_cm.DictReader(fh, delimiter="\t"))
+        dr_t = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+        huerfanos = []
+        for m in moldes:
+            cr = next((x for x in sint if x["gen"] == m.get("para")
+                       and "crrna" in x["tipo"].lower()), None)
+            if not cr:
+                continue
+            sp = cr["secuencia"].upper().replace("U", "T")[len(dr_t):]
+            if revcomp(sp) not in (m.get("secuencia") or "").upper():
+                huerfanos.append(m["nombre"])
+        if huerfanos:
+            log("")
+            log(f"  ATENCION: {len(huerfanos)} molde(s) no llevan el sitio del "
+                f"crRNA que el panel usa ahora,")
+            log("  asi que no darian senal y pareceria un fallo del diseno:")
+            for n in huerfanos:
+                log(f"    {n}")
+            log("  Vuelve a ejecutar el modulo 12 y publica otra vez.")
+            log("")
+
     log(f"publicados {len(sint)} oligos en {out}")
     log("  " + " · ".join(publicado))
     return 0

@@ -7709,3 +7709,36 @@ reason (D150); the sentences cannot be, so they have to be re-read whenever the
 thing they describe changes.
 
 ---
+
+## D180 — Two pilot templates were built for a design that no longer exists
+
+Asked where the sequences and the templates are, the check found them published
+and found two of them wrong.
+
+`docs/panel/templates.tsv` holds nine synthetic templates, one per channel plus
+the RT027 allele and its negative. Two — `POS_cdtA` and `POS_tcdA` — **do not
+contain the site of the crRNA the panel now uses.** They were generated around
+the previous designs, and the ranking moved *cdtA* from rank 1 to 4 and *tcdA*
+from 3 to 2 when the direct repeat changed the folding scores (D169).
+
+Ordering them would have produced a silent channel at the bench, and the obvious
+reading of a silent channel is *"the design does not work"* — not *"the positive
+control is for a different design"*. That is the expensive kind of wrong.
+
+Module 28 now checks every published template against the crRNA of its channel
+and names the ones that do not match, with the module to re-run. Verified against
+the real files: the warning fires on exactly those two.
+
+**This is the third artefact of the same shape today** — D159 (figures another
+module deleted), D173 (a cocktail file surviving its own regeneration), D178 (the
+published catalogue four commits behind). All three are versioned outputs that the
+pipeline writes but does not own, and all three went stale in a way no module
+could see because each module only validates what it produces.
+
+The general form, now stated once: **every versioned artefact needs a check that
+compares it against something recomputed on every run.** The catalogue against the
+config's repeat, the templates against the catalogue's spacers, the figures
+against their source files. Without that, "it is in the repository" means only
+that it was true once.
+
+---
