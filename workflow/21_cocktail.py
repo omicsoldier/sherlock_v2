@@ -167,15 +167,25 @@ def main() -> int:
         log(f"  amplicón vigente: {ini}-{fin} ({len(amp)} nt)")
         # Las huellas de los partidores dentro de este amplicón, para no poner
         # el segundo crRNA encima de ninguna (D175).
+        # `sitio` es el sitio EN EL GEN, es decir el revcomp del spacer; la
+        # columna del módulo 07 guarda el spacer. Compararlos directamente no
+        # casa nunca, y como la rama de fallo dejaba las huellas vacías el
+        # filtro se desactivaba en silencio y los cócteles volvían a caer
+        # dentro de los partidores. Octavo emparejamiento mal hecho del
+        # proyecto, y este dentro del arreglo del séptimo (D176).
         fila07 = next((o for o in ol if o["gene"] == gen
-                       and o["spacer_dna"].upper() == sitio.upper()), None)
-        if fila07:
-            t7p = cfg["oligos"]["t7_promoter"].upper()
-            f_fw = fila07["primer_fw_T7"].upper()
-            fw_cuerpo = f_fw[len(t7p):] if f_fw.startswith(t7p) else f_fw
-            rv_sec = fila07["primer_rv"].upper().split()[0]
-        else:
-            fw_cuerpo = rv_sec = ""
+                       and revcomp(o["spacer_dna"].upper()) == sitio.upper()),
+                      None)
+        if fila07 is None:
+            die(f"{gen}: no se encuentra en el módulo 07 el diseño cuyo sitio "
+                f"usa el panel. Sin él no se conocen las huellas de los "
+                f"partidores y el segundo crRNA podría caer dentro de una.")
+        t7p = cfg["oligos"]["t7_promoter"].upper()
+        f_fw = fila07["primer_fw_T7"].upper()
+        fw_cuerpo = f_fw[len(t7p):] if f_fw.startswith(t7p) else f_fw
+        rv_sec = fila07["primer_rv"].upper().split()[0]
+        log(f"  huellas: forward {len(fw_cuerpo)} nt, reverse {len(rv_sec)} nt "
+            f"— el segundo crRNA solo puede ir entre ellas")
 
         # Ventanas del amplicón que alcanzan a los huérfanos.
         cands = []

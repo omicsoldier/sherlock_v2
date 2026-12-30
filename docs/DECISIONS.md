@@ -7565,3 +7565,47 @@ cocktails had landed. A fix that restores the output you wanted is not thereby
 verified; the output has to be read.
 
 ---
+
+## D176 — The fix for D175 did nothing, for the eighth time the same reason
+
+The run after D175 produced the identical five cocktails at the identical
+offsets. `cdtB_crRNA_b` was still inside `cdtB_rv1`. The filter had been added,
+the linter was clean, the tests passed, and **nothing had changed.**
+
+The module looked up the module-07 row like this:
+
+```python
+o["spacer_dna"].upper() == sitio.upper()
+```
+
+`sitio` is the site **in the gene** — `revcomp` of the spacer, as module 21
+computes it twenty lines earlier. `spacer_dna` is the spacer. They never match.
+`fila07` was always `None`, and the fallback branch set both footprints to the
+empty string, so the filter excluded nothing and said nothing.
+
+**Eighth join failure of this project, and this one inside the fix for the
+seventh.** D114, D126, D145, D146, D166, D170, D173, now D176.
+
+Two things are fixed, and the second matters more:
+
+1. The comparison now takes `revcomp` of the column. Verified against the real
+   data: the old form matches 0 rows per gene, the new one exactly 1.
+2. **The silent fallback is gone.** A missing row now calls `die()` with the
+   reason. The bug was not that the lookup failed — lookups fail. The bug was
+   that failing produced empty footprints that disabled a safety check without a
+   word.
+
+**And the test that should have caught it did not, which is the real lesson.**
+`test_coctel_fuera_de_huellas.py` tested the exclusion formula in isolation, and
+the formula was right. What was wrong was the join feeding it. A unit test of the
+logic passes happily while the logic runs on empty inputs. The file now also
+tests the join, and asserts that the mute branch is absent from the source.
+
+I wrote in D175 that "a fix that restores the output you wanted is not thereby
+verified; the output has to be read." Then I shipped a fix without reading the
+output, and it took the user's run to show it. The rule is easy to write down and
+apparently hard to follow, so here it is operationally: **after changing a
+filter, print what it excluded.** If the answer is "nothing", say so before
+claiming the fix works.
+
+---
