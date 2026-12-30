@@ -439,10 +439,22 @@ flanking site at once. A second channel for it, in a separate amplicon with its
 own primers, was built and measured and then withdrawn — it buys no coverage at
 all, since the single genome its first channel misses is missed by the second too
 (D50). It is listed instead as that gene's third-choice candidate, which is the
-cheap way to keep it available (D51). **Twenty-seven oligos in total**: 12 crRNA
-(7 first-choice and 5 cocktail) and 15 primers, the three of the 16S internal
-control included, which module 28 adds when it publishes (D147). One of them, `cdtB_crRNA_b`, carries a `NO SINTETIZAR` verdict
-(D132). Priority order and rationale in
+cheap way to keep it available (D51).
+
+**The panel has no second crRNA in any channel, and that is a conclusion rather
+than an omission.** A cocktail must sit inside the same amplicon to share its
+primers, and a 92-nt amplicon is 32 nt of forward primer, 28 of site and 32 of
+reverse: the only interior position is the one the panel's own site occupies.
+Every cocktail published before D177 was either inside a primer footprint — where
+the primer, not the gene, guarantees the sequence — or kept alive by a folding
+filter that rejected those footprint sites for an unrelated reason. A channel
+whose crRNA fails at the bench therefore has **no backup**; getting one means a
+second amplicon with its own primer pair, which is a second channel and two more
+oligos.
+
+**Twenty-two oligos in total**: 6 crRNA, 14 primers and the two of the 16S
+internal control, which module 28 adds when it publishes (D147); module 46's
+order sheet adds the reporter, for 23 (D172). Priority order and rationale in
 D06, D28, D47 and D48.
 
 | Target | Role | Coverage |
@@ -1166,8 +1178,8 @@ Everything needed to order the assay and to check the design is in
 
 | File | Holds |
 |---|---|
-| `oligos.tsv` | the 27 oligos of the panel, with a `veredicto` column; one is marked NO SINTETIZAR |
-| `hoja_de_pedido.tsv` | 28 entries: the 27 oligos with scale and purification, each crRNA with its IVT template, and the reporter the assay cannot run without (modules 46, D172) |
+| `oligos.tsv` | the 22 oligos of the panel, with a `veredicto` column |
+| `hoja_de_pedido.tsv` | 23 entries: the 22 oligos with scale and purification, each crRNA with its IVT template, and the reporter the assay cannot run without (modules 46, D172) |
 | `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
 | `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
 | `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |
