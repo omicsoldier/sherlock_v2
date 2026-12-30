@@ -293,7 +293,7 @@ def main() -> int:
                             if pos1 > 0:
                                 frag = hebra[pos1 - 1:pos1 - 1 + len(sitio)]
                                 dif = [i + 1 for i, (a, b)
-                                       in enumerate(zip(sitio, frag)) if a != b]
+                                       in enumerate(zip(sitio, frag, strict=True)) if a != b]
                                 donde = ";".join(map(str, dif[:12]))
                                 regiones = ";".join(sorted(
                                     {_region(x) for x in dif})) or "ninguna"

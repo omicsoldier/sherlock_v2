@@ -7009,3 +7009,37 @@ things. The error was in the join between claim and source. Checking a citation
 means reading what it studied, not confirming that it exists.
 
 ---
+
+## D161 — Dead code sweep: nothing dead, one silent failure mode blinded
+
+The sweep for dead code, debugging leftovers and broken pieces found almost
+nothing to remove: no `TODO`, no `FIXME`, no stray `print` but the `log()`
+function itself, no unused imports or arguments. Of 81 lint findings, 79 are
+stylistic (`open()` without a context manager, mostly) and were left alone — the
+instruction was to remove what is dead, not to rewrite what works.
+
+Two were not stylistic, and one of those mattered.
+
+**Four modules count mismatches with `zip(sitio, frag)`**, where `frag` comes from
+slicing the genome at the position `best_match` returns. A Python slice that runs
+past the end does not raise: it returns fewer characters. `zip` then pairs only
+those, and the missing positions **are not counted as differences** — the site
+would look more conserved than it is, in the direction that favours the candidate.
+Exactly the shape of the four empty-join failures of D114, D126, D145 and D146.
+
+**It does not currently happen.** 4,000 constructed edge cases produced zero
+truncated fragments: `best_match` only returns positions where the site fits
+whole. Module 17 then ran over 25 real genomes with `strict=True` and did not
+fire. So nothing was broken and nothing was fixed.
+
+What changed is the failure mode. Those four `zip` calls now carry `strict=True`,
+so if `best_match` ever changes, the result is a loud error instead of a quietly
+optimistic number. `tests/test_invariante_best_match.py` fixes the invariant they
+depend on, and was itself checked by breaking it.
+
+**The general point.** A check that cannot fail today is still worth writing when
+the failure it guards would be silent and would flatter the design. The cost is
+one keyword; the thing it buys is that the next person to touch `best_match` finds
+out immediately.
+
+---

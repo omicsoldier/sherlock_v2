@@ -137,7 +137,7 @@ def main() -> int:
                 # desajustes donde no los hay: con mm=0 salían doce (D102).
                 _, pos1 = best_match(sitio, hebra)
                 frag = hebra[pos1 - 1:pos1 - 1 + len(sitio)] if pos1 > 0 else ""
-                dif = [i + 1 for i, (a, b) in enumerate(zip(sitio, frag)) if a != b]
+                dif = [i + 1 for i, (a, b) in enumerate(zip(sitio, frag, strict=True)) if a != b]
                 criticas = sorted({region(x) for x in dif if region(x) != "fuera de las criticas"})
 
                 pid, L, QL = homologia.get(gen, (0.0, 0, 1))

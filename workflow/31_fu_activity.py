@@ -91,7 +91,7 @@ def main() -> int:
             return r
         rf, ra = rangos([p[0] for p in pares]), rangos([p[1] for p in pares])
         n = len(pares)
-        d2 = sum((x - y) ** 2 for x, y in zip(rf, ra))
+        d2 = sum((x - y) ** 2 for x, y in zip(rf, ra, strict=True))
         rho = round(1 - 6 * d2 / (n * (n * n - 1)), 3)
 
     campos = list(filas[0].keys())

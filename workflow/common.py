@@ -339,7 +339,7 @@ def mismatches(a: str, b: str) -> int:
     """Número de posiciones distintas entre dos secuencias del mismo largo."""
     if len(a) != len(b):
         raise ValueError("Las secuencias deben tener el mismo largo")
-    return sum(1 for x, y in zip(a, b) if x != y)
+    return sum(1 for x, y in zip(a, b, strict=True) if x != y)
 
 
 def best_match(probe: str, target: str) -> Tuple[int, int]:

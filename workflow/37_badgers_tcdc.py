@@ -152,7 +152,7 @@ def main() -> None:
         if nat and len(nat) == len(g):
             d = mismatches(revcomp(g), nat)
             fila["desajustes_vs_modulo10"] = d
-            donde = [i + 1 for i, (a, b) in enumerate(zip(revcomp(g), nat)) if a != b]
+            donde = [i + 1 for i, (a, b) in enumerate(zip(revcomp(g), nat, strict=True)) if a != b]
             fila["posiciones"] = ";".join(str(p) for p in donde)
             fila["regiones"] = ";".join(sorted({region(p) for p in donde}))
         salida.append(fila)
