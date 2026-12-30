@@ -95,7 +95,19 @@ def main() -> int:
             open(f_sint), delimiter="\t"):
         if r.get("tipo") == "crRNA":
             s = r["secuencia"].upper().replace("U", "T")
-            panel[r["gen"]] = revcomp(s[len(dr):] if s.startswith(dr) else s)
+            # Sin fallback. Antes, un crRNA que no empezara por el repeat del
+            # config se usaba entero —repeat incluido— para buscar el sitio en
+            # el gen, y como esos 64 nt no están en ningún gen el módulo
+            # informaba de 0/111 en todos los canales y se omitía, sin decir
+            # por qué. Ocurrió al cambiar el repeat en D169: el panel se había
+            # generado con el anterior. Un desajuste así es un error, no un
+            # caso que se sortea con la secuencia completa (D170).
+            if not s.startswith(dr):
+                die(f"{r['nombre']} no empieza por el direct repeat del "
+                    f"config ({len(dr)} nt): el panel se generó con otro. "
+                    f"Vuelve a ejecutar desde el módulo 07, que es donde el "
+                    f"repeat se pega al spacer.")
+            panel[r["gen"]] = revcomp(s[len(dr):])
 
     # Secuencias de referencia de todos los genes, para la ortogonalidad.
     refs: Dict[str, str] = {}

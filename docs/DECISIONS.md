@@ -7346,3 +7346,43 @@ validated empirically before the pipeline ever folded it. The failure was not in
 the computation. It was in not reading the one paper the proposal pointed at.
 
 ---
+
+## D170 — The sixth silent empty join, surfaced by changing the repeat
+
+Changing the direct repeat in D169 broke module 21, and the way it broke is worth
+recording because it is the same failure for the sixth time.
+
+Module 21 strips the repeat off each panel crRNA to recover the spacer:
+
+```python
+panel[r["gen"]] = revcomp(s[len(dr):] if s.startswith(dr) else s)
+```
+
+The panel on disk had been built with the 36-nt repeat; the config now carries 41.
+`s.startswith(dr)` is false, so the `else` branch took **the whole crRNA, repeat
+included**, reverse-complemented it, and searched the genes for those 64 nt. They
+are in no gene. The module reported `0/111 con el sitio del panel` for all six
+channels, said "se omite", and exited successfully.
+
+**Nothing was wrong with the data.** The panel was fine, the genes were fine, the
+new repeat was fine. A mismatch between two files was converted into an empty
+result by a fallback written to be tolerant.
+
+After D114, D126, D145, D146 and D166, the rule stated in D166 clearly was not
+enough, because it was about *joins*. This is the matching failure mode in a
+different shape: **a conditional whose false branch quietly substitutes something
+plausible**. `if X else Y` where Y is "carry on with the unmodified input" is the
+same trap as a lookup that returns an empty list.
+
+Module 21 now calls `die()` with the reason and the fix. Verified by running it
+against the stale panel: it names the oligo, both lengths, and says to re-run from
+module 07.
+
+**Which modules need re-running after a repeat change.** Module 07 builds the
+crRNA, so everything downstream of it: 07, 08, 09, 13 (crRNA folding), 18, 21, 35
+(crRNA interference) and 40. Folding and interference are measured on the full
+crRNA, and the panel ranks partly on folding — **so the selected designs can
+change.** A repeat change is not cosmetic and a full run is the honest way to
+apply it.
+
+---
