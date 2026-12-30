@@ -503,7 +503,7 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
         return
 
     fig, axes = plt.subplots(len(datos), 1,
-                             figsize=(ANCHO_2COL, 0.62 * len(datos) + 0.65))
+                             figsize=(ANCHO_2COL, 0.78 * len(datos) + 0.70))
     axes = np.atleast_1d(axes)
     for ax, (g, largo, poli, pos, sitio, amplicon) in zip(
             axes, datos, strict=True):
@@ -513,32 +513,48 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
         paso = 100
         bordes = np.arange(0, largo + paso, paso)
         dens, _ = np.histogram(poli, bins=bordes)
+        alto = max(dens.max(), 1)
         ax.bar(bordes[:-1], dens, width=paso * 0.92, align="edge",
                color=AZUL, linewidth=0)
+        # El amplicón y el sitio van en una pista bajo el eje, no encima de las
+        # barras. Superpuestos tapaban la densidad justo donde más importa — en
+        # el blanco elegido — y el verde traslúcido sobre el azul daba un
+        # turquesa que no significa nada: un lector cuenta tres colores donde
+        # hay dos cosas (D163).
+        pista, hueco = alto * 0.13, alto * 0.05
         if amplicon:
-            ax.axvspan(amplicon[0], amplicon[1], color=VERDE, alpha=0.22, lw=0)
+            ax.add_patch(Rectangle(
+                (amplicon[0], -hueco - pista), amplicon[1] - amplicon[0],
+                pista, facecolor=VERDE, linewidth=0, clip_on=False))
         if sitio:
-            ax.axvspan(sitio[0], sitio[1], color=ROJO, alpha=0.85, lw=0,
-                       zorder=3)
+            ax.add_patch(Rectangle(
+                (sitio[0], -hueco - pista), sitio[1] - sitio[0], pista,
+                facecolor=ROJO, linewidth=0, clip_on=False, zorder=4))
         pct = 100.0 * len(poli) / len(pos)
-        ax.text(0.008, 0.62, f"{it(g)}  ·  {pct:.0f} % polymorphic",
+        # Arriba y con sitio de sobra: a media altura se cruzaba con las barras.
+        ax.text(0.008, 0.90, f"{it(g)}  ·  {pct:.0f} % polymorphic",
                 transform=ax.transAxes, fontsize=8, va="center")
         ax.set_xlim(0, largo)
-        ax.set_ylim(0, max(dens.max(), 1) * 1.05)
-        ax.set_yticks([0, int(dens.max())])
-        ax.set_xticks([0, largo // 2, largo])
+        ax.set_ylim(-hueco - pista, alto * 1.30)
+        ax.set_yticks([0, int(alto)])
+        ax.spines["bottom"].set_position(("data", 0))
+        # Cinco marcas en vez de tres: con tres no se lee dónde cae el blanco.
+        marcas = [int(round(largo * f / 4)) for f in range(5)]
+        ax.set_xticks(marcas)
         ax.grid(axis="x", visible=False)
-        ax.tick_params(axis="x", pad=1.5)
-    axes[-1].set_xlabel("position in the CDS (nt)", labelpad=2)
+        # Las cifras del eje pasan por debajo de la pista: con el pad de
+        # siempre caían justo encima de ella.
+        ax.tick_params(axis="x", pad=9)
+    axes[-1].set_xlabel("position in the CDS (nt)", labelpad=3)
     fig.supylabel("polymorphic sites per 100 nt", x=0.005, fontsize=8.5)
     axes[0].set_title("Where the variation sits in each gene", loc="left",
                       pad=13)
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO, alpha=0.85,
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=ROJO,
                                 label="crRNA site"))
-    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=VERDE, alpha=0.3,
+    axes[0].add_patch(Rectangle((0, 0), 0, 0, facecolor=VERDE,
                                 label="RT-RPA amplicon"))
     axes[0].legend(loc="lower right", ncol=2, bbox_to_anchor=(1.0, 1.0))
-    fig.tight_layout(h_pad=0.45)
+    fig.tight_layout(h_pad=0.75)
     guarda(fig, out, "fig6_variation_per_gene", hechas,
            "polymorphic sites per 100 nt along each gene, with the crRNA site "
            "marked. The targets sit in the quiet stretches, and tcdB's "

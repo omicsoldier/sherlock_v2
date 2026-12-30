@@ -152,13 +152,13 @@ def main() -> int:
     for ax, f in zip(axes, filas, strict=True):
         L = f["largo"]
         ax.set_xlim(-0.055 * L, L * 1.005)
-        ax.set_ylim(-1.62, 1.30)
+        ax.set_ylim(-1.74, 1.30)
         ax.axis("off")
 
         # el amplicón, a escala
         ax.add_patch(FancyBboxPatch(
             (0, -0.10), L, 0.40,
-            boxstyle="round,pad=0.4,rounding_size=1.2",
+            boxstyle="round,pad=0.22,rounding_size=0.9",
             linewidth=0.5, edgecolor="#C8C8C8", facecolor=C_AMP, zorder=1))
 
         # La posición del sitio dentro del amplicón es exacta, no hay que
@@ -212,21 +212,21 @@ def main() -> int:
         # El crRNA completo, que es lo que se encarga a síntesis: el direct
         # repeat de LwaCas13a y luego el spacer. Sin el repeat delante no es un
         # crRNA, es un oligo suelto, y quien valide tiene que verlo entero.
-        ax.text(0, -0.56, "crRNA (RNA)  5'-", fontsize=6,
+        ax.text(0, -0.68, "crRNA (RNA)  5'-", fontsize=6,
                 family="monospace", color=C_SUAVE, va="center")
-        ax.text(0.145 * L, -0.56, dr_rna, fontsize=6, family="monospace",
+        ax.text(0.145 * L, -0.68, dr_rna, fontsize=6, family="monospace",
                 color=C_T7, va="center")
-        ax.text(0.145 * L + 0.355 * L, -0.56,
+        ax.text(0.145 * L + 0.355 * L, -0.68,
                 f["spacer"].replace("T", "U") + "-3'", fontsize=6,
                 family="monospace", color=C_SITIO, va="center")
-        ax.text(0.145 * L, -0.80, "direct repeat, 36 nt", fontsize=5.2,
+        ax.text(0.145 * L, -0.92, "direct repeat, 36 nt", fontsize=5.2,
                 color=C_T7, va="center")
-        ax.text(0.145 * L + 0.355 * L, -0.80, "spacer, 28 nt", fontsize=5.2,
+        ax.text(0.145 * L + 0.355 * L, -0.92, "spacer, 28 nt", fontsize=5.2,
                 color=C_SITIO, va="center")
 
-        ax.text(0, -1.14, "site on gene  5'-" + f["sitio"] + "-3'",
+        ax.text(0, -1.24, "site on gene  5'-" + f["sitio"] + "-3'",
                 fontsize=6, family="monospace", color=C_SUAVE, va="center")
-        ax.text(0, -1.44,
+        ax.text(0, -1.54,
                 "the spacer is the reverse complement of the site  ·  "
                 f"PFS {f['pfs']}" + ("  (G is unfavourable for LwaCas13a)"
                                      if f["pfs"] == "G" else "  (not G: ok)"),
