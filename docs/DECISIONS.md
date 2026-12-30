@@ -68,6 +68,9 @@ spacer lies between its primers without overlapping them.
 
 ## D03 — A single pan-*tcdB* crRNA
 
+> **Superseded.** *tcdB* now carries a cocktail of two crRNA sharing one primer
+> pair (D49). What follows is the reasoning that led to the single-guide plan.
+
 **Status:** settled in the 2026-12-23 review: one pan-*tcdB* crRNA.
 See the README, section 3
 
@@ -198,6 +201,10 @@ signal in non-RT027 strains.
 
 ## D06 — A panel of four crRNA plus the internal control
 
+> **Superseded.** The panel has six channels, not four: *cdtA* and *cdtB* were
+> split (D47, D50), and the 16S control entered the synthesis list in D147. What
+> follows is the original four-channel plan.
+
 **Status:** settled in the 2026-12-23 review: *tcdB*, *tcdA*, the 16S control and
 the RT027 discriminant. See the README, section 3
 
@@ -304,16 +311,10 @@ Neither version in use appears in any isolate. The pattern — each version with
 one more G than the last, inside a homopolymer — is that of a copying error that
 accumulated as the sequence was transcribed by hand.
 
-**Proposed decision.** Use `GGG` followed by the natural 36 nt core, i.e.
-**39 nt**:
-
-```
-GGGGAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC
-```
-
-The three leading G are kept because they help T7 initiation if the crRNA is made
-by in vitro transcription; if it is synthesised chemically they are dispensable,
-but harmless.
+**Proposed at the time:** `GGG` plus the natural 36 nt core, 39 nt in all.
+**Not what was adopted** — the Resolution below measured the prefixes and chose
+the bare 36 nt core. The paragraphs between here and there describe a state that
+no longer holds.
 
 **What this verification does not prove.** The direct repeat has to be compatible
 with the particular protein used in the assay. If the work uses recombinant
@@ -7041,5 +7042,46 @@ depend on, and was itself checked by breaking it.
 the failure it guards would be silent and would flatter the design. The cost is
 one keyword; the thing it buys is that the next person to touch `best_match` finds
 out immediately.
+
+---
+
+## D162 — The prune found little excess and one misleading passage
+
+The documentation was measured before cutting. There is almost no padding: four
+filler phrases in 70,000 words, one sentence repeated between README and this
+file, none repeated inside the README, and the per-entry length here **falls** over
+time (median 385 words in D01-D40, 283 from D121 on). The long entries are long
+because they carry tables and measurements, not prose.
+
+What the measurement did find was worse than padding.
+
+**D08 opens with a decision that was never taken.** It proposes `GGG` plus the
+36 nt core, 39 nt in all; the Resolution below it measured the prefixes and chose
+the bare 36 nt. Anyone reading top to bottom meets the discarded option first,
+written in the present tense. That passage is now three lines saying what was
+proposed and that it was not adopted.
+
+**D03 and D06 describe the original plan as if it were current** — a single
+pan-*tcdB* crRNA, and four channels with *cdtA*/*cdtB* sharing one. The panel has
+six channels and *tcdB* carries a cocktail. Both now open with a `Superseded`
+line naming what replaced them. Deleting them would have been worse: the reasoning
+that led to the first plan is why the later one is defensible.
+
+**The README had grown two sections for one topic.** "Running" and "Running it
+step by step" sat 830 lines apart; the second is now a subsection of the first.
+"What is published" was renamed, since it sat beside "Published reports" and
+named a different directory.
+
+**And four more figures contradicted the run.** The step-by-step section still
+said the panel is 24 oligos; module 17's validation was quoted as 3,132 assemblies
+with 48 failures falling to 25, while today's complete run reports 3,134, 44 and
+20. These were not found by rereading the prose. They were found by checking each
+figure against the file it came from — the same method that found everything else
+worth finding today.
+
+**The conclusion, stated plainly.** This documentation did not need pruning. It
+needed auditing, and the audit found that the text was accurate about reasoning
+and wrong about numbers, in the direction of whatever the numbers were when the
+sentence was written.
 
 ---

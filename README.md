@@ -268,8 +268,57 @@ python3 workflow/17_refseq_scale.py --candidatos
 ```
 
 That takes about 45 minutes and is what lets module 09 rank by a figure measured
-over 3,132 genomes instead of 329. Measurements accumulate across runs, so this
+over 3,134 genomes instead of 329. Measurements accumulate across runs, so this
 only has to be done when the candidate set changes (D48).
+
+
+### Step by step
+
+`run_all.sh` has the order right, including the part that is not obvious: **module
+09 runs twice.** It reads from modules 10, 11, 13, 17 and 21 — all numbered after
+it — so a first pass builds the synthesis those modules need, and a second pass
+folds their results back in. A single pass yields 19 oligos; the full panel is 27.
+
+What each step needs, if you are running them one at a time:
+
+| Module | Reads from |
+|---|---|
+| 02 typing | 01 |
+| 03 extract_cds | 01, 02 |
+| 04 align | 03 |
+| 05 accessibility | 04 |
+| 06 design | 04 |
+| 07 oligos | 03, 06 |
+| 08 specificity | 07 |
+| **09 report (first pass)** | 04, 05, 07, 08 |
+| 10 discriminant | 03 |
+| 11 control | 01, **08** |
+| 12 controls | 01, 03, 07, 08, 09, 10, 11 |
+| 13 folding | 07 |
+| 17 refseq_scale | 07 |
+| 21 cocktail | 03, 06, 08, 09 |
+| **09 report (second pass)** | + 10, 11, 13, 17, 21 |
+| **17 refseq_scale (second pass)** | the panel *with* its cocktail |
+| **09 report (third pass)** | the coverage the pair actually reaches |
+
+Two consequences worth knowing before re-running anything:
+
+- **Module 17's first pass needs `--candidatos`.** Without it, it measures only
+  the six panel probes, so module 09 has no RefSeq-scale coverage for the other
+  candidates — and that figure is the **first** criterion in §3 of the design
+  rules. Module 09 handles the gap correctly, falling back to design-set coverage,
+  but the panel then gets chosen without its stated primary criterion (D107).
+- **Module 17 also runs twice, for the same reason.** The first pass measures the
+  six panel crRNAs; module 21 then adds a second crRNA per channel, and module 17
+  knows how to measure the cocktail but on the first pass it does not yet exist.
+  Without the second pass, the RefSeq-scale coverage in the report is the first
+  guide alone — 89.69 % for *tcdA* — rather than what the pair reaches (D104).
+- **Module 10 does not read the exclusion base**; module 11 does. Change the
+  exclusion species and module 11 needs re-running, module 10 does not.
+- **Module 08 caches its database.** Adding species to the config and re-running
+  it screens against the old database and says so — `base de exclusión ya
+  construida: N especies`. Pass `--rebuild`, or the result will look exactly like
+  a change that did nothing (D103).
 
 ## What each module leaves behind
 
@@ -287,7 +336,7 @@ files worth opening are these:
 | 09 | `report.md`, `report.html`, `sintesis.tsv`, `alternativas.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet; `alternativas.tsv` holds the three best candidates per gene, in order, with the oligos and a warning column |
 | 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
 | 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
-| 17 | `cobertura.tsv`, `fallos.tsv` | coverage over the RefSeq set — 3,547 assemblies fetched, 51 unreadable, and 3,132 carrying *gluD*, which is the figure quoted as the set's size because it is the largest denominator any channel has — plus every genome where the site changed |
+| 17 | `cobertura.tsv`, `fallos.tsv` | coverage over the RefSeq set — 3,547 assemblies fetched, 51 unreadable, and 3,134 carrying *gluD*, which is the figure quoted as the set's size because it is the largest denominator any channel has — plus every genome where the site changed |
 | 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 78 exclusion species; dimer ranking |
 | 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
 | 22 | `docs/reports/validation_report.md` | every validation figure in one place, versioned in the repository |
@@ -421,7 +470,7 @@ strains without the CdtLoc — not detection failure.
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
 | Alternatives per gene | **all** that pass the hard filters, ranked by the same criterion as the panel, each with an explicit caveat: 10 for *cdtB*, 8 for *tcdA*, 5 for *cdtA*, 4 for *gluD* and *tcdB*, 3 for *tcdC* (module 09) |
 | Sequence-group coverage (module 16) | *cdtB*, *gluD*, *tcdA* and *tcdC* cover every group. *tcdB*'s first crRNA misses a group of 7 and one singleton, and *cdtA*'s misses one sequence of a group of 38; both genes' second crRNA covers what the first leaves out |
-| RefSeq-scale coverage (module 17) | 3,132 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
+| RefSeq-scale coverage (module 17) | 3,134 unseen assemblies; 44 site failures with the first crRNA of each gene, 20 once the second crRNA are counted |
 | In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 78 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 39 with data present, all passing. Eight of them re-check the panel's scientific coherence against the decisions that justify it, and skip themselves in a fresh clone, where 31 run |
@@ -437,7 +486,7 @@ confirm species identity — that role is served by *gluD* (D33, D47).
 
 ## Scale validation
 
-The panel is validated against **3,132 RefSeq assemblies the pipeline had never
+The panel is validated against **3,134 RefSeq assemblies the pipeline had never
 seen** — ten times the design set — after filtering for assembly quality
 (completeness >= 95%, contamination <= 5%, ANI taxonomy check passed).
 Contig-level assemblies are excluded: 34,455 of the 38,624 public assemblies are
@@ -897,7 +946,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D161)
+  evidence and its citation (D01–D162)
 
 ---
 
@@ -1058,54 +1107,6 @@ et al. 2017.
 
 ---
 
-## Running it step by step
-
-`run_all.sh` has the order right, including the part that is not obvious: **module
-09 runs twice.** It reads from modules 10, 11, 13, 17 and 21 — all numbered after
-it — so a first pass builds the synthesis those modules need, and a second pass
-folds their results back in. A single pass yields 19 oligos; the full panel is 24.
-
-What each step needs, if you are running them one at a time:
-
-| Module | Reads from |
-|---|---|
-| 02 typing | 01 |
-| 03 extract_cds | 01, 02 |
-| 04 align | 03 |
-| 05 accessibility | 04 |
-| 06 design | 04 |
-| 07 oligos | 03, 06 |
-| 08 specificity | 07 |
-| **09 report (first pass)** | 04, 05, 07, 08 |
-| 10 discriminant | 03 |
-| 11 control | 01, **08** |
-| 12 controls | 01, 03, 07, 08, 09, 10, 11 |
-| 13 folding | 07 |
-| 17 refseq_scale | 07 |
-| 21 cocktail | 03, 06, 08, 09 |
-| **09 report (second pass)** | + 10, 11, 13, 17, 21 |
-| **17 refseq_scale (second pass)** | the panel *with* its cocktail |
-| **09 report (third pass)** | the coverage the pair actually reaches |
-
-Two consequences worth knowing before re-running anything:
-
-- **Module 17's first pass needs `--candidatos`.** Without it, it measures only
-  the six panel probes, so module 09 has no RefSeq-scale coverage for the other
-  candidates — and that figure is the **first** criterion in §3 of the design
-  rules. Module 09 handles the gap correctly, falling back to design-set coverage,
-  but the panel then gets chosen without its stated primary criterion (D107).
-- **Module 17 also runs twice, for the same reason.** The first pass measures the
-  six panel crRNAs; module 21 then adds a second crRNA per channel, and module 17
-  knows how to measure the cocktail but on the first pass it does not yet exist.
-  Without the second pass, the RefSeq-scale coverage in the report is the first
-  guide alone — 89.69 % for *tcdA* — rather than what the pair reaches (D104).
-- **Module 10 does not read the exclusion base**; module 11 does. Change the
-  exclusion species and module 11 needs re-running, module 10 does not.
-- **Module 08 caches its database.** Adding species to the config and re-running
-  it screens against the old database and says so — `base de exclusión ya
-  construida: N especies`. Pass `--rebuild`, or the result will look exactly like
-  a change that did nothing (D103).
-
 ## The design rules
 
 [`docs/DESIGN_RULES.md`](docs/DESIGN_RULES.md) declares them: what the funded
@@ -1137,7 +1138,7 @@ Every tool named there runs locally on Linux and every claim carries its paper.
 The short version: **nothing in the design is unfinished; what is missing is the
 bench.**
 
-## What is published
+## What to send to the synthesis house
 
 Everything needed to order the assay and to check the design is in
 [`docs/panel/`](docs/panel/):
