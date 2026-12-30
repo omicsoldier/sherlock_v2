@@ -33,7 +33,7 @@ MODULOS=(01_download 02_typing 03_extract_cds 04_align 05_accessibility
          11_control 12_controls 13_folding 14_holdout 15_16S_catalog 16_subtypes
          17_refseq_scale 18_amplicon_insilico 19_paralogs 21_cocktail 09_report 17_refseq_scale 09_report
          20_provenance 24_strain_metadata 26_domains 22_public_report
-         27_full_report 25_figures 23_package 28_publish_panel 46_order_sheet 47_assay_chain 32_clade_coverage 33_toxinotype_check 34_panel_dimers 35_crrna_interference 36_mismatch_tolerance 39_pseudogene_hits 40_transcript_accessibility)
+         27_full_report 25_figures 23_package 28_publish_panel 46_order_sheet 47_assay_chain 48_commitments 32_clade_coverage 33_toxinotype_check 34_panel_dimers 35_crrna_interference 36_mismatch_tolerance 39_pseudogene_hits 40_transcript_accessibility)
 
 if [ $# -gt 0 ]; then
   pedidos=()

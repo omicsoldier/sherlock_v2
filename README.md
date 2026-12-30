@@ -188,6 +188,9 @@ Two modules sit outside `run_all.sh` on purpose, and are run by hand:
 | 43 | matplotlib | the workflow figure, publication-ready, with the run's own numbers read from the files (D150) |
 | 44 | matplotlib | the validation map: amplicon to scale, the three ordered oligos inside it, the full crRNA and the PFS — what a reviewer needs before synthesis (D156) |
 | 45 | matplotlib | the step-by-step pipeline figure and the graphical abstract (D158) |
+| 46 | — | the order sheet: scale, purification and, for each crRNA, the DNA template to transcribe it in vitro instead of buying 64 nt of RNA (D165) |
+| 47 | — | the assay chain, link by link: T7 on the forward, sense-strand transcript, spacer complementary to it — all six channels close (D166) |
+| 48 | — | the project's commitments, checked against the files rather than asserted (D167) |
 | 41 | downloads a sample | **run this before ordering oligos**: whether any probe appears in more genomes than its own gene, which is how the cdtB cocktail crRNA was caught (D132, D133) |
 | 42 | downloads GBFF | **run this before ordering oligos too**: panel probes against the pseudogenes RefSeq already annotates, and how often each channel's gene is annotated broken (D135, D136) |
 
@@ -735,10 +738,20 @@ here, so the analysis can be reviewed without running anything:
 None of them lists the oligos in full; those have a place of their own, in
 [`docs/panel/`](docs/panel/), with the alternatives beside them (D61).
 
+- **`assay_chain.md`** — the assay chain verified link by link,
+  from the T7 promoter to the spacer that reads the transcript (module 47).
+- **`commitments.md`** — each project commitment with the file that
+  evidences it, and a statement of what cannot be checked (module 48).
+
 ## Limitations
 
 - **Nothing has been tested in the laboratory.** All activity values are
   predictions, and no in-silico check is evidence that the assay works.
+- **The project document is not versioned here.** Compliance is checked against
+  the commitments as this README and `config.yaml` record them — a paraphrase
+  written by someone who read the original. If it omits or softens a
+  requirement, module 48 would report full compliance without knowing. Putting
+  the objectives section of the proposal under `docs/` would close this (D167).
 - **The position rules come from a different orthologue.** The HEPN switch at
   spacer positions 5-8 and the central seed at 9-16 govern the whole ranking, and
   they were characterised in **LbuCas13a** (Molina Vargas et al. 2024,
@@ -810,8 +823,16 @@ None of them lists the oligos in full; those have a place of their own, in
 
 The funded project commits to *"multiplexación con 4 crRNAs"* aimed at the
 *tcdA*, *tcdB* and *cdtAB* transcripts and at the *tcdC* regulator, plus *"un
-crRNA como control interno de especie"*. Where each commitment stands, in
-silico:
+crRNA como control interno de especie"*.
+
+**Module 48 checks this against the files and writes
+[`docs/reports/commitments.md`](docs/reports/commitments.md)** — the table below
+is a summary of what it computes, not a separate claim maintained by hand. It
+also states what it cannot check: the project document is not in this repository,
+so what is verified is the list of commitments as this README and the config
+record them, which is a paraphrase (D167).
+
+Where each commitment stands, in silico:
 
 | Commitment | Status |
 |---|---|
@@ -946,7 +967,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D166)
+  evidence and its citation (D01–D167)
 
 ---
 
@@ -1146,6 +1167,7 @@ Everything needed to order the assay and to check the design is in
 | File | Holds |
 |---|---|
 | `oligos.tsv` | the 27 oligos of the panel, with a `veredicto` column; one is marked NO SINTETIZAR |
+| `hoja_de_pedido.tsv` | the same 27 with scale, purification and, per crRNA, the IVT template — ready to send (module 46) |
 | `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
 | `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
 | `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |

@@ -7217,3 +7217,38 @@ state as a rule: in this codebase, any lookup that pairs two records by anything
 other than an explicit shared key is wrong until shown otherwise.
 
 ---
+
+## D167 — Compliance is computed now, and the document it checks against is missing
+
+Asked whether the project's specifications are met, the honest first finding was
+that **the project document is not in this repository**. Not here, not in the v1.
+What exists is a paraphrase in the README — *"multiplexación con 4 crRNAs"*, *"un
+crRNA como control interno de especie"* — and a priority list in `config.yaml`.
+
+That matters more than it sounds. Every compliance statement this project has
+made was checked against a summary written by someone who read the original. If
+that summary omitted a requirement, or softened one, nothing here would notice.
+**Putting the proposal's objectives section under `docs/` would close the gap**,
+and is the single cheapest thing anyone could do for this repository right now.
+
+Within that limit, module 48 now computes what the README used to assert:
+
+| | |
+|---|---|
+| crRNA for *tcdA*, *tcdB*, *cdtA*, *cdtB*, *tcdC* | **met** — each with at least one usable crRNA |
+| internal species control | **met** — the 16S crRNA is in the catalogue (D147) |
+| RT-RPA primers with T7 | **met** — 46 of 46 designs carry the promoter |
+| executable as a SHERLOCK assay | **met** — module 47, all six channels close |
+| synthetic templates for the pilot | **not verified** in this run — module 12 |
+
+It reports *"not verified"* separately from *"not met"*, because the difference
+matters: one is a gap in the design, the other a module that has not run.
+
+**One nuance the computed table surfaces and the handwritten one hid.** *cdtB*
+shows **1 usable crRNA of 2**, because `cdtB_crRNA_b` is vetoed (D132). The
+commitment is still met — one crRNA was promised — but the panel's second
+*cdtB* channel does not exist, and the coverage that assumed it is not
+attainable (D164). A table maintained by hand would have gone on saying "done,
+both channels" indefinitely.
+
+---
