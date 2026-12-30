@@ -759,9 +759,21 @@ def main() -> int:
         log("faltan los datos del pipeline: no se toca docs/figures/")
         log("ejecuta antes los módulos 01 a 09")
         return 0
+    # Solo las suyas. Cuando se escribió esto las nueve de este módulo eran las
+    # únicas del directorio; ahora los módulos 43, 44 y 45 dejan ahí las suyas, y
+    # un `glob("*.p*")` se las llevaba por delante: fig0 desapareció del
+    # repositorio en una corrida, y fig10 a fig12 no llegaron a entrar. Un módulo
+    # limpia lo que produce, nunca el directorio entero (D159).
+    MIAS = ("fig1_strain_set", "fig2_toxin_loci", "fig3_target_map",
+            "fig4_coverage_vs_specificity", "fig5_crrna_folding",
+            "fig6_variation_per_gene", "fig7_candidates_per_gene",
+            "fig8_site_haplotypes", "fig9_protein_domains")
     if out.exists():
-        for f in out.glob("*.p*"):
-            f.unlink()
+        for nombre in MIAS:
+            for ext in ("pdf", "png"):
+                f = out / f"{nombre}.{ext}"
+                if f.is_file():
+                    f.unlink()
     log("figuras:")
 
     fig_cepas(data, out, hechas, faltan)

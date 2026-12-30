@@ -6947,3 +6947,34 @@ follow its conventions from the start: Okabe-Ito, 600 dpi, column widths, labels
 outside a mark when they do not fit inside it.
 
 ---
+
+## D159 — Module 25 deleted the other modules' figures
+
+The project machine ran modules 44, 45 and then 25, and the commit that followed
+reported:
+
+```
+delete mode 100644 docs/figures/fig0_workflow.pdf
+delete mode 100644 docs/figures/fig0_workflow.png
+```
+
+Module 25 clears the figures directory before drawing, with `out.glob("*.p*")`.
+When that was written (D55) its nine figures were the only ones there. Modules 43,
+44 and 45 now write to the same directory, and the glob took them all: `fig0`
+vanished from the repository, and `fig10` to `fig12` never entered it — they were
+deleted before the `git add` ever saw them.
+
+**Fixed by naming.** Module 25 now deletes exactly the nine files it produces.
+Verified: thirteen PNGs before the run, thirteen after, with all four of the other
+modules' figures intact.
+
+**What this is an instance of.** D55 added the cleanup so a stale figure could not
+survive a change in the data — a good reason. The rule it implemented was "clear
+the directory", which was equivalent to "clear my own output" only while this
+module was the sole writer. The equivalence broke silently when a second writer
+appeared, and the failure mode was deletion, which is the worst kind: nothing
+errors, and what is missing is only visible in a diff nobody reads closely.
+
+A module cleans what it produces, never the directory it produces into.
+
+---
