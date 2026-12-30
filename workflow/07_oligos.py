@@ -122,14 +122,22 @@ def main() -> int:
                 log(f"  direct repeat: núcleo de {len(nucleo)} nt presente "
                     f"en las repeticiones naturales de L. wadei")
             else:
+                # Nota, no aviso. Este mensaje pedía revisar D08 antes de
+                # sintetizar, y D169 revisó justamente eso y resolvió al revés:
+                # el repeat del proyecto es el que el grupo publicó funcionando
+                # (Calderón et al. 2024), así que no coincidir con el array
+                # natural de L. wadei es un dato curioso, no un motivo de
+                # alarma. Dejar el texto anterior habría puesto al pipeline a
+                # contradecir su propia decisión vigente cada vez que corre.
                 cercanas = sorted(
                     nat, key=lambda x: abs(len(x) - len(nucleo)))[:1]
-                log(f"  AVISO: el núcleo del direct repeat ({len(nucleo)} nt) "
-                    f"no coincide con ninguna repetición natural conocida.")
+                log(f"  direct repeat: núcleo de {len(nucleo)} nt, que no está "
+                    f"entre las repeticiones naturales de L. wadei")
                 log(f"    en uso:    {nucleo}")
                 for c in cercanas:
-                    log(f"    más común: {c}  ({len(c)} nt)")
-                log("    revisa D08 antes de mandar a sintetizar.")
+                    log(f"    natural:   {c}  ({len(c)} nt)")
+                log("    Es el del proyecto y el del ensayo publicado por el "
+                    "grupo (D169): esperado, no un problema.")
 
     rows: List[dict] = []
     fatal: List[str] = []
