@@ -7676,3 +7676,36 @@ own is a file the pipeline cannot keep honest on its own; the only defence is a
 check that compares it against something that is always current.
 
 ---
+
+## D179 — Final sweep: the prose had aged, the code had not
+
+With the panel settled, a last pass over text and code.
+
+**The code is clean.** Zero lint findings on `F`, `E9` and `ARG001` across
+`workflow/`, `tools/` and `tests/`; zero functions defined and never called,
+searched across the whole repository rather than one directory — the mistake of
+D148, which nearly deleted `find_genes` because the search excluded the file that
+uses it.
+
+**The prose had two statements that the day's work made false.** The limitations
+still said *"one cocktail crRNA was withdrawn"*, when there is now no cocktail at
+all to withdraw; and the future-work section still announced *"a defined guide
+cocktail — now designed, not yet synthesised"*. Both rewritten: the first splits
+into the two facts worth keeping (no channel has a backup; a probe can be
+conserved for the wrong reason and two specificity modules will not see it), the
+second states the geometry that makes a same-amplicon cocktail impossible.
+
+**And the second departure from the proposal is now in the README.** D168 noted
+that the document specifies BLAST *"a través del servidor RAST"* while this
+pipeline used its own 78-species exclusion set; that had stayed in the decisions
+and never reached the limitations, where someone writing a paper would look.
+
+**What the two sweeps together say.** D162 measured the documentation and found
+almost no padding; this one found almost no dead code. Both found something else:
+text that was accurate when written and silently stopped being so. In a project
+this long the enemy is not verbosity or cruft — it is that prose does not
+recompute. Every number in the figures is read from the files for exactly that
+reason (D150); the sentences cannot be, so they have to be re-read whenever the
+thing they describe changes.
+
+---

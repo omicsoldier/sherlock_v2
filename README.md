@@ -759,11 +759,15 @@ None of them lists the oligos in full; those have a place of their own, in
 
 - **Nothing has been tested in the laboratory.** All activity values are
   predictions, and no in-silico check is evidence that the assay works.
-- **The project document is not versioned here.** Compliance is checked against
-  the commitments as this README and `config.yaml` record them — a paraphrase
-  written by someone who read the original. If it omits or softens a
-  requirement, module 48 would report full compliance without knowing. Putting
-  the objectives section of the proposal under `docs/` would close this (D167).
+- **Two methodological departures from the proposal, both defensible, both
+  worth stating in any write-up.** The proposal specifies comparative genomics
+  *"a través del servidor RAST"*; this pipeline used BLAST against its own
+  78-species exclusion set, which is wider but not what the document says. And
+  the proposal lists *cdtA/B* as one channel while the panel gives each its own
+  (D168). Everything else the document fixes — the direct repeat, the T7
+  promoter, the 28-nt protospacer, the crRNA as reverse complement of the
+  transcript, the 16S species control — matches character for character, and
+  module 48 checks it on every run.
 - **The position rules come from a different orthologue.** The HEPN switch at
   spacer positions 5-8 and the central seed at 9-16 govern the whole ranking, and
   they were characterised in **LbuCas13a** (Molina Vargas et al. 2024,
@@ -781,12 +785,17 @@ None of them lists the oligos in full; those have a place of their own, in
   NCBI sequences in the 85-95 % identity stratum (module 33) and the eight cryptic
   *Clostridioides* clades of D102, which carry complete *tcdB* at 88-91 % and are
   seen by no channel. Those isolates would be reported non-toxigenic.
-- **One cocktail crRNA was withdrawn after the panel was already published.**
-  `cdtB_crRNA_b` targets a site present in 82 % of strains while the CDT locus is
-  in 28 %, because it falls in the truncated CdtLoc remnant annotated as "iota
-  toxin protein Ib" (D132, D134). Modules 08 and 19 could not see it: one compares
-  against other species, the other against the remaining target genes. Module 41
-  exists because of this and must be run before any order.
+- **No channel has a second crRNA**, so a crRNA that fails at the bench leaves
+  its channel silent. A backup has to sit inside the same amplicon to share the
+  primers, and a 92-nt amplicon has no interior position free (D177). Getting one
+  means a second amplicon with its own primer pair.
+- **A probe can be conserved for the wrong reason, and two specificity modules
+  will not see it.** `cdtB_crRNA_b`, published for two commits, hit a site in 82 %
+  of strains while the CDT locus is in 28 %: it fell in the truncated CdtLoc
+  remnant annotated "iota toxin protein Ib" (D132, D134). Module 08 compares
+  against other species and module 19 against the other target genes; neither
+  looks at the gene's own prevalence. **Module 41 does, and must be run before any
+  order.**
 - **Target RNA accessibility is unvalidated.** No published study relates
   RNAplfold, or any accessibility measure, to Cas13a cleavage rate or to assay
   limit of detection; ADAPT's own best-performing model used raw sequence with
@@ -917,30 +926,16 @@ advance precisely so that this would not be discovered the hard way.
 Three improvements were identified from the literature and deliberately left
 undone, with the reason in each case.
 
-**A defined guide cocktail — now designed, not yet synthesised (module 21,
-D44).** Three *tcdB* isolates of 274 do not carry the panel site. Module 21
-searches the existing amplicon for a second site that reaches them, and applies
-the panel's own hard filters. Of the 11 candidate windows, three cover all 274
-isolates and all three have **specificity margin 0** — they are conserved outside
-the species too, which is why they are so conserved within it. The site that
-survives every filter is at **+91 of the amplicon**: margin 4, repeat hairpin
-intact, favourable flanking nucleotide, 7 mismatches from the nearest other panel
-gene, and **274/274 coverage in combination** with the current crRNA — for one
-extra oligo, sharing the panel's existing primers. It is not in the synthesis
-file: interference between co-incubated crRNAs has not been measured in any
-published study, so that call belongs to the laboratory.
-
-**Spatially separated multiplexing.** A single tube with pooled crRNAs is not
-supported, and the mechanism argues against it: collateral cleavage is not
-sequence-specific, so any crRNA that fires cuts the shared reporter and a
-positive cannot be attributed to a target. The published solutions are spatial
-(CARMEN, mCARMEN) or use orthogonal enzymes with orthogonal reporters — which is
-what the OC-MAB *C. difficile* assay does, running Cas13a on the *tcdA* product
-and Cas12a on the *tcdB* one. Two of the three in silico checks this implies are
-already in place here: primer-pair orthogonality across the panel (module 18)
-and guide cross-reactivity against every other panel target (module 19). The
-third, shared PFS compatibility within a cocktail, only becomes relevant if the
-cocktail above is built.
+**A defined guide cocktail — attempted and found impossible in this geometry
+(module 21, D44, D177).** Three *tcdB* isolates of 274 do not carry the panel
+site, and a second crRNA inside the same amplicon would reach them without extra
+primers. It cannot be done: a 92-nt amplicon is 32 nt of forward primer, 28 of
+site and 32 of reverse, so the only interior position is the one the panel's site
+already occupies. Windows at the amplicon's ends do exist, but they fall inside a
+primer footprint, where the primer rather than the gene guarantees the sequence —
+no backup at all. The cocktails this project published before D177 were all of
+that kind. A real second guide requires a second amplicon, which is a second
+channel and two more oligos.
 
 **A confirmatory screen against `nt_prok`.** The exclusion set is 29 hand-picked
 species. The natural next tier is NCBI's `nt_prok` as a single confirmatory pass
@@ -979,7 +974,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D178)
+  evidence and its citation (D01–D179)
 
 ---
 
