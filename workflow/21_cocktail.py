@@ -292,12 +292,24 @@ def main() -> int:
             "desajustes_entre_los_dos": entre, "separacion_nt": sep,
         })
 
+    # El fichero se reescribe SIEMPRE, también cuando no hay cócteles. Antes
+    # solo se escribía si los había, así que una corrida sin cócteles dejaba
+    # intacto el de la corrida anterior y el módulo 09 lo volvía a incorporar:
+    # el panel salió con cinco crRNA de cóctel calculados para amplicones que
+    # ya no se usaban y, tras D169, con el direct repeat anterior. Un fichero
+    # de salida que sobrevive a la corrida que debía regenerarlo no es un
+    # resto inocuo: es un oligo de más en una lista de síntesis (D173).
+    f_oligos = out / "coctel_oligos.tsv"
     if oligos:
-        with open(out / "coctel_oligos.tsv", "w", newline="") as fh:
+        with open(f_oligos, "w", newline="") as fh:
             w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",
                                fieldnames=list(oligos[0].keys()))
             w.writeheader()
             w.writerows(oligos)
+    elif f_oligos.is_file():
+        f_oligos.unlink()
+        log("  retirado el coctel_oligos.tsv de la corrida anterior: "
+            "esta no propone ninguno")
     if filas:
         with open(out / "coctel.tsv", "w", newline="") as fh:
             w = csv.DictWriter(fh, delimiter="\t", lineterminator="\n",

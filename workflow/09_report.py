@@ -682,6 +682,17 @@ def main() -> int:
             # diseño que ya no se usa no vale, porque el segundo sitio se eligió
             # dentro del amplicón de aquel.
             pedidos = cfg.get("panel", {}).get("coctel") or []
+            # Y que lleve el direct repeat vigente. El gen seguir en el panel
+            # no basta: al cambiar el repeat en D169 estos oligos entraron con
+            # el anterior, mezclando dos diseños en una misma lista de
+            # síntesis. Un crRNA que no empieza por el repeat de hoy se
+            # calculó con otro y no es del panel de hoy (D173).
+            dr_hoy = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+            seq = (o.get("secuencia") or "").replace("U", "T").upper()
+            if seq and not seq.startswith(dr_hoy):
+                log(f"  - cóctel de {o['gen']} descartado: lleva otro direct "
+                    f"repeat, es de una corrida anterior")
+                continue
             if (o["gen"] in elegidos and o["gen"] in pedidos
                     and (o["gen"], o["nombre"]) not in ya):
                 sint.append({k: o.get(k, "") for k in sint[0].keys()})

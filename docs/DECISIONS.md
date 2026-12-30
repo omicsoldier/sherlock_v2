@@ -7454,3 +7454,43 @@ repository's to publish, but they belong in whatever document goes to the bench
 alongside the order sheet.
 
 ---
+
+## D173 — Five oligos from a previous design stayed in the synthesis list
+
+The full run after the repeat change produced a panel that mixed two designs.
+Module 21 reported *"No se propone ningún cóctel"*, and module 09 nevertheless
+added five:
+
+```
+crRNA          crRNA_cdtA      GTACTAATAAAGTTTGGATAAGACAGTG
+crrna_coctel   cdtA_crRNA_b    GATTTAGACTACCCCAAAAACGAAGGGGACTAAAAC…
+```
+
+The first carries the new 41-nt repeat; the second the old 36-nt one. Both were
+published together in `docs/panel/`, ready to order.
+
+**Two independent faults, each sufficient on its own.**
+
+Module 21 wrote `coctel_oligos.tsv` only when it had cocktails to write. A run
+that proposes none left the previous run's file untouched, and module 09 reads
+that file if it exists. An output file that survives the run meant to regenerate
+it is not harmless clutter — here it was five extra oligos in a synthesis list.
+
+Module 09 checked that the cocktail's *gene* was still in the panel. Its own
+comment says why that is not enough: *"un cóctel calculado para un diseño que ya
+no se usa no vale, porque el segundo sitio se eligió dentro del amplicón de
+aquel"*. And the designs had changed in this very run — *cdtA* from rank 1 to 4,
+*tcdA* from 3 to 2 — because the new repeat changed the folding the ranking uses.
+So those cocktails pointed into amplicons the panel no longer uses, on top of
+carrying the wrong repeat.
+
+Module 21 now deletes the file when it has nothing to write. Module 09 now
+rejects any cocktail whose crRNA does not begin with the current repeat, and says
+so. Verified against the stale file: all five are refused by name.
+
+**The pattern, for the seventh time.** A check that looks at one attribute of a
+record (the gene) and infers the rest (the design it came from). The sixth was a
+conditional's false branch; this is a join on a partial key. The underlying
+mistake is the same every time: **treating "related" as "current"**.
+
+---
