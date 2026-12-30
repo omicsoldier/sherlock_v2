@@ -7386,3 +7386,37 @@ change.** A repeat change is not cosmetic and a full run is the honest way to
 apply it.
 
 ---
+
+## D171 — The 4-G prefix D08 called an artefact is the thing that makes it work
+
+One more piece falls into place after D169, and it is the piece that should have
+stopped D08 at the time.
+
+D08 described the proposal's `GGGG` prefix as *"no biológico, sino añadido para la
+transcripción con T7"* and removed it, because it degrades the predicted hairpin.
+Both halves of that sentence are true. The conclusion does not follow.
+
+**The 2024 paper says the crRNA is made by in vitro transcription**: bought from
+IDT as a ssDNA oligo, transcribed with HiScribe T7. In that route the crRNA's 5'
+end *is* the transcript's +1, and T7 initiation efficiency depends on it — a GG or
+GGG start yields substantially more RNA than a single G. The prefix is not an
+artefact carried over by habit. **It is the part that makes the crRNA
+manufacturable by the route this group actually uses.**
+
+D08 even wrote the escape hatch: *"si el crRNA se produce por transcripción in
+vitro en lugar de comprarse como RNA, basta anteponer UNA G"*. One G suffices to
+transcribe; it does not suffice to transcribe *well*. And D08 chose the variant
+that is best for a purchase route the group does not use, over the one that is
+best for the route they published.
+
+So the full accounting of D08 is: it optimised a predicted structure of free RNA,
+for a synthesis route that was not the one in use, against a sequence that had
+already been validated experimentally, and it had in hand every fact needed to see
+that — the citation was in the proposal it was checking against.
+
+**The repeat is now the project's, for three independent reasons**: it is what was
+funded, it is what the group published working with this exact protein, and its
+`GGGG` is what the in-vitro transcription route needs. Module 46 builds the IVT
+template on it and the transcript starts `GGGG`, which is the good case.
+
+---
