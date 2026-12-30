@@ -7148,3 +7148,34 @@ Three of the four most consequential findings in this project came from two
 modules disagreeing. None came from reading a module on its own.
 
 ---
+
+## D165 — The order sheet the v1 had, with the defect the v1 also had
+
+Module 28 publishes each crRNA as 64 nt of RNA. Chemical RNA synthesis at that
+length costs an order of magnitude more than DNA of the same size, and the v1
+pipeline offered the alternative: a DNA template to transcribe the crRNA in vitro.
+Module 46 restores it. But not by copying it.
+
+**The v1 built that template with the RPA primers' T7 promoter**,
+`AATTCTAATACGACTCACTATAGGGTCCA`, which ends in GGGTCCA. Transcribing it leaves
+those seven nucleotides on the crRNA's 5' end. D08 measured what a 5' prefix does
+to this panel: with none, 91 % of designs keep the repeat hairpin; with two G,
+52 %. Seven nucleotides were never measured because nobody proposed them.
+
+Module 46's promoter ends at the T before +1, and **+1 is the G the direct repeat
+already starts with**. The transcript is the exact crRNA. The cost is a single
+starting G instead of GG or GGG, which lowers transcription yield — and D08 says
+plainly that one G suffices, the rest being added out of habit at the expense of
+structure.
+
+The module does not assert this; it checks it. Each template is transcribed in
+silico and must return its catalogue crRNA character for character, or nothing is
+published. `tests/test_molde_ivt.py` fixes both directions: that this promoter adds
+nothing, and that the v1's adds exactly seven.
+
+**What the comparison with the v1 was worth.** The question was whether the v2
+could produce a report like the v1's. Reading the v1 to answer it turned up a
+capability worth restoring *and* a defect worth not restoring, in the same forty
+lines of code. Neither would have surfaced from looking at the v2 alone.
+
+---
