@@ -134,10 +134,10 @@ Double-stranded DNA with its own T7 promoter, to be transcribed in vitro. They a
 
 | Template | For | Length | Transcript | Verdict |
 |---|---|---|---|---|
-| `POS_cdtA` | cdtA | 171 nt | 142 nt | ok |
+| `POS_cdtA` | cdtA | 173 nt | 144 nt | ok |
 | `POS_cdtB` | cdtB | 171 nt | 142 nt | ok |
 | `POS_gluD` | gluD | 171 nt | 142 nt | ok |
-| `POS_tcdA` | tcdA | 172 nt | 143 nt | ok |
+| `POS_tcdA` | tcdA | 171 nt | 142 nt | ok |
 | `POS_tcdB` | tcdB | 202 nt | 173 nt | ok |
 | `POS_tcdC` | tcdC | 172 nt | 143 nt | ok |
 | `POS_tcdC_RT027` | tcdC_RT027 | 217 nt | 188 nt | ok |
