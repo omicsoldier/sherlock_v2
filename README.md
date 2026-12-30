@@ -436,9 +436,9 @@ flanking site at once. A second channel for it, in a separate amplicon with its
 own primers, was built and measured and then withdrawn — it buys no coverage at
 all, since the single genome its first channel misses is missed by the second too
 (D50). It is listed instead as that gene's third-choice candidate, which is the
-cheap way to keep it available (D51). **Twenty-seven oligos in total**: 11 crRNA,
-13 primers and the three of the 16S internal control, which module 28 adds when it
-publishes (D147). One of them, `cdtB_crRNA_b`, carries a `NO SINTETIZAR` verdict
+cheap way to keep it available (D51). **Twenty-seven oligos in total**: 12 crRNA
+(7 first-choice and 5 cocktail) and 15 primers, the three of the 16S internal
+control included, which module 28 adds when it publishes (D147). One of them, `cdtB_crRNA_b`, carries a `NO SINTETIZAR` verdict
 (D132). Priority order and rationale in
 D06, D28, D47 and D48.
 
@@ -820,7 +820,7 @@ silico:
 | crRNA for *cdtA*/*cdtB* | **done** — both channels, 100% and 99.58% at scale |
 | crRNA discriminating RT027 | **done** — built on the position-117 deletion with a synthetic mismatch at spacer position 5, verified against both alleles (D05, D10, D40) |
 | Internal species control | **done, on a different gene than proposed** — the project named 16S; the type-strain comparison showed its crRNA does not distinguish *Romboutsia hominis*, a human gut commensal, so species confirmation moved to *gluD* (D33, D47). 16S remains designed and measured as a reaction control |
-| RT-RPA primers with T7 | **done** — 13 primers, every forward carrying the promoter, every amplicon 92-149 nt |
+| RT-RPA primers with T7 | **done** — 15 primers (12 crRNA and 15 primers make up the 27 oligos), every forward carrying the promoter, every amplicon 92-149 nt |
 | Synthetic templates for the pilot | **done** — 10 templates including the allele negative and the species negative (D25) |
 
 **The commitment is met, with two departures that should be stated rather than
@@ -831,7 +831,7 @@ designed and validated from the start yet **was not in the synthesis list until
 D147**: the panel carried a species marker the project did not ask for (*gluD*,
 D47) and lacked the inhibition control it did.
 
-Validated on 3,205 RefSeq genomes and 23,544 from AllTheBacteria, none of which
+Validated on 3,134 RefSeq genomes and 23,544 from AllTheBacteria, none of which
 the design saw.
 
 What the project promises that **this repository cannot deliver** is equally
@@ -946,7 +946,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D163)
+  evidence and its citation (D01–D164)
 
 ---
 

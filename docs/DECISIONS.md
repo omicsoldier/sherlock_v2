@@ -7116,3 +7116,35 @@ with that signal-to-noise ratio is still worth running, as long as its output is
 read as a list of places to look rather than a list of defects.
 
 ---
+
+## D164 — A cocktail that cannot be bought still counted in the coverage
+
+Asked whether the funded commitments are met, the check ran against the files
+rather than the README. Six channels plus the 16S control, two crRNA each where
+one qualified, the RT027 discriminant present, the primers carrying T7. The answer
+is yes. But the check surfaced something the summary tables hide.
+
+**The *cdtB* cocktail is `crRNA_cdtB` + `cdtB_crRNA_b`, and the second is vetoed.**
+Module 41 flagged it, module 28 marks it `NO SINTETIZAR`, and D132 explains why: it
+sits in the truncated CdtLoc remnant and would fire in strains that carry no binary
+toxin. Yet module 17 kept reporting *cdtB* at **100.00 % with the cocktail**, a
+figure that rests entirely on an oligo nobody is going to order. The coverage
+actually available for *cdtB* is **99.58 %**.
+
+Module 17 now reads module 41's output when it exists and prints `(no alcanzable)`
+beside such a column, with a note under the table. Module 41 runs *after* module 17,
+so the file is read only if an earlier run left it — on a first run the column
+prints as before, which is the right failure: silence rather than a wrong claim.
+
+**Why this was not caught by the earlier sweeps.** Every number involved is
+correct. Module 17 measures what it says it measures; module 41 flags what it says
+it flags; module 28 marks what it says it marks. The defect lives in the space
+between two modules that never speak: one computes a coverage, another withdraws
+one of its inputs, and nothing joins the two. That is the same shape as D132, where
+the contradiction was between module 03 and module 38, and as D160, where it was
+between module 17 and the figures.
+
+Three of the four most consequential findings in this project came from two
+modules disagreeing. None came from reading a module on its own.
+
+---

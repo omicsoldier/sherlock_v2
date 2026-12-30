@@ -324,18 +324,46 @@ def main() -> int:
     log(f"\nComprobados {hechos} genomas de RefSeq no usados antes.\n")
     hay_coctel = any(sondas[g].get("sitios_coctel") for g in genes)
     cab = f"{'gen':<8}{'gen presente':>14}{'sitio intacto':>15}{'cobertura':>12}"
+    # Un cóctel cuya segunda sonda esté vetada no es alcanzable, y su columna
+    # prometia una cobertura que nadie va a obtener: la de cdtB salia al
+    # 100,00 % apoyada en cdtB_crRNA_b, que el módulo 41 señaló y el 28 marca
+    # NO SINTETIZAR. El 41 corre después de este módulo, así que su fichero se
+    # lee solo si ya existe de una corrida anterior (D164).
+    vetadas = set()
+    f41 = data / "41_site_paralogs" / "paralogos_de_sitio.tsv"
+    if f41.is_file():
+        import csv as _c41
+        vetadas = {r["secuencia"].upper() for r in
+                   _c41.DictReader(f41.open(), delimiter="\t")
+                   if (r.get("parece_paralogo") or "").strip().lower()
+                   in ("sí", "si", "true", "1")}
+
     log(cab + ("   con el cóctel" if hay_coctel else ""))
-    filas = []
+    filas, no_alcanzables = [], []
     for g in genes:
         p, a = presentes[g], acierta[g]
         cob = 100.0 * a / p if p else 0.0
         extra = ""
         if sondas[g].get("sitios_coctel"):
             c = con_coctel[g]
-            extra = f"   {c} ({100.0 * c / p if p else 0:.2f}%)"
+            tocadas = [x for x in sondas[g]["sitios_coctel"]
+                       if str(x).upper() in vetadas]
+            marca = "  (no alcanzable)" if tocadas else ""
+            if tocadas:
+                no_alcanzables.append(g)
+            extra = f"   {c} ({100.0 * c / p if p else 0:.2f}%){marca}"
         log(f"{g:<8}{p:>14}{a:>15}{cob:>11.2f}%" + extra)
         filas.append({"gen": g, "genomas_con_el_gen": p,
                       "sitio_intacto": a, "cobertura_pct": round(cob, 2)})
+    if no_alcanzables:
+        log("")
+        for g in no_alcanzables:
+            log(f"  aviso: el cóctel de {g} se apoya en una sonda que el módulo "
+                f"41 marcó como parálogo.")
+        log("  Esa columna no se puede alcanzar si la sonda no se sintetiza: "
+            "la cobertura")
+        log("  realmente disponible para ese gen es la de la columna "
+            "'cobertura', sin cóctel.")
     import csv as _csv
     # Las medidas se acumulan, no se reemplazan. Medir solo el panel borraba las
     # de los demás candidatos, y entonces el módulo 09 se quedaba sin el dato de
