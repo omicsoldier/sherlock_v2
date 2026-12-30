@@ -160,5 +160,49 @@ class CoherenciaDelPanel(unittest.TestCase):
             "mira data/18_amplicon_insilico/amplicones.tsv")
 
 
+class ElCatalogoPublicadoEsElDisenoVigente(unittest.TestCase):
+    """docs/panel/ se versiona, así que puede quedarse atrás sin que nada avise.
+
+    Tras cambiar el direct repeat, el repositorio siguió publicando durante
+    varias corridas un catálogo de 27 oligos con crRNA de 64 nt y cinco
+    cócteles que ya no existían. Quien lo descargara habría sintetizado el
+    diseño anterior. El fichero de datos se regenera en cada corrida; el
+    publicado solo cambia si alguien hace commit (D178).
+    """
+
+    def test_el_catalogo_publicado_lleva_el_repeat_del_config(self):
+        cat = (Path(__file__).resolve().parents[1]
+               / "docs" / "panel" / "oligos.tsv")
+        if not cat.is_file():
+            self.skipTest("no hay catálogo publicado todavía")
+        dr = load_config()["oligos"]["direct_repeat"].upper()
+        filas = list(csv.DictReader(cat.open(), delimiter="\t"))
+        crs = [r for r in filas if "crrna" in r["tipo"].lower()]
+        self.assertTrue(crs, "el catálogo publicado no tiene ningún crRNA")
+        malos = [r["nombre"] for r in crs
+                 if not r["secuencia"].upper().startswith(dr)]
+        self.assertEqual(
+            malos, [],
+            f"docs/panel/oligos.tsv se generó con otro direct repeat "
+            f"({len(malos)} de {len(crs)} crRNA): ejecuta el módulo 28 y haz "
+            f"commit de docs/panel/, o el repositorio publica un diseño que "
+            f"ya no es el vigente")
+
+    def test_el_publicado_coincide_con_el_de_sintesis(self):
+        raiz = Path(__file__).resolve().parents[1]
+        cat = raiz / "docs" / "panel" / "oligos.tsv"
+        f_sint = DATA / "09_report" / "sintesis.tsv"
+        if not cat.is_file() or not f_sint.is_file():
+            self.skipTest("falta alguno de los dos")
+        pub = {r["nombre"] for r in csv.DictReader(cat.open(), delimiter="\t")}
+        local = {r["nombre"] for r in
+                 csv.DictReader(f_sint.open(), delimiter="\t")}
+        # el 28 añade el 16S al publicar, así que el publicado puede tener más
+        self.assertTrue(
+            local <= pub,
+            f"hay oligos en la síntesis que no están publicados: "
+            f"{sorted(local - pub)[:4]} — ejecuta el módulo 28")
+
+
 if __name__ == "__main__":
     unittest.main()

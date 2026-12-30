@@ -7646,3 +7646,33 @@ A wrong filename raises no error; it yields an empty result, which is this
 project's recurring failure mode in its purest form.
 
 ---
+
+## D178 — The repository has been publishing the previous design for four commits
+
+Asked to verify the final sequences, the check was run against the remote rather
+than the working copy. `docs/panel/oligos.tsv` on `origin/main` holds **27 oligos
+with 64-nt crRNA** — the old direct repeat — and five cocktails that no longer
+exist. The last commit touching it predates D169 entirely.
+
+Anyone cloning this repository today and ordering from that file would synthesise
+the previous design.
+
+**Why the existing checks missed it.** `tests/test_coherencia_panel.py` validated
+`data/09_report/sintesis.tsv`, which is regenerated on every run and was
+therefore always current. The published catalogue is a *versioned artefact*: it
+only changes when someone commits it. The pipeline had no way to tell the
+difference between "not yet regenerated" and "regenerated but not committed", and
+nothing was looking at the second case at all.
+
+Two tests now cover it: the published crRNA must start with the config's current
+repeat, and every oligo in the synthesis list must appear in the published
+catalogue. The first fails loudly in exactly the situation found here, naming the
+module to run and the commit to make.
+
+**This is the same class as D159 and D173** — an artefact that survives the
+process meant to regenerate it — but with a twist worth naming: the artefact is
+*outside* the pipeline's control, in git. A file the pipeline writes but does not
+own is a file the pipeline cannot keep honest on its own; the only defence is a
+check that compares it against something that is always current.
+
+---
