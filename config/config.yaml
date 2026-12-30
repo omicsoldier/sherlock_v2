@@ -147,22 +147,21 @@ oligos:
   # Repetición directa del crRNA, en 5' del spacer. Tal como la especifica la
   # formulación del proyecto. El módulo 07 contrasta su núcleo con las
   # repeticiones naturales de L. wadei y avisa si no coincide con ninguna:
-  # Alineada con el formulario del proyecto en la base 21 (C), y con las
-  # repeticiones naturales de L. wadei en el tramo poli-G (4 G, no las 6 que
-  # el formulario arrastra por un error de copia). Es la secuencia que D08
-  # recomendaba y la que hay que pedir a síntesis (D08, D74, D78, D80).
-  # Repetición directa de LwaCas13a. Ver D08: la versión anterior
-  # (GGGGAUUUAGACUACCCCAAAAACGAAGGGGGACUAAAAC) tenía dos defectos. Uno de
-  # secuencia: cinco G seguidas donde las diez variantes del array de
-  # L. wadei tienen cuatro, un nucleótido que no existe en ninguna de ellas.
-  # Y uno de estructura: el prefijo de cuatro G, que no es biológico sino
-  # añadido para la transcripción con T7, empeora el plegado del crRNA.
-  # Esta es la variante del array que mejor conserva la horquilla con los
-  # spacers del panel, sin prefijo: 91 % frente al 62 % de la anterior.
-  # Si el crRNA se produce por transcripción in vitro en lugar de comprarse
-  # como RNA, basta anteponer UNA G, que es la que el T7 pone en +1 y apenas
-  # cambia el plegado (90 %); dos o tres lo degradan al 52-59 %.
-  direct_repeat: "GAUUUAGACUACCCCAAAAACGAAGGGGACUAAAAC"
+  # Repetición directa de LwaCas13a, EXACTAMENTE la del proyecto y la del
+  # trabajo previo del propio grupo: Calderón, Barros, Fernández-Navarro y
+  # Acuña 2024, doi:10.3390/microorganisms12020283, que la cita carácter a
+  # carácter y detecta Y. ruckeri con sensibilidad comparable a qPCR usando el
+  # mismo plásmido (pC013-huLwCas13a, Addgene #90097).
+  #
+  # D08 la había sustituido por una variante de 36 nt, por dos razones que
+  # siguen siendo ciertas pero que no decidían: el prefijo de cuatro G no es
+  # biológico, y el tramo de seis G no aparece en ninguna de las diez
+  # variantes del array de L. wadei. Lo que D08 no tenía es que esa secuencia
+  # ya había funcionado en el banco de este mismo grupo. Una predicción de
+  # RNAfold sobre ARN libre no gana a un ensayo que se publicó funcionando, y
+  # menos cuando en la reacción el crRNA va unido a la proteína, que impone su
+  # propia conformación — cosa que el propio D08 decía (D169).
+  direct_repeat: "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC"
   # Catálogo de repeticiones naturales, para esa comprobación.
   direct_repeat_catalogo: "config/lwadei_direct_repeats.txt"
 

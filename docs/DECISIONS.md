@@ -7299,3 +7299,50 @@ control, while expected results says *"multiplexación con 4 crRNAs"* for *tcdA*
 *tcdB* and *tcdC*. Six channels covers both.
 
 ---
+
+## D169 — D08 was wrong, and the proposal's own reference says so
+
+D168 reported that the panel's direct repeat diverges from the one the proposal
+specifies, and left the choice to the team. Following the proposal's own citation
+settles it, and not in this pipeline's favour.
+
+The proposal says the design will be done *"como previamente lo describimos"* and
+cites Calderón, Barros, Fernández-Navarro and Acuña 2024
+([DOI](https://doi.org/10.3390/microorganisms12020283)) — the project's director
+and co-investigator. Its methods section reads:
+
+> this crRNA sequence contained a direct repeat sequence added at the 5′ end
+> (DR, 5′-GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC-3′), required for crRNA
+> recognition by Cas13
+
+**That is the 41-nt repeat, character for character.** The assay built on it
+detected *Y. ruckeri* from gDNA, lysates, biofilms and sRNAs, by fluorescence and
+by lateral flow, with sensitivity comparable to qPCR — **using the same plasmid
+this project will use**, pC013-huLwCas13a, Addgene #90097.
+
+D08 replaced that sequence with a 36-nt variant. Its two observations stand: the
+4-G prefix is not biological, and the six-G run appears in none of the ten repeat
+variants of *L. wadei*. What D08 lacked was the knowledge that this exact sequence
+had already worked at the bench, in this group's hands. **An RNAfold prediction
+over free RNA does not outrank a published working assay** — least of all when the
+crRNA in the reaction is bound to the protein, which imposes its own conformation.
+D08 said that itself, in its own honest qualification, and then ranked on the
+prediction anyway.
+
+The config now carries the proposal's repeat. Every crRNA goes from 64 to 69 nt
+and the panel must be regenerated; the two coherence tests fail until it is, which
+is what they are for.
+
+**Two further things the 2024 paper confirms**, both reached independently here:
+the crRNA is bought from IDT **as a ssDNA oligonucleotide and transcribed in vitro
+with HiScribe T7**, and that template carries **its own minimal T7 promoter at the
+5' of the DR, not the one used for the RPA primers** — exactly what module 46
+builds (D165). The order sheet was right; the repeat was not.
+
+**What this says about the whole exercise.** Everything that made D08 persuasive —
+a measurement, a table, a natural-sequence argument — was real. It was also
+answering a question nobody needed answered, because the sequence had been
+validated empirically before the pipeline ever folded it. The failure was not in
+the computation. It was in not reading the one paper the proposal pointed at.
+
+---

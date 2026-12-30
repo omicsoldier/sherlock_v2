@@ -66,15 +66,25 @@ class CoherenciaDelPanel(unittest.TestCase):
         cls.crs = [r for r in cls.sint
                    if "crRNA" in r["tipo"] or "crrna" in r["tipo"]]
 
+    # Si el repeat del config cambia, estas dos fallan hasta que el panel se
+    # vuelve a generar. Eso es lo que deben hacer: el catálogo publicado y el
+    # config no pueden decir cosas distintas sobre lo que se va a sintetizar.
+    _COMO_ARREGLARLO = ("el panel se generó con otro direct repeat; "
+                        "vuelve a ejecutar: bash run_all.sh 09 21 28")
+
     def test_todo_crrna_lleva_el_repeat_del_config(self):
         for r in self.crs:
-            self.assertTrue(r["secuencia"].upper().startswith(self.dr),
-                            f"{r['nombre']} no empieza por el direct repeat")
+            self.assertTrue(
+                r["secuencia"].upper().startswith(self.dr),
+                f"{r['nombre']} no empieza por el direct repeat del config "
+                f"({len(self.dr)} nt) — {self._COMO_ARREGLARLO}")
 
     def test_largo_de_repeat_mas_28(self):
         for r in self.crs:
-            self.assertEqual(len(r["secuencia"]), len(self.dr) + 28,
-                             f"{r['nombre']} no mide repeat + 28 nt")
+            self.assertEqual(
+                len(r["secuencia"]), len(self.dr) + 28,
+                f"{r['nombre']} mide {len(r['secuencia'])} y el config pide "
+                f"{len(self.dr)} + 28 — {self._COMO_ARREGLARLO}")
 
     def test_quimica(self):
         for r in self.sint:
