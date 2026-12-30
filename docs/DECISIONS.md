@@ -7085,3 +7085,34 @@ and wrong about numbers, in the direction of whatever the numbers were when the
 sentence was written.
 
 ---
+
+## D163 — Two figures redrawn, and a constant that had escaped the config
+
+**Figure 6 painted the crRNA site on top of the bars.** The site carried
+`zorder=3`, so it covered the polymorphism density exactly where it matters most —
+at the chosen target — and the translucent green amplicon over the blue bars
+produced a turquoise that means nothing: a reader counts three colours where there
+are two things. Both now sit in a track **below the axis**, as a genome browser
+draws them, in solid colour, overlapping nothing. The axis tick labels pass under
+that track, the gene name moved up to clear the tall bars, and the axis carries
+five ticks instead of three, since with three it was not possible to read where
+the target falls.
+
+**Figure 10's amplicon box was 1.2 units tall for a 0.4 unit bar** — `pad=0.4` on
+each side — so its lower edge landed on the crRNA sequence line. Padding reduced,
+text moved down.
+
+**And a constant had escaped the config.** `design.guide_length: 28` is declared
+in `config.yaml` and read by modules 06, 10 and 37; module 25 wrote `28` by hand in
+six places. Changing the spacer length would have left figures 6 and 8 drawing
+28 nt windows while the rest of the pipeline used the new value. Both figures now
+read the config: verified by setting it to 30 and watching the axis label follow.
+
+**On the method that found it.** A script compared every numeric config value
+against literals in comparisons throughout `workflow/`. It produced about fifty
+findings, nearly all spurious — `len(x) > 4` has nothing to do with a priority
+that happens to equal 4. Three survived inspection and one was real. A detector
+with that signal-to-noise ratio is still worth running, as long as its output is
+read as a list of places to look rather than a list of defects.
+
+---

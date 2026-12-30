@@ -471,7 +471,8 @@ def fig_candidatos(cfg, data: Path, out: Path, hechas: list,
            "others three")
 
 
-def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
+def fig_snps(cfg, data: Path, out: Path, hechas: list,
+             faltan: list) -> None:
     """Dónde están los polimorfismos de cada gen, y dónde no."""
     sint = leer(data / "09_report" / "sintesis.tsv")
     ol = leer(data / "07_oligos" / "oligos.tsv")
@@ -493,8 +494,9 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
             fila = next((x for x in ol if x["gene"] == g
                          and x["spacer_dna"].upper() in cr), None)
             if fila:
+                largo_g = int(cfg["design"]["guide_length"])
                 sitio = (int(fila["pos_ref_inicio"]),
-                         int(fila["pos_ref_inicio"]) + 28)
+                         int(fila["pos_ref_inicio"]) + largo_g)
                 amplicon = (int(fila["amplicon_ref_inicio"]),
                             int(fila["amplicon_ref_fin"]))
         datos.append((g, pos.max(), poli, pos, sitio, amplicon))
@@ -562,7 +564,8 @@ def fig_snps(data: Path, out: Path, hechas: list, faltan: list) -> None:
            "fewest eligible candidates")
 
 
-def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
+def fig_haplotipos(cfg, data: Path, out: Path, hechas: list,
+                   faltan: list) -> None:
     """Los haplotipos de cada sitio, con la base coloreada donde hay variación.
 
     Solo se colorean las posiciones donde los haplotipos difieren entre sí
@@ -571,6 +574,7 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
     dice mejor que 28 celdas de colores. La secuencia completa de cada oligo
     está publicada en docs/panel/ (D57, D61).
     """
+    LARGO = int(cfg["design"]["guide_length"])
     sint = leer(data / "09_report" / "sintesis.tsv")
     ol = leer(data / "07_oligos" / "oligos.tsv")
     paneles = []
@@ -602,13 +606,14 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
                 buf.append(linea.strip())
         if buf:
             seqs.append("".join(buf))
-        sitios = [s_[ini:ini + 28].upper() for s_ in seqs if len(s_) >= ini + 28]
+        sitios = [s_[ini:ini + LARGO].upper() for s_ in seqs
+                  if len(s_) >= ini + LARGO]
         if not sitios:
             continue
         cuenta = Counter(sitios)
         haps = cuenta.most_common()
         # posiciones en que los haplotipos difieren entre sí
-        var = [j for j in range(28)
+        var = [j for j in range(LARGO)
                if len({h[j] for h, _ in haps}) > 1]
         paneles.append((g, haps, var, len(sitios)))
     if not paneles:
@@ -621,7 +626,7 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
     etiquetas, posiciones = [], []
     for g, haps, var, n_tot in paneles:
         for sitio, n in haps:
-            for j in range(28):
+            for j in range(LARGO):
                 # Gris para todo lo conservado; color de base solo donde los
                 # haplotipos se separan.
                 col = BASES.get(sitio[j], "#999") if j in var else "#e8eaed"
@@ -630,7 +635,7 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
                 if j in var:
                     ax.text(j + 0.5, y, sitio[j], ha="center", va="center",
                             fontsize=6.5, color="white", weight="bold")
-            ax.text(28.5, y, f"{n} / {n_tot}", va="center", fontsize=7.2,
+            ax.text(LARGO + 0.5, y, f"{n} / {n_tot}", va="center", fontsize=7.2,
                     color="#4a4f54")
             etiquetas.append(it(g) if n == haps[0][1] else "")
             posiciones.append(y)
@@ -641,8 +646,8 @@ def fig_haplotipos(data: Path, out: Path, hechas: list, faltan: list) -> None:
     ax.set_yticks(posiciones)
     ax.set_yticklabels(etiquetas)
     ax.set_xticks([0.5, 13.5, 27.5])
-    ax.set_xticklabels(["1", "14", "28"])
-    ax.set_xlabel("position within the 28 nt crRNA site")
+    ax.set_xticklabels(["1", str(LARGO // 2), str(LARGO)])
+    ax.set_xlabel(f"position within the {LARGO} nt crRNA site")
     ax.grid(False)
     for lado in ("left", "bottom"):
         ax.spines[lado].set_visible(False)
@@ -798,8 +803,8 @@ def main() -> int:
     fig_cobertura_margen(cfg, data, out, hechas, faltan)
     fig_plegado(data, out, hechas, faltan)
     fig_candidatos(cfg, data, out, hechas, faltan)
-    fig_snps(data, out, hechas, faltan)
-    fig_haplotipos(data, out, hechas, faltan)
+    fig_snps(cfg, data, out, hechas, faltan)
+    fig_haplotipos(cfg, data, out, hechas, faltan)
     fig_dominios(data, out, hechas, faltan)
 
     L = ["# Figures", "",
