@@ -106,7 +106,11 @@ def main() -> int:
                   if f47.is_file() else "ejecuta el módulo 47"))
 
     # los moldes del piloto
-    mol = leer(data / "12_controls" / "moldes.tsv")
+    # El módulo 12 escribe `controles.tsv`. Buscar `moldes.tsv` daba un
+    # fichero que no existe y el compromiso salía como NO VERIFICADO con los
+    # moldes delante: noveno emparejamiento mal hecho del proyecto, y este por
+    # el nombre de un fichero (D177).
+    mol = leer(data / "12_controls" / "controles.tsv")
     filas.append(("moldes sintéticos para el piloto",
                   "CUMPLE" if mol else "NO VERIFICADO",
                   f"{len(mol)} moldes" if mol else "ejecuta el módulo 12"))

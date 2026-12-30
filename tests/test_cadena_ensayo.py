@@ -42,3 +42,28 @@ class CadenaDelEnsayo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FicherosQueLosModulosDeVerdadEscriben(unittest.TestCase):
+    """Los módulos que comprueban compromisos miran ficheros que existen.
+
+    El módulo 48 buscaba `12_controls/moldes.tsv` y el módulo 12 escribe
+    `controles.tsv`, así que un compromiso cumplido se informaba como no
+    verificado. Un nombre de fichero equivocado no da error: da un resultado
+    vacío, que es el modo de fallo de este proyecto (D177).
+    """
+
+    def test_el_48_nombra_ficheros_que_el_pipeline_escribe(self):
+        import re
+        raiz = Path(__file__).resolve().parents[1]
+        src = (raiz / "workflow" / "48_commitments.py").read_text()
+        # cada ruta "NN_modulo" / "fichero.tsv" que el 48 pretende leer
+        for mod, fich in re.findall(
+                r'data / "(\d\w+)" / "([\w.]+\.tsv)"', src):
+            escritores = list((raiz / "workflow").glob(f"{mod[:2]}_*.py"))
+            if not escritores:
+                continue
+            fuente = escritores[0].read_text()
+            self.assertIn(
+                fich, fuente,
+                f"el 48 lee {mod}/{fich} y {escritores[0].name} no lo escribe")

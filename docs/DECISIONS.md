@@ -7609,3 +7609,40 @@ filter, print what it excluded.** If the answer is "nothing", say so before
 claiming the fix works.
 
 ---
+
+## D177 — Two results from the same run: no cocktail fits, and a commitment was being under-reported
+
+**The cocktail is geometrically impossible in a 92-nt amplicon.** With the
+footprint filter finally working, every channel reported zero candidates, and the
+arithmetic says it must:
+
+```
+0        32              60        92
+|--fw 32-|---sitio 28----|--rv 32--|
+```
+
+A second 28-nt crRNA has to fit between the footprints — positions 32 to 60 —
+which is exactly one position, 32, and that is where the panel's own site sits.
+Only *tcdB*, with 123 nt, has interior room at all (+61 to +63), and those
+windows do not reach the three orphan isolates.
+
+So the panel is six crRNA plus the 16S control, with **no second crRNA anywhere**.
+That is a real loss of robustness and it should be stated plainly rather than
+papered over: a channel whose crRNA fails at the bench has no backup. The way to
+get one is a second amplicon with its own primer pair — two more oligos per
+channel, which is a second channel, not a cocktail. Everything this project has
+called a "cocktail" since D49 was either inside a primer footprint or propped up
+by a folding filter that was rejecting the footprint sites for the wrong reason.
+
+**And the commitments table was under-reporting.** Module 48 read
+`12_controls/moldes.tsv`; module 12 writes `controles.tsv`. The file never
+existed, so "moldes sintéticos para el piloto" reported NO VERIFICADO with ten
+templates sitting on disk. **Ninth join failure of this project** — this one on a
+filename. With the name corrected: **11 of 11 commitments verified.**
+
+`tests/test_cadena_ensayo.py` now walks every `data/NN_x/file.tsv` path in module
+48 and asserts the module that owns that directory actually writes that filename.
+A wrong filename raises no error; it yields an empty result, which is this
+project's recurring failure mode in its purest form.
+
+---
