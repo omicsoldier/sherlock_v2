@@ -7527,3 +7527,41 @@ duplication while removing a filter, which is D153 happening again. The two were
 merged into one ordering with the repeat as the third key.
 
 ---
+
+## D175 — Relaxing the folding filter put four cocktails inside primer footprints
+
+D174 removed the hairpin filter from module 21, and the five cocktails came back.
+Four of them were worthless, in a way the previous run had hidden.
+
+```
+crrna_coctel   cdtB_crRNA_b   TCTGACCAACTATTTCCTTCTGTTACTA
+partidor_rv    cdtB_rv1     ATAGTCTGACCAACTATTTCCTTCTGTTACTA
+```
+
+The cocktail's spacer is **contained inside the reverse primer**. The same for
+*tcdA* and *tcdC*; *cdtA*'s overlaps the forward. Only *tcdB*'s was clean.
+
+**Why that is not a backup.** The amplicon is 32 nt of forward + 28 of site + 32
+of reverse. A second crRNA aimed at either end reads a region the *primer*
+imposes, not one the gene contributes: if the primer hybridises the site is
+necessarily there, and if it does not there is no amplicon to read at all. The
+second crRNA detects exactly what the first already required. Worse, it would
+fire on any amplicon those primers generate, on target or not.
+
+The chosen offsets say it plainly: +0, +60, +61, +4 — the first and last thirty
+nucleotides of the amplicon, which is where the primers sit.
+
+**The hairpin filter had been hiding this.** Sites at the amplicon's ends happen
+to deform the repeat hairpin, so `cons == len(dr)` rejected them for an unrelated
+reason. Removing it was right — a folding prediction should not veto a measured
+coverage — but it removed a check that was doing a second job nobody had noticed.
+Module 21 now excludes the primer footprints explicitly, which is the condition
+that was actually wanted, and `tests/test_coctel_fuera_de_huellas.py` fixes it.
+
+**The lesson is about the first fix, not the second.** D174 was correct and I
+verified it the way I had verified everything else: the cocktails came back, the
+tests passed, the panel grew. What I did not do was look at *where* the recovered
+cocktails had landed. A fix that restores the output you wanted is not thereby
+verified; the output has to be read.
+
+---

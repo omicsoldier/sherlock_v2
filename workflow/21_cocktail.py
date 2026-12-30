@@ -75,6 +75,11 @@ def main() -> int:
     out = data / "21_cocktail"
     out.mkdir(parents=True, exist_ok=True)
     dr = cfg["oligos"]["direct_repeat"].replace("U", "T").upper()
+    # Los oligos del módulo 07, para conocer las huellas de los partidores de
+    # cada diseño y no poner el segundo crRNA encima de ninguna (D175).
+    f07 = data / "07_oligos" / "oligos.tsv"
+    ol = (list(csv.DictReader(f07.open(), delimiter="\t"))
+          if f07.is_file() else [])
     min_margen = int(cfg["report"]["min_margen_spacer"])
     alarma = int(cfg["specificity"]["max_mismatches_spacer"])
     db = data / "08_specificity" / "exclusion"
@@ -160,6 +165,17 @@ def main() -> int:
         ini, fin = elegido
         amp = ref[ini:fin]
         log(f"  amplicón vigente: {ini}-{fin} ({len(amp)} nt)")
+        # Las huellas de los partidores dentro de este amplicón, para no poner
+        # el segundo crRNA encima de ninguna (D175).
+        fila07 = next((o for o in ol if o["gene"] == gen
+                       and o["spacer_dna"].upper() == sitio.upper()), None)
+        if fila07:
+            t7p = cfg["oligos"]["t7_promoter"].upper()
+            f_fw = fila07["primer_fw_T7"].upper()
+            fw_cuerpo = f_fw[len(t7p):] if f_fw.startswith(t7p) else f_fw
+            rv_sec = fila07["primer_rv"].upper().split()[0]
+        else:
+            fw_cuerpo = rv_sec = ""
 
         # Ventanas del amplicón que alcanzan a los huérfanos.
         cands = []
@@ -170,6 +186,16 @@ def main() -> int:
             # respaldo que comparte bases con el primero comparte también la
             # variante que lo rompería, y deja de ser respaldo.
             if pos_sitio >= 0 and abs(i - pos_sitio) < LARGO_SPACER:
+                continue
+            # Ni dentro de la huella de un partidor. Esa región del transcrito
+            # la impone el partidor, no el gen: si el partidor hibrida, el
+            # sitio está, y si no hibrida no hay amplicón que leer. Un segundo
+            # crRNA ahí no detecta nada que el primero no detectara ya, y daría
+            # señal con cualquier amplicón que esos partidores generen, sea del
+            # blanco o no. Al quitar el filtro de horquilla en D174 estos
+            # sitios dejaron de estar tapados por casualidad y cuatro de los
+            # cinco cócteles cayeron ahí (D175).
+            if i < len(fw_cuerpo) or i + LARGO_SPACER > len(amp) - len(rv_sec):
                 continue
             cw = {k for k, v in seqs.items() if w in v}
             if respaldo:
