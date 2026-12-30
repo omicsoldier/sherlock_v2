@@ -11,9 +11,11 @@ leyó el original. Si esa paráfrasis omite un requisito o lo suaviza, este mód
 dirá que todo se cumple y no lo sabrá. Para cerrar ese hueco hay que versionar
 el documento del proyecto, o al menos su sección de objetivos (D167).
 
-Lo que sí hace: tomar cada compromiso recogido, buscar en los datos la
-evidencia que lo sostendría, y decir si está, con la cifra. Un compromiso sin
-evidencia sale como NO VERIFICADO, que es distinto de incumplido.
+Toma cada compromiso, busca en los datos la evidencia que lo sostendría y dice
+si está, con la cifra. Un compromiso sin evidencia sale como NO VERIFICADO, que
+es distinto de incumplido. Una secuencia que no coincide con la del documento
+sale como DIVERGE, que tampoco es lo mismo: puede estar justificada, pero el
+equipo tiene que saberlo antes de encargar.
 """
 import csv
 import sys
@@ -42,8 +44,30 @@ def main() -> int:
         c = cobertura.get(g, {})
         return len(cr), len(util), c.get("cobertura_pct", "")
 
+    # Las dos secuencias que el documento del proyecto fija literalmente.
+    # Copiadas de docs/proyecto/especificaciones.md, que las cita del original.
+    DR_PROYECTO = "GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC"
+    T7_PROYECTO = "AATTCTAATACGACTCACTATAGGGTCCA"
+
     log("Los compromisos del proyecto, contra los ficheros\n")
     filas = []
+
+    dr = cfg["oligos"]["direct_repeat"].upper()
+    if dr == DR_PROYECTO:
+        filas.append(("el direct repeat que el proyecto especifica", "CUMPLE",
+                      f"{len(dr)} nt, idéntico al del documento"))
+    else:
+        filas.append((
+            "el direct repeat que el proyecto especifica", "DIVERGE",
+            f"el documento fija {len(DR_PROYECTO)} nt y el panel lleva "
+            f"{len(dr)}; el cambio está medido y razonado en D08, pero es un "
+            f"cambio respecto a lo firmado y debe aprobarlo el equipo"))
+
+    t7 = cfg["oligos"]["t7_promoter"].upper()
+    filas.append(("el promotor T7 que el proyecto especifica",
+                  "CUMPLE" if t7 == T7_PROYECTO else "DIVERGE",
+                  f"{t7}" if t7 == T7_PROYECTO
+                  else f"el documento fija {T7_PROYECTO} y el panel usa {t7}"))
 
     for gen, texto in (("tcdA", "crRNA para el transcrito de tcdA"),
                        ("tcdB", "crRNA para el transcrito de tcdB"),
@@ -89,7 +113,8 @@ def main() -> int:
 
     ancho = max(len(t) for t, _, _ in filas)
     for texto, estado, nota in filas:
-        marca = {"CUMPLE": "✓", "NO VERIFICADO": "?"}.get(estado, "✗")
+        marca = {"CUMPLE": "✓", "NO VERIFICADO": "?",
+                 "DIVERGE": "≠"}.get(estado, "✗")
         log(f"  {marca} {texto:<{ancho}}  {estado}")
         log(f"      {nota}")
     cumplen = sum(1 for _, e, _ in filas if e == "CUMPLE")
@@ -99,11 +124,15 @@ def main() -> int:
     if sin_ver:
         log(f"  {len(sin_ver)} sin verificar en esta corrida")
 
-    log("")
-    log("  AVISO: el documento del proyecto no está en el repositorio. Esto")
-    log("  comprueba la lista de compromisos tal como la recogieron el README")
-    log("  y el config, que es una paráfrasis. Si esa paráfrasis omite un")
-    log("  requisito, aquí saldría todo cumplido sin saberlo (D167).")
+    diverge = [t for t, e, _ in filas if e == "DIVERGE"]
+    if diverge:
+        log("")
+        log("  DIVERGENCIAS con el documento del proyecto:")
+        for t in diverge:
+            log(f"    · {t}")
+        log("  No son incumplimientos: pueden estar justificadas y lo están en")
+        log("  las decisiones que se citan. Pero el documento dice otra cosa, y")
+        log("  eso lo tiene que aprobar el equipo antes de encargar (D168).")
 
     dest = raiz / "docs" / "reports" / "commitments.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -112,11 +141,11 @@ def main() -> int:
     for texto, estado, nota in filas:
         cuerpo.append(f"| {texto} | **{estado}** | {nota} |")
     cuerpo.append("")
-    cuerpo.append("> The project document is not in this repository. What is "
-                  "checked here is the list of commitments as the README and "
-                  "the config record them — a paraphrase. If that paraphrase "
-                  "omits a requirement, this table would report full "
-                  "compliance without knowing (D167).")
+    cuerpo.append("> Checked against the proposal's own words, quoted in "
+                  "`docs/proyecto/especificaciones.md`. **DIVERGE** means the "
+                  "design departs from what the document specifies — justified "
+                  "in the decision cited, but a departure the team should "
+                  "approve before ordering (D168).")
     escribir_si_cambia(dest, "\n".join(cuerpo) + "\n")
     log(f"  escrito {dest.relative_to(raiz)}")
     return 0

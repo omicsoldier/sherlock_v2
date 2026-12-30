@@ -7252,3 +7252,50 @@ attainable (D164). A table maintained by hand would have gone on saying "done,
 both channels" indefinitely.
 
 ---
+
+## D168 — The proposal arrived, and the direct repeat does not match
+
+The project document is now in `docs/proyecto/especificaciones.md`, quoted in its
+own words. D167 said that versioning it was the cheapest thing anyone could do for
+this repository. It took one upload, and it immediately paid for itself.
+
+**The proposal specifies the direct repeat literally:**
+
+> esta secuencia del crRNA contendrá una secuencia de repetición directa añadida
+> en el extremo 5' (DR, 5'-GGGGAUUUAGACUACCCCAAAAACGAAGGGGGGACUAAAAC-3'),
+> necesaria para el reconocimiento por Cas13a.
+
+That is 41 nt. **The panel carries 36.** The twelve crRNA about to be ordered do
+not have the repeat the funded proposal names.
+
+The change is not an oversight — D08 measured it: the proposal's 4-G prefix is the
+worst of the reasonable options (80 % of designs keep the hairpin, against 91 %
+with none), and its 37-nt core matches no repeat found in any *L. wadei* isolate,
+while the 36-nt core chosen appears four times. D08 even stated that changing it
+"is the team's decision, not the pipeline's". **What never happened is the team
+making that decision**, because nothing put the two sequences side by side.
+
+Module 48 now reports `DIVERGE` for it, distinct from both CUMPLE and NO
+VERIFICADO: the design departs from the document, with reasons, and someone has to
+approve the departure before the oligos are bought.
+
+**Everything else the document fixes does match.** The T7 promoter is identical
+character for character. The 28-nt protospacer, the crRNA as reverse complement of
+the target transcript, the T7 on every forward primer, crRNA for *tcdA*, *tcdB*,
+*cdtA/B* and *tcdC*, and the 16S species control — which the proposal asks for as
+*"rRNA 16s C. difficile"*, specific to the species, and which module 11 built as a
+site absent from every exclusion species with universal primers in the flanks.
+
+**Two things the document says that the paraphrase had lost.** It names RT012
+alongside RT027 as a target of the in-silico analysis — covered, since RT012 keeps
+*tcdC* intact and the pan-*tcdC* crRNA reads it while the RT027 discriminant does
+not (D137). And it specifies BLAST comparative genomics *"a través del servidor
+RAST"*; this pipeline used BLAST against its own 78-species exclusion set instead,
+which is a defensible substitution but another unrecorded departure.
+
+**The proposal also contradicts itself**, and the panel chose the wider reading:
+methodology 1.2 lists crRNA for *tcdA*, *tcdB*, *cdtA/B*, *tcdC* and the 16S
+control, while expected results says *"multiplexación con 4 crRNAs"* for *tcdA*,
+*tcdB* and *tcdC*. Six channels covers both.
+
+---
