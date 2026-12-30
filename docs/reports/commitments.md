@@ -12,6 +12,6 @@
 | un crRNA como control interno de especie | **CUMPLE** | 1 crRNA de 16S en el catálogo |
 | partidores RT-RPA con el promotor T7 en el forward | **CUMPLE** | 46 de 46 diseños lo llevan |
 | el diseño es ejecutable como ensayo SHERLOCK | **CUMPLE** | módulo 47: la cadena cierra en todos los canales |
-| moldes sintéticos para el piloto | **NO VERIFICADO** | ejecuta el módulo 12 |
+| moldes sintéticos para el piloto | **CUMPLE** | 9 moldes |
 
 > Checked against the proposal's own words, quoted in `docs/proyecto/especificaciones.md`. **DIVERGE** means the design departs from what the document specifies — justified in the decision cited, but a departure the team should approve before ordering (D168).
