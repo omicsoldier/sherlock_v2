@@ -6978,3 +6978,34 @@ errors, and what is missing is only visible in a diff nobody reads closely.
 A module cleans what it produces, never the directory it produces into.
 
 ---
+
+## D160 — Two coherence failures: a stale key and a borrowed orthologue
+
+**The figures and module 17 disagreed about the same file.** Module 17 reports a
+maximum of 3,132 genomes carrying a gene; modules 43 and 45 printed 3,205 from
+`cobertura.tsv`. The file holds one row per gene *and* one per candidate, and it
+keeps keys from earlier runs by design (D48), so taking the maximum over all rows
+could return a figure from a measurement that no longer stands. Both figures now
+read only the gene rows.
+
+**The position rules come from a different Cas13a.** The HEPN switch at spacer
+positions 5-8 and the central seed at 9-16 appear in seven modules and order the
+entire panel. They are cited to Leski et al. 2023 (PMID 37081092,
+[DOI](https://doi.org/10.1038/s41598-023-33494-4)) and Molina Vargas et al. 2024
+([DOI](https://doi.org/10.1093/nar/gkad1132)). Checking those citations against
+PubMed: Leski's abstract establishes that specificity depends on *where* mismatches
+sit and their proximity to the spacer's 5' end, but names no numbered regions; the
+numbered regions come from Molina Vargas, **whose subject is LbuCas13a**, stated in
+its own abstract. This assay runs LwaCas13a.
+
+Nobody has published that the sensitive-position map transfers between Cas13a
+orthologues. It may; they are homologues with the same architecture. But the
+pipeline treats it as established, and it is an assumption. The caveat now sits in
+the modules that use the constants, not only in a document, and in the README's
+limitations.
+
+**What this says about citing.** Both DOIs are real and both papers say useful
+things. The error was in the join between claim and source. Checking a citation
+means reading what it studied, not confirming that it exists.
+
+---

@@ -39,6 +39,12 @@ from common import (die, leer_tsv, load_config, log, read_fasta,  # noqa: E402
 
 
 # La semilla central del spacer, posiciones 9-16 (Leski 2023, Molina Vargas
+# ORTÓLOGO: esas posiciones se caracterizaron en LbuCas13a (Molina
+# Vargas 2024 lo dice en su propio resumen) y este ensayo usa
+# LwaCas13a, el de pC013-huLwCas13a. Son ortólogos distintos de
+# Cas13a y nadie ha publicado que el mapa de posiciones sensibles
+# se transfiera entre ellos: el pipeline lo asume y el banco puede
+# desmentirlo (D160).
 # 2024), que es lo que de verdad limita la unión.
 _SEMILLA = range(9, 17)
 

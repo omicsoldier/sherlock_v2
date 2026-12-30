@@ -288,7 +288,7 @@ files worth opening are these:
 | 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
 | 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
 | 17 | `cobertura.tsv`, `fallos.tsv` | coverage over the RefSeq set — 3,547 assemblies fetched, 51 unreadable, and 3,132 carrying *gluD*, which is the figure quoted as the set's size because it is the largest denominator any channel has — plus every genome where the site changed |
-| 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 65 exclusion species; dimer ranking |
+| 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 78 exclusion species; dimer ranking |
 | 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
 | 22 | `docs/reports/validation_report.md` | every validation figure in one place, versioned in the repository |
 | 23 | `sequences/` | the sequences, gathered and ordered for the bench, with `LEEME.md` as inventory. Not versioned |
@@ -298,11 +298,11 @@ files worth opening are these:
 | 27 | `docs/reports/full_report.md` | the long-form report, versioned |
 | 28 | `docs/panel/` | **the oligos themselves**, versioned: `oligos.tsv` to order from, `alternatives.tsv`, and a readable `README.md` |
 | 29 | `data/29_primedrpa/contraste.tsv` | the PrimedRPA cross-check, with `motivo_si_no_coincide`: 6 of 13 primers are 38 nt and were outside its 32-nt search, 7 are the same length at another position (D157) |
-| 30 | `docs/reports/activity_features.md` | activity features across the 34 candidates: ADAPT is blind to homopolymers |
+| 30 | `docs/reports/activity_features.md` | activity features across the 46 candidates: ADAPT is blind to homopolymers |
 | 31 | `docs/reports/fu_activity.md` | the trained model's verdict: *cdtB* stays at rank 2, which reverses the recommendation module 30 raised |
 | 32 | `docs/reports/clade_coverage.md` | coverage per clade: the divergent lineage is covered as well as the named ones, and *gluD* holds at 100 % across all three |
 | 41 | `data/41_site_paralogs/paralogos_de_sitio.tsv` | each probe against its own gene's prevalence: the cdtB cocktail site reads +50.78 pp, every other probe +0.00 |
-| 42 | `data/42_annotated_pseudogenes/pseudogenes_anotados.tsv` | probes inside annotated pseudogenes, split into the gene broken in that strain and another locus entirely; *tcdC* reads broken in 58.3 % of assemblies |
+| 42 | `data/42_annotated_pseudogenes/pseudogenes_anotados.tsv` | probes inside annotated pseudogenes, split into the gene broken in that strain and another locus entirely; *tcdC* reads broken in about 38 % of assemblies (D151) |
 | 33 | `data/33_toxinotype/por_toxinotipo.tsv` | coverage by identity stratum: 100 % down to 95 % identity, 46/50 at the 85–95 % divergent edge of *tcdB* |
 | 34 | `data/34_panel_dimers/dimeros.tsv`, `amplicones.tsv` | 300 oligo pairs with ΔG and 3'-end involvement, and the folding energy of all 46 amplicons |
 | 35 | `data/35_crrna_interference/pares_crrna.tsv`, `reportero.tsv` | dimer fraction of all 55 crRNA pairs at 45 nM, and each spacer against the reporter |
@@ -422,7 +422,7 @@ strains without the CdtLoc — not detection failure.
 | Alternatives per gene | **all** that pass the hard filters, ranked by the same criterion as the panel, each with an explicit caveat: 10 for *cdtB*, 8 for *tcdA*, 5 for *cdtA*, 4 for *gluD* and *tcdB*, 3 for *tcdC* (module 09) |
 | Sequence-group coverage (module 16) | *cdtB*, *gluD*, *tcdA* and *tcdC* cover every group. *tcdB*'s first crRNA misses a group of 7 and one singleton, and *cdtA*'s misses one sequence of a group of 38; both genes' second crRNA covers what the first leaves out |
 | RefSeq-scale coverage (module 17) | 3,132 unseen assemblies; 48 site failures with the first crRNA of each gene, 25 once the second crRNA are counted |
-| In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 65 species, across all 15 primers |
+| In-silico amplification against the exclusion set (module 18) | no spurious amplicon in any of the 78 species, across all 15 primers |
 | Cross-reactivity between channels (module 19) | no crRNA within 8 mismatches of a gene other than its own |
 | Unit tests | 39 with data present, all passing. Eight of them re-check the panel's scientific coherence against the decisions that justify it, and skip themselves in a fresh clone, where 31 run |
 | Negative control for the template validator | detects 4/4 deliberately broken inputs |
@@ -690,6 +690,14 @@ None of them lists the oligos in full; those have a place of their own, in
 
 - **Nothing has been tested in the laboratory.** All activity values are
   predictions, and no in-silico check is evidence that the assay works.
+- **The position rules come from a different orthologue.** The HEPN switch at
+  spacer positions 5-8 and the central seed at 9-16 govern the whole ranking, and
+  they were characterised in **LbuCas13a** (Molina Vargas et al. 2024,
+  [DOI](https://doi.org/10.1093/nar/gkad1132), says so in its own abstract). This
+  assay uses **LwaCas13a**, from `pC013-huLwCas13a`. They are distinct Cas13a
+  orthologues and no published work establishes that the map of sensitive
+  positions transfers between them. The pipeline assumes it does; the bench can
+  disprove it (D160).
 - **The panel reports sequence, not protein.** A *tcdC* positive says the gene or
   its remnant is there, not that a functional anti-sigma factor is: *tcdC* is
   annotated `/pseudo` in about 38 % of strains by two independent measurements
@@ -730,13 +738,13 @@ None of them lists the oligos in full; those have a place of their own, in
   it.** Against the 65-species exclusion set, the former *tpiA* control produced
   all nine spurious amplicons, every one of them inside Peptostreptococcaceae,
   and in two species its crRNA sat at three mismatches. Replacing it with *gluD*
-  leaves **no spurious amplicon in any of the 65 species** and raises the worst
+  leaves **no spurious amplicon in any of the 78 species** and raises the worst
   margin from 3 to 4. *Romboutsia hominis* and *R. maritimum* remain useful
   negative controls for the pilot, but they are no longer a known weakness
   (D45, D47).
 - No published threshold for primer-dimer free energy exists for RPA; the
   figures reported by module 18 are ranked and named, not filtered (D41).
-- The exclusion database covers 65 species, the whole of Peptostreptococcaceae included (D45). For the protein-coding targets this
+- The exclusion database covers 78 species, the whole of Peptostreptococcaceae included (D45). For the protein-coding targets this
   is adequate; the 16S control required the far larger type-strain comparison
   described above.
 - ***tcdC* expression is a real risk for the RT027 discriminant.** *tcdC* is a
@@ -791,7 +799,7 @@ Everything here was built in a container with 4 cores, 15 GB of RAM and about
 change what the specificity claim is worth:
 
 **Replace the hand-picked exclusion database with a human gut catalogue.**
-Specificity is currently measured against 65 species: the three carrying
+Specificity is currently measured against 78 species: the three carrying
 homologues of the clostridial toxins, and the whole of Peptostreptococcaceae
 (D17, D45). That covers the organisms whose *genes* resemble the targets, but
 not the organisms that are actually in the sample. The matrix is faeces, and the
@@ -803,7 +811,7 @@ The catalogue for that is **UHGG**, the Unified Human Gastrointestinal Genome
 collection: 204,938 non-redundant genomes from **4,644 gut prokaryotes**, of
 which more than 70% have no cultured representative (Almeida et al. 2021, *Nat
 Biotechnol* 39:105-114, [doi:10.1038/s41587-020-0603-3](https://doi.org/10.1038/s41587-020-0603-3),
-PMID 32690973). Going from 65 species to 4,644 — including the majority that
+PMID 32690973). Going from 78 species to 4,644 — including the majority that
 cannot be cultured and therefore never appear in a hand-picked list — turns the
 specificity claim from "does not cross-react with its relatives" into "does not
 cross-react with the gut".
@@ -889,7 +897,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D159)
+  evidence and its citation (D01–D160)
 
 ---
 

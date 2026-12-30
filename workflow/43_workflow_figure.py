@@ -82,10 +82,16 @@ def recoge(data: Path) -> Dict[str, str]:
     c["holdout"] = cifra(
         data / "14_holdout" / "holdout.tsv",
         lambda r: (r[0].get("ensamblados") or "") if r else "")
+    # Solo las filas de gen, sin ":". El fichero guarda también una fila por
+    # candidato y conserva las claves de corridas anteriores (D48), así que el
+    # máximo sobre todas podía devolver la cifra de una medición vieja: el
+    # módulo 17 informaba de 3.132 y esta figura decía 3.205, leyendo el mismo
+    # fichero (D160).
     c["escala"] = cifra(
         data / "17_refseq_scale" / "cobertura.tsv",
-        lambda r: max((x.get("genomas_con_el_gen", "0") for x in r),
-                      key=lambda v: int(v or 0)) if r else "")
+        lambda r: max((x.get("genomas_con_el_gen", "0") for x in r
+                       if ":" not in (x.get("gen") or "")),
+                      key=lambda v: int(v or 0), default="") if r else "")
     c["atb"] = cifra(
         data / "38_atb_scale" / "cobertura_atb.tsv",
         lambda r: (r[0].get("medidos") or "") if r else "")

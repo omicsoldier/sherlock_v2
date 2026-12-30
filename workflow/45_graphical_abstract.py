@@ -61,10 +61,13 @@ def recoge(data: Path, docs: Path) -> Dict[str, str]:
     c["oligos"] = cifra(docs / "panel" / "oligos.tsv", lambda r: str(len(r)))
     c["atb"] = cifra(data / "38_atb_scale" / "cobertura_atb.tsv",
                      lambda r: (r[0].get("medidos") or "") if r else "")
+    # Igual que en el módulo 43: solo las filas de gen (D160).
     c["refseq"] = cifra(data / "17_refseq_scale" / "cobertura.tsv",
                         lambda r: max((x.get("genomas_con_el_gen", "0")
-                                       for x in r),
-                                      key=lambda v: int(v or 0)) if r else "")
+                                       for x in r
+                                       if ":" not in (x.get("gen") or "")),
+                                      key=lambda v: int(v or 0),
+                                      default="") if r else "")
     c["canales"] = cifra(docs / "panel" / "oligos.tsv",
                          lambda r: str(len({x["gen"] for x in r})))
     c["exclusion"] = str(len(load_config().get("specificity", {})
