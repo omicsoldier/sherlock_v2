@@ -7494,3 +7494,36 @@ conditional's false branch; this is a join on a partial key. The underlying
 mistake is the same every time: **treating "related" as "current"**.
 
 ---
+
+## D174 — The cocktail filter still let a folding prediction decide
+
+The run after D169 left the panel with one cocktail where it had five, and *tcdB*
+— the channel with the worst coverage, 98.59 % — without a backup. The reason was
+not biology:
+
+```
+tcdB  +0   274/274   margen 10   35/41   PFS T   274/274   descartado
+```
+
+Full coverage, ample mismatch margin, favourable PFS, and discarded. The filter
+read `cons == len(dr)`: the repeat hairpin had to survive **intact**. With the
+36-nt repeat that was reachable; with the project's 41-nt repeat it almost never
+is, so five good candidates for *tcdB* were rejected in a row.
+
+**This is the same mistake D169 named, surviving in a different module.** RNAfold
+predicts the structure of free RNA; in the reaction the crRNA is bound to the
+protein, which imposes its own conformation. D169 established that a predicted
+structure does not outrank measured evidence — and then the cocktail filter went
+on letting exactly that prediction veto candidates with measured full coverage.
+
+Folding now **orders rather than excludes**: it is still computed, still printed
+in its column, and breaks ties among candidates that pass coverage, margin and
+PFS. A candidate is no longer rejected for being less than perfect on a metric
+whose relation to Cas13a activity nobody has established.
+
+**A note on how it was fixed.** The first attempt added a `viables.sort()` next to
+a `sorted(viables, ...)` that already existed fifteen lines below — introducing
+duplication while removing a filter, which is D153 happening again. The two were
+merged into one ordering with the repeat as the third key.
+
+---

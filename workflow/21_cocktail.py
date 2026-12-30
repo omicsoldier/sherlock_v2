@@ -212,7 +212,17 @@ def main() -> int:
             cons = plegado_repeat(dr, revcomp(w), est_dr)
             pfs = ref[ini + i + LARGO_SPACER:ini + i + LARGO_SPACER + 1] or "?"
             comb = len(cubiertos | cw)
-            paso = (m >= min_margen and cons == len(dr) and pfs != "G")
+            # El plegamiento informa, no decide. Exigir la horquilla intacta
+            # al 100 % dejaba fuera candidatos con cobertura total, margen de
+            # sobra y PFS favorable — en tcdB, el canal de peor cobertura del
+            # panel, descartó cinco seguidos de 274/274 y margen 10 — y lo
+            # hacía por una predicción de RNAfold sobre el crRNA libre, cuando
+            # en la reacción va unido a la proteína, que impone su propia
+            # conformación. D169 lo estableció para el repeat del proyecto y
+            # vale igual aquí: una estructura predicha no manda sobre una
+            # cobertura medida. Se sigue midiendo, se sigue imprimiendo y
+            # ordena entre los que pasan, pero no excluye (D174).
+            paso = (m >= min_margen and pfs != "G")
             log(f"  +{i:<7}{len(cw):>6}/{len(seqs):<4}{m:>8}{cons:>6}/{len(dr)}"
                 f"{pfs:>5}{comb:>6}/{len(seqs)}"
                 f"{'' if paso else '   descartado'}")
@@ -238,8 +248,14 @@ def main() -> int:
             log("")
             continue
 
-        # Entre las viables, la que más añade; a igualdad, la de más margen.
-        mejor = sorted(viables, key=lambda v: (-v["coctel"], -v["margen"]))[0]
+        # Entre las viables, la que más añade; a igualdad, la de más margen; y
+        # a igualdad de ambas, la que menos deforma la horquilla del repeat.
+        # Ese tercer criterio es donde el plegamiento tiene voz desde D174:
+        # ordena entre los que pasan, en vez de excluir a los que no son
+        # perfectos.
+        mejor = sorted(viables,
+                       key=lambda v: (-v["coctel"], -v["margen"],
+                                      -v["repeat"]))[0]
         # Ortogonalidad: contra los demás genes y contra el primer crRNA.
         peor_gen, cual = LARGO_SPACER, ""
         for g, sq in sorted(refs.items()):
