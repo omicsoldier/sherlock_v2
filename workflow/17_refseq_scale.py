@@ -51,13 +51,13 @@ MAX_CONTAMINACION = 5.0
 
 # Las dos regiones del spacer que Cas13a no perdona: el interruptor de la
 # nucleasa HEPN en 5-8 y la semilla central en 9-16 (Leski et al. 2023,
-# ORTÓLOGO: esas posiciones se caracterizaron en LbuCas13a (Molina
-# Vargas 2024 lo dice en su propio resumen) y este ensayo usa
-# LwaCas13a, el de pC013-huLwCas13a. Son ortólogos distintos de
-# Cas13a y nadie ha publicado que el mapa de posiciones sensibles
-# se transfiera entre ellos: el pipeline lo asume y el banco puede
-# desmentirlo (D160).
 # PMID 37081092; Molina Vargas et al. 2024, doi:10.1093/nar/gkad1132).
+#
+# ORTÓLOGO: esas posiciones se caracterizaron en LbuCas13a — Molina Vargas 2024
+# lo dice en su propio resumen — y este ensayo usa LwaCas13a, el de
+# pC013-huLwCas13a. Son ortólogos distintos de Cas13a y nadie ha publicado que
+# el mapa de posiciones sensibles se transfiera entre ellos: el pipeline lo
+# asume y el banco puede desmentirlo (D160).
 _HEPN = range(5, 9)
 _SEMILLA = range(9, 17)
 

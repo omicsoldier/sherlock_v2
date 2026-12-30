@@ -7179,3 +7179,41 @@ capability worth restoring *and* a defect worth not restoring, in the same forty
 lines of code. Neither would have surfaced from looking at the v2 alone.
 
 ---
+
+## D166 — Is the panel actually a SHERLOCK panel? Checked, link by link
+
+Asked whether the methodology is right and whether the oligos are in the order
+and direction a SHERLOCK assay needs, the honest answer was that nothing in the
+pipeline checked it. Every module verifies its own piece. None verified that the
+pieces, chained, do what the assay requires.
+
+Module 47 now walks the chain on the reference gene and requires it to close:
+
+1. the forward primer begins with the T7 promoter
+2. its body appears in the CDS as-is, on the sense strand
+3. the reverse complement of the reverse primer appears downstream
+4. the amplicon they bound matches what module 07 recorded
+5. T7 transcribes that amplicon: the RNA carries the sense-strand sequence
+6. the site the spacer recognises is present in that RNA
+7. the crRNA is delivered 5'-repeat-spacer-3', the order Cas13a loads
+
+**All six channels close.** The spacer is complementary to the T7 transcript and
+not identical to it — the check distinguishes the two, because a spacer copied
+instead of complemented would target the opposite strand and the assay would
+simply never fire.
+
+**On RNA versus DNA.** The panel works from either. From RNA, the reverse primer
+primes the RT, which requires it to be complementary to the messenger — the same
+condition as step 3, so it is already checked. From genomic DNA the RT is
+unnecessary and nothing else changes. That choice belongs to the bench, and the
+design does not force it.
+
+**And the check failed on its first run, on tcdB.** Not because tcdB is broken,
+but because the module took the first candidate of each gene instead of the
+chosen one, comparing one design's spacer against another's primers. The fifth
+mis-join of this project — after D114, D126, D145 and D146 — and this one inside
+the module written to check joins. The pattern is now well enough established to
+state as a rule: in this codebase, any lookup that pairs two records by anything
+other than an explicit shared key is wrong until shown otherwise.
+
+---
