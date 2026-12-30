@@ -1,6 +1,6 @@
 # Detailed design report
 
-*Clostridioides difficile* · generated 2026-12-29 by `workflow/27_full_report.py`
+*Clostridioides difficile* · generated 2026-12-30 by `workflow/27_full_report.py`
 
 This is the long version: the whole argument in order, with the figure that shows each point and the decision that settled it. For the panel alone see `design_report.md`; for the numbers alone, `validation_report.md`. The oligos themselves are published in `../panel/`, with the alternatives beside them (D61).
 
@@ -16,7 +16,7 @@ Detect toxigenic *C. difficile* directly from stool, by RT-RPA followed by CRISP
 
 329 assemblies, 325 with a country of origin and spanning 1935-2026. 12 are Chilean isolates — the population this assay is meant to run on, kept deliberately even though all of them are contig-level assemblies (D54). See `fig1_strain_set`.
 
-Conservation is measured per gene over that set, and the panel is then validated on genomes it never saw: 150 assemblies in module 14 and 3,132 RefSeq genomes in module 17. Both are reported below.
+Conservation is measured per gene over that set, and the panel is then validated on genomes it never saw: 150 assemblies in module 14 and 2,932 RefSeq genomes in module 17. Both are reported below.
 
 ## 3. The panel
 
@@ -24,11 +24,11 @@ Conservation is measured per gene over that set, and the panel is then validated
 
 | Channel | Role | Design coverage | At RefSeq scale | Margin | Domain |
 |---|---|---|---|---|---|
-| *cdtA* | binary toxin, enzymatic component | 110/111 | 100.0 % | 8 | not in an annotated domain |
-| *cdtB* | binary toxin, binding component | 112/112 | 99.58 % | 8 | not in an annotated domain |
+| *cdtA* | binary toxin, enzymatic component | 110/111 | 100.0 % | 7 | not in an annotated domain |
+| *cdtB* | binary toxin, binding component | 112/112 | 99.71 % | 8 | not in an annotated domain |
 | *gluD* | species marker, the GDH antigen of clinical screening | 329/329 | 99.97 % | 4 | not in an annotated domain |
-| *tcdA* | toxin A, enterotoxin | 242/242 | 99.93 % | 8 | Glucosyltransferase |
-| *tcdB* | toxin B, cytotoxin | 271/274 | 98.64 % | 5 | Receptor-binding (CROPS) |
+| *tcdA* | toxin A, enterotoxin | 242/242 | 99.96 % | 6 | not in an annotated domain |
+| *tcdB* | toxin B, cytotoxin | 271/274 | 98.59 % | 5 | Receptor-binding (CROPS) |
 | *tcdC* | negative regulator of the PaLoc | 269/269 | 99.96 % | 5 | not in an annotated domain |
 
 Every channel carries a **second crRNA** inside the same amplicon, sharing its primers, except where no window qualified. That is backup for the channel, not extra sensitivity: at RefSeq scale the cocktail adds nothing measurable at this scale, while the rest are insurance against a bad oligo batch (D49, D105). See `fig2_toxin_loci` and `fig9_protein_domains` for where these sit.
@@ -45,7 +45,7 @@ What survives the filters, per gene, is in `fig7_candidates_per_gene`. The count
 
 **Independent holdout (module 14).** 150 assemblies the design never saw; the worst channel reaches 0.992 among isolates carrying the gene, and all 6 meet ADAPT's own 85 % objective.
 
-**RefSeq scale (module 17).** 3,132 quality-filtered genomes carrying the species marker. The weakest channel is *tcdB* at 98.64 %; see `fig6_variation_per_gene` for why — it is **16 % polymorphic**, against 3-5 % for every other gene. Gene presence is voted on by all 46 candidate designs so that the denominator never depends on the design under test, a correction that cost four attempts to get right (D38, D39, D46, D47).
+**RefSeq scale (module 17).** 2,932 quality-filtered genomes carrying the species marker. The weakest channel is *tcdB* at 98.59 %; see `fig6_variation_per_gene` for why — it is **16 % polymorphic**, against 3-5 % for every other gene. Gene presence is voted on by all 46 candidate designs so that the denominator never depends on the design under test, a correction that cost four attempts to get right (D38, D39, D46, D47).
 
 **Specificity in two layers (modules 08 and 18).** A false positive needs both: the primers must amplify in a non-target species **and** the spacer must recognise the product. Measured against 78 species — the three carrying homologues of the clostridial toxins and the whole of Peptostreptococcaceae — the panel produces **0 spurious amplicons**.
 
