@@ -176,7 +176,8 @@ class ElCatalogoPublicadoEsElDisenoVigente(unittest.TestCase):
         if not cat.is_file():
             self.skipTest("no hay catálogo publicado todavía")
         dr = load_config()["oligos"]["direct_repeat"].upper()
-        filas = list(csv.DictReader(cat.open(), delimiter="\t"))
+        with cat.open() as fh:
+            filas = list(csv.DictReader(fh, delimiter="\t"))
         crs = [r for r in filas if "crrna" in r["tipo"].lower()]
         self.assertTrue(crs, "el catálogo publicado no tiene ningún crRNA")
         malos = [r["nombre"] for r in crs
@@ -194,9 +195,10 @@ class ElCatalogoPublicadoEsElDisenoVigente(unittest.TestCase):
         f_sint = DATA / "09_report" / "sintesis.tsv"
         if not cat.is_file() or not f_sint.is_file():
             self.skipTest("falta alguno de los dos")
-        pub = {r["nombre"] for r in csv.DictReader(cat.open(), delimiter="\t")}
-        local = {r["nombre"] for r in
-                 csv.DictReader(f_sint.open(), delimiter="\t")}
+        with cat.open() as fh:
+            pub = {r["nombre"] for r in csv.DictReader(fh, delimiter="\t")}
+        with f_sint.open() as fh:
+            local = {r["nombre"] for r in csv.DictReader(fh, delimiter="\t")}
         # el 28 añade el 16S al publicar, así que el publicado puede tener más
         self.assertTrue(
             local <= pub,
