@@ -7742,3 +7742,32 @@ against their source files. Without that, "it is in the repository" means only
 that it was true once.
 
 ---
+
+## D181 — The catalogue described the panel but was not enough to order from
+
+Asked where the report with the sequences to synthesise is, the answer is
+`docs/panel/README.md` — and checking it against that question showed it was
+incomplete in exactly one way.
+
+It has the seven channels with their sequences and coverage, the alternatives,
+the pilot templates and the RT027 discriminant. It had **no reporter**, and no
+word on scale or purification. A lab working from it would order 22 oligos, run
+the assay, and read nothing: the reporter is the molecule Cas13a cuts.
+
+The reporter was added to the order sheet in D172, where it is a row in a TSV.
+That was enough to be *ordered* and not enough to be *read*: the human-readable
+catalogue is what someone opens to understand what the panel is, and it did not
+mention the thing the readout depends on.
+
+The catalogue now carries a section with the reporter's sequence, chemistry and
+readout, the scale and purification for each oligo class, the note that the crRNA
+are better made by in vitro transcription than bought as RNA, and the reagents
+that are not oligos at all — the RPA kit, the strips, the Cas13a plasmid, T7.
+
+**The shape of this one.** D172 found a missing molecule and put it where the
+machine reads. This one is the same omission one layer up: a document can be
+correct about everything it mentions and still be unusable for the purpose it
+exists for. The test is not "is every statement true" but "could someone do the
+thing with only this".
+
+---

@@ -285,6 +285,43 @@ def main() -> int:
           "[alternatives.tsv](alternatives.tsv).")
         A("")
 
+    # El reportero y las condiciones de síntesis. Sin esta sección el catálogo
+    # describe el panel pero no basta para encargar: falta la molécula que
+    # Cas13a corta, que no pertenece a ningún canal y por eso no salía en
+    # ninguna tabla (D172, D181).
+    A("## The reporter, and what to tell the synthesis house")
+    A("")
+    A("The panel detects nothing on its own: Cas13a cuts a reporter, and the "
+      "reporter is what the instrument or the strip reads. **One serves the "
+      "whole panel**, not one per channel.")
+    A("")
+    A("| | |")
+    A("|---|---|")
+    A("| Sequence | `/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/` |")
+    A("| Chemistry | RNA with 2'-O-methyl positions, FAM at the 5' end, "
+      "biotin at the 3' |")
+    A("| Length | 14 nt |")
+    A("| Reads with | HybriDetect lateral-flow strips (Milenia Biotec), or "
+      "fluorescence |")
+    A("")
+    A("It is the sequence the funded proposal specifies, quoted in "
+      "[../proyecto/especificaciones.md](../proyecto/especificaciones.md).")
+    A("")
+    A("**Scale and purification.** The primers are ordinary DNA oligos: "
+      "100 nmol, desalted. The crRNA are 69 nt of RNA, which is expensive to "
+      "synthesise chemically; "
+      "[hoja_de_pedido.tsv](hoja_de_pedido.tsv) carries, for each one, the "
+      "DNA template to transcribe it in vitro instead — the route this "
+      "group's own 2024 paper used, with a minimal T7 promoter that leaves "
+      "the crRNA exactly as designed (D165, D169). The reporter is RNA and "
+      "needs HPLC.")
+    A("")
+    A("**Also needed, and not oligos:** the TwistAmp Basic RT kit (TwistDx), "
+      "HybriDetect strips (Milenia Biotec), purified *lw*Cas13a from "
+      "pC013-huLwCas13a (Addgene #90097), and T7 polymerase for the "
+      "transcription.")
+    A("")
+
     if mol:
         A("## Synthetic templates for the pilot")
         A("")
