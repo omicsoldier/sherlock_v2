@@ -128,6 +128,23 @@ Every candidate that passes the panel's hard filters, in the order the selection
 
 Primers for each alternative are in [alternatives.tsv](alternatives.tsv).
 
+## The reporter, and what to tell the synthesis house
+
+The panel detects nothing on its own: Cas13a cuts a reporter, and the reporter is what the instrument or the strip reads. **One serves the whole panel**, not one per channel.
+
+| | |
+|---|---|
+| Sequence | `/56-FAM/mArArU rGrGrC mAmArA rUrGrG rCmA/3Bio/` |
+| Chemistry | RNA with 2'-O-methyl positions, FAM at the 5' end, biotin at the 3' |
+| Length | 14 nt |
+| Reads with | HybriDetect lateral-flow strips (Milenia Biotec), or fluorescence |
+
+It is the sequence the funded proposal specifies, quoted in [../proyecto/especificaciones.md](../proyecto/especificaciones.md).
+
+**Scale and purification.** The primers are ordinary DNA oligos: 100 nmol, desalted. The crRNA are 69 nt of RNA, which is expensive to synthesise chemically; [hoja_de_pedido.tsv](hoja_de_pedido.tsv) carries, for each one, the DNA template to transcribe it in vitro instead — the route this group's own 2024 paper used, with a minimal T7 promoter that leaves the crRNA exactly as designed (D165, D169). The reporter is RNA and needs HPLC.
+
+**Also needed, and not oligos:** the TwistAmp Basic RT kit (TwistDx), HybriDetect strips (Milenia Biotec), purified *lw*Cas13a from pC013-huLwCas13a (Addgene #90097), and T7 polymerase for the transcription.
+
 ## Synthetic templates for the pilot
 
 Double-stranded DNA with its own T7 promoter, to be transcribed in vitro. They are RNA and not DNA on purpose: a DNA control would enter the reaction **after** reverse transcription and leave the first step of the assay unvalidated (D25). Two of them are what decide whether the design works — the allele negative, identical to its positive but for the single discriminating base, and the species negative, built from the homologous region of *P. sordellii*.
