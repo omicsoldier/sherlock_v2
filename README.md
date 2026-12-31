@@ -124,6 +124,25 @@ secondary structure.
    across all 329 design assemblies and 3,207 unseen ones.
 6. **Open questions are stated, not hidden.** Where the evidence is weak, the
    relevant decision says so.
+7. **A prediction does not outrank a measurement, and neither outranks a
+   published experiment.** The direct repeat was changed to a computationally
+   "better" variant on an RNAfold score, when the sequence the proposal
+   specifies had already been published working at this group's own bench, with
+   this same protein (D169). The folding prediction was correct; it was
+   answering a question that experiment had already settled. Folding now orders
+   candidates and never excludes them (D174).
+8. **Every versioned artefact is checked against something recomputed.** The
+   published catalogue against the config's repeat; the pilot templates against
+   the catalogue's spacers; the figures against their source files. Three
+   artefacts went stale in a single day without any module noticing, because a
+   module only validates what it writes, and a file committed to git keeps
+   saying what was true when it was committed (D159, D173, D178, D180).
+9. **An empty result is a failure mode, not an answer.** Nine lookups in this
+   repository compared two records by the wrong key and returned nothing —
+   never an error. Zero cocktails, an unverified commitment, a missing oligo, a
+   template for another design: each looked like a plausible outcome. After
+   changing a filter, print what it excluded; if the answer is "nothing", say
+   so before calling the fix verified (D176).
 
 ---
 
@@ -339,6 +358,7 @@ files worth opening are these:
 | 09 | `report.md`, `report.html`, `sintesis.tsv`, `alternativas.tsv` | **the panel**, with what was discarded and why. `sintesis.tsv` is the order sheet; `alternativas.tsv` holds the three best candidates per gene, in order, with the oligos and a warning column |
 | 13 | `folding.tsv` | hairpin conserved, spacer free, spacer-repeat cross-pairing |
 | 14 | `holdout.tsv` | coverage on 150 assemblies the design never saw, plus ADAPT's own metric |
+| 16 | `subtipos.tsv` | coverage per *sequence* group rather than per clade: *tcdB*'s diversity does not follow the strain phylogeny (Shen 2020), so a panel validated by clade can still miss a divergent allele |
 | 17 | `cobertura.tsv`, `fallos.tsv` | coverage over the RefSeq set — 3,547 assemblies fetched, 51 unreadable, and 3,134 carrying *gluD*, which is the figure quoted as the set's size because it is the largest denominator any channel has — plus every genome where the site changed |
 | 18 | `amplicones.tsv`, `dimeros.tsv` | primer pairs that could amplify in the 78 exclusion species; dimer ranking |
 | 20 | `manifiesto.json` | versions, accessions, date, SHA-256 of the result files, commit |
@@ -974,7 +994,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D181)
+  evidence and its citation (D01–D182)
 
 ---
 
@@ -1175,11 +1195,11 @@ Everything needed to order the assay and to check the design is in
 |---|---|
 | `oligos.tsv` | the 22 oligos of the panel, with a `veredicto` column |
 | `hoja_de_pedido.tsv` | 23 entries: the 22 oligos with scale and purification, each crRNA with its IVT template, and the reporter the assay cannot run without (modules 46, D172) |
-| `alternatives.tsv` | **every** eligible candidate of every gene — 34 in all — with coverage, margin and caveats |
-| `templates.tsv` | the 10 synthetic templates for the pilot, including the allele negative and the species negative |
+| `alternatives.tsv` | **every** eligible candidate of every gene — 42 in all — with coverage, margin and caveats |
+| `templates.tsv` | the 9 synthetic templates for the pilot, including the allele negative and the species negative |
 | `rt027_discriminant.tsv` | the ribotype 027 discriminant, which ADAPT does not produce and was built by hand |
 | `strains.tsv` | the 329 assemblies it was designed on: accession, strain, country, date, host, BioSample, clade |
-| `README.md` | all of it in readable form, one block per channel |
+| `README.md` | all of it in readable form, one block per channel, plus the reporter, the scale and purification, and the reagents that are not oligos (D181) |
 
 That is a deliberate decision, taken knowing this repository is public and that
 git keeps history permanently — the design is out, and anyone can use it (D61).

@@ -7771,3 +7771,33 @@ exists for. The test is not "is every statement true" but "could someone do the
 thing with only this".
 
 ---
+
+## D182 — Completeness check on the README: one module, three findings, two stale counts
+
+Asked whether the README covers every step and everything that was done, the
+check was mechanical rather than impressionistic.
+
+**Modules.** Of the 48 numbered modules in `workflow/`, 47 appeared in the
+README. The missing one was **16**, which measures coverage per *sequence group*
+rather than per clade — the module that exists because *tcdB*'s diversity does
+not follow the strain phylogeny (Shen 2020). Now documented.
+
+**Findings.** Of ten results from this session, three were absent: the repeat
+restored to the proposal's (D169), the catalogue publishing a stale design
+(D178), and the pilot templates built for a design that no longer existed
+(D180). The first changed all seven panel sequences and was nowhere in the
+README at all.
+
+Rather than listing them as news, they became **three design principles**, since
+that is what they are: a prediction does not outrank a published experiment;
+every versioned artefact is checked against something recomputed; an empty
+result is a failure mode, not an answer. The principles section had six entries
+written before this session; it has nine now, and the three new ones were each
+learned by getting them wrong.
+
+**Counts.** `alternatives.tsv` holds 42 candidates and the README said 34;
+`templates.tsv` holds 9 and the README said 10. Both were correct when written.
+A sweep now compares every panel file's row count against the figure the README
+gives beside it — the mechanical version of the lesson D179 stated in prose.
+
+---
