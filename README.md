@@ -198,20 +198,39 @@ prefix is elsewhere, pass the path explicitly rather than moving anything:
 conda env list   # read the adapt row, append /bin/design.py
 ```
 
-Two modules sit outside `run_all.sh` on purpose, and are run by hand:
+**Ten modules sit outside `run_all.sh`**, for three different reasons. Modules
+46, 47 and 48 used to be on this list and are now part of the run.
+
+*Contrast tools: they measure the panel against someone else's method and decide
+nothing.*
 
 | Module | What it needs | What it gives |
 |---|---|---|
-| 37 | the `badgers` environment | artificial guides for the tcdC RT027 channel |
-| 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,690 genomes against RefSeq's 3,547 |
-| 43 | matplotlib | the workflow figure, publication-ready, with the run's own numbers read from the files (D150) |
-| 44 | matplotlib | the validation map: amplicon to scale, the three ordered oligos inside it, the full crRNA and the PFS — what a reviewer needs before synthesis (D156) |
-| 45 | matplotlib | the step-by-step pipeline figure and the graphical abstract (D158) |
-| 46 | — | the order sheet: scale, purification and, for each crRNA, the DNA template to transcribe it in vitro instead of buying 64 nt of RNA (D165) |
-| 47 | — | the assay chain, link by link: T7 on the forward, sense-strand transcript, spacer complementary to it — all six channels close (D166) |
-| 48 | — | the project's commitments, checked against the files rather than asserted (D167) |
-| 41 | downloads a sample | **run this before ordering oligos**: whether any probe appears in more genomes than its own gene, which is how the cdtB cocktail crRNA was caught (D132, D133) |
-| 42 | downloads GBFF | **run this before ordering oligos too**: panel probes against the pseudogenes RefSeq already annotates, and how often each channel's gene is annotated broken (D135, D136) |
+| 29 | the `prpa` environment | the panel's primers against what PrimedRPA proposes, with why each one differs (D157) |
+| 30 | — | the activity features of all 46 candidates: ADAPT is blind to homopolymers |
+| 31 | the `fu-gpu` environment | Fu et al.'s two-branch model over the candidates — **not independent evidence**: it trains on the same Metsky data ADAPT uses |
+
+*Held in reserve, with the bench result that would call for it.*
+
+| Module | What it needs | What it gives |
+|---|---|---|
+| 37 | the `badgers` environment | artificial guides for the *tcdC* RT027 channel. **Unused on purpose**: the natural discriminant at position 524 works, verified on 37 sequences, so there is nothing for a search to improve on. [`docs/BADGERS.md`](docs/BADGERS.md) states the bench result that would change that (D138) |
+
+*Large downloads. The first two are **not optional before ordering**.*
+
+| Module | What it needs | What it gives |
+|---|---|---|
+| 41 | downloads a sample | **run this before ordering oligos**: whether any probe appears in more genomes than its own gene. This is what caught `cdtB_crRNA_b` sitting in the CdtLoc remnant (D132) |
+| 42 | downloads GBFF | **run this before ordering oligos too**: panel probes against the pseudogenes RefSeq already annotates (D135) |
+| 38 | ~31 GB of downloads | panel coverage across AllTheBacteria, 23,544 genomes against RefSeq's 3,547 |
+
+*Figures, which need `matplotlib` and are regenerated when the panel changes.*
+
+| Module | What it gives |
+|---|---|
+| 43 | the workflow figure in seven stages, with the run's own numbers read from the files (D150) |
+| 44 | the validation map: amplicon to scale, the ordered oligos inside it, the full crRNA and the PFS (D156) |
+| 45 | the step-by-step pipeline figure and the graphical abstract (D158) |
 
 `33b_cryptic_clades.py` is run by hand with `--genomas`, pointed at the
 *Clostridioides* sp. assemblies; it is not in the default run because the eight
@@ -499,7 +518,7 @@ strains without the CdtLoc — not detection failure.
 | Assemblies used for design | 329 (312 filtered, 12 Chilean, 5 anchors) |
 | Assembly quality (CheckM + ANI, from NCBI) | median completeness 98.9%, contamination 0.4%; 15/329 below a standard filter, declared not removed (D35) |
 | Candidate designs passing all geometric checks | 46/46 |
-| Designs with specificity risk | 6, against a 65-species exclusion set |
+| Designs with specificity risk | 6, against a 78-species exclusion set |
 | Independent holdout assemblies | 150, none used in design |
 | Holdout detection of target site, given the gene | 1.000 for five genes, 0.992 for *tcdB* |
 | Synthetic templates | 10, no failures, primer sets mutually orthogonal |
@@ -597,7 +616,7 @@ Two rows explain decisions taken elsewhere in this document. *tcdB* loses four
 candidates to specificity risk because it is homologous to *tcsL* in
 *Paeniclostridium sordellii*, and the regions ADAPT picks for being conserved
 within *C. difficile* tend to be conserved between the two genes as well (D18).
-And *tpiA* has **no eligible candidate at all** against the 65-species exclusion
+And *tpiA* has **no eligible candidate at all** against the 78-species exclusion
 set — one flagged as risky, one below the margin — which is why the species
 control is *gluD* (D47).
 
@@ -838,7 +857,7 @@ None of them lists the oligos in full; those have a place of their own, in
   primers are named in the output so the first suspect is known if one
   underperforms (D36).
 - **The species control was the panel's weak point; changing the gene removed
-  it.** Against the 65-species exclusion set, the former *tpiA* control produced
+  it.** Against the 78-species exclusion set, the former *tpiA* control produced
   all nine spurious amplicons, every one of them inside Peptostreptococcaceae,
   and in two species its crRNA sat at three mismatches. Replacing it with *gluD*
   leaves **no spurious amplicon in any of the 78 species** and raises the worst
@@ -994,7 +1013,7 @@ sequence. It is pinned in `tests/test_common.py`.
 ## Documentation
 
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every design decision, its
-  evidence and its citation (D01–D182)
+  evidence and its citation (D01–D183)
 
 ---
 

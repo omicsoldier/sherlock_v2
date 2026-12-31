@@ -7801,3 +7801,38 @@ A sweep now compares every panel file's row count against the figure the README
 gives beside it — the mechanical version of the lesson D179 stated in prose.
 
 ---
+
+## D183 — The list of modules outside the run said "two" and listed nine, three of which run
+
+Asked whether the README mentions things that were not used. It does, and the
+mentions are worth keeping: *tpiA* is there because D47 replaced it with *gluD*
+and the reasoning matters; BADGERS is there because D138 decided against it **on
+a measured basis** and names the bench result that would reverse that. A
+documented non-use is not clutter — it is the part of the record that stops
+someone re-opening a settled question.
+
+What was wrong is the list itself. It opened *"Two modules sit outside
+`run_all.sh`"* and then listed nine, in no order, and **three of them — 46, 47,
+48 — are in the run**, because this session put them there and the sentence was
+never updated. Meanwhile 29, 30 and 31 are outside the run and appeared nowhere.
+
+Rebuilt as four groups, by the reason each module is outside:
+
+- **contrast tools** (29, 30, 31) that measure the panel against someone else's
+  method and decide nothing — with module 31 labelled as what it is: not
+  independent evidence, since Fu's model trains on the same data ADAPT uses;
+- **held in reserve** (37), with what would call for it;
+- **large downloads** (41, 42, 38), the first two marked *not optional before
+  ordering*, because 41 is what caught the `cdtB` probe in the CdtLoc remnant;
+- **figures** (43, 44, 45).
+
+Verified mechanically: the list now holds exactly the modules absent from
+`MODULOS`, none of those in it, and nothing missing.
+
+**And three more stale counts**, found by looking for the digits with a hyphen:
+*"65-species exclusion set"* in three places, where the set has held 78 species
+since it was widened. The earlier sweep corrected `65 species` and missed
+`65-species` — a reminder that a search for a stale number only finds the
+spellings you thought of.
+
+---
